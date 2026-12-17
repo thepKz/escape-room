@@ -8,7 +8,10 @@ import { timing } from '../../data/shared/scares.json';
 import { towerTime } from './logic.js';
 import { trace, inspection, probePoints, shadowReading } from './negative.js';
 import { prefs, reducedMotion as reducedMq } from '../shared/prefs.js';
-import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo } from './ui-tools.js';
+import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo, prompts, gameLinks } from './ui-tools.js';
+import { load, save, reset } from '../shared/storage.js';
+
+const uiKey = 'game4:ui:v1';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const snap = (x) => Number((Math.round(clamp(x, -0.06, 0.06) / 0.002) * 0.002).toFixed(3));
@@ -24,7 +27,7 @@ export function createUI(root, engine, data) {
     cur: 'F01', negative: false, redlight: false, overlay: false, mode: null,
     z: 1, ox: 50, oy: 50, alpha: 0.5, off: [0, 0], marks: [],
     stamps: {}, strips: {}, pins: {}, hints: {}, draft: {}, log: [], chill: '',
-    strip: 0, showEnding: false, endPick: null, _s: false, seen: new Set(), offset: 0, effect: '',
+    strip: 0, showEnding: false, showHints:false, endPick: null, _s: false, seen: new Set(), offset: 0, effect: '',
   });
   const S = { ...init(), quiet: prefs.get().quiet };
   const syncPreferences = () => {
@@ -47,11 +50,14 @@ export function createUI(root, engine, data) {
   S.showEnding = st().flags.won;
 
   root.innerHTML = `<div class="g4-app">
-<header class="g4-top"><div class="g4-brand"><h1>Khung Hình Cuối</h1><p>Cuộn phim của Lê Mộc</p></div><div class="g4-top-r" data-r="topr"></div><div class="g4-actions" data-slot></div></header>
+<header class="g4-top"><div class="g4-brand"><h1>Khung Hình Cuối</h1></div>
+<details class="g4-menu"><summary aria-label="Tuỳ chọn" title="Tuỳ chọn">${icons.list}</summary>
+<div><p>Cuộn phim của Lê Mộc</p><div class="g4-top-r" data-r="topr"></div><div class="g4-actions" data-slot></div></div></details></header>
 <nav class="g4-nav" data-r="nav" aria-label="Các màn"></nav>
 <section class="g4-main" data-r="view" aria-label="Khung lớn"></section>
 <section class="g4-strip" data-r="strip" aria-label="Cuộn phim"></section>
 <aside class="g4-side" data-r="side"></aside>
+<dialog class="g4-end" data-r="info" aria-labelledby="g4-it"></dialog>
 <dialog class="g4-end" data-r="end" aria-labelledby="g4-et"></dialog>
 </div>`;
   const app = root.querySelector('.g4-app');
@@ -62,7 +68,7 @@ export function createUI(root, engine, data) {
 
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
-    `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" ${cls === 'thumbnail' ? 'data-src' : 'src'}="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
+    `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
   const ph = (f, label, cls) => phImg(f.img, label, cls);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
@@ -73,6 +79,44 @@ export function createUI(root, engine, data) {
     return level.options || level.strips || level.plates ? 'choice' : 'pick';
   };
   const dr = (lv) => (S.draft[lv.id] ??= { order: [], vals: {}, sel: [], anchors: [], mark: null, pick: null, pins: [], people: null });
+  function saveWork() {
+    const { draft, stamps, strips, offset, seen, cur, off, overlay, redlight, strip } = S;
+    save(uiKey, { level:L().id, draft, stamps, strips, offset, seen:[...seen], cur, off, overlay, redlight, strip });
+  }
+  function restoreWork(raw) {
+    if (!raw || typeof raw !== 'object') return;
+    const filter = (list, allowed) => Array.isArray(list) ? [...new Set(list.filter(item => allowed.includes(item)))] : [];
+    for (const level of data.levels) {
+      const saved = raw.draft?.[level.id];
+      if (!saved || !st().unlocked.includes(level.id)) continue;
+      const draft = dr(level);
+      draft.order = filter(saved.order, level.pieces?.map(piece => piece.frame) ?? []);
+      draft.sel = filter(saved.sel, level.frames);
+      for (const key of ['anchors','pins']) draft[key] = filter(saved[key], level[key]?.map(item => item.id) ?? []);
+      if (level.diffs?.some(item => item.id === saved.mark)) draft.mark = saved.mark;
+      if (level.people?.some(item => item.id === saved.people)) draft.people = saved.people;
+      if ((level.options ?? level.plates)?.some(item => item.id === saved.pick) || level.strips?.some(item => item.sec === saved.pick)) draft.pick = saved.pick;
+      for (const frame of level.frames) {
+        const keys = level.shadows ? [`${frame}:0`, `${frame}:1`] : [frame];
+        for (const key of keys) if (typeof saved.vals?.[key] === 'string') draft.vals[key] = saved.vals[key];
+      }
+    }
+    for (const { id, stamp } of data.frames) {
+      if (stamp && raw.stamps?.[id]) S.stamps[id] = `${stamp.date} ${stamp.time}`;
+    }
+    for (const strip of data.levels.find(level => level.strips).strips) {
+      if (raw.strips?.[strip.sec]) S.strips[strip.sec] = { shadow:strip.shadow, clip:strip.clip };
+    }
+    S.seen = new Set(filter(raw.seen, LV.get('M11').frames));
+    if (Number.isInteger(raw.offset)) S.offset = clamp(raw.offset,-59,59);
+    if (raw.level !== L().id) return;
+    if (FRAMES.has(raw.cur)) S.cur = raw.cur;
+    if (Array.isArray(raw.off) && raw.off.length === 2 && raw.off.every(Number.isFinite)) S.off = raw.off.map(snap);
+    S.overlay = levelTools(L()).includes('overlay') && raw.overlay === true;
+    S.redlight = levelTools(L()).includes('redlight') && raw.redlight === true;
+    if (L().strips?.some(item => item.sec === raw.strip)) S.strip = raw.strip;
+  }
+  restoreWork(load(uiKey, null));
   const choices = (lv) => {
     if (lv.strips) return lv.strips.map((s) => ({ v: s.sec, l: `${s.sec} giây` }));
     if (lv.plates) return lv.plates.map(plate => ({ v: plate.id, l: `${plate.id} · ${plate.foot === 'L' ? 'trái' : 'phải'}, ${!plate.chip ? 'nguyên' : plate.chip === 'outer-rear' ? 'sứt ngoài' : 'sứt trong'}`, img: plate.img }));
@@ -92,16 +136,17 @@ ${s.flags.won ? `<button class="btn ghost" ${k('showend')}>Màn kết</button>` 
     nav() {
       const s = st();
       const p = engine.progress();
-      const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
+      const dots = [];
       const btns = data.levels.filter((l) => l.answer).map((l) => {
         const done = s.done.includes(l.id);
         const open = s.unlocked.includes(l.id);
         const cls = ['g4-lv', done ? 'done' : '', l.id === s.current ? 'cur' : '', open ? '' : 'lock'].join(' ');
         const state = done ? 'đã xong' : open ? 'đang mở' : 'đang khoá';
-        return `<button class="${cls}" ${k('lv', l.id)} aria-label="Màn ${l.id}, ${esc(l.title)}, ${state}" ${l.id === s.current ? 'aria-current="step"' : ''}>${l.id.slice(1)}</button>`;
+        dots.push(`<span class="${done ? 'done' : l.id === s.current ? 'cur' : ''}">${l.id.slice(1)}</span>`);
+        return `<button class="${cls}" ${k('lv', l.id)} aria-disabled="${!open}" aria-label="Màn ${l.id}, ${esc(l.title)}, ${state}" ${l.id === s.current ? 'aria-current="step"' : ''}>${l.id.slice(1)}</button>`;
       }).join('');
-      return `<div class="g4-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.done}" aria-label="Tiến độ các màn"><i style="width:${pct}%"></i></div>
-<div class="g4-lvs">${btns}</div><p class="g4-count">${p.done}/${p.total} màn</p>`;
+      return `<details class="g4-picker"><summary aria-label="Chọn màn, đã xong ${p.done}/${p.total}" title="Chọn màn">${dots.join('')}</summary>
+<div class="g4-lvs">${btns}</div></details><span class="g4-score">${s.score} điểm</span>`;
     },
 
     view() {
@@ -131,13 +176,15 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const lv = L();
       const inLv = new Set(lv.frames || []);
       const seen = new Set(st().framesSeen);
-      const items = data.frames.map((f) => {
+      const index = data.frames.findIndex(frame => frame.id === S.cur);
+      const start = clamp(index - 2, 0, data.frames.length - 6);
+      const items = data.frames.slice(start, start + 6).map((f, position) => {
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
-        return `<button class="${cls}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}" ${f.id === S.cur ? 'aria-current="true"' : ''}>${ph(f, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></button>`;
+        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${ph(f, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
       }).join('');
-      return `<div class="g4-strip-h"><span>Cuộn 35mm · 24 khung</span>
+      return `<div class="g4-strip-h"><span>35 mm · ${index+1}/${data.frames.length}</span>
 <span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
-<div class="g4-reelwrap" data-reel><div class="g4-reel">${items}</div></div>`;
+<div class="g4-reelwrap" role="listbox" aria-label="Cuộn phim, mũi tên để đổi khung" aria-orientation="horizontal" aria-activedescendant="reel-${S.cur}" tabindex="0" data-k="reel" data-reel><div class="g4-reel">${items}</div></div>`;
     },
 
     side() {
@@ -146,12 +193,12 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const tl = levelTools(lv);
       const tools = tl.map((t) => {
         if (t === 'zoom') {
-          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} aria-label="Phóng to">+</button></span>`;
+          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
         }
         const m = TOOL_META[t];
         const act = t === 'stampReader';
         const on = t === 'negative' || t === 'redlight' || t === 'overlay' ? S[t] : S.mode === t;
-        return `<button class="g4-tool" ${k('tool', t)} ${act ? '' : `aria-pressed="${on}"`} aria-keyshortcuts="${m.key}" aria-label="${m.label}, phím ${m.key}">${icons[m.icon]}<span>${m.label}</span></button>`;
+        return `<button class="g4-tool" ${k('tool', t)} ${act ? '' : `aria-pressed="${on}"`} aria-keyshortcuts="${m.key}" title="${m.label} (${m.key})" aria-label="${m.label}, phím ${m.key}">${icons[m.icon]}</button>`;
       }).join('');
       let extra = '';
       if (S.overlay) {
@@ -162,10 +209,11 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       }
       if (S.mode === 'shadowRuler' && lv.shadows) extra += `<div class="g4-ctl">${lv.shadows[lv.frames[0]].map((shadow,index) => `<button class="btn" ${k('measure',index)}>Đo ${esc(shadow.label.toLowerCase())}</button>`).join('')}</div>`;
       if (lv.id === 'M3') extra += `<div class="g4-ctl"><button class="btn ghost" ${k('focus')}>Soi cửa sổ</button></div>`;
-      if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi dưới đèn đỏ: ${S.seen.size}/5</p>`;
-      return `<div class="g4-tools" role="toolbar" aria-label="Công cụ phòng tối">${tools || '<span class="g4-empty">Màn này không cần công cụ.</span>'}</div>${extra}
+      if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi ${S.seen.size}/5</p>`;
+      return `<h2 class="g4-h">${lv.id} · ${esc(lv.title)}</h2><p class="g4-task">${prompts[lv.id]}</p>
+<div class="g4-tools" role="group" aria-label="Công cụ phòng tối">${tools}<button class="g4-tool g4-info" ${k('info')} aria-label="Hướng dẫn và manh mối" title="Hướng dẫn và manh mối">i</button></div>${extra}
 <div class="g4-panel">${panel(s, lv)}</div>
-<p class="g4-log" role="status" aria-live="polite">${S.log.map(esc).join('<br>')}</p>`;
+<p class="g4-log" role="status" aria-live="polite">${esc(S.log.at(-1) ?? '')}</p>`;
     },
 
     end() {
@@ -186,28 +234,26 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   };
 
   function links(level) {
-    return (level.links ?? []).map(link => `<a class="g4-link" href="game${link.game}.html">${esc(link.label)}</a>`).join('');
+    return gameLinks(level.links);
   }
 
   function panel(s, lv) {
     const done = s.done.includes(lv.id);
-    let h = `<h2 class="g4-h">${lv.id} · ${esc(lv.title)}</h2>`;
-    if (lv.clueCard) h += `<p class="g4-clue">${esc(lv.clueCard)}</p>`;
+    let h = '';
     if (done) {
       const nx = s.unlocked.find((id) => !s.done.includes(id));
-      return `${h}<p class="g4-okline">${icons.check} ${esc(lv.finding)}</p>${nx ? `<button class="btn primary" ${k('lv', nx)}>Màn kế: ${nx}</button>` : `<button class="btn primary" ${k('showend')}>Xem báo cáo</button>`}${links(lv)}`;
+      return `<details><summary>Đã ký ${lv.id}</summary><p class="g4-okline">${icons.check} ${esc(lv.finding)}</p>${links(lv)}</details>${nx ? `<button class="btn primary" ${k('lv', nx)}>Màn kế: ${nx}</button>` : `<button class="btn primary" ${k('showend')}>Xem báo cáo</button>`}`;
     }
-    h += `<p class="g4-task">${esc(lv.task)}</p>`;
     const d = dr(lv);
     const kind = kindOf(lv);
     if (kind === 'order') {
       const left = lv.pieces.filter((p) => !d.order.includes(p.frame));
       const byF = new Map(lv.pieces.map((p) => [p.frame, p]));
-      h += `<p class="g4-lbl">Mảnh chưa xếp</p><div class="g4-opts">${left.map((p) => `<div class="g4-pc"><button class="g4-opt" ${k('piece', p.frame)} aria-label="Xếp mảnh ${p.id}, cạnh ${esc(p.edgeShown)}${p.upsideDown ? ', nằm ngược' : ''}"><span class="g4-rot${p.upsideDown ? ' up' : ''}">${ph(FRAMES.get(p.frame), `Mảnh ${p.id}`)}</span><b>Cạnh ${esc(p.edgeShown)}</b></button><button class="g4-mini" ${k('pstamp', p.frame)} aria-label="Đọc dấu in mảnh ${p.id}">${icons.note}<span>${S.stamps[p.frame] ? esc(S.stamps[p.frame]) : 'Dấu in'}</span></button></div>`).join('') || '<span class="g4-empty">Đã xếp hết.</span>'}</div>
-<p class="g4-lbl">Khay theo thứ tự chụp</p><ol class="g4-tray">${d.order.map((f, i) => `<li><button class="g4-chip" ${k('unpiece', f)} aria-label="Bỏ mảnh ${byF.get(f).id} khỏi vị trí ${i + 1}">${i + 1}. ${byF.get(f).id} ${icons.close}</button></li>`).join('') || '<li class="g4-empty">Trống</li>'}</ol>`;
+      h += `<div class="g4-opts">${left.map(piece => `<button class="g4-opt" ${k('piece', piece.frame)} aria-label="Xếp mảnh ${piece.id}, cạnh ${esc(piece.edgeShown)}${piece.upsideDown ? ', nằm ngược' : ''}"><span class="g4-rot${piece.upsideDown ? ' up' : ''}">${ph(FRAMES.get(piece.frame), `Mảnh ${piece.id}`)}</span><b>Cạnh ${esc(piece.edgeShown)}</b></button>`).join('')}</div>
+<ol class="g4-tray" aria-label="Khay theo thứ tự chụp"><li class="g4-lbl">Khay ${d.order.length}/5</li>${d.order.map((frame, index) => `<li><button class="g4-chip" ${k('unpiece', frame)} aria-label="Bỏ mảnh ${byF.get(frame).id} khỏi vị trí ${index + 1}">${byF.get(frame).id} ${icons.close}</button></li>`).join('')}</ol>`;
     } else if (kind === 'times') {
       h += `<div class="g4-ctl"><button class="btn" ${k('minute',-1)} aria-label="Lùi một phút">−</button><output>${S.offset > 0 ? '+' : ''}${S.offset} phút</output><button class="btn" ${k('minute',1)} aria-label="Tiến một phút">+</button><button class="btn" ${k('clock')}>Đặt đồng hồ</button></div>`;
-      h += `<p class="g4-lbl">Giờ tháp từng khung (HH:MM)</p><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Đọc dấu in khung ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Dấu in'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp khung ${f}"></div>`).join('')}</div>`;
+      h += `<details data-answer><summary>Giờ từng khung</summary><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Đọc dấu in khung ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Dấu in'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp khung ${f}"></div>`).join('')}</div></details>`;
     } else if (kind === 'pick') {
       h += `<p class="g4-lbl">Chọn các khung đúng</p><div class="g4-opts">${lv.frames.map((f) => `<button class="g4-opt" ${k('pick', f)} aria-pressed="${d.sel.includes(f)}" aria-label="Chọn khung ${f}">${ph(FRAMES.get(f), f)}<b>${f}</b></button>`).join('')}</div>`;
     } else if (kind === 'overlay') {
@@ -227,41 +273,39 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         return `<button class="g4-opt g4-choice" role="radio" aria-checked="${sel}" ${k(lv.strips ? 'strip' : 'cpick', o.v)}>${o.img ? phImg(o.img, o.l) : ''}<b>${esc(o.l)}</b>${rv ? `<small>Chi tiết ${Math.round(rv.shadow*100)}% · Cháy ${Math.round(rv.clip*100)}%</small>` : ''}</button>`;
       }).join('')}</div>`;
     }
+    if (kind !== 'times' && kind !== 'order') {
+      const label = lv.pins ? 'Ghim và ký' : lv.anchors ? 'Mốc và vệt' : lv.strips ? 'Phơi giấy' : kind === 'pick' ? `Chọn khung · ${d.sel.length}` : 'Chọn đáp án';
+      h = `<details data-answer><summary>${label}</summary>${h}</details>`;
+    }
     const hs = lv.hints.slice(0,s.hints[lv.id] || 0);
-    h += `<ol class="g4-hints">${hs.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+    h += `<ol class="g4-hints">${S.showHints ? hs.map((t) => `<li>${esc(t)}</li>`).join('') : ''}</ol>
 <div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý ${hs.length}/3</span></button><button class="btn primary" ${k('submit')}>${icons.check}<span>Nộp đáp án</span></button></div>`;
     return h;
   }
 
   // ---------- vẽ ----------
-  let thumbnails;
+  let rendered;
   function paint(names) {
     const ak = document.activeElement?.dataset?.k;
-    const sx = root.querySelector('[data-reel]')?.scrollLeft;
+    const expanded = rendered === L().id && root.querySelector('[data-answer]')?.open;
     for (const n of names) R(n).innerHTML = B[n]();
     if (S.showEnding && !R('end').open) R('end').showModal();
     if (!S.showEnding && R('end').open) R('end').close();
     root.querySelector('.g4-view')?.classList.toggle('drag', !!(S.overlay || S.mode || levelTools(L()).includes('zoom')));
-    const current = root.querySelector('.g4-lv.cur');
-    if (current) current.parentNode.scrollLeft = current.offsetLeft - current.parentNode.clientWidth / 2;
     app.classList.toggle('quiet', S.quiet);
-    if (names.includes('strip')) {
-      const reel = root.querySelector('[data-reel]');
-      if (sx != null) reel.scrollLeft = sx;
-      thumbnails?.disconnect();
-      thumbnails = new IntersectionObserver((entries, observer) => {
-        for (const {target, isIntersecting} of entries) {
-          if (!isIntersecting) continue;
-          target.src = target.dataset.src;
-          observer.unobserve(target);
-        }
-      }, { root:reel, rootMargin:'0px 100px' });
-      reel.querySelectorAll('img[data-src]').forEach(image => thumbnails.observe(image));
+    if (names.includes('side')) {
+      rendered = L().id;
+      if (expanded) root.querySelector('[data-answer]')?.setAttribute('open','');
+      for (const group of root.querySelectorAll('[role=radiogroup]')) {
+        const active = group.querySelector('[aria-checked=true]') ?? group.firstElementChild;
+        for (const item of group.children) item.tabIndex = item === active ? 0 : -1;
+      }
     }
     if (names.includes('view')) applyView();
     if (ak) [...root.querySelectorAll('[data-k]')].find((x) => x.dataset.k === ak)?.focus({ preventScroll: true });
   }
   function refresh() {
+    saveWork();
     const names = ['topr', 'nav', 'view', 'side', 'end'];
     if (S._s) { names.push('strip'); S._s = false; }
     paint(names);
@@ -332,28 +376,36 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   }
   function enterLevel(id) {
     const lv = LV.get(id);
-    S.marks = []; S.mode = null; S.overlay = false; S.off = [0, 0]; S.z = 1; S.strip = 0;
+    S.marks = []; S.mode = null; S.overlay = false; S.off = [0, 0]; S.z = 1;
+    S.strip = lv.strips ? S.draft[id]?.pick ?? 0 : 0;
     S.cur = lv.frames[0]; S.redlight = false; S.negative = id === 'M3';
-    S.log = []; S.chill = ''; S.effect = ''; S.ox = S.oy = 50;
+    S.log = []; S.chill = ''; S.effect = ''; S.ox = S.oy = 50; S.showHints = false;
     S._s = true;
   }
-  function run(ev) {
+  function dispatch(ev) {
     const fx = engine.dispatch(ev);
     handle(fx);
+    return fx;
+  }
+  function run(ev) {
+    const fx = dispatch(ev);
     refresh();
     return fx;
   }
-  const fire = (tool, args = {}, frame = S.cur) =>
-    run({ type: 'tool', tool, frame, args: { scene:L().id, reducedMotion: S.quiet || reducedMq(), zoom: S.z, ...args } });
+  const toolEvent = (tool, args = {}, frame = S.cur) =>
+    ({ type: 'tool', tool, frame, args: { scene:L().id, reducedMotion: S.quiet || reducedMq(), zoom: S.z, ...args } });
+  const fire = (...args) => run(toolEvent(...args));
 
   // ---------- thao tác ----------
   function selectFrame(id) {
     if (!FRAMES.has(id)) return;
     S.cur = id; S.marks = []; S._s = true; S.overlay = false;
-    if (S.redlight && FRAMES.get(id).pinhole) { S.seen.add(id); fire('redlight'); }
-    if (S.z > 1) focusDetail();
+    if (S.redlight && FRAMES.get(id).pinhole) { S.seen.add(id); dispatch(toolEvent('redlight')); }
+    if (S.z > 1) {
+      focusDetail();
+      if (S.negative && S.cur === 'F11') dispatch(toolEvent('negative'));
+    }
     run({ type: 'openFrame', frame: id });
-    root.querySelector('.g4-fr.cur')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reducedMq() ? 'auto' : 'smooth' });
   }
   function stepFrame(d) {
     const i = data.frames.findIndex((f) => f.id === S.cur);
@@ -363,16 +415,18 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   function focusDetail() {
     const [left, top] = inspection(FRAMES.get(S.cur), L());
     S.ox = left * 100; S.oy = top * 100;
-    if (S.negative && S.cur === 'F11') fire('negative');
+  }
+  function finishZoom(enlarged) {
+    if (enlarged) dispatch(toolEvent('zoom'));
+    if (S.negative) dispatch(toolEvent('negative'));
+    refresh();
   }
   function zoom(d) {
     const z = clamp(S.z + d, 1, 8);
     if (z === S.z) return;
     if (S.z === 1 && S.ox === 50 && S.oy === 50) focusDetail();
     S.z = z;
-    if (d > 0) fire('zoom');
-    if (S.negative) fire('negative'); // S2 cần âm bản + zoom >= 2
-    refresh();
+    finishZoom(d > 0);
   }
   function toggleTool(t) {
     const lv = L();
@@ -419,11 +473,13 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     if (!shadow) return;
     S.marks = targetsAt(index);
     dr(L()).vals[`${S.cur}:${index}`] = shadowReading(shadow);
+    saveWork();
   }
   function nudge(dx, dy, shift) {
     if (S.overlay) {
       const s = shift ? 0.01 : 0.002;
       S.off = [snap(S.off[0] + dx * s), snap(S.off[1] + dy * s)];
+      saveWork();
       applyView();
       paint(['side']);
     } else if (S.mode && S.marks.length) {
@@ -494,13 +550,26 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     const d = dr(lv);
     const flip = (arr, x) => (arr.includes(x) ? arr.filter((y) => y !== x) : [...arr, x]);
     switch (a) {
+      case 'info': {
+        const info = R('info');
+        info.innerHTML = `<div class="g4-endbox"><h2 id="g4-it">${esc(lv.title)}</h2>
+          <p>${esc(lv.task)}</p>${lv.clueCard ? `<p class="g4-clue">${esc(lv.clueCard)}</p>` : ''}
+          <p>Vuốt cuộn phim hoặc dùng mũi tên. Chọn một khung để xem chi tiết.</p>
+          ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label} · ${TOOL_META[tool].key}</p>`).join('')}
+          ${lv.hints.slice(0,st().hints[lv.id] || 0).map(hint => `<p>${esc(hint)}</p>`).join('')}
+          <button class="btn primary" ${k('closeinfo')}>Đóng</button></div>`;
+        info.showModal(); break;
+      }
+      case 'closeinfo': R('info').close(); break;
       case 'frame': selectFrame(v); break;
       case 'prev': stepFrame(-1); break;
       case 'next': stepFrame(1); break;
       case 'lv': {
+        if (!st().unlocked.includes(v)) return;
         run({ type: 'goto', level: v });
         if (L().id === v) {
           R('side').scrollTop = 0;
+          root.querySelector('.g4-view').focus({ preventScroll:true });
           root.querySelector('.g4-fr.cur')?.scrollIntoView({ block:'nearest',inline:'center' });
           if (innerWidth < 900) R('nav').scrollIntoView();
         }
@@ -528,15 +597,15 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       case 'people': d.people = v; fire('people'); break;
       case 'pin': d.pins = flip(d.pins,v); refresh(); break;
       case 'clearmarks': S.marks = []; paint(['view']); break;
-      case 'piece': d.order = [...d.order, v]; refresh(); break;
+      case 'piece': d.order = [...d.order, v]; selectFrame(v); root.querySelector('[data-act=tool]')?.focus({ preventScroll:true }); break;
       case 'unpiece': d.order = d.order.filter((x) => x !== v); refresh(); break;
-      case 'pstamp': selectFrame(v); fire('stampReader', {}, v); break;
+      case 'pstamp': dispatch(toolEvent('stampReader', {}, v)); selectFrame(v); break;
       case 'pick': d.sel = flip(d.sel, v); selectFrame(v); break;
       case 'anc': d.anchors = flip(d.anchors, v); refresh(); break;
       case 'mark': d.mark = v; refresh(); break;
       case 'cpick': d.pick = v; audio.click(); refresh(); break;
       case 'strip': S.cur = 'F11'; S._s = true; S.strip = Number(v); d.pick = Number(v); fire('testStrip', { sec: Number(v) }, 'F11'); break;
-      case 'hint': run({ type: 'hint', level: lv.id }); break;
+      case 'hint': S.showHints = true; run({ type: 'hint', level: lv.id }); break;
       case 'submit': submit(); break;
       case 'quiet': prefs.set({ quiet: !S.quiet }); break;
       case 'snd':
@@ -562,6 +631,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   };
 
   root.addEventListener('click', (e) => {
+    for (const menu of root.querySelectorAll('.g4-menu[open],.g4-picker[open]')) if (!menu.contains(e.target)) menu.open = false;
     if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); return; }
     const b = e.target.closest('[data-act]');
     if (!b) { if (e.target.closest('.g4-view')) viewClick(e); return; }
@@ -579,6 +649,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     else if (t.dataset.act === 'time') {
       t.value = t.value.replace(/^(\d\d)(\d\d?)$/, '$1:$2');
       dr(L()).vals[t.dataset.v] = t.value;
+      saveWork();
     }
   });
 
@@ -596,9 +667,14 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       }
     }
     const reel = e.target.closest('[data-reel]');
-    if (reel && e.pointerType === 'mouse' && e.button === 0) { reelDrag = { x: e.clientX, sl: reel.scrollLeft, el: reel }; moved = false; return; }
+    if (reel && !reelDrag && e.button === 0) {
+      (e.target.closest('.g4-fr') ?? reel).setPointerCapture(e.pointerId);
+      reelDrag = { pointer:e.pointerId, x:e.clientX, el:reel.firstElementChild };
+      moved = false;
+      return;
+    }
     if (S.overlay && e.target.closest('.g4-view') && e.button === 0) {
-      ovDrag = { x: e.clientX, y: e.clientY, o: [...S.off] };
+      ovDrag = { pointer:e.pointerId, x: e.clientX, y: e.clientY, o: [...S.off] };
       e.target.closest('.g4-view').setPointerCapture?.(e.pointerId);
     }
   });
@@ -614,11 +690,11 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const mark = root.querySelectorAll('.g4-mk')[movingMark];
       mark.style.left = `${point[0]*100}%`; mark.style.top = `${point[1]*100}%`; applyView(); return;
     }
-    if (reelDrag) {
+    if (reelDrag?.pointer === e.pointerId) {
       const dx = e.clientX - reelDrag.x;
       if (Math.abs(dx) > 4) moved = true;
-      reelDrag.el.scrollLeft = reelDrag.sl - dx;
-    } else if (ovDrag) {
+      reelDrag.el.style.transform = `translateX(${clamp(dx,-48,48)}px)`;
+    } else if (ovDrag?.pointer === e.pointerId) {
       const r = root.querySelector('.g4-zoom').getBoundingClientRect();
       if (Math.hypot(e.clientX-ovDrag.x,e.clientY-ovDrag.y)>4) moved = true;
       S.off = [snap(ovDrag.o[0] + (e.clientX - ovDrag.x) / r.width), snap(ovDrag.o[1] + (e.clientY - ovDrag.y) / r.height)];
@@ -626,26 +702,42 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     }
   });
   const endDrag = event => {
+    if (reelDrag?.pointer === event.pointerId) {
+      const delta = reelDrag.x - event.clientX;
+      reelDrag.el.style.transform = '';
+      reelDrag = null;
+      if (event.type === 'pointerup' && Math.abs(delta) > 22) stepFrame(Math.sign(delta) * clamp(Math.round(Math.abs(delta)/75),1,6));
+    }
     fingers.delete(event.pointerId);
-    if (pinch && !fingers.size) { pinch = 0; fire('zoom'); if (S.negative) fire('negative'); }
+    if (pinch && !fingers.size) { pinch = 0; finishZoom(true); }
     if (movingMark >= 0) { movingMark = -1; paint(['view']); }
-    const was = !!ovDrag;
-    reelDrag = null; ovDrag = null;
-    if (was) paint(['side']);
+    if (ovDrag?.pointer === event.pointerId) { ovDrag = null; saveWork(); paint(['side']); }
     if (moved && !fingers.size) setTimeout(() => { moved = false; }, 0);
   };
   root.addEventListener('pointerup', endDrag);
   root.addEventListener('pointercancel', endDrag);
+  root.addEventListener('lostpointercapture', endDrag);
 
   root.addEventListener('wheel', (e) => {
-    if (e.target.closest('[data-reel]')) { e.preventDefault(); e.currentTarget.querySelector('[data-reel]').scrollLeft += e.deltaY + e.deltaX; }
+    if (e.target.closest('[data-reel]')) { e.preventDefault(); stepFrame(Math.sign(e.deltaY || e.deltaX)); }
     else if (e.target.closest('.g4-view') && levelTools(L()).includes('zoom')) { e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1); }
   }, { passive: false });
 
-  addEventListener('keydown', (e) => {
-    if (S.showEnding) return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea')) return;
+  root.addEventListener('keydown', (e) => {
+    if (S.showEnding || R('info').open || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key;
+    const radio = e.target.closest('[role=radio]');
+    if (radio && ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Home','End'].includes(key)) {
+      e.preventDefault();
+      const group = [...radio.parentElement.querySelectorAll('[role=radio]')];
+      const step = ['ArrowUp','ArrowLeft'].includes(key) ? -1 : 1;
+      const next = key === 'Home' ? group[0] : key === 'End' ? group.at(-1) : group[(group.indexOf(radio)+step+group.length)%group.length];
+      next.focus(); next.click(); return;
+    }
+    if (e.target.closest('button,a,input,textarea,select,summary,[contenteditable],[role=radio]')) return;
+    if (e.target.closest('[data-reel]') && ['Home','End'].includes(key)) {
+      e.preventDefault(); selectFrame(data.frames.at(key === 'Home' ? 0 : -1).id); return;
+    }
     const inView = !!e.target.closest?.('.g4-view');
     const tl = levelTools(L());
     if (inView && (S.overlay || S.mode) && key.startsWith('Arrow')) {
@@ -672,6 +764,8 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     render: () => paint(['topr', 'nav', 'view', 'strip', 'side', 'end']),
     reset() {
       scares.reset();
+      reset(uiKey);
+      root.querySelector('.g4-menu').open = false;
       Object.assign(S, init());
       S.cur = L().frames?.[0] ?? 'F01';
       say('Đã xoá tiến độ.');

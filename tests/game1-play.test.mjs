@@ -45,6 +45,49 @@ function prepare(state) {
   return fill(state, answer);
 }
 
+test('Khôi phục kiểm từng bước, dây và phiếu, kể cả khi báo đã ký', () => {
+  const valid = prepare(start());
+  const edge = valid.sheets[0].threads[1];
+  assert.deepEqual(resume(valid), valid);
+  for (const change of [
+    raw => { raw.done = -1; }, raw => { raw.done = 6; }, raw => { raw.done = '1'; },
+    raw => { raw.steps[edge[0]] = 99; }, raw => { raw.steps[edge[0]] = 0.5; },
+    raw => { raw.steps.fake = 1; }, raw => { raw.opened.pop(); },
+    raw => { raw.sheets[0].first = { missing:[{ field:'fake' }], answer:{} }; raw.sheets[0].errors = 1; },
+    raw => { raw.sheets[0].first = {}; }, raw => { raw.sheets[0].wait = -1; },
+    raw => { raw.sheets[0].threads[0] = ['D14.a','khớp',edge[0]]; },
+    raw => { raw.sheets[0].threads[0] = edge; },
+    raw => { raw.sheets[0].threads[0] = [...edge].reverse(); },
+    raw => { raw.sheets[0].threads[0] = [edge[0], 'lạ', edge[2]]; },
+    raw => { raw.sheets[0].threads[0] = [edge[0], 'bác', edge[0]]; },
+    raw => { raw.sheets[0].threads.push(edge); raw.done = 1; },
+    raw => { raw.sheets[2].threads.push(edge); },
+  ]) {
+    const raw = structuredClone(valid);
+    change(raw);
+    assert.deepEqual(resume(raw), fresh(), String(change));
+  }
+});
+
+test('Không ghi tiếp ở 420 giây, vẫn đếm thời gian chờ; ghim là tập, cột có thứ tự', () => {
+  const full = send(start(), 'tick', 420);
+  assert.equal(send(full, 'tick', 1), full);
+  assert.equal(send({ ...full, early:2 }, 'tick', 1).early, 1);
+  const { expected, points:ids } = dossier.overlays.clocks;
+  const state = send(ids.reduce(open, start()), 'shift', expected.shift);
+  expected.pins = ids.slice(0, 2);
+  try {
+    for (const pins of [[ids[1],ids[0]], [ids[0],ids[0]], [ids[0]], ids]) {
+      const tuned = play(state, { type:'tune', name:'clocks', value:{ pins } });
+      const checked = play(tuned, { type:'check', name:'clocks' });
+      assert.equal(!!resume(checked).proofs.clocks, pins[0] === ids[1]);
+    }
+  } finally { delete expected.pins; }
+  const reversed = play(dossier.overlays.carbon.points.reduce(open, start()),
+    { type:'tune', name:'carbon', value:{ mirror:true, columns:[8,5] } });
+  assert.equal(play(reversed, { type:'check', name:'carbon' }), reversed);
+});
+
 test('Bot tối ưu: chỉ mở chứng cứ cần thiết, ký tuần tự, 100/100', () => {
   let state = start();
   for (const [index, focus] of dossier.focuses.entries()) {

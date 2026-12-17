@@ -48,7 +48,7 @@ export function makeCtx(data) {
 
 function buildChecks(L, x) {
   const { res, C } = x;
-  const n = (input, expect, tol) => ({ input, kind: 'num', expect, tol });
+  const n = (input, expect, tol) => ({ input, kind: /^(bearing_|true_)/.test(input) ? 'angle' : 'num', expect, tol });
   const p = (input, expect, tol) => ({ input, kind: 'pt', expect: res(expect), tol });
   const s = (input, expect) => ({ input, kind: 'str', expect });
   const b = (input, expect) => ({ input, kind: 'bool', expect });
@@ -74,7 +74,7 @@ function buildChecks(L, x) {
   } catch { return null; }
   const ok = (c) =>
     c.expect !== undefined && c.expect !== null &&
-    !(c.kind === 'num' && !(Number.isFinite(c.expect) && Number.isFinite(c.tol))) &&
+    !(['num','angle'].includes(c.kind) && !(Number.isFinite(c.expect) && Number.isFinite(c.tol))) &&
     !(c.kind === 'pt' && !(Array.isArray(c.expect) && Number.isFinite(c.tol))) &&
     !(c.kind === 'time' && !Number.isFinite(c.tol));
   return checks && checks.length && checks.every(ok) ? checks : null;
@@ -99,7 +99,12 @@ export function endingId(legacy, session) {
 function pass(c, v) {
   if (v === undefined || v === null) return false;
   switch (c.kind) {
-    case 'num': return (Number.isFinite(v) || (typeof v === 'string' && /^-?\d+(?:\.\d+)?$/.test(v.trim()))) && Math.abs(Number(v) - c.expect) <= c.tol + 1e-9;
+    case 'angle':
+    case 'num': {
+      if (!Number.isFinite(v) && !(typeof v === 'string' && /^-?\d+(?:\.\d+)?$/.test(v.trim()))) return false;
+      const delta = c.kind === 'angle' ? G.angleDiff(c.expect, Number(v)) : Number(v) - c.expect;
+      return Math.abs(delta) <= c.tol + 1e-9;
+    }
     case 'bool': return v === c.expect;
     case 'str': return typeof v === 'string' && normStr(v) === normStr(c.expect);
     case 'time': {

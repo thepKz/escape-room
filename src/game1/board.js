@@ -1,7 +1,7 @@
 import layout from '../../data/game1/board.json';
 import { createPanZoom } from '../shared/panzoom.js';
-import { documents } from './game.js';
-import { button, el } from './dom.js';
+import { documents, dossier } from './game.js';
+import { el, ico } from './dom.js';
 
 export const positions = new Map(layout.documents.map(position => [position.id, position]));
 export const image = name => {
@@ -12,21 +12,13 @@ export const faceImage = (id, face) => image(id === 'D13' && face.id === 'front'
 const relationColor = { 'bác': '#fa7864', 'khớp': '#5ad1ff', 'trước': '#ffd27a' };
 
 function cover(doc, position) {
-  const { id, title, type, author, summary, date, time } = doc;
+  const { id, type } = doc;
   const photo = id === 'D08' || id === 'D14';
   const strip = id === 'D11' || id === 'D12';
   const kind = photo ? 'photo' : strip ? 'strip' : id === 'D13' ? 'chart' : 'form';
-  const dateStamp = `${date.split('-').reverse().join('/')} · ${time}`;
-  const paper = button([
-    el('span', { className: 'tag' }, id),
-    !photo && el('small', {}, type),
-    el('strong', {}, title),
-    !photo && !strip && el('span', { className: 'meta' }, dateStamp),
-    kind === 'form' && el('span', { className: 'summary' }, summary),
-    kind === 'form' && el('span', { className: 'signature' }, author),
-    kind === 'form' && el('span', { className: 'stamp' }, 'CÁT LAM'),
-    el('span', { className: 'count' }),
-  ], null, `doc ${kind}`, { 'data-id': id });
+  const icon = type === 'Lời khai' ? 'voice' : kind === 'form' ? 'note' : kind;
+  const paper = el('div', { id:`paper-${id}`, className:`doc ${kind}`, role:'option', 'data-id':id, title:type },
+    el('span', { className:'tag' }, ico(icon), id), el('strong', {}, position.short));
   Object.assign(paper.style, { width: `${position.w}px`, height: `${position.h}px`,
     transform: `rotate(${position.rotation}deg)`, zIndex: position.z });
   paper.dataset.art = faceImage(id, position.faces[0]);
@@ -41,20 +33,27 @@ export function createBoard({ store, openDoc, pair, toast }) {
   const papers = new Map();
   const bounds = { x: 0, y: 0, w: layout.width, h: layout.height };
   const moved = { ...store.state.desk.moved };
-  let active = false, drag = null, timer;
+  let active = false, drag = null, timer, selected = 'D08', dirty = false;
   const persist = () => {
+    clearTimeout(timer);
+    timer = null;
+    dirty = false;
     const { x: left, y: top, k: scale } = zoom.state;
     store.send('desk', { value: { moved: { ...moved }, left, top, scale } });
   };
   const zoom = createPanZoom(viewport, world, {
     min: .08, max: 4, bounds: () => bounds,
-    ignore: event => active && event.target.closest('.doc'),
-    onChange: () => {
+    ignore: event => !!drag || (active && event.target.closest('.doc')),
+    onChange: ({k}) => {
+      viewport.classList.toggle('overview', k < .36);
       clearTimeout(timer);
       timer = setTimeout(persist, 180);
     },
   });
-  window.addEventListener('pagehide', persist);
+  function flush() {
+    if (timer || dirty) persist();
+    else store.persist();
+  }
   function opening() {
     const compact = viewport.clientWidth < 620;
     zoom.fit(compact ? { x: 948, y: 606, w: 950, h: 747 } : { x: 920, y: 566, w: 1450, h: 805 }, 8);
@@ -81,30 +80,40 @@ export function createBoard({ store, openDoc, pair, toast }) {
     return [pos.x + width * .5, pos.y + height * (.27 + index * .15)];
   }
   function draw() {
-    const lines = [];
+    const lines = document.createDocumentFragment();
+    function shape(tag, attributes) {
+      const node = document.createElementNS(strings.namespaceURI, tag);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      lines.append(node);
+      return node;
+    }
     const trail = layout.waterTrail.flatMap(({ id, path }) => {
       const original = positions.get(id), current = moved[id] ?? original;
       return path.map(([left, top]) => `${left + current.x - original.x},${top + current.y - original.y}`);
     });
-    lines.push(`<polyline class="water" points="${trail.join(' ')}"/>`);
+    shape('polyline', { class:'water', points:trail.join(' ') });
     for (const { threads } of store.state.sheets) {
       for (const [from, relation, to] of threads) {
+        if (!Object.hasOwn(relationColor, relation)) continue;
         const [start, top] = anchor(from), [end, bottom] = anchor(to);
         const middle = (start + end) / 2, center = (top + bottom) / 2;
         const color = relationColor[relation];
-        lines.push(`<path stroke="${color}" stroke-dasharray="${relation === 'bác' ? '14 8' : 'none'}" d="M${start} ${top} Q${middle} ${center + 56} ${end} ${bottom}"/>
-          <circle cx="${start}" cy="${top}" r="9" fill="${color}"/><circle cx="${end}" cy="${bottom}" r="9" fill="${color}"/>
-          <text x="${middle}" y="${center + 29}" fill="${color}">${relation}</text>`);
+        shape('path', { stroke:color, 'stroke-dasharray':relation === 'bác' ? '14 8' : 'none',
+          d:`M${start} ${top} Q${middle} ${center + 56} ${end} ${bottom}` });
+        shape('circle', { cx:start, cy:top, r:9, fill:color });
+        shape('circle', { cx:end, cy:bottom, r:9, fill:color });
+        shape('text', { x:middle, y:center + 29, fill:color }).textContent = relation;
       }
     }
-    strings.innerHTML = lines.join('');
+    strings.replaceChildren(lines);
   }
   function refresh() {
     for (const [id, paper] of papers) {
+      paper.hidden = !store.state.intro && !dossier.openingDocuments.includes(id);
       const all = documents.get(id).points;
       const done = all.filter(point => store.state.opened.includes(point.id)).length;
-      paper.querySelector('.count').textContent = done ? `${done}/${all.length}` : '';
-      paper.setAttribute('aria-label', `${documents.get(id).title}, ${done ? 'đã xem' : 'chưa xem'}, còn ${all.length - done} điểm chưa mở`);
+      paper.setAttribute('aria-label', `${id}, ${documents.get(id).type}, ${documents.get(id).title}, còn ${all.length - done} điểm chưa mở`);
+      paper.classList.toggle('complete', done === all.length);
       paper.classList.toggle('reading', store.state.view.doc === id);
     }
     draw();
@@ -124,6 +133,28 @@ export function createBoard({ store, openDoc, pair, toast }) {
     world.append(paper);
     visible.observe(paper);
   }
+  function select(id) {
+    selected = id;
+    viewport.setAttribute('aria-activedescendant', papers.get(id).id);
+    for (const [key, paper] of papers) paper.setAttribute('aria-selected', key === id);
+  }
+  select(selected);
+  viewport.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (['Enter', ' '].includes(event.key)) {
+      event.preventDefault();
+      openDoc(selected);
+      return;
+    }
+    const ids = [...papers.keys()].filter(id => !papers.get(id).hidden);
+    const index = ids.indexOf(selected);
+    const next = { ArrowRight:index+1, ArrowDown:index+1, ArrowLeft:index-1, ArrowUp:index-1, Home:0, End:ids.length-1 }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    select(ids[(next + ids.length) % ids.length]);
+    zoom.focus({ ...positions.get(selected), ...moved[selected] }, 48);
+  }, true);
   viewport.addEventListener('pointerdown', event => {
     const paper = event.target.closest('.doc');
     if (!paper || !active || drag) return;
@@ -136,6 +167,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
     const dx = event.clientX - drag.start, dy = event.clientY - drag.top;
     if (Math.hypot(dx, dy) < 8 && !drag.moving) return;
     drag.moving = true;
+    dirty = true;
     drag.paper.classList.add('dragging');
     const position = positions.get(drag.id);
     moved[drag.id] = {
@@ -153,21 +185,23 @@ export function createBoard({ store, openDoc, pair, toast }) {
     if (!moving) return;
     suppressClick = true;
     paper.classList.remove('dragging');
-    persist();
-    if (event.type === 'pointercancel') return;
+    flush();
+    if (event.type !== 'pointerup') return;
     const target = document.elementsFromPoint(event.clientX, event.clientY).find(node => node !== paper && node.matches('.doc'));
     if (target) pair(id, target.dataset.id);
   }
   viewport.addEventListener('pointerup', drop);
   viewport.addEventListener('pointercancel', drop);
+  viewport.addEventListener('lostpointercapture', drop);
   viewport.addEventListener('pointerdown', () => { suppressClick = false; });
   viewport.addEventListener('click', event => {
-    if (event.detail && (suppressClick || (!active && zoom.wasDrag()))) return;
+    if (drag || (event.detail && (suppressClick || (!active && zoom.wasDrag())))) return;
     const target = event.detail ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
     const doc = target?.closest('.doc');
-    if (doc) openDoc(doc.dataset.id);
+    if (doc) { select(doc.dataset.id); openDoc(selected); }
   });
   function reset() {
+    select('D08');
     for (const id of papers.keys()) { delete moved[id]; place(id); }
     if (active) arrange.click();
     opening();
@@ -180,5 +214,5 @@ export function createBoard({ store, openDoc, pair, toast }) {
     zoom.apply();
   } else opening();
   refresh();
-  return { refresh, opening, reset };
+  return { refresh, opening, reset, flush };
 }

@@ -121,17 +121,20 @@ export function focusPanel(ui) {
     }
     ui.signed(focus);
   }
-  return [
-    text(focus.question, 'question'),
+  const short = ['Ai nhận phiếu báo trôi 06 đầu tiên?', 'Sáo Nâu im trước hay sau khi màn kín?',
+    'Vì sao ngọn cao biến mất?', 'Ai gọi, từ đâu và lúc nào?', 'Vì sao người trực khép màn?'];
+  const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`, text(focus.question),
     title('Đối chiếu'), row(focus.overlays.map(name => ui.layerButton(name))),
-    title(`Dây bằng chứng · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`),
     text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
     el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
     button([ico('thread'), 'Nối chỉ'], () => ui.go('thread')),
-    title('Kết luận'), fields(ui, focus),
-    form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'),
-    button('Nộp bản sửa', submit, 'primary', { id: 'submit' }), hints(ui, focus),
-    ...dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation))),
+    dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation))));
+  const conclusion = fold('Kết luận', text(focus.question), fields(ui, focus),
+    form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'));
+  return [
+    text(short[state.done], 'question'), wires, conclusion,
+    fold(`Gợi ý · ${form.hints}/3`, hints(ui, focus)),
+    button('Nộp bản sửa', submit, 'primary', { id: 'submit' }),
   ];
 }
 

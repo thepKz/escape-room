@@ -7,11 +7,13 @@ export function createStore() {
   const raw = load(key, null);
   let state = restore(raw);
   state.quiet = prefs.get().quiet;
-  let verified = false;
+  let verified = false, lastSaved;
   function persist() {
+    if (verified && lastSaved === state) return;
     save(key, state);
     save('game1:progress', progress(state));
     verified = JSON.stringify(load(key, null)) === JSON.stringify(state);
+    lastSaved = state;
   }
   persist();
   return {

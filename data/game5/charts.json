@@ -106,7 +106,7 @@
       "status": "full",
       "diff": "D1",
       "minutes": 4,
-      "goal": "Đo từ Bậc Tây (S) tới tháp Cát Lam (T). Chọn hai mốc trên hải đồ hoặc dưới thước. Mỗi ô rộng 100 m.",
+      "goal": "Đo từ Bậc Tây (S) tới tháp Cát Lam (T). Chạm lần lượt hai mốc trên hải đồ.",
       "data": ["$pt.S","$pt.T"],
       "answer": {
         "checks": [

@@ -2,14 +2,14 @@ import { icons } from '../shared/icons.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
-import { load } from '../shared/storage.js';
+import { load, save, reset } from '../shared/storage.js';
 import { createScareManager } from '../shared/scare.js';
 import { playScareFx } from '../shared/scare-fx.js';
 import { timing } from '../../data/shared/scares.json';
 import data from '../../data/game5/charts.json';
 import { Game5Engine, endingId } from './logic.js';
-import { createMap, visibleMarks } from './map.js';
-import { tools, instrument, execute, reading, button, esc, number } from './instruments.js';
+import { createMap, visibleMarks, markNames } from './map.js';
+import { tools, toolbar, guidance, instrument, execute, reading, button, esc, number } from './instruments.js';
 import { bearing, distance, fmtTime, parseTime, spanSec } from './geo.js';
 
 const game = new Game5Engine(data);
@@ -18,37 +18,61 @@ const root = document.querySelector('#app');
 const find = selector => root.querySelector(selector);
 const levelById = id => game.L[id].L;
 const state = {quiet:prefs.get().quiet};
+const draftKey = 'game5:drafts';
+const saved = load(draftKey, null);
 const drafts = new Map();
+for (const id of game.ids) {
+  const entry = saved?.[id];
+  if (!entry || !game.isUnlocked(id) || game.state.done[id]) continue;
+  const values = {};
+  if (Number.isInteger(entry.step) && entry.step>=0 && entry.step<game.L[id].checks.length) values.step=entry.step;
+  for (const {input} of game.L[id].checks) if (typeof entry[input]==='string') values[input]=entry[input];
+  drafts.set(id,values);
+}
+const persist = () => save(draftKey,Object.fromEntries(drafts));
 const reduced = () => state.quiet || reducedMotion();
 const timers = [];
 const counts = [0,0,0,0,0,0,1,3,4,5,0,6];
 const images = ['table','compass','clocks','twodots','tide','fishing','shutter','lowlight','skiff','cove','teeth','sheet'];
+const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút','Từ T qua B1','21:44 · 2,68 m','Dò sâu 28,6 m',
+  'Từ F40 · C102°','A 098° · B 074°','Từ F54 · C139°','Từ M · C199°','Mớn 2,60 m','Đo khoảng hở'];
+const shortTitles = ['Hai mốc','La bàn','Hai đồng hồ','Chồng phao','Nước dâng','Điểm 23:40',
+  'Giờ chạm đá','Điểm 23:54','Thuyền nan','Vũng Khuất','Răng Lược','Phiếu hải đồ'];
 const lightNames = { S:'S · Bậc Tây',B1:'B1 · Phao',depot:'Đèn kho',T:'T · Tháp' };
 const activeTime = () => data.levels.reduce((total,level) => total + (game.state.done[level.id]?level.minutes:0),0);
 const manager = createScareManager({data:{timing,moments:data.moments},game:'game5',playMinutes:activeTime,onScare:playMoment});
 
 root.innerHTML = `
-  <header><a href="index.html" aria-label="Về trang chính">${icons.back}</a><h1>Hải Đồ Đêm Bão</h1>
-    <span id="progress"></span>${button('quiet','Yên tĩnh')}${button('audio',icons.mute,'aria-label="Bật tiếng"')}${button('restart','Chơi lại')}</header>
-  <nav id="levels" aria-label="Các màn"></nav>
+  <header><h1>Hải Đồ Đêm Bão</h1>
+    <details id="voyage"><summary aria-label="Chọn màn và cài đặt">${icons.list}<span id="progress"></span></summary><div>
+    <nav id="levels" aria-label="Các màn"></nav>
+    <div class="row"><a href="index.html" aria-label="Về trang chính">${icons.back}</a>${button('quiet','Yên tĩnh')}${button('audio',icons.mute,'aria-label="Bật tiếng"')}${button('home',icons.fit,'title="Vừa bản đồ" aria-label="Đặt lại tầm nhìn"')}</div></div></details>
+    ${button('restart','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg>','title="Chơi lại" aria-label="Chơi lại"')}</header>
   <section id="table" aria-label="Hải đồ CL-1">
-    <div class="map-top"><strong>CL-1 · Lam Đảo</strong><span>14–15/11/1999</span>
-      ${button('zoomOut','−','aria-label="Thu nhỏ"')}${button('home',icons.fit,'aria-label="Đặt lại tầm nhìn"')}${button('zoomIn','+','aria-label="Phóng to"')}</div>
-    <div id="sea"><svg id="chart" role="img" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ." tabindex="0"></svg>
+    <div class="map-top"><strong>CL-1</strong>
+      ${button('zoomOut','−','aria-label="Thu nhỏ"')}${button('zoomIn','+','aria-label="Phóng to"')}</div>
+    <div id="sea"><svg id="chart" role="group" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ, giữ Shift để chọn mốc rồi nhấn Enter." tabindex="0"></svg>
       <div id="moment" role="status" hidden></div></div>
-    <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
   </section>
   <aside id="desk" aria-label="Bàn định vị">
     <section id="brief"></section>
-    <section id="station"><label class="chooser">Dụng cụ<select id="tool">${Object.entries(tools).map(([id,[name,key]])=>`<option value="${id}">${name} · ${key}</option>`).join('')}</select></label>
+    <section id="station"><div id="tools" role="group" aria-label="Dụng cụ"></div>
     <div id="instrument"></div></section>
     <form id="sheet" autocomplete="off"></form><p id="feedback" role="status"></p>
   </aside>
+  <dialog id="instructions" aria-labelledby="infoTitle"></dialog>
   <dialog id="result" aria-labelledby="reportTitle"></dialog>
   <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá tiến độ hải đồ?</h2><p>Cả số đo và các màn đã làm sẽ được đặt lại.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
 
-const chartMap = createMap(find('#chart'),chart,state,commit => {
+const chartMap = createMap(find('#chart'),chart,state,onPlace);
+function onPlace(commit,mark) {
   state.error='';
+  if (mark) {
+    renderTool();
+    find('#adjust').open=true;
+    find('#reading').textContent=`Mốc ${mark} · ${markNames[mark] ?? (mark.startsWith('R')?'Răng đá':'Tàu')}`;
+    return;
+  }
   if (state.tool==='sight') {
     state.settings.heading=bearing(state.marks.T,state.ship).toFixed(1);
     state.settings.range=Math.round(distance(state.marks.T,state.ship));
@@ -56,7 +80,7 @@ const chartMap = createMap(find('#chart'),chart,state,commit => {
   }
   if (commit && !['sight','ruler','dividers'].includes(state.tool)) savePoint();
   updateReading();
-});
+}
 
 function clearMoment() {
   for (const timer of timers.splice(0)) clearTimeout(timer);
@@ -113,7 +137,7 @@ function dispatch(event) {
 }
 
 function header() {
-  find('#progress').textContent=`${game.progress().done}/12 màn`;
+  find('#progress').textContent=`${game.progress().done}/12`;
   find('[data-act="quiet"]').setAttribute('aria-pressed',state.quiet);
   const sound = find('[data-act="audio"]');
   sound.setAttribute('aria-label',audio.on?'Tắt tiếng':'Bật tiếng');
@@ -123,8 +147,6 @@ function header() {
     const current=state.level.id===level.id;
     return button('go',String(level.n).padStart(2,'0'),`data-id="${level.id}" aria-label="Màn ${level.n}: ${esc(level.title)}${done?', đã xong':''}" ${current?'aria-current="step"':''} ${done?'class="done"':''} ${game.isUnlocked(level.id)?'':'disabled'}`);
   }).join('');
-  const current=find('#levels [aria-current]');
-  find('#levels').scrollLeft=current.offsetLeft-find('#levels').clientWidth/2;
 }
 
 function open(id) {
@@ -136,24 +158,40 @@ function open(id) {
   const marks=visibleMarks(chart,count);
   const origin=({7:'F40',9:'F54',10:'M'})[level.n]??'S';
   Object.assign(state,{
-    level, marks, tool:level.tool, startMark:origin, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
+    level, marks, tool:level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
     pin:game.state.plots[id]?.fix??null, closest:null, old:false, ship:level.n===6?[-850,150]:[-400,85],
-    settings:{from:'S',to:'T',compass:102,minute:level.n===5?'21:44':level.n===6?'23:40':'23:47',surge:level.n>=6 ? 0.4 : 0,
+    settings:{compass:102,minute:level.n===5?'21:44':level.n===6?'23:40':'23:47',surge:level.n>=6 ? 0.4 : 0,
       time:'23:34',face:'red',start:level.n===10?'23:58':'23:30',end:level.n===10?'00:12:56':'23:47',
       heading:0,range:400,origin,speed:2,minutes:1,markA:'S',markB:'B1',angleA:0,angleB:0,segment:'0',rock:'R1'},
   });
   dispatch({type:'openChart'});
-  const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 · Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
+  find('#voyage').open=false;
   find('#brief').innerHTML=`<img loading="lazy" decoding="async" alt="" src="${asset(`img/g5-l${String(level.n).padStart(2,'0')}-${images[level.n-1]}.webp`)}">
-    <h2>${esc(level.title)}</h2><p>${esc(level.goal)}</p>${frameNote}`;
+    <div><h2>${level.n} · ${shortTitles[level.n-1]}</h2><p>${tasks[level.n-1]}</p></div>${button('info','i','title="Nhiệm vụ và hướng dẫn" aria-label="Nhiệm vụ và hướng dẫn"')}`;
   find('#feedback').textContent='';
-  header(); renderTool(); renderSheet(); chartMap.home();
+  header(); renderTool(false); renderSheet(); chartMap.home();
   find('#desk').scrollTop=0; window.scrollTo(0,0);
 }
 
-function renderTool() {
-  find('#tool').value=state.tool;
+function instructions() {
+  const { level }=state;
+  const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 · Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
+  const modal=find('#instructions');
+  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(level.goal)}</p>${frameNote}
+    ${guidance(state,data)}<h3>CL-1 · Lam Đảo · 14–15/11/1999</h3>
+    <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
+    <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' · ')}</p>
+    <p>Mỗi ô rộng 100 m. Chạm để chọn mốc. Trên bàn phím, dùng Shift và phím mũi tên trên hải đồ, rồi Enter.</p>
+    <p>${Object.values(tools).map(([name,key])=>`${key}: ${name}`).join(' · ')}</p>
+    ${level.options?.map(option=>`<p>${option.id}. ${esc(option.label)}</p>`).join('') ?? ''}
+    ${hints()}${button('closeInfo','Đóng','class="primary"')}`;
+  modal.showModal();
+}
+
+function renderTool(expanded=find('#adjust')?.open) {
+  find('#tools').innerHTML=toolbar(state.tool);
   find('#instrument').innerHTML=instrument(state,data);
+  if (expanded && find('#adjust')) find('#adjust').open=true;
   for (const field of root.querySelectorAll('select[data-control]')) field.value=state.settings[field.dataset.control];
 }
 
@@ -169,9 +207,12 @@ function draft() {
 
 function savePoint() {
   const box=find('[data-field="fix"]');
-  if (!box || !state.pin) return;
+  if (!state.pin || !state.level.fields.fix || game.state.done[state.level.id]) return;
   dispatch({type:'plotLeg',point:state.pin});
-  box.value=state.pin.map(Math.round).join(' ; ');
+  draft().fix=state.pin.map(Math.round).join(' ; ');
+  persist();
+  if (!box) return;
+  box.value=draft().fix;
   box.removeAttribute('aria-invalid');
 }
 
@@ -184,10 +225,22 @@ function fieldMarkup(check) {
   if (check.kind==='bool') options=[['true','Có'],['false','Không']];
   if (field.startsWith('light_')) options=Object.entries(lightNames);
   if (field==='tooth') options=chart.hazards.teeth.map(tooth=>[tooth.id,tooth.id]);
-  if (field==='choice') return `<fieldset><legend>${label}</legend>${state.level.options.map(option=>`<label class="option"><input type="radio" name="conclusion" ${common} value="${option.id}" ${value===option.id?'checked':''}>${option.id}. ${esc(option.label)}</label>`).join('')}</fieldset>`;
+  if (field==='choice') options=state.level.options.map(option=>[option.id,`${option.id}. ${esc(option.label)}`]);
   if (options) return `<label>${label}<select ${common}><option value="">Chọn…</option>${options.map(([id,text])=>`<option value="${id}" ${id===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
-  if (check.kind==='pt') return `<label class="coordinates">${label} (Đông ; Bắc)<input ${common} value="${state.pin?.map(Math.round).join(' ; ')??''}" placeholder="Đặt trên bản đồ hoặc nhập x ; y"></label>`;
-  return `<label>${label}<input ${common} value="${esc(value)}" ${check.kind==='num'?'inputmode="decimal"':'placeholder="HH:MM:SS"'}></label>`;
+  if (check.kind==='pt') return `<label class="coordinates">${label} (Đông ; Bắc)<input ${common} value="${esc(draft().fix??state.pin?.map(Math.round).join(' ; ')??'')}" placeholder="Đặt trên bản đồ hoặc nhập x ; y"></label>`;
+  return `<label>${label}<input ${common} value="${esc(value)}" ${['angle','num'].includes(check.kind)?'inputmode="decimal"':'placeholder="HH:MM:SS"'}></label>`;
+}
+
+function hints() {
+  const used=game.state.hints[state.level.id]??0;
+  return used?`<ol>${state.level.hints.slice(0,used).map(text=>`<li>${esc(text)}</li>`).join('')}</ol>`:'';
+}
+
+function stepTo(index) {
+  draft().step=index;
+  persist();
+  renderSheet();
+  find('#sheet [data-field]').focus();
 }
 
 function renderSheet() {
@@ -196,49 +249,66 @@ function renderSheet() {
   const form=find('#sheet');
   if (game.state.done[id]) {
     const next=game.ids.find(target=>!game.state.done[target] && game.isUnlocked(target));
-    form.innerHTML=`<h3>Đã ghi vào sổ</h3><p>${esc(level.finding)}</p>
-      ${next?button('go',`Tiếp: ${esc(levelById(next).title)}`,`data-id="${next}" class="primary"`):button('report','Xem phiếu hải đồ','class="primary"')}
-      ${level.link?`<a href="game${level.link[0]}.html">${esc(level.link[1])}</a>`:''}`;
+    form.innerHTML=`<details><summary>Đã ghi sổ</summary><p>${esc(level.finding)}</p>
+      ${level.link?`<a href="game${level.link[0]}.html">${esc(level.link[1])}</a>`:''}</details>
+      ${next?button('go',`Màn ${levelById(next).n}`,`data-id="${next}" class="primary"`):button('report','Xem báo cáo','class="primary"')}`;
     return;
   }
   const used=game.state.hints[id]??0;
-  form.innerHTML=`<h3>Phiếu đo</h3><div class="fields">${game.L[id].checks.map(fieldMarkup).join('')}</div>
-    ${used?`<ol>${level.hints.slice(0,used).map(text=>`<li>${esc(text)}</li>`).join('')}</ol>`:''}
-    <div class="row">${button('hint',`${icons.bulb} Gợi ý ${used}/3`,used===3?'disabled':'')}<button type="submit" class="primary">Kiểm phiếu</button></div>`;
+  const {checks}=game.L[id];
+  const step=draft().step??0;
+  form.innerHTML=`<h3>Phiếu ${step+1}/${checks.length}</h3>${fieldMarkup(checks[step])}
+    <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
+    ${button('hint',`${icons.bulb} ${used}/3`,`aria-label="Gợi ý ${used}/3" title="Gợi ý"`)}
+    <button type="submit" class="primary">${step+1<checks.length?'Tiếp':'Kiểm phiếu'}</button></div><div id="advice" aria-live="polite"></div>`;
 }
 
 function saveDraft(field) {
   find('#feedback').textContent='';
   const name=field.dataset.field;
   draft()[name]=field.value;
+  persist();
   field.removeAttribute('aria-invalid');
   if (name==='light_A') dispatch({type:'light',value:field.value});
 }
 
 function submit(event) {
   event.preventDefault();
+  const step=draft().step??0;
+  const {checks}=game.L[state.level.id];
+  const entry=find('#sheet [data-field]');
+  if (!entry.value.trim()) {
+    entry.setAttribute('aria-invalid','true');
+    find('#feedback').textContent='Điền ô này trước khi tiếp tục.';
+    entry.focus(); return;
+  }
+  saveDraft(entry);
+  if (step+1<checks.length) return stepTo(step+1);
   const values={};
-  for (const check of game.L[state.level.id].checks) {
+  for (const check of checks) {
     const field=check.input;
-    const text=find(`[data-field="${field}"]${field==='choice'?':checked':''}`)?.value.trim()??'';
+    const text=draft()[field]?.trim()??'';
     if (check.kind==='pt') {
       const coords=text.split(/[;,]/).map(part=>part.trim());
       if (coords.length===2 && coords.every(part=>part && Number.isFinite(Number(part)))) {
-        state.pin=coords.map(Number); savePoint(); chartMap.draw();
+        state.pin=coords.map(Number); dispatch({type:'plotLeg',point:state.pin}); chartMap.draw();
       } else values[field]=false;
-    } else if (text) values[field]=check.kind==='bool'?text==='true':check.kind==='num'?number(text):text;
+    } else if (text) values[field]=check.kind==='bool'?text==='true':['angle','num'].includes(check.kind)?number(text):text;
   }
   const effects=dispatch({type:'answer',values});
   const failure=effects.find(effect=>effect.failed);
   const feedback=find('#feedback');
   if (failure) {
-    for (const field of failure.failed) find(`[data-field="${field}"]`).setAttribute('aria-invalid','true');
-    feedback.textContent=`Cần xem lại: ${failure.failed.map(field=>state.level.fields[field]).join(', ')}.`;
+    const field=failure.failed[0];
+    stepTo(checks.findIndex(check=>check.input===field));
+    find(`[data-field="${field}"]`).setAttribute('aria-invalid','true');
+    feedback.textContent=`Cần xem lại: ${state.level.fields[field]}.`;
     feedback.scrollIntoView({block:'nearest'});
     if (!state.quiet) audio.fail();
     return;
   }
   if (!game.state.done[state.level.id]) return;
+  drafts.delete(state.level.id); persist();
   if (!state.quiet) audio.success();
   feedback.textContent='';
   header(); renderSheet();
@@ -264,11 +334,13 @@ function report() {
   modal.showModal();
   const finalMap=createMap(modal.querySelector('svg'),chart,{...state,marks:visibleMarks(chart,6),level:data.levels.at(-1),pin:null,blink:null,closest:null,tool:'route'},()=>{});
   finalMap.home();
+  modal.addEventListener('close', finalMap.destroy, {once:true});
 }
 
 function changeTool(tool) {
   state.tool=tool; state.notes='';state.error='';
-  renderTool();chartMap.draw();
+  renderTool(true);chartMap.draw();
+  find('.tool-group.active summary').focus({preventScroll:true});
 }
 
 function action(name,id) {
@@ -278,19 +350,30 @@ function action(name,id) {
     case 'quiet': prefs.set({quiet:!state.quiet}); break;
     case 'restart': find('#reset').showModal();break;
     case 'cancel': find('#reset').close();break;
-    case 'confirm': find('#reset').close();game.reset();manager.reset();drafts.clear();open(game.ids[0]);break;
+    case 'confirm': find('#reset').close();game.reset();manager.reset();drafts.clear();reset(draftKey);open(game.ids[0]);break;
+    case 'info': instructions();break;
+    case 'closeInfo': find('#instructions').close();break;
+    case 'tool': changeTool(id);break;
+    case 'prev': find('#feedback').textContent='';stepTo(draft().step-1);break;
     case 'go': open(id);break;
-    case 'home': chartMap.home();break;
+    case 'home': find('#voyage').open=false;chartMap.home();find('#chart').focus();break;
     case 'zoomIn': chartMap.zoom(.8);break;
     case 'zoomOut': chartMap.zoom(1.25);break;
-    case 'dismiss': clearMoment();chartMap.draw();break;
-    case 'hint': dispatch({type:'hint'});renderSheet();find('#sheet ol')?.scrollIntoView({block:'nearest'});break;
+    case 'dismiss': clearMoment();chartMap.draw();find('#chart').focus({preventScroll:true});break;
+    case 'hint':
+      dispatch({type:'hint'});renderSheet();
+      find('#advice').innerHTML=hints();
+      find('#sheet [data-act=hint]').focus({preventScroll:true});
+      find('#sheet ol')?.scrollIntoView({block:'nearest'});break;
     case 'report': report();break;
     case 'close': find('#result').close();break;
     default:
       if (execute(name,state,chartMap)) {
         if (['leg','locate','intersection'].includes(name) && !state.error) savePoint();
-        if (name==='clearLeg' && find('[data-field="fix"]')) find('[data-field="fix"]').value='';
+        if (name==='clearLeg' && state.level.fields.fix) {
+          draft().fix=''; persist();
+          if (find('[data-field="fix"]')) find('[data-field="fix"]').value='';
+        }
         renderTool();
         find(`[data-act="${name}"]`)?.focus({preventScroll:true});
       }
@@ -298,13 +381,13 @@ function action(name,id) {
 }
 
 root.addEventListener('click',event=>{
+  for (const menu of root.querySelectorAll('.tool-group[open],#voyage[open]')) if (!menu.contains(event.target)) menu.open=false;
   const target=event.target.closest('[data-act]');
   if (target) action(target.dataset.act,target.dataset.id);
 });
 root.addEventListener('input',event=>{
   const field=event.target;
   if (field.dataset.field) {saveDraft(field);return;}
-  if (field.id==='tool') {changeTool(field.value);return;}
   const name=field.dataset.control;
   if (!name) return;
   state.error='';
@@ -332,10 +415,23 @@ document.addEventListener('keydown',event=>{
   if (hot) changeTool(hot);
   if (event.key==='+' || event.key==='=') chartMap.zoom(.8);
   if (event.key==='-') chartMap.zoom(1.25);
+  if (event.target===find('#chart') && event.key==='Enter' && state.selected) {
+    event.preventDefault();
+    onPlace(true,chartMap.place(state.marks[state.selected]));
+    return;
+  }
   if (!event.key.startsWith('Arrow')) return;
   event.preventDefault();
   const horizontal=Number(event.key==='ArrowRight')-Number(event.key==='ArrowLeft');
   const vertical=Number(event.key==='ArrowUp')-Number(event.key==='ArrowDown');
+  if (event.target===find('#chart') && event.shiftKey) {
+    const keys=Object.keys(state.marks);
+    const direction=horizontal||vertical;
+    const index=state.selected?keys.indexOf(state.selected):direction>0?-1:0;
+    state.selected=keys[(index+direction+keys.length)%keys.length];
+    find('#reading').textContent=`${state.selected} · ${markNames[state.selected] ?? (state.selected.startsWith('R')?'Răng đá':'Tàu')}`;
+    return;
+  }
   if (horizontal && state.tool==='ruler' && state.pair.length===2 && event.target!==find('#chart')) {
     for(let step=0;step<(event.shiftKey?5:1);step++) action(horizontal>0?'right':'left');
   } else chartMap.pan(horizontal,vertical);

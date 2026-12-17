@@ -16,7 +16,6 @@
       <h1>Hồ Sơ Lam Đảo</h1>
       <span class="registry">LD / 1999</span>
       <span class="stretch"></span>
-      <button class="icon wide" id="audio" aria-label="Âm thanh"></button>
       <button id="btnGoals" class="goals">
         <span class="goal-label">Trọng điểm</span> <span id="goalCount">0/5</span>
       </button>
@@ -24,7 +23,7 @@
     </header>
     <main class="stage">
       <div id="table">
-        <div id="viewport" tabindex="0" aria-label="Bàn điều tra. Kéo để di chuyển, chụm hoặc cuộn để phóng. Có thể dùng Danh sách hồ sơ thay bàn.">
+        <div id="viewport" role="listbox" tabindex="0" aria-label="Bàn điều tra. Dùng mũi tên chọn tờ, Enter để đọc. Kéo để di chuyển, chụm hoặc cuộn để phóng. Có thể dùng Danh sách hồ sơ thay bàn.">
           <div id="world"><svg id="strings" aria-hidden="true"></svg></div>
         </div>
         <div class="zoom">

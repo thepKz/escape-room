@@ -39,7 +39,9 @@ export function alignment(state, name) {
 function fits(name, values, opened) {
   const { expected, points: required } = overlays[name];
   return required.every(id => opened.includes(id)) && Object.entries(expected).every(([field, value]) =>
-    JSON.stringify(values?.[field]) === JSON.stringify(value));
+    field === 'pins' ? Array.isArray(values?.pins) && values.pins.length === value.length &&
+      new Set(values.pins).size === value.length && value.every(id => values.pins.includes(id)) :
+      JSON.stringify(values?.[field]) === JSON.stringify(value));
 }
 
 export function grade(state, number = state.done) {
@@ -64,6 +66,7 @@ function editSheet(state, patch) {
 }
 
 export function threadError(state, edge) {
+  if (!Array.isArray(edge) || edge.length !== 3) return 'Dây không hợp lệ.';
   const [from, relation, to] = edge;
   if (ended(state)) return 'Hồ sơ đã khép.';
   if (sheet(state).threads.length >= scoring.threadsPerFocus) return 'Đã đủ bốn dây. Gỡ một dây để thử lại.';
@@ -149,7 +152,9 @@ export function play(state, event) {
       if (!Number.isFinite(value) || value <= 0) return state;
       const idle = Math.min(420, state.idle + value);
       const early = state.early === null ? null : Math.max(0, state.early - value);
-      return editSheet({ ...state, early, idle }, { wait: Math.max(0, form.wait - value) });
+      const wait = Math.max(0, form.wait - value);
+      if (idle === state.idle && early === state.early && wait === form.wait) return state;
+      return editSheet({ ...state, early, idle }, { wait });
     }
     case 'request': return state.early === null && hintWait(state) ? { ...state, early: 20 } : state;
     case 'hint': {
@@ -161,26 +166,59 @@ export function play(state, event) {
   }
 }
 
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const count = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+
+function validForm(form, focus) {
+  const answer = fields => record(fields) && Object.entries(fields).every(([name, value]) =>
+    Object.hasOwn(focus.fields, name) && (typeof value === 'string' || Number.isFinite(value)));
+  const missing = item => record(item) && Object.keys(item).length === 1 &&
+    (count(item.group, focus.slots.length - 1) || (typeof item.field === 'string' && Object.hasOwn(focus.fields, item.field)));
+  return record(form) && answer(form.answer) && Array.isArray(form.threads) && count(form.hints, focus.hints.length) &&
+    count(form.wait, 20) && count(form.errors, Number.MAX_SAFE_INTEGER) && (form.errors === 0 ? form.first === null :
+      answer(form.first?.answer) && Array.isArray(form.first.missing) && form.first.missing.every(missing));
+}
+
 export function restore(raw) {
   let state = fresh();
-  if (raw?.v !== state.v || raw.caseVersion !== dossier.version || !Array.isArray(raw.opened) ||
-      !Array.isArray(raw.sheets) || raw.sheets.length !== focuses.length) return state;
-  try {
-    for (const id of new Set([...raw.opened, ...Object.keys(raw.steps)])) {
-      if (!points.has(id)) continue;
-      for (const action of points.get(id).point.actions.slice(0, raw.steps[id])) {
-        state = play(state, { type: 'act', action, id });
-      }
+  if (raw?.v !== state.v || raw.caseVersion !== dossier.version || !count(raw.done, focuses.length) ||
+      !Array.isArray(raw.sheets) || raw.sheets.length !== focuses.length || !record(raw.steps) ||
+      !Array.isArray(raw.opened) || new Set(raw.opened).size !== raw.opened.length ||
+      !Array.isArray(raw.marks) || !raw.marks.every(id => raw.opened.includes(id)) ||
+      (raw.pin !== '' && !raw.opened.includes(raw.pin)) || !count(raw.idle, 420) ||
+      (raw.early !== null && !count(raw.early, 20)) || !Number.isInteger(raw.shift) ||
+      typeof raw.intro !== 'boolean' || typeof raw.quiet !== 'boolean' || typeof raw.view?.page !== 'string' ||
+      ![raw.desk, raw.notes, raw.drafts, raw.proofs].every(record) ||
+      !Object.values(raw.notes).every(note => typeof note === 'string') ||
+      (raw.desk.moved != null && (!record(raw.desk.moved) || !Object.entries(raw.desk.moved).every(([id, pos]) =>
+        documents.has(id) && Number.isFinite(pos?.x) && Number.isFinite(pos?.y))))) return state;
+  for (const id of new Set([...raw.opened, ...Object.keys(raw.steps)])) {
+    const actions = points.get(id)?.point.actions;
+    const step = raw.steps[id];
+    if (!actions || !count(step, actions.length) || !step || raw.opened.includes(id) !== (step === actions.length)) return fresh();
+    for (const action of actions.slice(0, step)) state = play(state, { type:'act', action, id });
+  }
+  for (const [name, draft] of Object.entries(raw.drafts)) {
+    if (!Object.hasOwn(overlays, name) || !record(draft) || (draft.columns != null && !Array.isArray(draft.columns)) ||
+        (draft.pins != null && (!Array.isArray(draft.pins) || !draft.pins.every(id => state.opened.includes(id))))) return fresh();
+  }
+  for (const [name, proof] of Object.entries(raw.proofs)) {
+    if (!Object.hasOwn(overlays, name) || !fits(name, proof, state.opened)) return fresh();
+  }
+  const restored = { ...raw, done:0, chills:state.chills, shift:clampShift(dossier, raw.shift), sheets:state.sheets };
+  for (const [index, form] of raw.sheets.entries()) {
+    if (!validForm(form, focuses[index])) return fresh();
+    if (index > raw.done && (form.threads.length || form.errors || form.hints || form.wait || Object.keys(form.answer).length)) return fresh();
+    for (const edge of form.threads) {
+      if (threadError(restored, edge)) return fresh();
+      sheet(restored).threads.push(edge);
     }
-    const proofs = Object.fromEntries(Object.entries(raw.proofs).filter(([name, proof]) =>
-      Object.hasOwn(overlays, name) && fits(name, proof, state.opened)));
-    const restored = { ...state, ...raw, done: 0, proofs, opened: state.opened, steps: state.steps,
-      chills: state.chills, shift: Number.isInteger(raw.shift) ? clampShift(dossier, raw.shift) : clocks.initialShift };
-    if (!raw.view?.page || !raw.drafts || !raw.desk || !raw.notes || !Array.isArray(raw.marks)) return fresh();
-    for (const form of raw.sheets) {
-      if (!Array.isArray(form.threads) || !form.answer || !Number.isInteger(form.hints) || form.hints < 0 || form.hints > 3) return fresh();
+    restored.sheets[index] = form;
+    if (index < raw.done) {
+      if (!grade(restored).complete) return fresh();
+      restored.done++;
     }
-    while (restored.done < raw.done && !ended(restored) && grade(restored).complete) restored.done++;
-    return restored;
-  } catch { return fresh(); }
+  }
+  if (ended(restored) && ['thread', 'focus'].includes(restored.view.page)) restored.view = { page:'report' };
+  return restored;
 }

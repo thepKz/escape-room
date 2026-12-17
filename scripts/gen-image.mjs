@@ -11,7 +11,9 @@ const root = resolve(import.meta.dirname, '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'assets-src/manifest.json'), 'utf8'));
 import { readdirSync } from 'node:fs';
 const dir = resolve(root, 'assets-src/manifest.d');
-if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.json')) manifest.images.push(...JSON.parse(readFileSync(resolve(dir, f), 'utf8')).images);
+if (existsSync(dir)) for (const f of readdirSync(dir).sort((a, b) => /lane\d-extra/.test(a) - /lane\d-extra/.test(b) || a.localeCompare(b))) if (f.endsWith('.json')) manifest.images.push(...JSON.parse(readFileSync(resolve(dir, f), 'utf8')).images);
+// Trùng id: bản sau thắng (manifest của làn xếp cuối, nên prompt chốt chi tiết của làn thay prompt gốc).
+manifest.images = [...new Map(manifest.images.map((i) => [i.id, i])).values()];
 const key = process.env.IMG_KEY;
 const base = process.env.IMG_BASE || 'http://localhost:20128/v1';
 if (!key) { console.error('Thiếu IMG_KEY'); process.exit(1); }

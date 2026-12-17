@@ -1,3 +1,4 @@
+import { mountSafety } from '../shared/safety.js';
 import { registerPwa } from '../shared/pwa.js';
 registerPwa();
 import { load, reset } from '../shared/storage.js';
@@ -30,3 +31,5 @@ document.getElementById('reset').addEventListener('click', () => {
   for (const g of GAMES) { reset(g.id + ':progress'); reset(g.id + ':state'); }
   location.reload();
 });
+
+mountSafety();

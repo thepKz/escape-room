@@ -1,4 +1,5 @@
 import * as geo from './geo.js';
+import { asset } from '../shared/assets.js';
 import { chartMarks, sightOffset } from './map.js';
 
 export const tools = {
@@ -18,25 +19,27 @@ const list = rows => `<div class="records">${rows.map(([key,value])=>`<span>${ke
 const validTime = time => /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
 const depthTable = data => list(data.charts[0].hazards.teeth.map(tooth=>[tooth.id,`${signed(tooth.depth)} m`]));
 
+const photos = {
+  ruler:'img/g5-tool-ruler.webp', dividers:'img/g5-tool-dividers.webp', compass:'img/g5-tool-compass.webp',
+  sight:'img/g5-tool-sight.webp', clock:'img/g5-tool-clock.webp', tide:'img/g5-tool-tidetable.webp',
+};
 const glyphs = {
-  ruler:'M3 15 15 3l6 6-12 12zM6 12l3 3m0-6 2 2m1-5 3 3',
-  dividers:'M12 2v3m-2 1L4 22M14 6l6 16M5 13q7 5 14 0M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
-  compass:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 17l3-7 7-3-3 7z',
-  sight:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v7m0 8v7M1 12h7m8 0h7',
   fix:'M2 3l20 18M22 3 2 21M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
   plot:'M3 19 7 9l8 5 5-11m-7 2 7-2 1 7',
   route:'M2 18 9 5l12 8M9 5v14m-3-3 3 3 3-3',
-  clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 3',
-  tide:'M2 10q5-5 10 0t10 0M2 16q5-5 10 0t10 0M7 3v5',
 };
-const symbol = id => `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${glyphs[id]}"/></svg>`;
+const symbol = id => photos[id] ? `<img src="${asset(photos[id])}" alt="" decoding="async" draggable="false">`
+  : `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${glyphs[id]}"/></svg>`;
 
 export function toolbar(current) {
   const groups = { 'Đo':['ruler','dividers','compass'], 'Định vị':['sight','plot','fix','route'], 'Thời gian':['clock','tide'] };
   return Object.entries(groups).map(([label,items]) => {
     const active = items.includes(current);
-    return `<details class="tool-group ${active?'active':''}"><summary>${symbol(active ? current : items[0])}${label}</summary>
-      <div>${items.map(id => button('tool',`${symbol(id)} ${tools[id][0]}`,`data-id="${id}" title="${tools[id].join(' · ')}" aria-keyshortcuts="${tools[id][1]}" aria-pressed="${current===id}"`)).join('')}</div></details>`;
+    const shown = active ? current : items[0];
+    const group = `${label} · ${tools[shown][0]}`;
+    return `<details class="tool-group ${active?'active':''}"><summary aria-label="${group}" title="${group}">${symbol(shown)}</summary>
+      <div>${items.map(id => button('tool',`${symbol(id)}${photos[id] ? '' : tools[id][0]}<kbd>${tools[id][1]}</kbd>`,
+        `data-id="${id}" aria-label="${tools[id][0]}" title="${tools[id].join(' · ')}" aria-keyshortcuts="${tools[id][1]}" aria-pressed="${current===id}"`)).join('')}</div></details>`;
   }).join('');
 }
 

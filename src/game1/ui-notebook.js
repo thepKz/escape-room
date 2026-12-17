@@ -1,7 +1,7 @@
 import { button, el, fold, ico, row, text, title } from './dom.js';
 import { dossier, ledger } from './game.js';
 import { note, pinButton } from './ui-reader.js';
-import { positions } from './board.js';
+import { portrait, positions, rollCall, watch } from './board.js';
 
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
@@ -10,15 +10,24 @@ export function listing(ui) {
   const entries = [];
   for (const doc of dossier.documents) {
     const done = doc.points.filter(point => state.opened.includes(point.id)).length;
-    const group = positions.get(doc.id).group;
+    const person = watch.get(doc.id);
+    const { group } = positions.get(doc.id);
     entries.push(button([
-      el('b', {}, doc.id),
-      el('span', {}, el('strong', {}, doc.title), el('small', {}, `${group} · ${doc.author}`)),
+      person ? portrait(person) : el('b', {}, doc.id),
+      el('span', {}, el('strong', {}, person?.name ?? doc.title),
+        el('small', {}, person ? `${doc.id} · ${person.archive ? 'Vắng mặt' : doc.type}` : group)),
       el('span', { className: done ? 'dim' : 'new' }, done ? `${done}/${doc.points.length}` : 'Chưa đọc'),
-    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id }));
+    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id, 'aria-description': `${doc.title} · ${doc.author}` }));
   }
-  return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })),
-    text('Chọn một tờ, xem từng mặt rồi chạm vào vị trí cần đọc hoặc soi.', 'dim'), entries];
+  return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })), entries];
+}
+
+function crew(ui) {
+  const people = [...watch.values()].map(person => button([
+    portrait(person), el('span', {}, person.name), person.archive && el('small', {}, 'Vắng mặt'),
+  ], () => ui.openDoc(person.doc), 'witness', { 'data-witness': person.doc,
+    'aria-label': `${person.name} · ${person.archive ? 'Vắng mặt, mở sổ trực' : 'Mở lời khai'} ${person.doc}` }));
+  return fold(['Ca trực', rollCall()], el('div', { className: 'crew' }, people));
 }
 
 export function notebook(ui, view) {
@@ -62,9 +71,9 @@ export function notebook(ui, view) {
     results.replaceChildren(text(`${found.length} mục trong sổ${query ? ` · ${other.length} vị trí và tài liệu khác` : ''}`, 'dim'),
       ...found, ...other);
     if (!found.length && !other.length) results.append(text(query ? 'Không tìm thấy. Thử tên khác hoặc bỏ dấu.' :
-      'Khi mở một vị trí, chữ trên giấy sẽ tự vào sổ. Chạm vào mục đã lưu để về đúng dòng.'),
+      'Dòng đã đọc sẽ tự vào sổ.'),
     button('Xem hồ sơ', () => ui.go('list')));
   }
   filter();
-  return [input, savedNotes, results];
+  return [input, crew(ui), savedNotes, results];
 }

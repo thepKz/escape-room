@@ -2,6 +2,14 @@
   "width": 3200,
   "height": 2000,
   "imageId": "desk-board",
+  "watch": [
+    { "name": "Tạ Thu Yên", "doc": "D03", "portrait": "g1-portrait-thu" },
+    { "name": "Bùi Viễn", "doc": "D04", "portrait": "g1-portrait-lam" },
+    { "name": "Đỗ Kha", "doc": "D05", "portrait": "g1-portrait-duc" },
+    { "name": "Lê Mộc", "doc": "D06", "portrait": "g1-portrait-hanh" },
+    { "name": "Hà Sương", "doc": "D07", "portrait": "g1-portrait-suong" },
+    { "name": "Tạ Quang Minh", "doc": "D01", "portrait": "g1-portrait-missing", "archive": "g1-portrait-minh" }
+  ],
   "waterTrail": [
     { "id": "D08", "path": [[1044, 994], [1113, 981], [1197, 977], [1291, 981]] },
     { "id": "D02", "path": [[1291, 981], [1330, 1002], [1424, 1088], [1532, 1122], [1621, 1136]] },
@@ -21,8 +29,10 @@
       "id": "D02", "short": "Kiểm người", "group": "Vệt nước",
       "x": 1276, "y": 706, "w": 360, "h": 510, "rotation": 1.7, "z": 13,
       "faces": [
-        { "id": "front", "label": "Tờ điểm danh", "imageId": "g1-tex-form-report", "pointIds": ["D02.a", "D02.c"] },
-        { "id": "fold", "label": "Bản báo chèn", "imageId": "g1-mau-in", "pointIds": ["D02.b"] }
+        { "id": "front", "label": "Tờ điểm danh", "imageId": "g1-tex-form-report", "pointIds": ["D02.a", "D02.c"],
+          "prints": [{ "imageId": "g1-photo-mess-table", "alt": "Bàn ăn ở trạm lúc điểm danh" }, { "imageId": "g1-obj-cassette", "alt": "Băng chờ khô, chưa nghe" }] },
+        { "id": "fold", "label": "Bản báo chèn · Sáo Nâu", "imageId": "g1-mau-in", "pointIds": ["D02.b"],
+          "prints": [{ "imageId": "g1-anh-tau-ca", "alt": "Tàu cá ở bến" }, { "imageId": "g1-portrait-hai", "alt": "Ngư dân trên Sáo Nâu, không thuộc ca trực" }] }
       ]
     },
     {
@@ -30,14 +40,16 @@
       "x": 1610, "y": 987, "w": 670, "h": 186, "rotation": -2.5, "z": 12,
       "faces": [
         { "id": "front", "label": "Đầu dải và rãnh giữa", "imageId": "g1-bang-giay-dien", "pointIds": ["D11.a", "D11.c"] },
-        { "id": "fold", "label": "Mép quăn", "imageId": "g1-bang-giay-dien", "pointIds": ["D11.b"] }
+        { "id": "fold", "label": "Mép quăn", "imageId": "g1-bang-giay-dien", "pointIds": ["D11.b"],
+          "prints": [{ "imageId": "g1-photo-lamp-door", "alt": "Cửa buồng đèn và cầu thang" }] }
       ]
     },
     {
       "id": "D12", "short": "Dải đỏ", "group": "Giờ đài",
       "x": 1670, "y": 1375, "w": 670, "h": 230, "rotation": 2.5, "z": 4,
       "faces": [
-        { "id": "front", "label": "Hai rãnh đầu", "imageId": "g1-bang-giay-dien", "pointIds": ["D12.a", "D12.b"] },
+        { "id": "front", "label": "Hai rãnh đầu", "imageId": "g1-bang-giay-dien", "pointIds": ["D12.a", "D12.b"],
+          "prints": [{ "imageId": "g1-photo-boat-bow", "alt": "Đôi mắt sơn trên mũi tàu cá" }] },
         { "id": "fold", "label": "Hai rãnh cuối", "imageId": "g1-bang-giay-dien", "pointIds": ["D12.c", "D12.d"] }
       ]
     },
@@ -45,9 +57,11 @@
       "id": "D01", "short": "Sổ trực", "group": "Cửa tháp",
       "x": 2670, "y": 524, "w": 364, "h": 500, "rotation": 3.4, "z": 6,
       "faces": [
-        { "id": "front", "label": "Trang nhận ca", "imageId": "g1-tex-ledger", "pointIds": ["D01.a", "D01.c"] },
+        { "id": "front", "label": "Trang nhận ca", "imageId": "g1-tex-ledger", "pointIds": ["D01.a", "D01.c"],
+          "prints": [{ "imageId": "g1-photo-dusk-sky", "alt": "Tháp Cát Lam lúc chạng vạng" }] },
         { "id": "fold", "label": "Tai trang sổ", "imageId": "g1-tex-ledger", "pointIds": ["D01.b"] },
-        { "id": "back", "label": "Bìa sau", "imageId": "g1-tex-logbook-cover", "pointIds": ["D01.d"] }
+        { "id": "back", "label": "Bìa sau", "imageId": "g1-tex-logbook-cover", "pointIds": ["D01.d"],
+          "prints": [{ "imageId": "g1-photo-boots-rack", "alt": "Giá giày của ca trực" }] }
       ]
     },
     {
@@ -64,7 +78,8 @@
       "x": 138, "y": 866, "w": 580, "h": 400, "rotation": -3.5, "z": 1,
       "faces": [
         { "id": "front", "label": "Bản luồng cũ", "imageId": "paper-aged", "pointIds": ["D13.a"] },
-        { "id": "page", "label": "Lá can gấp đôi", "imageId": "g1-tex-notebook", "pointIds": ["D13.b"] }
+        { "id": "page", "label": "Lá can gấp đôi", "imageId": "g1-tex-notebook", "pointIds": ["D13.b"],
+          "prints": [{ "imageId": "g1-photo-wharf", "alt": "Góc nhìn dọc cầu bến" }] }
       ]
     },
     {
@@ -79,8 +94,8 @@
       "id": "D10", "short": "Bìa gấp", "group": "Bàn kẻ luồng",
       "x": 935, "y": 1422, "w": 300, "h": 388, "rotation": 4, "z": 5,
       "faces": [
-        { "id": "front", "label": "Hoá đơn trên bìa", "imageId": "g1-mau-in", "pointIds": ["D10.a"] },
-        { "id": "page", "label": "Giấy lót dưới góc bong", "imageId": "paper-aged", "pointIds": ["D10.b"] },
+        { "id": "front", "label": "Hoá đơn trên bìa", "imageId": "g1-tex-folder", "pointIds": ["D10.a"] },
+        { "id": "page", "label": "Giấy lót dưới góc bong", "imageId": "g1-tex-carbon", "pointIds": ["D10.b"] },
         { "id": "back", "label": "Mặt than ngược", "imageId": "g1-giay-than", "pointIds": ["D10.c"] }
       ]
     },
@@ -89,7 +104,8 @@
       "x": 380, "y": 216, "w": 360, "h": 510, "rotation": -5.2, "z": 2,
       "faces": [
         { "id": "front", "label": "Vạch triều", "imageId": "g1-tex-form-report", "pointIds": ["D07.a"] },
-        { "id": "back", "label": "Cung nhìn từ chòi", "imageId": "paper-aged", "pointIds": ["D07.b"] }
+        { "id": "back", "label": "Cung nhìn từ chòi", "imageId": "paper-aged", "pointIds": ["D07.b"],
+          "prints": [{ "imageId": "g1-photo-shore-night", "alt": "Ghềnh đá khuất sau khúc ngoặt" }] }
       ]
     },
     {
@@ -97,14 +113,16 @@
       "x": 840, "y": 150, "w": 360, "h": 510, "rotation": -2.5, "z": 8,
       "faces": [
         { "id": "front", "label": "Lời trưởng trạm", "imageId": "g1-tex-form-report", "pointIds": ["D04.a"] },
-        { "id": "back", "label": "Nẹp túi", "imageId": "paper-aged", "pointIds": ["D04.b"] }
+        { "id": "back", "label": "Nẹp túi", "imageId": "paper-aged", "pointIds": ["D04.b"],
+          "prints": [{ "imageId": "g1-photo-hook-a", "alt": "Áo mưa trên móc cạnh cửa" }] }
       ]
     },
     {
       "id": "D06", "short": "Liên giấy", "group": "Lời khai",
       "x": 1246, "y": 98, "w": 360, "h": 510, "rotation": 2, "z": 9,
       "faces": [
-        { "id": "front", "label": "Ô đếm liên", "imageId": "g1-tex-notebook", "pointIds": ["D06.a"] },
+        { "id": "front", "label": "Ô đếm liên", "imageId": "g1-tex-notebook", "pointIds": ["D06.a"],
+          "prints": [{ "imageId": "g1-photo-fuel-store", "alt": "Kho dầu của trạm" }] },
         { "id": "fold", "label": "Nếp thứ hai", "imageId": "g1-tex-notebook", "pointIds": ["D06.b"] },
         { "id": "back", "label": "Lề lưng", "imageId": "paper-aged", "pointIds": ["D06.c"] }
       ]
@@ -114,14 +132,16 @@
       "x": 1702, "y": 100, "w": 360, "h": 510, "rotation": -1, "z": 10,
       "faces": [
         { "id": "front", "label": "Lời điện báo viên", "imageId": "g1-tex-form-report", "pointIds": ["D03.a", "D03.b"] },
-        { "id": "back", "label": "Chữ sát mép", "imageId": "paper-aged", "pointIds": ["D03.c"] }
+        { "id": "back", "label": "Chữ sát mép", "imageId": "g1-tex-envelope", "pointIds": ["D03.c"],
+          "prints": [{ "imageId": "g1-obj-pager", "alt": "Máy nhắn tin của trạm" }] }
       ]
     },
     {
       "id": "D05", "short": "Thợ máy", "group": "Lời khai",
       "x": 2104, "y": 196, "w": 360, "h": 510, "rotation": 4, "z": 11,
       "faces": [
-        { "id": "front", "label": "Lời thợ máy", "imageId": "g1-tex-form-report", "pointIds": ["D05.a", "D05.b"] }
+        { "id": "front", "label": "Lời thợ máy", "imageId": "g1-tex-form-report", "pointIds": ["D05.a", "D05.b"],
+          "prints": [{ "imageId": "g1-photo-generator", "alt": "Máy phát trong hầm" }] }
       ]
     }
   ]

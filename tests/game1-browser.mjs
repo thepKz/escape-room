@@ -72,6 +72,7 @@ async function play(width, height, hints) {
   const nav = name => press(`button[data-page="${name}"]`);
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:game1:state')));
   async function snapshot(index) {
+    await find('.paper img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
     const size = await page.evaluate(() => ({ overflow: document.body.scrollWidth - innerWidth,
       body: document.querySelector('.body')?.scrollWidth - document.querySelector('.body')?.clientWidth || 0,
       clipped: [...document.querySelectorAll('[data-hit]')].filter(node => node.offsetHeight < 44 || node.offsetWidth < 44).length }));
@@ -134,6 +135,20 @@ async function play(width, height, hints) {
       await press('.doc[data-id="D08"]');
       assert.equal(await find('[data-paper]').getAttribute('data-paper'), 'D08');
     }
+    await nav('book');
+    await press('summary:has(.roll-call)');
+    assert.equal(await find('.witness').count(), 6);
+    await find('.witness img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    assert.match(await find('.witness:last-child img').getAttribute('src'), /g1-portrait-missing\.webp$/);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/g1-${width}-watch-${hints}.jpg` });
+    for (const person of board.watch) {
+      await press(`[data-witness="${person.doc}"]`);
+      assert.equal(await find('[data-paper]').getAttribute('data-paper'), person.doc);
+      assert.ok((await find('.paper .portrait').getAttribute('src')).endsWith(`${person.archive ?? person.portrait}.webp`));
+      assert.ok((await find('.paper .byline').innerText()).startsWith(person.name));
+      await nav('book');
+      await press('summary:has(.roll-call)');
+    }
     const chills = [];
     for (const position of board.documents) {
       await nav('list');
@@ -141,6 +156,11 @@ async function play(width, height, hints) {
       if (position.id === 'D02') await snapshot(1);
       for (const face of position.faces) {
         await press(`[data-face="${face.id}"]`);
+        const prints = await find('.prints img').evaluateAll(async images => {
+          await Promise.all(images.map(img => img.decode()));
+          return images.map(img => img.src.split('/').pop().split('.')[0]);
+        });
+        assert.deepEqual(prints, (face.prints ?? []).map(print => print.imageId));
         for (const id of face.pointIds) {
           const point = dossier.documents.flatMap(doc => doc.points).find(item => item.id === id);
           for (const action of point.actions) {

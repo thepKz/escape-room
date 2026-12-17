@@ -102,6 +102,7 @@
     {
       "n": 1,
       "id": "G5-01",
+      "image": "img/g5-l01-table.webp",
       "title": "Hải đồ trên bàn",
       "status": "full",
       "diff": "D1",
@@ -129,6 +130,7 @@
     {
       "n": 2,
       "id": "G5-02",
+      "image": "img/g5-l02-compass.webp",
       "title": "La bàn Sáo Nâu",
       "status": "full",
       "diff": "D1",
@@ -157,6 +159,7 @@
     {
       "n": 3,
       "id": "G5-03",
+      "image": "img/g5-l03-clocks.webp",
       "title": "Giờ tháp, giờ đỏ",
       "status": "full",
       "diff": "D2",
@@ -199,6 +202,7 @@
     {
       "n": 4,
       "id": "G5-04",
+      "image": "img/g5-l04-twodots.webp",
       "title": "Hai chấm chồng nhau",
       "status": "full",
       "diff": "D2",
@@ -226,6 +230,7 @@
     {
       "n": 5,
       "id": "G5-05",
+      "image": "img/g5-l05-tide.webp",
       "title": "Nước dâng",
       "status": "full",
       "diff": "D2",
@@ -250,6 +255,7 @@
     {
       "n": 6,
       "id": "G5-06",
+      "image": "img/g5-l06-fishing.webp",
       "title": "Điểm tàu 23:40",
       "status": "full",
       "diff": "D3",
@@ -272,6 +278,7 @@
     {
       "n": 7,
       "id": "G5-07",
+      "image": "img/g5-l07-shutter.webp",
       "title": "Đến 23:47 và giờ chạm đá",
       "status": "full",
       "diff": "D3",
@@ -306,6 +313,7 @@
     {
       "n": 8,
       "id": "G5-08",
+      "image": "img/g5-l08-lowlight.webp",
       "title": "Điểm tàu 23:54, đèn 3-1-2",
       "status": "full",
       "diff": "D4",
@@ -335,6 +343,7 @@
     {
       "n": 9,
       "id": "G5-09",
+      "image": "img/g5-l09-skiff.webp",
       "title": "Thuyền nan",
       "status": "full",
       "diff": "D3",
@@ -354,6 +363,7 @@
     {
       "n": 10,
       "id": "G5-10",
+      "image": "img/g5-l10-cove.webp",
       "title": "Vũng Khuất",
       "status": "full",
       "diff": "D3",
@@ -372,6 +382,7 @@
     {
       "n": 11,
       "id": "G5-11",
+      "image": "img/g5-l11-teeth.webp",
       "title": "Răng Lược cho phép",
       "status": "full",
       "diff": "D4",
@@ -396,6 +407,7 @@
     {
       "n": 12,
       "id": "G5-12",
+      "image": "img/g5-l12-sheet.webp",
       "title": "Phiếu hải đồ",
       "status": "full",
       "diff": "D4",
@@ -420,6 +432,7 @@
   "moments": [
     {
       "id": "shutter",
+      "image": "img/g5-moment-1.webp",
       "level": "L2",
       "caption": "Hai chấm nhập một. Đèn cao tắt. Còn 2:48 nếu giữ đà.",
       "game": "game5",
@@ -428,6 +441,7 @@
     },
     {
       "id": "signal",
+      "image": "img/g5-moment-2.webp",
       "level": "L1",
       "caption": "Bậc Tây trả lời: ba, một, hai.",
       "game": "game5",
@@ -436,6 +450,7 @@
     },
     {
       "id": "fourth",
+      "image": "img/g5-moment-3.webp",
       "level": "L2",
       "caption": "00:12:56 đến 00:13:02. Sáu giây sau, dấu thứ tư.",
       "game": "game5",
@@ -444,7 +459,7 @@
     }
   ],
   "endings": {
-    "A": {"title":"Ghim vào biên bản","line":"Việc giữ phiếu và động tác che đèn đã nêu trong biên bản."},
-    "B": {"title":"Niêm riêng","line":"Dấu chọn thứ tư 00:13:02. Phần sau đã niêm."}
+    "A": {"title":"Ghim vào biên bản","image":"img/g5-end-a.webp","line":"Việc giữ phiếu và động tác che đèn đã nêu trong biên bản."},
+    "B": {"title":"Niêm riêng","image":"img/g5-end-b.webp","line":"Dấu chọn thứ tư 00:13:02. Phần sau đã niêm."}
   }
 }

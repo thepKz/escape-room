@@ -1,5 +1,5 @@
 import { button, el, fold, ico, row, text } from './dom.js';
-import { faceImage, positions } from './board.js';
+import { faceImage, image, portrait, positions, watch } from './board.js';
 import { documents, dossier, ended, nextAction, points } from './game.js';
 
 const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
@@ -69,10 +69,13 @@ export function reader(ui, view) {
   const related = Object.entries(dossier.overlays).filter(([, item]) => item.points.some(id => id.startsWith(doc.id)));
   const photo = ['D08', 'D14'].includes(doc.id) && face.id !== 'back';
   const art = faceImage(doc.id, face);
+  const person = face.id === 'front' && watch.get(doc.id);
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
-    el('header', {}, el('strong', {}, face.label), el('small', {}, doc.type)),
+    el('header', {}, person && portrait(person, true), el('strong', {}, face.label), el('small', {}, doc.type)),
     text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
     (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' }),
+    face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>
+      el('img', { src: image(imageId), alt, decoding: 'async' }))),
     face.id === 'front' && text(doc.summary, 'hand'),
     face.pointIds.map(id => region(ui, id)),
     !face.pointIds.length && button('Xem mặt ghi hướng', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));

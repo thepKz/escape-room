@@ -4,12 +4,22 @@ import { documents, dossier } from './game.js';
 import { el, ico } from './dom.js';
 
 export const positions = new Map(layout.documents.map(position => [position.id, position]));
+export const watch = new Map(layout.watch.map(person => [person.doc, person]));
 export const image = name => {
-  const extension = /^(?:g1-(?:tex|photo|map|obj)-)/.test(name) ? 'webp' : 'jpg';
+  const extension = /^g1-(?:tex|photo|map|obj|portrait)-/.test(name) ? 'webp' : 'jpg';
   return new URL(`${import.meta.env.BASE_URL}img/${name}.${extension}`, document.baseURI).href;
 };
 export const faceImage = (id, face) => image(id === 'D13' && face.id === 'front' ? 'g1-map-island' : face.imageId);
 const relationColor = { 'bác': '#fa7864', 'khớp': '#5ad1ff', 'trước': '#ffd27a' };
+
+export function portrait(person, archive = false) {
+  return el('img', { className: 'portrait', src: image(archive && person.archive ? person.archive : person.portrait),
+    alt: archive ? `Ảnh thẻ ${person.name}` : '', decoding: 'async', draggable: false });
+}
+
+export function rollCall() {
+  return el('span', { className: 'roll-call', 'aria-hidden': 'true' }, layout.watch.map(person => portrait(person)));
+}
 
 function cover(doc, position) {
   const { id, type } = doc;
@@ -22,6 +32,8 @@ function cover(doc, position) {
   Object.assign(paper.style, { width: `${position.w}px`, height: `${position.h}px`,
     transform: `rotate(${position.rotation}deg)`, zIndex: position.z });
   paper.dataset.art = faceImage(id, position.faces[0]);
+  if (id === 'D02') paper.append(rollCall());
+  if (type === 'Lời khai') paper.append(portrait(watch.get(id)));
   return paper;
 }
 

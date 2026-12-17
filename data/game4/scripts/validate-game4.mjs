@@ -36,8 +36,15 @@ function* candidates(level, frames) {
 export function validate(source) {
   const frames = new Map(source.frames.map(frame => [frame.id, frame]));
   assert.equal(frames.size, 24);
-  for (let index = 1; index <= 30; index++) {
-    const name = `g4-I${String(index).padStart(2, '0')}.webp`;
+  const images = new Set([source.meta.harbour, ...source.endings.map(ending => ending.img),
+    ...source.levels.flatMap(level => [level.scene, ...(level.plates ?? []).map(plate => plate.img)]),
+    ...source.frames.flatMap(frame => [frame.img, ...[frame.base, frame.print].filter(Boolean)])]);
+  assert.deepEqual([...images].sort(), Array.from({ length: 33 }, (_, index) => `I${String(index + 1).padStart(2, '0')}`));
+  assert.deepEqual(source.frames.filter(frame => frame.print).map(frame => [frame.id, frame.print]),
+    [['F10', 'I31'], ['F11', 'I32'], ['F17', 'I33']]);
+  assert.deepEqual(source.endings.map(ending => ending.img), ['I26', 'I27']);
+  for (const image of images) {
+    const name = `g4-${image}.webp`;
     assert.ok(existsSync(new URL(`../../../public/img/${name}`, import.meta.url)), name);
   }
   const times = source.frames.filter(frame => frame.kind === 'key').map(frame => {

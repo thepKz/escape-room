@@ -33,7 +33,6 @@ const persist = () => save(draftKey,Object.fromEntries(drafts));
 const reduced = () => state.quiet || reducedMotion();
 const timers = [];
 const counts = [0,0,0,0,0,0,1,3,4,5,0,6];
-const images = ['table','compass','clocks','twodots','tide','fishing','shutter','lowlight','skiff','cove','teeth','sheet'];
 const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút','Từ T qua B1','21:44 · 2,68 m','Dò sâu 28,6 m',
   'Từ F40 · C102°','A 098° · B 074°','Từ F54 · C139°','Từ M · C199°','Mớn 2,60 m','Đo khoảng hở'];
 const shortTitles = ['Hai mốc','La bàn','Hai đồng hồ','Chồng phao','Nước dâng','Điểm 23:40',
@@ -51,11 +50,11 @@ root.innerHTML = `
   <section id="table" aria-label="Hải đồ CL-1">
     <div class="map-top"><strong>CL-1</strong>
       ${button('zoomOut','−','aria-label="Thu nhỏ"')}${button('zoomIn','+','aria-label="Phóng to"')}</div>
-    <div id="sea"><svg id="chart" role="group" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ, giữ Shift để chọn mốc rồi nhấn Enter." tabindex="0"></svg>
-      <div id="moment" role="status" hidden></div></div>
+    <div id="sea"><svg id="chart" role="group" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ, giữ Shift để chọn mốc rồi nhấn Enter." tabindex="0"></svg></div>
   </section>
   <aside id="desk" aria-label="Bàn định vị">
     <section id="brief"></section>
+    <div id="moment" role="status" hidden></div>
     <section id="station"><div id="tools" role="group" aria-label="Dụng cụ"></div>
     <div id="instrument"></div></section>
     <form id="sheet" autocomplete="off"></form><p id="feedback" role="status"></p>
@@ -86,6 +85,7 @@ function clearMoment() {
   for (const timer of timers.splice(0)) clearTimeout(timer);
   state.blink=null;
   find('#moment').hidden=true;
+  find('#brief').hidden=false;
   find('#sea').removeAttribute('data-scene');
 }
 
@@ -95,7 +95,11 @@ function playMoment(moment,{quiet}) {
   const signal = moment.id==='signal';
   const shutter = moment.id==='shutter';
   const symbols = signal ? [3,1,2] : shutter ? [2] : [1];
-  scene.innerHTML = `<span class="signals">${symbols.map(count=>`<span>${'<i></i>'.repeat(count)}</span>`).join('')}</span>${esc(moment.caption)}${button('dismiss',icons.close,'aria-label="Đóng chú thích"')}`;
+  scene.innerHTML = `<img alt="" src="${asset(moment.image)}">
+    <div><span class="signals" aria-hidden="true">${symbols.map(count=>`<span>${'<i></i>'.repeat(count)}</span>`).join('')}</span>${esc(moment.caption)}</div>
+    ${button('dismiss',icons.close,'aria-label="Đóng chú thích"')}`;
+  find('#brief').hidden=true;
+  scene.dataset.scene=moment.id;
   scene.hidden=false;
   find('#sea').dataset.scene=moment.id;
   if (quiet) {
@@ -166,7 +170,7 @@ function open(id) {
   });
   dispatch({type:'openChart'});
   find('#voyage').open=false;
-  find('#brief').innerHTML=`<img loading="lazy" decoding="async" alt="" src="${asset(`img/g5-l${String(level.n).padStart(2,'0')}-${images[level.n-1]}.webp`)}">
+  find('#brief').innerHTML=`<img decoding="async" alt="" src="${asset(level.image)}">
     <div><h2>${level.n} · ${shortTitles[level.n-1]}</h2><p>${tasks[level.n-1]}</p></div>${button('info','i','title="Nhiệm vụ và hướng dẫn" aria-label="Nhiệm vụ và hướng dẫn"')}`;
   find('#feedback').textContent='';
   header(); renderTool(false); renderSheet(); chartMap.home();
@@ -176,8 +180,9 @@ function open(id) {
 function instructions() {
   const { level }=state;
   const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 · Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
+  const depot=frameNote || state.tool==='fix' ? `<img class="depot" src="${asset('img/g5-depot-light.webp')}" alt="Đèn cửa kho sáng liên tục trong mưa">` : '';
   const modal=find('#instructions');
-  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(level.goal)}</p>${frameNote}
+  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(level.goal)}</p>${depot}${frameNote}
     ${guidance(state,data)}<h3>CL-1 · Lam Đảo · 14–15/11/1999</h3>
     <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
     <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' · ')}</p>
@@ -324,10 +329,10 @@ function report() {
   const sum=counts=>Object.values(counts).reduce((total,count)=>total+count,0);
   const modal=find('#result');
   modal.innerHTML=`<h2 id="reportTitle">${esc(ending.title)}</h2>
-    <div class="final-chart"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
+    <div class="final-chart"><img alt="" src="${asset('img/g5-end-chart.webp')}"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
     <p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
     <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p>
-    <div class="envelope"><img loading="lazy" decoding="async" alt="" src="${asset(`img/g5-end-${chosen.toLowerCase()}.webp`)}"><p>${esc(ending.line)}</p></div>
+    <div class="envelope"><img decoding="async" alt="" src="${asset(ending.image)}"><p>${esc(ending.line)}</p></div>
     <p>12/12 màn · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
     <details><summary>Đọc lại sổ hải trình</summary>${data.levels.map(level=>`<p><b>${esc(level.title)}.</b> ${esc(level.finding)}</p>`).join('')}</details>
     ${button('close','Trở về hải đồ','class="primary"')}`;

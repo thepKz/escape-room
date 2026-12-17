@@ -17,6 +17,8 @@ body { font-size: 0.9375rem; line-height: 1.55; background: var(--navy); }
 #app {
   position: relative;
   min-height: 100svh;
+  min-height: 100dvh;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   isolation: isolate;
   display: flex;
   flex-direction: column;
@@ -72,7 +74,7 @@ header button, header a { background: none; color: var(--silver); border-color: 
 header button { padding: 6px 10px; }
 header [data-action="sound"] { border-color: var(--edge); }
 #volatile { background: #442719; color: var(--cream); margin: 0; padding: .25rem; text-align: center; }
-main { width: min(92%, 1360px); margin: auto; padding: 20px 0; outline: none !important; }
+main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station {
   display: grid;
   grid-template-columns: minmax(0, 1.92fr) minmax(350px, 1fr);
@@ -192,7 +194,7 @@ dialog > section { padding: 0 24px 24px; }
   body { font-size: .875rem; }
   header { gap: 0; padding: calc(5px + env(safe-area-inset-top)) 8px 5px; }
   header a, header button { margin: 0; padding: 5px; border: 0; }
-  header strong { font-size: 1rem; }
+  header strong { font-size: 1rem; min-width: 0; text-wrap: balance; }
   header strong svg, header span { display: none; }
   main { width: min(calc(100% - 32px), 630px); padding: 14px 0 10px; }
   .station { display: flex; flex-direction: column; }

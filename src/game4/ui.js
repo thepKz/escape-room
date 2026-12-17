@@ -7,10 +7,9 @@ import { createScareManager } from '../shared/scare.js';
 import { timing } from '../../data/shared/scares.json';
 import { towerTime } from './logic.js';
 import { trace, inspection, probePoints, shadowReading } from './negative.js';
-import { load, save } from '../shared/storage.js';
+import { prefs, reducedMotion as reducedMq } from '../shared/prefs.js';
 import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo } from './ui-tools.js';
 
-const reducedMq = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const snap = (x) => Number((Math.round(clamp(x, -0.06, 0.06) / 0.002) * 0.002).toFixed(3));
 const k = (a, v = '') => `data-act="${a}" data-v="${esc(v)}" data-k="${a}:${esc(v)}"`;
@@ -27,7 +26,15 @@ export function createUI(root, engine, data) {
     stamps: {}, strips: {}, pins: {}, hints: {}, draft: {}, log: [], chill: '',
     strip: 0, showEnding: false, endPick: null, _s: false, seen: new Set(), offset: 0, effect: '',
   });
-  const S = { ...init(), quiet: !!load('game4:quiet', false) };
+  const S = { ...init(), quiet: prefs.get().quiet };
+  const syncPreferences = () => {
+    S.quiet = prefs.get().quiet;
+    S.effect = null;
+    app.classList.toggle('quiet', S.quiet);
+    paint(['topr', 'view']);
+  };
+  prefs.onChange(syncPreferences);
+  document.addEventListener('safety:change', syncPreferences);
   const moments = data.scares.map(scene => ({ game:'game4', id:scene.id, level:scene.rank, minPlayMin:0, trigger:{ event:scene.id } }));
   const scares = createScareManager({ game:'game4', data:{ timing:{...timing,openingMin:4}, moments },
     playMinutes: () => data.levels.reduce((total, level) => total + (st().done.includes(level.id) ? level.min : 0), 0),
@@ -55,7 +62,7 @@ export function createUI(root, engine, data) {
 
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
-    `<span class="g4-ph ${cls}"><img src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
+    `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" ${cls === 'thumbnail' ? 'data-src' : 'src'}="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
   const ph = (f, label, cls) => phImg(f.img, label, cls);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
@@ -126,7 +133,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const seen = new Set(st().framesSeen);
       const items = data.frames.map((f) => {
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
-        return `<button class="${cls}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}" ${f.id === S.cur ? 'aria-current="true"' : ''}>${ph(f, f.id)}<span class="g4-edge">${esc(f.edge)}</span></button>`;
+        return `<button class="${cls}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}" ${f.id === S.cur ? 'aria-current="true"' : ''}>${ph(f, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></button>`;
       }).join('');
       return `<div class="g4-strip-h"><span>Cuộn 35mm · 24 khung</span>
 <span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
@@ -227,6 +234,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   }
 
   // ---------- vẽ ----------
+  let thumbnails;
   function paint(names) {
     const ak = document.activeElement?.dataset?.k;
     const sx = root.querySelector('[data-reel]')?.scrollLeft;
@@ -237,9 +245,18 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     const current = root.querySelector('.g4-lv.cur');
     if (current) current.parentNode.scrollLeft = current.offsetLeft - current.parentNode.clientWidth / 2;
     app.classList.toggle('quiet', S.quiet);
-    if (names.includes('strip') && sx != null) {
-      const r = root.querySelector('[data-reel]');
-      if (r) r.scrollLeft = sx;
+    if (names.includes('strip')) {
+      const reel = root.querySelector('[data-reel]');
+      if (sx != null) reel.scrollLeft = sx;
+      thumbnails?.disconnect();
+      thumbnails = new IntersectionObserver((entries, observer) => {
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          target.src = target.dataset.src;
+          observer.unobserve(target);
+        }
+      }, { root:reel, rootMargin:'0px 100px' });
+      reel.querySelectorAll('img[data-src]').forEach(image => thumbnails.observe(image));
     }
     if (names.includes('view')) applyView();
     if (ak) [...root.querySelectorAll('[data-k]')].find((x) => x.dataset.k === ak)?.focus({ preventScroll: true });
@@ -521,7 +538,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       case 'strip': S.cur = 'F11'; S._s = true; S.strip = Number(v); d.pick = Number(v); fire('testStrip', { sec: Number(v) }, 'F11'); break;
       case 'hint': run({ type: 'hint', level: lv.id }); break;
       case 'submit': submit(); break;
-      case 'quiet': S.quiet = !S.quiet; save('game4:quiet', S.quiet); refresh(); break;
+      case 'quiet': prefs.set({ quiet: !S.quiet }); break;
       case 'snd':
         audio.setOn(!audio.on).then(() => { if (audio.on) audio.ambience('quiet'); refresh(); });
         break;

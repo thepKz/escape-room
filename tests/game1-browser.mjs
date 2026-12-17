@@ -7,7 +7,7 @@ import { route, settings } from './game1-route.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.GAME1_PLAYWRIGHT || 'playwright');
 const url = new URL('game1.html', process.argv[2] ?? 'http://127.0.0.1:4780/').href;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const shots = [];
 const errors = [];
 
@@ -17,6 +17,7 @@ async function play(width, height, hints) {
   let page;
   async function open() {
     page = await context.newPage();
+    page.setDefaultNavigationTimeout(30000);
     page.setDefaultTimeout(4500);
     page.on('pageerror', error => errors.push(`${width} ${error.stack}`));
     page.on('response', response => {
@@ -26,6 +27,10 @@ async function play(width, height, hints) {
       }
     });
     if (hints) await page.clock.install();
+    await page.addInitScript(() => {
+      localStorage.setItem('matthat-lam:game1:onboarding', '"skipped"');
+      if (!localStorage.getItem('matthat-lam:prefs')) localStorage.setItem('matthat-lam:prefs', '{"seenNotice":true}');
+    });
     await page.goto(url);
     await page.waitForSelector('#app[data-page]');
     await page.evaluate(() => document.fonts.ready);

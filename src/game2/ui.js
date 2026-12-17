@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save } from '../shared/storage.js';
 import scareData from '../../data/shared/scares.json';
 import { createScares, createScareStage } from './scares.js';
@@ -25,9 +26,9 @@ export class GameUI {
     this.clock = playClock();
     this.started = false;
     this.drafts = load('game2:drafts', {}) || {};
-    this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    this.reduced = reducedMotion;
     this.scares = createScares({ data: scareData, playMinutes: () => this.clock.seconds / 60,
-      reduced: () => this.reduced.matches, onScare: (moment, options) => this.scareStage.play(moment, options) });
+      reduced: reducedMotion, onScare: (moment, options) => this.scareStage.play(moment, options) });
   }
 
   start() {
@@ -36,6 +37,15 @@ export class GameUI {
     this.build();
     this.render();
     this.updateWeather();
+    const sync = () => {
+      this.scareStage.clear();
+      this.syncClock();
+      this.renderSound();
+      this.scene.ambience();
+      this.root.querySelector('[data-quiet-toggle]')?.setAttribute('aria-pressed', String(this.scares.quiet));
+    };
+    signal.addEventListener('abort', prefs.onChange(sync));
+    document.addEventListener('safety:change', sync, { signal });
     this.tell(rooms[this.engine.state.scene]);
     const first = () => {
       if (this.started) return;
@@ -47,9 +57,9 @@ export class GameUI {
       first();
       if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || this.engine.state.flags.won) return;
       const key = event.key.toLowerCase();
-      if (key === 'h' && event.shiftKey) this.unsafe();
-      else if (key === 'h' && !this.root.querySelector('[data-pause]')) this.hint(this.current?.dataset.goal);
-      else if (key === 'm' && !this.root.querySelector('.safe')) this.toggleSound();
+      if (event.target.matches('input, textarea, select')) return;
+      if (key === 'h' && !this.root.querySelector('[data-pause]')) this.hint(this.current?.dataset.goal);
+      else if (key === 'm') this.toggleSound();
       else if (key === 'escape' && !this.current) {
         event.preventDefault();
         if (this.selected) this.select(this.selected);
@@ -96,7 +106,7 @@ export class GameUI {
     this.tide.innerHTML = `${icon.wave}<span></span><div aria-hidden="true"></div>`;
     this.sound = button('Âm thanh', () => this.toggleSound(), '', 'icon');
     this.sound.classList.add('g2-snd');
-    top.append(home, element('h1', '', 'Phòng Đèn'), this.progress, this.tide, this.safetyButton(), this.sound,
+    top.append(home, element('h1', '', 'Phòng Đèn'), this.progress, this.tide, this.sound,
       button('Tạm dừng', () => this.pause(), icon.pause, 'icon'));
     this.scene = createScene(this);
     const caption = element('div', 'g2-caption');
@@ -125,10 +135,8 @@ export class GameUI {
     }, this.controller.signal, '.g2-inv [data-item]');
   }
 
-  safetyButton() { return button('Tôi thấy không ổn', () => this.unsafe(), icon.hand, 'safety'); }
-
   syncClock() {
-    const active = this.started && !document.hidden && !this.root.querySelector('[data-pause]') && !this.engine.state.flags.won;
+    const active = this.started && !document.hidden && !document.querySelector('[data-pause], .sf-dlg[open]') && !this.engine.state.flags.won;
     if (active === this.clock.running) return;
     this.clock.run(active);
     this.scene.stage.classList.toggle('resting', !active);
@@ -280,7 +288,7 @@ export class GameUI {
     if (has('gotoScene')) {
       this.render();
       this.tell(`${rooms[this.engine.state.scene]} Đã lưu.`);
-      audio.creak();
+      if (!this.scares.quiet && !this.reduced()) audio.creak();
       return;
     }
     if (has('openLock')) { openLock(this, id); return; }
@@ -339,37 +347,21 @@ export class GameUI {
     update();
   }
 
-  unsafe() {
-    if (this.current?.classList.contains('safe') || this.engine.state.flags.won) return;
-    if (audio.on) audio.setOn(false);
-    this.renderSound();
-    this.scareStage.clear();
-    const { body, dismiss } = panel(this, 'Tôi thấy không ổn', 'safe', { pause: true });
-    body.append(element('p', '', 'Đã dừng đồng hồ và tắt tiếng. Mọi vật vẫn ở nguyên chỗ.'),
-      button('Tiếp tục ở chế độ yên tĩnh', () => {
-        this.scares.setQuiet(true);
-        this.renderSound();
-        dismiss();
-        while (this.current?.hasAttribute('data-pause')) this.current.dismiss();
-      }, '', 'primary'),
-      button('Nghỉ một chút', () => { dismiss(); this.pause(); }));
-    body.querySelector('button').focus();
-  }
-
   pause() {
     if (this.current?.classList.contains('pause')) return;
     const { body, dismiss } = panel(this, 'Tạm dừng', 'pause', { pause: true });
     const toggle = (label, enabled, change) => {
       const node = button(label, () => {
-        enabled = !enabled;
+        enabled = node.getAttribute('aria-pressed') !== 'true';
         change(enabled);
         node.setAttribute('aria-pressed', String(enabled));
       });
       node.setAttribute('aria-pressed', String(enabled));
       body.append(node);
+      return node;
     };
     body.append(element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
-    toggle('Chế độ yên tĩnh', this.scares.quiet, (enabled) => { this.scares.setQuiet(enabled); this.renderSound(); });
+    toggle('Chế độ yên tĩnh', this.scares.quiet, enabled => this.scares.setQuiet(enabled)).dataset.quietToggle = '';
     toggle('Không thời gian', this.clock.timeless, (enabled) => { this.clock.setTimeless(enabled); this.updateWeather(); });
     body.append(element('small', '', 'Bão không làm bạn thua. Tắt thời gian để ngừng bão dâng.'),
       button('Tiếp tục', dismiss, '', 'primary'), link('Lưu và thoát', './index.html'));

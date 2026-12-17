@@ -1,4 +1,8 @@
 import { audio } from '../shared/audio.js';
+import { prefs, reducedMotion } from '../shared/prefs.js';
+import { mountSafety, dockSafety } from '../shared/safety.js';
+import { onboarding, tipAfterSkip } from '../shared/onboarding.js';
+import { registerPwa } from '../shared/pwa.js';
 import { createBoard, positions } from './board.js';
 import { button, el, ico, row, text, title } from './dom.js';
 import { current, documents, dossier, ended } from './game.js';
@@ -8,6 +12,10 @@ import { listing, notebook } from './ui-notebook.js';
 import { layerButton, layerNames, layers, overlay } from './ui-overlay.js';
 import { reader } from './ui-reader.js';
 
+registerPwa();
+await mountSafety();
+await onboarding(1);
+dockSafety(document.querySelector('.top'));
 const store = createStore();
 const panel = document.querySelector('#panel');
 const app = document.querySelector('#app');
@@ -44,15 +52,15 @@ function syncSound() {
 
 function toggleSound() {
   const on = !audio.on;
-  if (on) store.send('quiet', { value: false });
-  audio.setOn(on);
+  if (on) audio.setOn(true);
+  else audio.hush();
   if (on) audio.ambience('tower');
   syncSound();
   if (store.state.view.page === 'settings') refresh();
 }
 
 function resumeAudio() {
-  if (audio.on && !store.state.quiet) {
+  if (audio.on) {
     audio.setOn(true);
     audio.ambience('tower');
   }
@@ -61,21 +69,22 @@ function resumeAudio() {
 }
 
 function quiet(value) {
-  store.send('quiet', { value });
-  if (value && audio.on) audio.setOn(false);
-  syncSound();
-  refresh();
+  prefs.set({ quiet: value });
 }
 
-function pause() {
-  quiet(true);
-  message('Tạm dừng', [text('Đã tắt âm thanh và hiệu ứng. Không có giới hạn thời gian điều tra.')],
-    [['Về trang chủ', () => location.assign('./index.html')], ['Tiếp tục yên tĩnh', null, true]]);
+function syncPreferences() {
+  if (store.state.quiet !== prefs.get().quiet) store.send('quiet', { value: prefs.get().quiet });
+  syncSound();
+  if (store.state.view.page === 'settings' && !modal.open) {
+    const safetyFocused = document.activeElement.matches('.sf-btn');
+    refresh();
+    if (safetyFocused) document.querySelector('.sf-btn').focus({ preventScroll: true });
+  }
 }
 
 function chill(id) {
   const moment = dossier.chills.find(item => item.id === id);
-  const effects = !store.state.quiet && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const effects = !store.state.quiet && !reducedMotion();
   if (effects && audio.on) audio.tone(74, 1.8, 'sine', .075);
   message(moment.title, [text(moment.text)], [['Tiếp tục', null, true], ['Yên tĩnh', () => quiet(true)]], effects ? 'chill' : '');
 }
@@ -94,8 +103,7 @@ function settings() {
   return [text(store.saved ? 'Đã lưu trên thiết bị này.' : 'Không lưu được trên thiết bị. Đừng đóng thẻ nếu muốn tiếp tục.', store.saved ? 'ok' : 'warning'),
     button([ico(audio.on ? 'sound' : 'mute'), audio.on ? 'Tắt âm thanh' : 'Bật âm thanh'], toggleSound),
     button(`Chế độ yên tĩnh: ${state.quiet ? 'bật' : 'tắt'}`, () => quiet(!state.quiet), 'control', { 'aria-pressed': state.quiet }),
-    text('Yên tĩnh tắt âm thanh, mờ đèn và rung chữ. Nội dung vẫn đủ trong nhật ký.', 'dim'),
-    button('Tôi thấy không ổn', pause),
+    text('Yên tĩnh bỏ tiếng động bất ngờ, mờ đèn và rung chữ. Nút bàn tay mở tuỳ chọn cỡ chữ và chuyển động.', 'dim'),
     title('Cách điều tra'), text(dossier.opening),
     text('Mở Hồ sơ để chọn tờ không cần kéo. Xem từng mặt, chạm các dòng để đọc, soi hoặc lật. Sổ giữ cả vị trí và lời ghi. Ctrl+K để tìm, Esc để trở lại.'),
     text('Dùng Chồng để kiểm hai lớp. Nối từ dòng thứ nhất sang dòng thứ hai. Mở Trọng điểm ở trên để đọc câu hỏi và nộp bản sửa. H mở gợi ý, Shift+H tạm dừng.'),
@@ -203,11 +211,15 @@ document.querySelectorAll('[data-icon]').forEach(node => node.append(ico(node.da
 document.querySelectorAll('button[data-page]').forEach(node => { node.onclick = () => go(node.dataset.page); });
 goals.onclick = () => go('focus');
 sound.onclick = toggleSound;
+prefs.onChange(syncPreferences);
+document.addEventListener('safety:change', syncPreferences);
 document.addEventListener('pointerdown', resumeAudio);
 document.addEventListener('keydown', resumeAudio);
 syncSound();
 draw();
 board = createBoard({ store, openDoc, pair, toast });
+tipAfterSkip(1, '#dock [data-page="layers"]', 'Chọn hai tài liệu để đặt chồng, không cần kéo.', toast);
+tipAfterSkip(1, '#dock [data-page="thread"]', 'Chọn hai dòng đã đọc rồi chọn quan hệ giữa chúng.', toast);
 if (!store.saved) toast('Không lưu được. Tiến độ chỉ giữ trong thẻ này.');
 small.addEventListener('change', () => { refresh(); if (!store.state.intro) board.opening(); });
 document.addEventListener('keydown', event => {
@@ -217,8 +229,10 @@ document.addEventListener('keydown', event => {
   }
   if (event.key === 'Escape') return back();
   if (event.target.matches('input, textarea, select')) return;
+  if (event.altKey && event.key.toLowerCase() === 'l') { event.preventDefault(); go('list'); return; }
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+  if (event.key.toLowerCase() === 'm') return toggleSound();
   if (event.key.toLowerCase() === 'h') {
-    if (event.shiftKey) return pause();
     go('focus');
     document.querySelector('#hints')?.focus();
   }
@@ -227,7 +241,7 @@ window.addEventListener('pagehide', store.persist);
 document.addEventListener('visibilitychange', () => { if (document.hidden) store.persist(); });
 setInterval(() => {
   const { state } = store;
-  if (document.hidden || modal.open || !state.intro || ended(state) || state.view.page === 'settings') return;
+  if (document.hidden || document.querySelector('dialog[open]') || !state.intro || ended(state) || state.view.page === 'settings') return;
   store.send('tick', { value: 1 });
   updateTimers(store.state);
 }, 1000);

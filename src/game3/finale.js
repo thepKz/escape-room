@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { prefs, reducedMotion } from '../shared/prefs.js';
 
 export function finale(shell, ended) {
   const { main, data, game, track } = shell;
@@ -11,7 +12,7 @@ export function finale(shell, ended) {
   const listen = tokens => track.speech(tokens, {
     tick: index => main.querySelectorAll('[data-part]').forEach(node => node.classList.toggle('playing', node.dataset.part === tokens[index])),
     finish: () => {
-      if (ended && ending === 'seal' && audio.on) {
+      if (ended && ending === 'seal' && audio.on && !prefs.get().quiet && !reducedMotion()) {
         audio.tone(960, 0.24, 'sine', 0.08);
         audio.tone(190, 0.14, 'triangle', 0.21, 0.07);
       }

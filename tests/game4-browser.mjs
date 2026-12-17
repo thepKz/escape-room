@@ -16,6 +16,8 @@ async function play(width,height,ending) {
   page.setDefaultNavigationTimeout(30000);
   page.on('pageerror',error => { errors.push(error.message); console.error(error.message); });
   await page.goto(server.resolvedUrls.local[0]+'game4.html');
+  await page.click('.sf-notice .sf-primary');
+  await page.click('[data-skip]');
   const click = (name,value = '') => page.locator(`${name==='lv'?'.g4-lv':''}[data-k="${name}:${value}"]`)[touch?'tap':'click']();
   const shot = async id => {
     const issues = await page.evaluate(() => {

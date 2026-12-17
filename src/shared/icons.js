@@ -9,6 +9,7 @@ export const icons = {
   fit: p('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
   lens: p('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>'),
   back: p('<path d="M15 5l-7 7 7 7"/>'),
+  arrow: p('<path d="M9 5l7 7-7 7"/>'),
   close: p('<path d="M6 6l12 12M18 6L6 18"/>'),
   check: p('<path d="M5 12l5 5 9-10"/>'),
   bulb: p('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>'),

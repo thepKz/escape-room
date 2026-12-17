@@ -32,7 +32,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 600;
 }
 .btn:hover { border-color: var(--blue-soft); }
-.btn.primary { background: linear-gradient(180deg, #4f94ff, #2563eb); border-color: #7fb2ff; color: #fff; }
+.btn.primary { background: linear-gradient(180deg, #265fc9, #204fb0); border-color: #7fb2ff; color: #fff; }
 .btn.ghost { background: transparent; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [hidden] { display: none !important; }
+:root[data-reduce-motion="1"] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+:root[data-reduce-motion="1"] *::before, :root[data-reduce-motion="1"] *::after { animation: none !important; transition: none !important; }
+html :is(button, a[href], [role=button], input, select, textarea, summary) { min-width: 44px; min-height: 44px; }
+html :focus-visible { outline: 3px solid #ffd84d !important; outline-offset: 2px; box-shadow: 0 0 0 3px #050b14 !important; }
+button[aria-pressed=true]:not(:has(svg:only-child)), button[aria-current=step] { text-decoration: underline; text-underline-offset: .22em; }
+button[aria-pressed=true]:has(svg:only-child) { border-style: double; border-width: 3px; }
+body:has(dialog[open]) { overflow: hidden; }

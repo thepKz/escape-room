@@ -72,7 +72,7 @@ export function reader(ui, view) {
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
     el('header', {}, el('strong', {}, face.label), el('small', {}, doc.type)),
     text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
-    (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: face.label }),
+    (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' }),
     face.id === 'front' && text(doc.summary, 'hand'),
     face.pointIds.map(id => region(ui, id)),
     !face.pointIds.length && button('Xem mặt ghi hướng', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));

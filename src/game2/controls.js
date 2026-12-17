@@ -32,6 +32,8 @@ export function button(label, click, graphic = '', className = '') {
 
 export function image(source, alt = '', className = '') {
   const node = element('img', className);
+  node.decoding = 'async';
+  if (!['g2-bg', 'lamp'].includes(className)) node.loading = 'lazy';
   node.src = asset(source);
   node.alt = alt;
   node.draggable = false;
@@ -61,15 +63,15 @@ export function panel(ui, title, kind, { goal, pause = false, fixed = false } = 
     ui.syncClock();
   }
   head.append(element('h2', '', title));
-  if (!fixed && kind !== 'safe') {
-    head.append(ui.safetyButton());
+  if (!fixed) {
+    head.dataset.safetySlot = '';
     if (goal) head.append(button('Gợi ý', () => ui.hint(goal), icon.bulb, 'icon'));
     if (kind !== 'pause') head.append(button('Đóng', dismiss, icon.close, 'icon'));
   }
   dialog.append(head, body);
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
-    if (!fixed && kind !== 'safe') dismiss();
+    if (!fixed) dismiss();
   });
   dialog.dismiss = dismiss;
   ui.root.append(dialog);

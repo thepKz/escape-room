@@ -55,7 +55,7 @@ export function createScene(ui) {
       stage.style.setProperty('--lx', `${lightX}%`);
       stage.style.setProperty('--ly', `${lightY}%`);
       stage.style.setProperty('--room', `url("${asset(room.image)}")`);
-      if (previous && !ui.reduced.matches) {
+      if (previous && !ui.reduced() && !ui.scares.quiet) {
         previous.className = 'leaving';
         previous.alt = '';
         picture.append(previous);
@@ -73,6 +73,8 @@ export function createScene(ui) {
       spot.dataset.id = id;
       spot.dataset.drop = id;
       const done = flags[`done:${id}`];
+      const locked = requires.some(condition => condition.flag && !flags[condition.flag]);
+      spot.setAttribute('aria-label', `${label}${done ? ', đã xong' : locked ? ', đang khoá' : ''}`);
       const travel = id.startsWith('len-') || id.startsWith('ve-');
       const glyph = travel ? (id.startsWith('len-') ? icon.up : icon.down) : done ? icon.check : '';
       const marker = element('i');
@@ -80,10 +82,10 @@ export function createScene(ui) {
       spot.prepend(marker);
       spot.classList.toggle('travel', travel);
       spot.classList.toggle('done', !!done);
-      spot.classList.toggle('locked', requires.some((condition) => condition.flag && !flags[condition.flag]));
+      spot.classList.toggle('locked', locked);
       if (rect.x < 20) spot.classList.add('left');
       if (rect.x + rect.w > 84) spot.classList.add('right');
-      Object.assign(spot.style, { left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.w}%`, height: `${rect.h}%` });
+      Object.assign(spot.style, { left: `${rect.x + rect.w/2}%`, top: `${rect.y + rect.h/2}%`, width: `${rect.w}%`, height: `${rect.h}%` });
       return spot;
     }));
     if (focused) spots.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });

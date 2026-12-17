@@ -30,7 +30,7 @@ p { margin: 0; line-height: 1.68; }
 .ok, .verb-khớp { color: var(--ok); }
 .warning, .verb-bác { color: #ff9d92; }
 .verb-trước { color: var(--lamp); }
-.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.app { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0,1fr); padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .top, #dock { display: flex; align-items: center; background: var(--bg-1); }
 .top { padding: max(9px, env(safe-area-inset-top)) 18px 9px; gap: 14px; border-bottom: 1px solid var(--rule); }
 .stretch { flex: 1; }
@@ -243,12 +243,17 @@ dialog .row { justify-content: flex-end; }
   .tabs .control { padding-inline: 8px; }
   .tabs { gap: 8px; }
 }
-@media (max-width: 365px) {
+@media (max-width: 520px) {
+  .top h1 { flex: 1; min-width: 0; font-size: clamp(1rem, 4.85vw, 1.3rem); }
+  .top .stretch { display: none; }
   .goal-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .goals { min-width: 44px; }
 }
 @media (max-height: 500px) {
-  .top { padding-block: 0; }
+  .top { padding-block: env(safe-area-inset-top) 0; gap: 5px; }
+  .top .registry { display: none; }
+  #dock .wide { display: none; }
+  #dock button { padding-inline: 6px; }
   #dock button { height: 48px; flex-direction: row; }
   .panel-head { padding-block: 0; }
   .landscape { display: none; }

@@ -6,7 +6,8 @@ assert.equal(guide.durationSec, 60);
 assert.equal(guide.defaultInput, 'touch');
 assert(guide.skip.alwaysVisible && guide.skip.tipOnFirstUse && guide.skip.label === 'Bỏ qua');
 assert.deepEqual(guide.games.map(game => [game.game, game.screen, game.nextScreen]), [
-  [1, 'S05', 'S08'], [2, 'S06', 'S14'], [3, 'S07', 'S17']
+  [1, 'S05', 'S08'], [2, 'S06', 'S14'], [3, 'S07', 'S17'],
+  [4, 'G4:practice', 'G4:room'], [5, 'G5:practice', 'G5:chart']
 ]);
 for (const { game, screen, steps } of guide.games) {
   let elapsed = 0, longest = 0;

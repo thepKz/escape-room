@@ -48,6 +48,8 @@ async function tour(mobile, route, finish) {
   }
   try {
     await page.goto(`${server.resolvedUrls.local[0]}game3.html`);
+    await page.click('.sf-notice .sf-primary');
+    await page.click('[data-skip]');
     await page.waitForSelector('.scope');
     if (!mobile) await action('sound');
     await hit('nav [data-id="T8"]');

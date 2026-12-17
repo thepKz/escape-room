@@ -6,8 +6,12 @@ import { createUI } from './ui.js';
 import { registerPwa } from '../shared/pwa.js';
 import { audio } from '../shared/audio.js';
 import { icons } from '../shared/icons.js';
+import { mountSafety, dockSafety } from '../shared/safety.js';
+import { onboarding } from '../shared/onboarding.js';
 
 registerPwa();
+await mountSafety();
+await onboarding(4);
 
 const engine = new Game4Engine(data);
 const ui = createUI(document.getElementById('app'), engine, data);
@@ -48,3 +52,4 @@ restart.addEventListener('click', () => {
 });
 
 slot.append(back, restart);
+dockSafety(slot);

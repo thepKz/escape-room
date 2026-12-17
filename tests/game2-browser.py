@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -6,7 +7,8 @@ from playwright.sync_api import sync_playwright
 def play(browser, mobile):
     viewport = dict(width=390, height=844) if mobile else dict(width=1440, height=900)
     page = browser.new_page(viewport=viewport, is_mobile=mobile, has_touch=mobile, service_workers='block')
-    page.set_default_timeout(3000)
+    page.set_default_timeout(8500)
+    page.set_default_navigation_timeout(30000)
     page.add_init_script('''const originalNow = performance.now.bind(performance);
         window.offset = 0;
         performance.now = () => originalNow() + window.offset;''')
@@ -55,6 +57,8 @@ def play(browser, mobile):
 
     try:
         page.goto(sys.argv[1])
+        click('.sf-notice .sf-primary')
+        click('[data-skip]')
         page.wait_for_selector('.g2-spot')
         page.evaluate('document.fonts.ready')
         snap('start')
@@ -71,7 +75,8 @@ def play(browser, mobile):
         assert page.locator('.hint li').count() == 3
         page.keyboard.press('Escape')
         page.keyboard.press('Shift+h')
-        click('.safe .primary')
+        click('[data-pref="quiet"]')
+        click('[data-screen="S22"] .sf-primary')
         page.reload()
         page.wait_for_selector('.g2.quiet')
         if not mobile:
@@ -161,14 +166,15 @@ def play(browser, mobile):
         assert not errors, errors
         print(f'PASS {viewport["width"]}x{viewport["height"]} {ending}: 14/14, M06-M11, 91 min, reload, report, reset')
     except Exception:
-        print(errors, page.locator('body').inner_text()[-680:])
+        print(errors, page.url)
         raise
     finally:
         page.close()
 
 
 with sync_playwright() as runtime:
-    chromium = runtime.chromium.launch(channel='chrome')
+    executable = os.environ.get('CHROME_PATH')
+    chromium = runtime.chromium.launch(executable_path=executable) if executable else runtime.chromium.launch(channel='chrome')
     for use_touch in [False, True]:
         play(chromium, use_touch)
     chromium.close()

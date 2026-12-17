@@ -2,6 +2,11 @@ import '../shared/theme.css';
 import '../shared/density.js';
 import './game4.css';
 import data from '../../data/game4/frames.json';
+import reel from '../../data/game4/shore.json';
+import { Campaign } from './campaign.js';
+import { mountBench } from './bench.js';
+import { lightTable } from './light-table.js';
+import { checkShore } from './shore.js';
 import { Game4Engine } from './logic.js';
 import { createUI } from './ui.js';
 import { registerPwa } from '../shared/pwa.js';
@@ -15,8 +20,9 @@ registerPwa();
 await mountSafety();
 await onboarding(4);
 
-const engine = new Game4Engine(data);
-const ui = createUI(document.getElementById('app'), engine, data);
+const campaign = new Campaign('game4', Game4Engine, data, reel, checkShore);
+const engine = campaign.first;
+const ui = createUI(document.getElementById('app'), engine, data, campaign);
 
 // Nền âm sau lần chạm đầu (trình duyệt chặn tự phát).
 const startAmbience = () => { if (audio.on) audio.ambience('quiet'); };
@@ -54,4 +60,6 @@ restart.addEventListener('click', () => {
 });
 
 slot.append(back, restart);
-dockSafety(document.querySelector('.g4-top'));
+const firstHeader = document.querySelector('.g4-top');
+dockSafety(firstHeader);
+mountBench(campaign, { firstTitle:'Cuộn I', firstHeader, evidence:lightTable(data, reel), report:ui.report });

@@ -17,7 +17,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const snap = (x) => Number((Math.round(clamp(x, -0.06, 0.06) / 0.002) * 0.002).toFixed(3));
 const k = (a, v = '') => `data-act="${a}" data-v="${esc(v)}" data-k="${a}:${esc(v)}"`;
 
-export function createUI(root, engine, data) {
+export function createUI(root, engine, data, campaign) {
   const FRAMES = new Map(data.frames.map((f) => [f.id, f]));
   const LV = new Map(data.levels.map((l) => [l.id, l]));
   const st = () => engine.state;
@@ -47,7 +47,7 @@ export function createUI(root, engine, data) {
   });
   enterLevel(L().id);
   S.endPick = st().ending;
-  S.showEnding = st().flags.won;
+  S.showEnding = st().flags.won && campaign.state.active === 'first';
 
   root.innerHTML = `<div class="g4-app">
 <header class="g4-top"><div class="g4-brand"><h1>Khung Hình Cuối</h1></div>
@@ -225,6 +225,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
       return `<div class="g4-endbox">
 <h2 id="g4-et">Phiếu rửa đã ký</h2>${e ? '' : '<p>Gửi bản in F10 và F11 ở đâu?</p>'}
+<button class="btn primary" data-open-second>Cuộn thứ hai · ${campaign.state.solved.length}/${campaign.book.levels.length}</button>
 <div class="g4-endopts">${opts}</div>${scene}
 <p>${state.done.length}/12 màn · ${state.score}/1200 điểm · ${sum(state.hints)} gợi ý · ${sum(state.wrong)} lần sai</p>
 <details><summary>Sổ đo và hồ sơ đối chiếu</summary><h3>Báo cáo phòng tối</h3><p>Lê Mộc · Người rửa: ___________</p>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
@@ -765,6 +766,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
 
   return {
     slot: root.querySelector('[data-slot]'),
+    report() { S.showEnding = true; refresh(); R('end').querySelector('[data-open-second]').focus(); },
     render: () => paint(['topr', 'nav', 'view', 'strip', 'side', 'end']),
     reset() {
       scares.reset();

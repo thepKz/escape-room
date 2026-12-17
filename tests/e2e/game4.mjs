@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { derive } from '../../src/game4/logic.js';
 import data from '../../data/game4/frames.json' with { type:'json' };
+import { route } from '../game4-shore-route.mjs';
+import { playBench } from './game4-bench.mjs';
 
-export default async function play({ open, hit, find, reload, shot, touch, saved }) {
+export default async function play(ui) {
+  const { open, hit, find, reload, shot, touch, saved } = ui;
   const click = async (action, value = '') => {
     const target = find(`${action === 'lv' ? '.g4-lv' : ''}[data-k="${action}:${value}"]`);
     if (await target.locator('xpath=ancestor::details[@data-answer and not(@open)]').count()) await hit('[data-answer] > summary');
@@ -77,4 +80,6 @@ export default async function play({ open, hit, find, reload, shot, touch, saved
   assert.match(await find('.g4-line').innerText(), /Chưa rõ vì sao/);
   assert.equal((await saved('scare:game4')).fired.length, 3);
   await shot('ket');
+  await playBench(ui, 'game4', route);
+  assert.equal((await saved('game4:state')).ending, ending);
 }

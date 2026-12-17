@@ -34,7 +34,7 @@ export function stageStatus({ games, links }, session) {
       return { ...source, link };
     });
     if (stage.id === 'C') {
-      const pending = games.filter(game => !game.finished);
+      const pending = games.filter(game => !game.finished || game.done !== game.total);
       if (pending.length) missing.push(`Khép đủ năm trò chơi. Còn: ${pending.map(game => game.name).join(', ')}.`);
     }
     const open = missing.length === 0;

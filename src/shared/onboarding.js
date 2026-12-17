@@ -89,12 +89,19 @@ export async function onboarding(game) {
 
 export function tipAfterSkip(game, selector, message, announce) {
   const key = `game${game}:tip:${selector}`;
-  if (!guide.skip.tipOnFirstUse || load(`game${game}:onboarding`, '') !== 'skipped' || load(key,false)) return;
+  if (!guide.skip.tipOnFirstUse || load(`game${game}:onboarding`, '') !== 'skipped' || load(key, false)) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const cleanup = () => controller.abort();
   function tip(event) {
     if (!event.target.closest(selector)) return;
-    document.removeEventListener('click', tip, true);
-    save(key,true);
+    cleanup();
+    save(key, true);
     announce(message);
   }
-  document.addEventListener('click', tip, true);
+  document.addEventListener('click', tip, { capture: true, signal });
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) cleanup();
+  }, { signal });
+  return cleanup;
 }

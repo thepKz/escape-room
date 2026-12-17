@@ -3,12 +3,41 @@
     "name": "Hồ Sơ Lam Đảo",
     "version": 2,
     "caseVersion": 1,
-    "total": 5
+    "points": [
+      "D01.a","D01.b","D01.c","D01.d","D02.a","D02.b","D02.c","D03.a","D03.b","D03.c",
+      "D04.a","D04.b","D05.a","D05.b","D06.a","D06.b","D06.c","D07.a","D07.b","D08.a","D08.b",
+      "D09.a","D09.b","D09.c","D10.a","D10.b","D10.c","D11.a","D11.b","D11.c","D12.a","D12.b",
+      "D12.c","D12.d","D13.a","D13.b","D14.a","D14.b"
+    ],
+    "threadsPerFocus": 4,
+    "focuses": [
+      {
+        "id": "F1", "fields": ["recipient","time","order"], "overlays": ["carbon"],
+        "points": ["D04.a","D06.a","D09.a","D09.b","D09.c","D10.b","D10.c"]
+      },
+      {
+        "id": "F2", "fields": ["shift","time","order"], "overlays": ["clocks"],
+        "points": ["D02.b","D11.a","D11.b","D12.a","D12.b","D12.d"]
+      },
+      {
+        "id": "F3", "fields": ["blackout","current","barrier"], "overlays": ["photo"],
+        "points": ["D05.a","D07.a","D08.a","D08.b","D11.a","D11.c"]
+      },
+      {
+        "id": "F4", "fields": ["speaker","time","receiver","request"], "overlays": ["call"],
+        "points": ["D01.b","D03.a","D03.b","D06.b","D11.b","D12.c"]
+      },
+      {
+        "id": "F5", "fields": ["keeper","hazard","route"], "overlays": ["chart","sole"],
+        "points": ["D01.a","D01.c","D01.d","D09.a","D11.b","D13.a","D13.b","D14.a","D14.b"]
+      }
+    ]
   },
   {
     "name": "Phòng Đèn",
     "version": 1,
     "scenes": ["ham-may","thang-xoan","phong-nhat-ky","buong-den"],
+    "endings": ["got-khuyet","khan-xo"],
     "goals": ["H1","H2","H3","H4","S1","S2","S3","N1","N2","N3","N4","D1","D2","D3"]
   },
   {

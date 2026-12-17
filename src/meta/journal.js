@@ -2,16 +2,31 @@ import { gameNames } from '../shared/crossref.js';
 import { load, save } from '../shared/storage.js';
 import { importJournal, journalKey, journalJSON, maxFileBytes, maxLength } from './archive.js';
 import { back, title, information } from './board.js';
+import { bindFile } from './files.js';
 
 const labels = ['Cả năm trò chơi', ...gameNames];
-let notes, localOnly = false;
+const hasNote = (notes, note) => notes.some(old => old.game === note.game && old.text === note.text);
+const difference = (notes, others) => notes.filter(note => !hasNote(others, note));
+let pending = null;
 
-export function download(blob, name) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+function snapshot() {
+  const stored = load(journalKey, null);
+  const saved = stored === null ? [] : importJournal(JSON.stringify(stored));
+  const notes = pending ? [...difference(saved, pending.removed), ...difference(pending.added, saved)] : saved;
+  return { saved, notes };
+}
+
+export async function changeJournal(mutate) {
+  function write() {
+    const { saved, notes } = snapshot();
+    const next = mutate(notes);
+    const data = JSON.parse(journalJSON(next));
+    save(journalKey, data);
+    pending = JSON.stringify(load(journalKey, null)) === JSON.stringify(data) ? null
+      : { added: difference(next, saved), removed: difference(saved, next) };
+    return next.length - notes.length;
+  }
+  return navigator.locks?.request ? navigator.locks.request(`matthat-lam:${journalKey}`, write) : write();
 }
 
 export function journal(desk) {
@@ -34,49 +49,54 @@ export function journal(desk) {
   const status = desk.querySelector('[role=status]');
   const list = desk.querySelector('#notes');
   const file = desk.querySelector('#file');
-  const stored = load(journalKey, null);
-  if (stored !== null && !localOnly) {
-    try { notes = importJournal(JSON.stringify(stored)); }
-    catch (error) {
+
+  function refresh(message = '') {
+    list.replaceChildren();
+    let notes;
+    try {
+      notes = snapshot().notes;
+      const blob = new Blob([journalJSON(notes)], { type: 'application/json' });
+      bindFile(desk.querySelector('#export'), blob, 'nhat-ky-lam-dao.json', status);
+      for (const button of desk.querySelectorAll('button')) button.disabled = false;
+      status.textContent = pending ? 'Không lưu được trên máy. Hãy xuất JSON trước khi rời trang.' : message;
+    } catch (error) {
       status.textContent = `Không thể đọc nhật ký đã lưu. ${error.message}`;
       for (const button of desk.querySelectorAll('button')) button.disabled = true;
       return;
     }
-  }
-  if (stored === null && !localOnly) notes = [];
-
-  function render() {
     list.textContent = notes.length ? '' : 'Chưa có ghi chép.';
-    notes.forEach((note, index) => {
+    for (const note of notes) {
       const article = document.createElement('article');
       article.innerHTML = `<h3>${labels[note.game]}</h3><p></p><button>Xoá</button>`;
       article.querySelector('p').textContent = note.text;
       article.querySelector('button').onclick = () => {
-        if (confirm('Xoá ghi chép này khỏi nhật ký?')) commit(notes.filter((_, position) => position !== index), 'Đã xoá ghi chép.');
+        if (confirm('Xoá ghi chép này khỏi nhật ký?')) commit(current => difference(current, [note]), 'Đã xoá ghi chép.');
       };
       list.prepend(article);
-    });
+    }
   }
 
-  function commit(next, message) {
-    const data = JSON.parse(journalJSON(next));
-    notes = next;
-    save(journalKey, data);
-    localOnly = JSON.stringify(load(journalKey, null)) !== JSON.stringify(data);
-    status.textContent = localOnly ? 'Không lưu được trên máy. Hãy xuất JSON trước khi rời trang.' : message;
-    render();
-  }
-
-  form.onsubmit = event => {
-    event.preventDefault();
+  async function commit(mutate, message) {
     try {
-      const note = { game: Number(form.elements.game.value), text: form.elements.text.value.trim() };
-      if (notes.some(old => old.text === note.text && old.game === note.game)) throw new Error('Ghi chép này đã có trong nhật ký.');
-      commit([...notes, note], 'Đã lưu ghi chép.');
-      form.elements.text.value = '';
-    } catch (error) { status.textContent = error.message; }
+      const added = await changeJournal(mutate);
+      if (form.isConnected) refresh(message ?? `Đã thêm ${added} ghi chép.`);
+      return true;
+    } catch (error) {
+      status.textContent = error.message;
+      return false;
+    }
+  }
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const draft = form.elements.text.value;
+    const note = { game: Number(form.elements.game.value), text: draft.trim() };
+    const saved = await commit(current => {
+      if (hasNote(current, note)) throw new Error('Ghi chép này đã có trong nhật ký.');
+      return [...current, note];
+    }, 'Đã lưu ghi chép.');
+    if (saved && form.elements.text.value === draft) form.elements.text.value = '';
   };
-  desk.querySelector('#export').onclick = () => download(new Blob([journalJSON(notes)], { type: 'application/json' }), 'nhat-ky-lam-dao.json');
   desk.querySelector('#import').onclick = () => file.click();
   file.onchange = async () => {
     const source = file.files[0];
@@ -84,9 +104,10 @@ export function journal(desk) {
     file.value = '';
     try {
       if (source.size > maxFileBytes) throw new Error('Tệp quá lớn. Hãy chọn tệp nhỏ hơn 512 KB.');
-      const merged = importJournal(await source.text(), notes);
-      if (file.isConnected) commit(merged, `Đã thêm ${merged.length - notes.length} ghi chép.`);
+      const text = await source.text();
+      if (file.isConnected) await commit(current => importJournal(text, current));
     } catch (error) { status.textContent = error.message; }
   };
-  render();
+  refresh();
+  return refresh;
 }

@@ -15,7 +15,7 @@ export function readGames(read = load) {
 const countInRange = (count, total) => Number.isInteger(count) && count >= 0 && count <= total;
 
 function inspect(source, game, { state, progress } = {}) {
-  const total = source.total ?? source.goals?.length ?? Object.keys(source.needs).length;
+  const total = source.focuses?.length ?? source.goals?.length ?? Object.keys(source.needs).length;
   const evidence = new Set();
   const result = (done, finished = done === total) => ({ game, name: source.name, done, total, finished, evidence });
   if (!state) {
@@ -25,14 +25,24 @@ function inspect(source, game, { state, progress } = {}) {
   if ((game <= 2 ? state.v : state.version) !== source.version) return result(0);
 
   if (game === 1) {
-    if (state.caseVersion !== source.caseVersion || !Array.isArray(state.opened) || !countInRange(state.done, total)) return result(0);
-    for (const point of state.opened) if (typeof point === 'string') evidence.add(point);
-    return result(state.done);
+    if (state.caseVersion !== source.caseVersion || !Array.isArray(state.opened)) return result(0);
+    for (const point of state.opened) if (source.points.includes(point)) evidence.add(point);
+    let done = 0;
+    for (const focus of source.focuses) {
+      const sheet = state.sheets?.[done];
+      if (!focus.points.every(point => evidence.has(point)) || !focus.overlays.every(name => state.proofs?.[name])) break;
+      if (!Array.isArray(sheet?.threads) || sheet.threads.length !== source.threadsPerFocus ||
+          !sheet.threads.every(edge => Array.isArray(edge) && evidence.has(edge[0]) && evidence.has(edge[2])) ||
+          !focus.fields.every(field => String(sheet.answer?.[field] ?? '').trim())) break;
+      done++;
+    }
+    return result(done);
   }
   if (game === 2) {
     if (!source.scenes.includes(state.scene)) return result(0);
     for (const goal of source.goals) if (state.flags?.[`done:${goal}`] === true) evidence.add(goal);
-    return result(evidence.size, evidence.size === total && state.flags.won === true);
+    const won = state.flags?.won === true && source.endings.some(id => state.flags[`ending:${id}`] === true);
+    return result(evidence.size, evidence.size === total && won);
   }
 
   const solved = game === 3 && Array.isArray(state.solved) ? new Set(state.solved) : new Set();

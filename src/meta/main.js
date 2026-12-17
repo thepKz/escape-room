@@ -6,7 +6,7 @@ import { load, save } from '../shared/storage.js';
 import { crossref, readGames } from '../shared/crossref.js';
 import { boardView, moon } from './board.js';
 import { stageStatus, submit } from './puzzles.js';
-import { sessionKey, restoreSession } from './archive.js';
+import { journalKey, sessionKey, mergeSession, restoreSession } from './archive.js';
 import { bindPuzzle, workbench } from './workbench.js';
 import { journal } from './journal.js';
 
@@ -14,7 +14,9 @@ const desk = document.querySelector('#desk');
 const warning = document.querySelector('#warning');
 const quiet = document.querySelector('#quiet');
 let session = restoreSession(load(sessionKey, null));
-let started = null;
+let displayed = session;
+let timerOrigin = null;
+let refreshJournal = null;
 let revision = 0;
 
 document.querySelector('.journal').insertAdjacentHTML('afterbegin', icons.note);
@@ -25,16 +27,23 @@ prefs.onChange(options => quiet.setAttribute('aria-pressed', String(options.quie
 mountSafety();
 document.querySelector('.top').append(document.querySelector('#safety-root'));
 
-function persist() {
-  save(sessionKey, session);
-  warning.hidden = JSON.stringify(load(sessionKey, null)) === JSON.stringify(session);
+function persist(stored = load(sessionKey, null)) {
+  session = mergeSession(session, stored);
+  if (timerOrigin !== null) timerOrigin = Math.min(timerOrigin, performance.now() - session.seconds * 1000);
+  const expected = JSON.stringify(session);
+  if (JSON.stringify(stored) !== expected) save(sessionKey, session);
+  warning.hidden = JSON.stringify(load(sessionKey, null)) === expected;
   warning.textContent = warning.hidden ? '' : 'Trình duyệt không lưu được. Tiến độ mới chỉ có trong thẻ này.';
 }
 
+function startTimer() {
+  timerOrigin = performance.now() - session.seconds * 1000;
+}
+
 function stopTimer() {
-  if (started === null) return;
-  session.seconds += Math.floor((performance.now() - started) / 1000);
-  started = null;
+  if (timerOrigin === null) return;
+  session.seconds = Math.max(session.seconds, Math.floor((performance.now() - timerOrigin) / 1000));
+  timerOrigin = null;
   persist();
 }
 
@@ -42,7 +51,7 @@ function mountPuzzle(board, stage) {
   desk.innerHTML = workbench(board, stage);
   const form = desk.querySelector('#puzzle');
   if (!form) return;
-  if (!document.hidden) started = performance.now();
+  if (!document.hidden) startTimer();
   bindPuzzle(form, stage, () => {
     if (session.hints.includes(stage.id)) return;
     session.hints.push(stage.id);
@@ -51,6 +60,7 @@ function mountPuzzle(board, stage) {
     const next = submit(crossref(readGames()), session, stage.id, answer);
     if (next === session) return false;
     session = next;
+    if (timerOrigin === null) persist();
     render();
     return true;
   });
@@ -58,6 +68,8 @@ function mountPuzzle(board, stage) {
 
 async function render() {
   stopTimer();
+  displayed = session;
+  refreshJournal = null;
   const current = ++revision;
   const route = location.hash.slice(1);
   const board = crossref(readGames());
@@ -68,7 +80,7 @@ async function render() {
   document.body.dataset.view = home ? 'board' : finale ? 'finale' : 'work';
   if (home) desk.innerHTML = boardView(board, status, session);
   else if (stage) mountPuzzle(board, stage);
-  else if (route === 'nhat-ky') journal(desk);
+  else if (route === 'nhat-ky') refreshJournal = journal(desk);
   else {
     desk.textContent = 'Đang mở hồ sơ…';
     try {
@@ -77,6 +89,7 @@ async function render() {
       if (route === 'bao-cao' && session.ending) report(desk, board, session);
       else ending(desk, choice => {
         session.ending = choice;
+        session.endingTurn++;
         persist();
         if (route === 'bao-cao') render();
         else location.hash = 'bao-cao';
@@ -98,13 +111,37 @@ window.addEventListener('hashchange', render);
 window.addEventListener('pagehide', stopTimer);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopTimer();
-  else if (desk.querySelector('#puzzle')) started = performance.now();
+  else if (desk.querySelector('#puzzle')) startTimer();
 });
-window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  const stored = load(sessionKey, null);
+  if (stored) persist(stored);
+  else if (warning.hidden) session = restoreSession(null);
+  if (refreshJournal) refreshJournal();
+  else render();
+});
 window.addEventListener('storage', event => {
-  if (event.key === null || /^matthat-lam:game[1-5]:(state|progress)$/.test(event.key)) {
-    if (event.key === null) session = restoreSession(null);
-    if (location.hash !== '#nhat-ky') render();
+  if (event.storageArea && event.storageArea !== localStorage) return;
+  if (event.key === null || event.key === `matthat-lam:${journalKey}`) refreshJournal?.();
+  if (event.key === null || event.key === `matthat-lam:${sessionKey}`) {
+    const stored = load(sessionKey, null);
+    if (event.key === null || event.newValue === null) {
+      timerOrigin = null;
+      session = restoreSession(stored);
+      warning.hidden = true;
+    } else {
+      if (!stored) return;
+      try { session = mergeSession(session, JSON.parse(event.newValue)); }
+      catch { return; }
+      persist(stored);
+    }
+    const changed = displayed.solved !== session.solved || displayed.ending !== session.ending;
+    const reportChanged = location.hash === '#bao-cao' &&
+      (displayed.seconds !== session.seconds || displayed.hints.length !== session.hints.length);
+    if (!refreshJournal && (changed || reportChanged || event.newValue === null)) render();
+  } else if (!refreshJournal && /^matthat-lam:game[1-5]:(state|progress)$/.test(event.key)) {
+    render();
   }
 });
 render();

@@ -12,8 +12,26 @@ export function restoreSession(saved) {
   const solved = Number.isInteger(raw.solved) && raw.solved >= 0 && raw.solved <= stages.length ? raw.solved : 0;
   const hints = stages.filter(stage => Array.isArray(raw.hints) && raw.hints.includes(stage.id)).map(stage => stage.id);
   const ending = solved === stages.length && ['send', 'keep'].includes(raw.ending) ? raw.ending : null;
+  const endingTurn = ending && Number.isSafeInteger(raw.endingTurn) && raw.endingTurn > 0 ? raw.endingTurn : 0;
   const seconds = Number.isSafeInteger(raw.seconds) && raw.seconds > 0 ? raw.seconds : 0;
-  return { version: 1, solved, hints, ending, seconds };
+  return { version: 1, solved, hints, ending, endingTurn, seconds };
+}
+
+export function mergeSession(local, remote) {
+  const left = restoreSession(local);
+  const right = restoreSession(remote);
+  let ending = left.endingTurn > right.endingTurn ? left.ending : right.ending;
+  if (left.endingTurn === right.endingTurn) {
+    ending = [left.ending, right.ending].includes('keep') ? 'keep' : left.ending ?? right.ending;
+  }
+  return restoreSession({
+    version: 1,
+    solved: Math.max(left.solved, right.solved),
+    hints: [...left.hints, ...right.hints],
+    seconds: Math.max(left.seconds, right.seconds),
+    ending,
+    endingTurn: Math.max(left.endingTurn, right.endingTurn),
+  });
 }
 
 function checked(notes) {

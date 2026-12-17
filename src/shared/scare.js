@@ -44,6 +44,6 @@ export function createScareManager({ data, game, playMinutes, quiet = false, onS
 
 // Điều kiện phụ trong trigger (docId, page...). Các khoá mô tả thời gian/ngữ cảnh do game tự kiểm trước khi emit.
 function matches(trigger, payload) {
-  for (const k of ['docId', 'page', 'pointId']) if (trigger[k] != null && payload[k] != null && trigger[k] !== payload[k]) return false;
+  for (const k of ['docId', 'page', 'pointId']) if (trigger[k] != null && trigger[k] !== payload[k]) return false;
   return true;
 }

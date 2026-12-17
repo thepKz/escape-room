@@ -1,6 +1,7 @@
 // Kéo, chụm zoom, cuộn zoom cho một lớp "world" bên trong "viewport". Dùng chung cho bàn điều tra và trình xem tài liệu.
 export function createPanZoom(viewport, world, opts = {}) {
   const o = { min: 0.15, max: 4, bounds: null, onChange: null, ignore: null, ...opts };
+  viewport.style.touchAction = 'none';
   const s = { x: 0, y: 0, k: 1 };
   const pts = new Map();
   let pinch = null;

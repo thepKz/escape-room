@@ -14,8 +14,8 @@ test('8 phút đầu không có cú rợn', () => {
 });
 test('chỉ phát một lần và tôn trọng khoảng cách L2', () => {
   const c = { t: 41 }; const s = mk(1, c);
-  assert.equal(s.emit('uv:on')?.id, 'M03');
-  assert.equal(s.emit('uv:on'), null);
+  assert.equal(s.emit('uv:on', { docId: 'D09' })?.id, 'M03');
+  assert.equal(s.emit('uv:on', { docId: 'D09' }), null);
   c.t = 44; assert.equal(s.emit('testimony:playing'), null); // M04 minPlay 58 và cách < 6 phút
   c.t = 58; assert.equal(s.emit('testimony:playing')?.id, 'M04');
 });

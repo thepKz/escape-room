@@ -28,9 +28,10 @@ export const audio = {
   async setOn(v) {
     prefs.on = v; save('audio', prefs);
     if (!ensure()) return;
-    if (v && ctx.state === 'suspended') await ctx.resume();
+    if (v && ctx.state !== 'running' && ctx.state !== 'closed') { try { await ctx.resume(); } catch { /* cần thao tác người dùng */ } }
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.linearRampToValueAtTime(v ? prefs.vol : 0, ctx.currentTime + 0.4);
+    if (!v) setTimeout(() => { if (!prefs.on && ctx?.state === 'running') ctx.suspend().catch(() => {}); }, 600);
   },
   setVol(v) { prefs.vol = v; save('audio', prefs); if (ctx && prefs.on) master.gain.value = v; },
 
@@ -50,17 +51,17 @@ export const audio = {
     const add = (type, freq, q, gain, lfoHz, lfoDepth) => {
       const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain();
       f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain;
-      n.connect(f).connect(g).connect(out); n.start(); nodes.push(n);
-      if (lfoHz) { const o = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = lfoHz; d.gain.value = lfoDepth; o.connect(d).connect(g.gain); o.start(); nodes.push(o); }
+      n.connect(f).connect(g).connect(out); n.start(); nodes.push(n, f, g);
+      if (lfoHz) { const o = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = lfoHz; d.gain.value = lfoDepth; o.connect(d).connect(g.gain); o.start(); nodes.push(o, d); }
     };
     if (cfg.wind) add('bandpass', 420, 0.7, cfg.wind * 0.5, 0.11, cfg.wind * 0.3);
     if (cfg.rain) add('highpass', 3200, 0.5, cfg.rain * 0.18, 0.3, cfg.rain * 0.05);
     if (cfg.sea) add('lowpass', 260, 0.4, cfg.sea * 0.9, 0.07, cfg.sea * 0.5);
     if (cfg.hum) {
-      for (const f of [50, 100, 150]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.value = cfg.hum * 0.05 / (f / 50); o.connect(g).connect(out); o.start(); nodes.push(o); }
+      for (const f of [50, 100, 150]) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.value = cfg.hum * 0.05 / (f / 50); o.connect(g).connect(out); o.start(); nodes.push(o, g); }
     }
     out.gain.linearRampToValueAtTime(1, ctx.currentTime + 2.5);
-    layers.set(name, { fade(to) { out.gain.linearRampToValueAtTime(to, ctx.currentTime + 1.5); setTimeout(() => nodes.forEach((n) => { try { n.stop(); } catch { /* đã dừng */ } }), 1800); } });
+    layers.set(name, { fade(to) { out.gain.linearRampToValueAtTime(to, ctx.currentTime + 1.5); setTimeout(() => { nodes.forEach((n) => { try { n.stop?.(); } catch { /* đã dừng */ } try { n.disconnect(); } catch { /* đã ngắt */ } }); try { out.disconnect(); } catch { /* đã ngắt */ } }, 1800); } });
   },
 
   click() { this.tone(1800, 0.03, 'square', 0.05); },

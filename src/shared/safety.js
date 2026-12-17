@@ -24,7 +24,7 @@ export function mountSafety({ onQuiet } = {}) {
     </form></dialog>`;
   const css = document.createElement('style');
   css.textContent = `
-    #safety-root .sf-btn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #1d3a6b;background:#0b1d3aee;color:#9fb3d6;font:13px var(--font-ui,system-ui);cursor:pointer}
+    #safety-root .sf-btn{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #1d3a6b;background:#0b1d3aee;color:#9fb3d6;font:13px var(--font-ui,system-ui);cursor:pointer}
     #safety-root .sf-btn:hover,#safety-root .sf-btn:focus-visible{color:#e8f0ff;border-color:#7fb2ff}
     #safety-root .sf-dlg{max-width:min(420px,92vw);border:1px solid #1d3a6b;border-radius:14px;background:#071327;color:#e8f0ff;padding:20px}
     #safety-root .sf-dlg::backdrop{background:#020611cc}

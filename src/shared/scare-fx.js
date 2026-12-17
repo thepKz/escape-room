@@ -1,5 +1,6 @@
 // Hiệu ứng chung cho khoảnh khắc rợn: tối ánh đèn, âm thấp. Game có thể ghi đè từng M bằng handler riêng.
 import { audio } from './audio.js';
+import { prefs } from './prefs.js';
 
 let veil;
 function ensureVeil() {
@@ -10,7 +11,7 @@ function ensureVeil() {
   document.body.appendChild(veil);
   return veil;
 }
-const reduced = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => prefs.get().reduceMotion || !!matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function playScareFx(moment, { quiet = false, handlers = {} } = {}) {
   if (handlers[moment.id]) return handlers[moment.id](moment, { quiet });

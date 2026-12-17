@@ -1,5 +1,4 @@
 import { button, el, fold, ico, label, row, select, text, timeInput, title } from './dom.js';
-import { blocked, cost, current, dossier, ended, grade, hintWait, points, sheet, threadError, total } from './game.js';
 import { layerNames } from './ui-overlay.js';
 
 const verbs = { 'khớp': 'xác nhận', 'bác': 'bác', 'trước': 'xảy ra trước' };
@@ -7,7 +6,7 @@ const edgeText = ([from, relation, to]) => `${from} ${verbs[relation]} ${to}`;
 const fieldValues = (focus, answer) => Object.keys(focus.fields).map(name => answer[name]).join(' · ');
 
 function threadList(ui) {
-  return sheet(ui.store.state).threads.map((edge, index) => el('div', { className: 'wire' },
+  return ui.store.game.sheet(ui.store.state).threads.map((edge, index) => el('div', { className: 'wire' },
     el('span', { className: `verb-${edge[1]}` }, edgeText(edge)),
     button('Gỡ', () => {
       ui.store.send('remove', { value: index });
@@ -16,6 +15,7 @@ function threadList(ui) {
 }
 
 export function thread(ui, view) {
+  const { current, points, dossier, sheet, threadError } = ui.store.game;
   const { store } = ui, { state } = store;
   const focus = current(state);
   const options = [...state.opened].sort().map(id => [id, `${id} · ${points.get(id).point.location}`]);
@@ -25,7 +25,8 @@ export function thread(ui, view) {
     for (const id of [from.value, to.value]) {
       if (!id) continue;
       const { doc, point } = points.get(id);
-      preview.append(button([el('strong', {}, `${id} · ${doc.title}`), text(point.text)], () => ui.openDoc(doc.id, id), 'jump'));
+      preview.append(button([el('strong', {}, `${id} · ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
+        () => ui.openDoc(doc.id, id), 'jump'));
     }
     store.send('view', { value: { page: 'thread', from: from.value, relation: relation.value, to: to.value } });
   }
@@ -43,6 +44,8 @@ export function thread(ui, view) {
   compare();
   const count = sheet(state).threads.length;
   return [title(`${focus.id} · ${focus.title}`),
+    store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
+      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :
     fold('Mục cần nối', text(focus.question), el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
       text('Đọc từ đầu thứ nhất sang đầu thứ hai. Chỉ “xác nhận” được đảo hai đầu. Lời khai và bản chép cùng lời đó chỉ tính một nguồn.'),
       text('Nối một dây cho mỗi mục, không cần đúng thứ tự. Chỉ kiểm khi nộp.')),
@@ -55,6 +58,7 @@ export function thread(ui, view) {
 }
 
 function fields(ui, focus) {
+  const { sheet, dossier } = ui.store.game;
   const { store } = ui;
   return Object.entries(focus.fields).map(([name, field]) => {
     const saved = sheet(store.state).answer[name];
@@ -68,30 +72,37 @@ function fields(ui, focus) {
 }
 
 function hints(ui, focus) {
+  const { sheet, dossier, hintWait } = ui.store.game;
   const { store } = ui;
   const { hints: level } = sheet(store.state);
   const price = dossier.scoring.hintCosts[level];
   const area = el('section', { id: 'hints', tabIndex: -1 }, title(`Gợi ý · ${level}/3`),
-    focus.hints.slice(0, level).map((hint, index) => text(`${index + 1}. ${hint}`)));
+    focus.hints.slice(0, level).map((hint, index) => store.active === 'bac-tay' ?
+      button(`Đọc bậc ${index + 1}`, () => ui.message(focus.title, [text(hint)], [['Trở lại']])) : text(`${index + 1}. ${hint}`)));
   if (level === focus.hints.length) {
-    area.append(fold('Xem cách dựng từng dây', focus.evidence.map((group, index) =>
+    area.append(store.active === 'bac-tay' ? button('Xem cách nối', () => ui.message(focus.title,
+      focus.evidence.map(group => text(edgeText(group[0]))), [['Trở lại']])) : fold('Xem cách dựng từng dây', focus.evidence.map((group, index) =>
       text(`${focus.slots[index]}: ${edgeText(group[0])}.`)),
     text('Lần lượt mở các vị trí này, đối chiếu hai lớp rồi tự điền kết luận.')));
   } else {
     const trigger = button('', () => {
       if (hintWait(store.state)) {
         store.send('request');
-        return updateTimers(store.state);
+        return updateTimers(store);
       }
       ui.message('Mở gợi ý?', [text(`Bậc ${level + 1} trừ ${price} điểm. Bạn có thể đọc lại miễn phí.`)],
-        [['Để sau'], ['Mở gợi ý', () => { store.send('hint'); ui.refresh(); }, true]]);
+        [['Để sau'], ['Mở gợi ý', () => {
+          store.send('hint'); ui.refresh();
+          if (store.active === 'bac-tay') ui.message(focus.title, [text(focus.hints[level])], [['Trở lại']]);
+        }, true]]);
     }, 'control', { id: 'hint' });
     area.append(trigger);
   }
   return area;
 }
 
-export function updateTimers(state) {
+export function updateTimers({ state, game }) {
+  const { ended, sheet, hintWait, dossier } = game;
   if (ended(state)) return;
   const submit = document.querySelector('#submit');
   const { wait, hints: level } = sheet(state);
@@ -110,6 +121,7 @@ export function updateTimers(state) {
 }
 
 export function focusPanel(ui) {
+  const { current, sheet, blocked, dossier } = ui.store.game;
   const { store } = ui, { state } = store;
   const focus = current(state), form = sheet(state);
   function submit() {
@@ -127,19 +139,22 @@ export function focusPanel(ui) {
   const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`,
     row(focus.overlays.map(name => ui.layerButton(name))),
     button([ico('thread'), 'Nối chỉ'], () => ui.go('thread')),
+    store.active === 'bac-tay' ? button('Xem yêu cầu', () => ui.message(focus.title,
+      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Gỡ dây trong Nối chỉ.')], [['Trở lại']])) :
     fold('Xem yêu cầu', text(focus.question), text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
       el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
       dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation)))));
   const conclusion = fold('Kết luận', fields(ui, focus),
     form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'));
   return [
-    text(short[state.done], 'question'), wires, conclusion,
+    text(focus.scene ? focus.question : short[state.done], 'question'), wires, conclusion,
     fold(`Gợi ý · ${form.hints}/3`, hints(ui, focus)),
     button('Nộp bản sửa', submit, 'primary', { id: 'submit' }),
   ];
 }
 
 function evidence(ui, edge) {
+  const { points } = ui.store.game;
   const [from, , to] = edge;
   return fold(edgeText(edge), [from, to].map(id => {
     const { doc, point } = points.get(id);
@@ -149,13 +164,23 @@ function evidence(ui, edge) {
 
 export function report(ui) {
   const { state } = ui.store;
+  const { ended, total, points, dossier, grade, cost } = ui.store.game;
   if (!ended(state)) return focusPanel(ui);
   const score = total(state);
   const rank = score === 100 ? 'S' : score >= 90 ? 'A' : score >= 80 ? 'B' : 'C';
+  const summary = el('div', { className:'finale' }, title(`${score}/${dossier.scoring.max} điểm · Hạng ${rank}`), text(dossier.ending, 'question'));
+  if (ui.store.active === 'bac-tay') return [summary,
+    button('Chọn hồ sơ', ui.chooseCase, 'primary', { id:'next-case' }),
+    fold('Sáu bản sửa', dossier.focuses.map((focus, index) => button(`${focus.id} · ${focus.title}`, () => {
+      const form = state.sheets[index];
+      ui.message(focus.title, [text(`${grade(state,index).score - cost(form)} điểm · Sai ${form.errors} lần · ${form.hints} gợi ý`),
+        text(focus.explanation)], [['Xem dây', () => ui.message(focus.title, form.threads.map(edge => text(edgeText(edge))), [['Trở lại']])], ['Trở lại']]);
+    },'jump'))),
+    row(button('Xem lại bàn', () => ui.go('desk')), el('a', { className:'control', href:'./index.html' }, 'Về trang chủ'))];
   const missed = [...points.keys()].filter(id => !state.opened.includes(id));
   const lies = [['Bùi Viễn', 'D04.a', 0], ['Đỗ Kha', 'D05.a', 2], ['Tạ Thu Yên', 'D03.a', 3]];
   return [
-    el('div', { className: 'finale' }, title(`${score}/${dossier.scoring.max} điểm · Hạng ${rank}`), text(dossier.ending, 'question')),
+    summary, button(['Mở Bậc Tây', ico('arrow')], ui.chooseCase, 'primary', { id:'next-case' }),
     fold('Chi tiết', title('Kết quả từng trọng điểm'),
     dossier.focuses.map((focus, index) => {
       const form = state.sheets[index];

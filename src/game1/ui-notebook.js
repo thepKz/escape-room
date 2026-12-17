@@ -1,11 +1,11 @@
-import { button, el, fold, ico, row, text, title } from './dom.js';
-import { dossier, ledger } from './game.js';
-import { note, pinButton } from './ui-reader.js';
-import { portrait, positions, rollCall, watch } from './board.js';
+import { button, el, fold, ico, label, row, select, text } from './dom.js';
+import { note } from './ui-reader.js';
+import { portrait, rollCall } from './board.js';
 
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 export function listing(ui) {
+  const { dossier, positions, watch } = ui.store.game;
   const { state } = ui.store;
   const groups = new Map();
   for (const doc of dossier.documents) {
@@ -24,21 +24,27 @@ export function listing(ui) {
 }
 
 function crew(ui) {
+  const { watch, layout } = ui.store.game;
   const people = [...watch.values()].map(person => button([
     portrait(person), el('span', {}, person.name), person.archive && el('small', {}, 'Vắng mặt'),
   ], () => ui.openDoc(person.doc), 'witness', { 'data-witness': person.doc,
     'aria-label': `${person.name} · ${person.archive ? 'Vắng mặt, mở sổ trực' : 'Mở lời khai'} ${person.doc}` }));
-  return fold(['Ca trực', rollCall()], el('div', { className: 'crew' }, people));
+  return fold([ui.store.active === 'bac-tay' ? 'Sáo Nâu' : 'Ca trực', rollCall(layout)], el('div', { className: 'crew' }, people));
 }
 
 export function notebook(ui, view) {
+  const { dossier, ledger } = ui.store.game;
   const { state } = ui.store;
   const results = el('div');
   const entries = ledger(state).reverse();
   const journal = note(ui, 'journal');
-  const savedNotes = fold('Nhật ký điều tra', journal,
-    dossier.documents.filter(doc => state.notes[doc.id]?.trim()).map(doc => [title(doc.title), note(ui, doc.id)]),
-    dossier.chills.filter(chill => state.chills.includes(chill.id)).map(chill => [title(chill.title), text(chill.text)]));
+  const written = dossier.documents.filter(doc => state.notes[doc.id]?.trim());
+  const page = el('div', {}, journal);
+  const savedNotes = fold('Nhật ký điều tra', written.length > 0 && label('Trang', select('notes',
+    [['journal','Nhật ký'], ...written.map(doc => [doc.id,doc.title])], 'journal',
+    id => page.replaceChildren(id === 'journal' ? journal : note(ui,id)), null)), page,
+    dossier.chills.filter(chill => state.chills.includes(chill.id)).map(chill =>
+      button(chill.title, () => ui.message(chill.title,[text(chill.text)],[['Trở lại']]), 'jump')));
   const input = el('input', { type: 'search', id: 'find', placeholder: 'Tên, câu chữ, giờ, ghi chú…',
     'aria-label': 'Tìm toàn hồ sơ', value: view.query ?? '', oninput: filter });
   function filter() {
@@ -48,10 +54,8 @@ export function notebook(ui, view) {
     for (const { doc, point, id, facts } of entries) {
       if (!matches(id, point.location, point.text, doc.title, doc.author, doc.summary, ...Object.values(facts))) continue;
       const marked = state.marks.includes(id);
-      found.push(el('article', { className: 'fact' },
-        button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, point.location),
-          text(point.text, marked ? 'underlined' : '')], () => ui.openDoc(doc.id, id), 'jump', { 'data-jump': id }),
-        row(pinButton(ui, id), button('Về vị trí', () => ui.openDoc(doc.id, id), 'minor'))));
+      found.push(button([el('strong', {className:marked ? 'underlined' : ''}, `${id} · ${point.location}`),
+        state.pin === id && ico('pin')], () => ui.openDoc(doc.id, id), 'jump', { 'data-jump': id }));
     }
     const other = [];
     if (query) {
@@ -69,11 +73,17 @@ export function notebook(ui, view) {
         }
       }
     }
-    results.replaceChildren(text(`${found.length} mục trong sổ${query ? ` · ${other.length} vị trí và tài liệu khác` : ''}`, 'dim'),
-      ...found, ...other);
-    if (!found.length && !other.length) results.append(text(query ? 'Không tìm thấy. Thử tên khác hoặc bỏ dấu.' :
-      'Dòng đã đọc sẽ tự vào sổ.'),
-    button('Xem hồ sơ', () => ui.go('list')));
+    const matchesList = [...found, ...other];
+    function show(offset, focus = false) {
+      const heading = el('p', {className:'dim', tabIndex:-1}, `${offset+1}–${Math.min(offset+4, matchesList.length)} / ${matchesList.length}`);
+      results.replaceChildren(heading, ...matchesList.slice(offset,offset+4), matchesList.length > 4 ? row(
+        button('Trước', () => show(offset-4,true), 'control', { disabled:offset === 0 }),
+        button('Sau', () => show(offset+4,true), 'control', { disabled:offset+4 >= matchesList.length })) : '');
+      if (focus) heading.focus();
+    }
+    if (matchesList.length) show(0);
+    else results.replaceChildren(text(query ? 'Không tìm thấy. Thử tên khác hoặc bỏ dấu.' :
+      'Dòng đã đọc sẽ tự vào sổ.'), button('Xem hồ sơ', () => ui.go('list')));
   }
   filter();
   return [input, crew(ui), savedNotes, results];

@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import { dossier, points } from '../../src/game1/game.js';
 import board from '../../data/game1/board.json' with { type:'json' };
 import { route, settings } from '../game1-route.mjs';
+import playShore from './game1-bac-tay.mjs';
 
-export default async function play({ open, hit, find, choose, fill, reload, shot, saved, firstLoad }) {
+export default async function play(ui) {
+  const { open, hit, find, choose, fill, reload, shot, saved, firstLoad } = ui;
   const state = () => saved('game1:state');
   const nav = name => hit(`button[data-page="${name}"]`);
   const field = (name, value) => name === 'time' ? fill('input[name=time]', value) : choose(`select[name=${name}]`, value);
   await open('#app[data-page=intro]');
   await firstLoad?.();
+  await hit('#case-switch');
+  assert.ok(await find('button[data-case="bac-tay"]').isDisabled());
+  await hit('.cases .row button');
   const moments = [];
   for (const document of board.documents) {
     await nav('list');
@@ -71,4 +76,5 @@ export default async function play({ open, hit, find, choose, fill, reload, shot
   }
   assert.equal(await find('.finale p').textContent(), dossier.ending);
   await shot('ket');
+  await playShore(ui);
 }

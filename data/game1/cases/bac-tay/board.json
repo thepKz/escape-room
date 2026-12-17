@@ -1,0 +1,170 @@
+{
+  "width": 3200,
+  "height": 2000,
+  "imageId": "desk-board",
+  "watch": [
+    {
+      "name": "Phạm Hải",
+      "doc": "B03",
+      "portrait": "g1-portrait-hai"
+    },
+    {
+      "name": "Vũ Lựu",
+      "doc": "B04",
+      "portrait": "g1-photo-boat-bow",
+      "pending": "g1-portrait-luu"
+    },
+    {
+      "name": "Trần Rền",
+      "doc": "B05",
+      "portrait": "g1-photo-generator",
+      "pending": "g1-portrait-ren"
+    }
+  ],
+  "waterTrail": [
+    {
+      "id": "B11",
+      "path": [
+        [
+          1138,
+          927
+        ],
+        [
+          1215,
+          956
+        ]
+      ]
+    },
+    {
+      "id": "B01",
+      "path": [
+        [
+          1411,
+          994
+        ],
+        [
+          1500,
+          985
+        ]
+      ]
+    },
+    {
+      "id": "B06",
+      "path": [
+        [
+          1802,
+          977
+        ],
+        [
+          1892,
+          948
+        ]
+      ]
+    }
+  ],
+  "intentionalOverlaps": [],
+  "documents":[
+    {"id":"B01","group":"Trạm bờ","short":"Bến","x":1270,"y":702,"w":350,"h":510,"rotation":2,"z":1,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Số người","imageId":"g1-tex-form-report","pointIds":["B01.a"]},
+        {"id":"back","label":"Cớ im","imageId":"paper-aged","pointIds":["B01.b"]},
+        {"id":"fold","label":"Trả khách","imageId":"paper-aged","pointIds":["B01.c"]}
+      ]},
+    {"id":"B02","group":"Trạm bờ","short":"Cổng","x":168,"y":119,"w":350,"h":454,"rotation":-3,"z":2,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Cuống SN","imageId":"g1-tex-ledger","pointIds":["B02.a"]},
+        {"id":"back","label":"Qua cầu","imageId":"paper-aged","pointIds":["B02.b"]}
+      ]},
+    {"id":"B03","group":"Trên tàu","short":"Hải","x":270,"y":715,"w":300,"h":450,"rotation":-3,"z":3,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Rời bến","imageId":"g1-tex-form-report","pointIds":["B03.a"]},
+        {"id":"back","label":"Một đốm","imageId":"paper-aged","pointIds":["B03.b"]},
+        {"id":"fold","label":"Bẻ lái","imageId":"paper-aged","pointIds":["B03.c"]}
+      ]},
+    {"id":"B04","group":"Trên tàu","short":"Lựu","x":676,"y":669,"w":297,"h":463,"rotation":3,"z":4,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Đầu mũi","imageId":"g1-tex-notebook","pointIds":["B04.a"]},
+        {"id":"back","label":"Vòng chớp","imageId":"paper-aged","pointIds":["B04.b"]},
+        {"id":"fold","label":"Sợi dây","imageId":"paper-aged","pointIds":["B04.c"]}
+      ]},
+    {"id":"B05","group":"Trên tàu","short":"Rền","x":660,"y":1306,"w":319,"h":465,"rotation":-4,"z":5,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Giàn chính","imageId":"g1-tex-form-report","pointIds":["B05.a"]},
+        {"id":"back","label":"Áo khô","imageId":"paper-aged","pointIds":["B05.b"]},
+        {"id":"fold","label":"Hộp khô","imageId":"paper-aged","pointIds":["B05.c"]}
+      ]},
+    {"id":"B06","group":"Trạm bờ","short":"Cân","x":1726,"y":861,"w":436,"h":305,"rotation":-4,"z":6,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Mép than","imageId":"g1-tex-carbon","pointIds":["B06.a"]},
+        {"id":"back","label":"Cân cả bì","imageId":"paper-aged","pointIds":["B06.b"]}
+      ]},
+    {"id":"B07","group":"Trạm bờ","short":"Lệ","x":1833,"y":1305,"w":361,"h":484,"rotation":1.7,"z":7,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Suất máy","imageId":"g1-tex-folder","pointIds":["B07.a"]},
+        {"id":"back","label":"Lệ cũ","imageId":"paper-aged","pointIds":["B07.b"]}
+      ]},
+    {"id":"B08","group":"Trên tàu","short":"Sổ tàu","x":229,"y":1330,"w":326,"h":508,"rotation":3.4,"z":8,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Lúc im","imageId":"g1-tex-logbook-cover","pointIds":["B08.a"]},
+        {"id":"back","label":"Cấm lái","imageId":"paper-aged","pointIds":["B08.b"]},
+        {"id":"fold","label":"Đầu ghềnh","imageId":"paper-aged","pointIds":["B08.c"]},
+        {"id":"page","label":"Dòng chót","imageId":"paper-aged","pointIds":["B08.d"]}
+      ]},
+    {"id":"B09","group":"Máy ghi","short":"Đàm","x":1154,"y":143,"w":419,"h":267,"rotation":-2.7,"z":9,"kind":"strip",
+      "faces":[
+        {"id":"front","label":"Báo người","imageId":"g1-tex-form-telegram","pointIds":["B09.a"]},
+        {"id":"back","label":"Chuông đỏ","imageId":"paper-aged","pointIds":["B09.b"]},
+        {"id":"fold","label":"Đứt tiếng","imageId":"paper-aged","pointIds":["B09.c"]}
+      ]},
+    {"id":"B10","group":"Máy ghi","short":"Trống","x":1704,"y":196,"w":474,"h":242,"rotation":3.8,"z":10,"kind":"strip",
+      "faces":[
+        {"id":"front","label":"Chuông tháp","imageId":"g1-bang-giay-dien","pointIds":["B10.a"]},
+        {"id":"back","label":"Tiếp điểm","imageId":"paper-aged","pointIds":["B10.b"]}
+      ]},
+    {"id":"B11","group":"Luồng","short":"Ảnh","x":990,"y":805,"w":258,"h":245,"rotation":-4,"z":11,"kind":"photo",
+      "faces":[
+        {"id":"front","label":"Khung sau","imageId":"g1-photo-shore-night","pointIds":["B11.a"]},
+        {"id":"back","label":"Khung đầu","imageId":"paper-aged","pointIds":["B11.b"]}
+      ]},
+    {"id":"B12","group":"Luồng","short":"Luồng","x":677,"y":118,"w":360,"h":461,"rotation":-3.8,"z":12,"kind":"chart",
+      "faces":[
+        {"id":"front","label":"Hai trục","imageId":"g1-map-island","pointIds":["B12.a"]},
+        {"id":"back","label":"Hàng bốn","imageId":"paper-aged","pointIds":["B12.b"]},
+        {"id":"fold","label":"Vành cạn","imageId":"paper-aged","pointIds":["B12.c"]}
+      ]},
+    {"id":"B13","group":"Luồng","short":"Hiệu","x":2320,"y":118,"w":353,"h":470,"rotation":-2,"z":13,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Phao trôi","imageId":"g1-tex-envelope","pointIds":["B13.a"]},
+        {"id":"back","label":"Sau quãng tối","imageId":"paper-aged","pointIds":["B13.b"]},
+        {"id":"fold","label":"Cọc chuẩn","imageId":"paper-aged","pointIds":["B13.c"]}
+      ]},
+    {"id":"B14","group":"Luồng","short":"Kính","x":2405,"y":740,"w":418,"h":282,"rotation":2.7,"z":14,"kind":"photo",
+      "faces":[
+        {"id":"front","label":"Dấu đứng","imageId":"g1-photo-boat-bow","pointIds":["B14.a"]},
+        {"id":"back","label":"Vệt rời","imageId":"paper-aged","pointIds":["B14.b"]}
+      ]},
+    {"id":"B15","group":"Trên tàu","short":"Lái","x":2580,"y":1182,"w":435,"h":264,"rotation":-3,"z":15,"kind":"strip",
+      "faces":[
+        {"id":"front","label":"Cú rẽ","imageId":"g1-bang-giay-dien","pointIds":["B15.a"]},
+        {"id":"back","label":"Áp mạn","imageId":"paper-aged","pointIds":["B15.b"]},
+        {"id":"fold","label":"Sau ghềnh","imageId":"paper-aged","pointIds":["B15.c"]}
+      ]},
+    {"id":"B16","group":"Máy ghi","short":"Vớt","x":1178,"y":1357,"w":367,"h":475,"rotation":3,"z":16,"kind":"form",
+      "faces":[
+        {"id":"front","label":"Qua lan can","imageId":"g1-tex-ledger","pointIds":["B16.a"]},
+        {"id":"back","label":"Đồ cấp","imageId":"paper-aged","pointIds":["B16.b"]}
+      ]},
+    {"id":"B17","group":"Máy ghi","short":"Gửi","x":2315,"y":1547,"w":460,"h":260,"rotation":-4,"z":17,"kind":"strip",
+      "faces":[
+        {"id":"front","label":"Nguồn phát","imageId":"g1-tex-form-telegram","pointIds":["B17.a"]},
+        {"id":"back","label":"Khung đầu","imageId":"paper-aged","pointIds":["B17.b"]},
+        {"id":"fold","label":"Người nói","imageId":"paper-aged","pointIds":["B17.c"]}
+      ]},
+    {"id":"B18","group":"Máy ghi","short":"Thu","x":2783,"y":253,"w":323,"h":433,"rotation":4,"z":18,"kind":"photo",
+      "faces":[
+        {"id":"front","label":"Đầu thu","imageId":"g1-obj-cassette","pointIds":["B18.a"]},
+        {"id":"back","label":"Sau dấu bốn","imageId":"paper-aged","pointIds":["B18.b"]},
+        {"id":"fold","label":"Đài trống","imageId":"paper-aged","pointIds":["B18.c"]}
+      ]}
+  ]
+}

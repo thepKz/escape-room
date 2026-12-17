@@ -1,6 +1,5 @@
 import { button, el, fold, ico, row, text } from './dom.js';
-import { faceImage, image, portrait, positions, watch } from './board.js';
-import { documents, dossier, ended, nextAction, points } from './game.js';
+import { faceImage, image, portrait } from './board.js';
 
 const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
 const traces = {
@@ -18,7 +17,7 @@ export function note(ui, id) {
 
 export function pinButton(ui, id) {
   const { pin } = ui.store.state;
-  if (ended(ui.store.state)) return null;
+  if (ui.store.game.ended(ui.store.state)) return null;
   if (pin && pin !== id) return button([ico('thread'), `Nối với ${pin}`], () => ui.go('thread', { to: id }), 'minor');
   return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim nối'], () => {
     ui.store.send('pin', { id: pin ? '' : id });
@@ -29,6 +28,7 @@ export function pinButton(ui, id) {
 
 function region(ui, id) {
   const { store } = ui, { state } = store;
+  const { points, nextAction, dossier, ended } = store.game;
   const { point } = points.get(id);
   const { actions } = point;
   const action = nextAction(state, id);
@@ -65,16 +65,18 @@ function region(ui, id) {
 }
 
 export function reader(ui, view) {
+  const { documents, positions, watch, dossier } = ui.store.game;
   const doc = documents.get(view.doc);
-  const { faces } = positions.get(doc.id);
+  const { faces, kind } = positions.get(doc.id);
   const face = faces.find(item => item.id === view.face) ?? faces[0];
   const related = Object.entries(dossier.overlays).filter(([, item]) => item.points.some(id => id.startsWith(doc.id)));
-  const photo = ['D08', 'D14'].includes(doc.id) && face.id !== 'back';
+  const photo = (['D08', 'D14'].includes(doc.id) && face.id !== 'back') ||
+    (['photo','chart'].includes(kind) && face.id === 'front');
   const art = faceImage(doc.id, face);
   const person = face.id === 'front' && watch.get(doc.id);
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
     person && el('header', {}, portrait(person, true)),
-    fold('Xuất xứ', el('strong', {}, face.label), text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
+    fold('Xuất xứ', el('strong', {}, face.label), text(doc.date ? `${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} · ${doc.time}`, 'byline'),
       el('small', {}, doc.type), face.id === 'front' && text(doc.summary, 'hand')),
     (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' }),
     face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>

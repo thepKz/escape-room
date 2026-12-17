@@ -1,5 +1,7 @@
 import { icons } from '../shared/icons.js';
 import { audio } from '../shared/audio.js';
+import { asset } from '../shared/assets.js';
+import { prefs } from '../shared/prefs.js';
 import { restore } from './session.js';
 import { mount, signed } from './controls.js';
 import { player } from './audio-extra.js';
@@ -63,6 +65,13 @@ export class Shell {
       <dialog aria-labelledby="sheet-title"></dialog>`;
     this.main = root.querySelector('main');
     this.dialog = root.querySelector('dialog');
+    document.addEventListener('safety:change', () => {
+      this.track.stop();
+      this.main.querySelectorAll('.playing').forEach(node => node.classList.remove('playing'));
+      this.soundLabel();
+      if (!document.querySelector('.sf-dlg[open]')) this.ambience();
+    });
+    prefs.onChange(() => { this.track.stop(); this.ambience(); });
     root.addEventListener('click', event => this.action(event.target.closest('[data-action]')));
     this.dialog.onclick = event => { if (event.target === this.dialog) this.dialog.close(); };
     this.dialog.addEventListener('close', () => this.save());
@@ -96,6 +105,7 @@ export class Shell {
 
   ambience() {
     if (!audio.on) return;
+    if (prefs.get().quiet) return audio.ambience('quiet');
     const { current, ending } = this.game.state;
     if (current === 'ending') audio.ambience(ending === 'air' ? 'storm' : 'quiet');
     else if (current !== 'T1' || this.game.done('T1') || this.game.state.drafts.T1?.moved) audio.ambience('radio');
@@ -142,7 +152,7 @@ export class Shell {
   }
 
   room(file) {
-    this.root.style.setProperty('--scene', `url('/img/g3-${file}')`);
+    this.root.style.setProperty('--scene', `url('${asset(`img/g3-${file}`)}')`);
   }
 
   play(puzzle, copy) {
@@ -221,7 +231,7 @@ export class Shell {
 
   sheet(title, body) {
     if (this.main.classList.contains('finale')) this.track.stop();
-    this.dialog.innerHTML = `<section><div class="sheet-head"><h2 id="sheet-title">${title}</h2><button data-action="close" aria-label="Đóng">${icons.close}</button></div>${body}</section>`;
+    this.dialog.innerHTML = `<section><div class="sheet-head" data-safety-slot><h2 id="sheet-title">${title}</h2><button data-action="close" aria-label="Đóng">${icons.close}</button></div>${body}</section>`;
     if (!this.dialog.open) this.dialog.showModal();
     this.dialog.scrollTop = 0;
     this.dialog.querySelector('[data-action="close"]').focus();

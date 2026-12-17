@@ -1,10 +1,9 @@
 import { createScareManager } from '../shared/scare.js';
 import { playScareFx } from '../shared/scare-fx.js';
 import { audio } from '../shared/audio.js';
-import { load, save } from '../shared/storage.js';
+import { prefs } from '../shared/prefs.js';
 
 const rooms = { 'ham-may': 'basement', 'thang-xoan': 'stairs', 'phong-nhat-ky': 'logbook', 'buong-den': 'lamp' };
-const quietKey = 'game2:quiet';
 
 export function matchesTrigger(trigger, scene, payload) {
   const room = rooms[scene];
@@ -23,9 +22,8 @@ export function createScares({ data, playMinutes, onScare, reduced = () => false
   const triggerFor = (event) => moments.find((moment) => moment.trigger.event === event)?.trigger;
   const lamp = triggerFor('lamp:sweep');
   const surge = triggerFor('storm:surge');
-  let quiet = load(quietKey, false);
   let sweepStart = null;
-  const manager = createScareManager({ data, game: 2, playMinutes, quiet,
+  const manager = createScareManager({ data, game: 2, playMinutes,
     onScare: (moment, options) => onScare(moment, { quiet: options.quiet || reduced() }),
   });
 
@@ -37,12 +35,8 @@ export function createScares({ data, playMinutes, onScare, reduced = () => false
 
   return {
     emit,
-    get quiet() { return quiet; },
-    setQuiet(value) {
-      quiet = !!value;
-      save(quietKey, quiet);
-      manager.setQuiet(quiet);
-    },
+    get quiet() { return prefs.get().quiet; },
+    setQuiet(value) { prefs.set({ quiet: !!value }); },
     reset() { sweepStart = null; manager.reset(); },
     afterSolve(scene, id, flags) {
       if (id === 'H3') return emit(scene, 'generator:started', { unit: 'auxiliary', first: true });

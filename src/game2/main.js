@@ -6,10 +6,15 @@ import { GameUI } from './ui.js';
 import story from '../../data/game2/game2.js';
 import layout from '../../data/game2/layout.json';
 import { registerPwa } from '../shared/pwa.js';
+import { mountSafety, dockSafety } from '../shared/safety.js';
+import { onboarding } from '../shared/onboarding.js';
 
 registerPwa();
+await mountSafety();
+await onboarding(2);
 const data = structuredClone(story);
 for (const [id, image] of Object.entries(layout.scenes)) data.scenes[id].image = image;
 for (const [id, rect] of Object.entries(layout.rects)) data.hotspots[id].rect = rect;
 const engine = new Game2Engine(data);
 new GameUI(engine, data, document.getElementById('app')).start();
+dockSafety(document.querySelector('.g2-top'));

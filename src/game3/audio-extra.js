@@ -1,7 +1,8 @@
 import { audio } from '../shared/audio.js';
+import { prefs, reducedMotion } from '../shared/prefs.js';
 
 const files = import.meta.glob('./tape/*.mp3', { query: '?url', import: 'default', eager: true });
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => reducedMotion() || prefs.get().quiet;
 
 export function player() {
   let context, source, generation = 0;
@@ -79,7 +80,7 @@ export function player() {
     parts.forEach((part, index) => {
       if (part) buffer.copyToChannel(part, 0, offset);
       later(() => {
-        if (tokens[index] === 'knock' && audio.on) audio.tone(165, 0.18, 'triangle', 0.32);
+        if (tokens[index] === 'knock' && audio.on && !reduced()) audio.tone(165, 0.18, 'triangle', 0.32);
         if (!reduced()) tick?.(index);
       }, offset / hz / rate);
       offset += sizes[index];

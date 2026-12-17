@@ -23,6 +23,13 @@ function ensure() {
 const noise = () => { const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s; };
 
 export const audio = {
+  hush() {
+    prefs.on = false;
+    save('audio', prefs);
+    if (!master) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(0, ctx.currentTime);
+  },
   get on() { return prefs.on; },
   get vol() { return prefs.vol; },
   async setOn(v) {

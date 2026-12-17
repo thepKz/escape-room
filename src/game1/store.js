@@ -1,11 +1,12 @@
 import { load, reset, save } from '../shared/storage.js';
+import { prefs } from '../shared/prefs.js';
 import { fresh, play, progress, restore } from './game.js';
 
 const key = 'game1:state';
 export function createStore() {
   const raw = load(key, null);
   let state = restore(raw);
-  if (raw?.v !== state.v) state.quiet = !!load('game1:quiet', false);
+  state.quiet = prefs.get().quiet;
   let verified = false;
   function persist() {
     save(key, state);
@@ -20,6 +21,7 @@ export function createStore() {
       const next = play(state, { ...fields, type });
       if (next === state) return false;
       state = next;
+      if (type === 'quiet' && state.quiet !== prefs.get().quiet) prefs.set({ quiet: state.quiet });
       if (type !== 'tick' || !state.idle || state.idle % 10 === 0) persist();
       return true;
     },

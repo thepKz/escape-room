@@ -19,6 +19,8 @@ async function play(width,height,ending) {
   page.on('response',response=>{if (response.status()>=400) errors.push(response.url());});
   if (ending==='B') await page.addInitScript(()=>localStorage.setItem('matthat-lam:game3:state',JSON.stringify({ending:'seal'})));
   await page.goto(server.resolvedUrls.local[0]+'game5.html');
+  await page.click('.sf-notice .sf-primary');
+  await page.click('[data-skip]');
   const activate=selector=>page.locator(selector)[touch?'tap':'click']();
   const click=name=>activate(`[data-act="${name}"]`);
   const select=(key,value)=>page.locator(`[data-control="${key}"]`).selectOption(value);

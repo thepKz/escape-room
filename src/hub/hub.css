@@ -18,7 +18,7 @@ h1 { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.5rem, 
 .game .body { padding: 28px; display: grid; gap: 10px; }
 .game .no { font-family: var(--font-mono); color: var(--cyan); font-size: 13px; letter-spacing: .1em; }
 .game h2 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.1; }
-.game p { margin: 0; color: #b9c9e8; font-size: 15px; line-height: 1.55; max-width: 38ch; }
+.game p { margin: 0; color: #b9c9e8; font-size: .9375rem; line-height: 1.55; max-width: 38ch; }
 .game .meta { display: flex; gap: 14px; align-items: center; color: var(--ink-dim); font-size: 13px; margin-top: 4px; }
 .bar { flex: 1; height: 3px; background: #ffffff22; border-radius: 3px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--cyan); }
@@ -32,3 +32,6 @@ h1 { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.5rem, 
 
 .game:nth-child(n+4) { grid-column: span 3; }
 @media (max-width: 820px) { .game, .game:nth-child(n+4) { grid-column: 1 / -1; } }
+.foot { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+.game .meta { flex-wrap: wrap; font-size: .8125rem; }
+.game .body { background: linear-gradient(transparent, #050d1ce8 18%); padding-top: 3.5rem; }

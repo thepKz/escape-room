@@ -29,7 +29,7 @@ function cover(doc, position) {
   ], null, `doc ${kind}`, { 'data-id': id });
   Object.assign(paper.style, { width: `${position.w}px`, height: `${position.h}px`,
     transform: `rotate(${position.rotation}deg)`, zIndex: position.z });
-  paper.style.setProperty('--image', `url("${faceImage(id, position.faces[0])}")`);
+  paper.dataset.art = faceImage(id, position.faces[0]);
   return paper;
 }
 
@@ -92,7 +92,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
         const [start, top] = anchor(from), [end, bottom] = anchor(to);
         const middle = (start + end) / 2, center = (top + bottom) / 2;
         const color = relationColor[relation];
-        lines.push(`<path stroke="${color}" d="M${start} ${top} Q${middle} ${center + 56} ${end} ${bottom}"/>
+        lines.push(`<path stroke="${color}" stroke-dasharray="${relation === 'bác' ? '14 8' : 'none'}" d="M${start} ${top} Q${middle} ${center + 56} ${end} ${bottom}"/>
           <circle cx="${start}" cy="${top}" r="9" fill="${color}"/><circle cx="${end}" cy="${bottom}" r="9" fill="${color}"/>
           <text x="${middle}" y="${center + 29}" fill="${color}">${relation}</text>`);
       }
@@ -104,16 +104,25 @@ export function createBoard({ store, openDoc, pair, toast }) {
       const all = documents.get(id).points;
       const done = all.filter(point => store.state.opened.includes(point.id)).length;
       paper.querySelector('.count').textContent = done ? `${done}/${all.length}` : '';
+      paper.setAttribute('aria-label', `${documents.get(id).title}, ${done ? 'đã xem' : 'chưa xem'}, còn ${all.length - done} điểm chưa mở`);
       paper.classList.toggle('reading', store.state.view.doc === id);
     }
     draw();
   }
+  const visible = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.style.setProperty('--image', `url("${target.dataset.art}")`);
+      visible.unobserve(target);
+    }
+  }, { root: viewport, rootMargin: '100px' });
   for (const position of layout.documents) {
     const id = position.id;
     const paper = cover(documents.get(id), position);
     papers.set(id, paper);
     place(id);
     world.append(paper);
+    visible.observe(paper);
   }
   viewport.addEventListener('pointerdown', event => {
     const paper = event.target.closest('.doc');

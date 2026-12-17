@@ -1,10 +1,8 @@
-import '../shared/theme.css';
-import './game5.css';
 import { icons } from '../shared/icons.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
-import { registerPwa } from '../shared/pwa.js';
-import { load, save } from '../shared/storage.js';
+import { prefs, reducedMotion } from '../shared/prefs.js';
+import { load } from '../shared/storage.js';
 import { createScareManager } from '../shared/scare.js';
 import { playScareFx } from '../shared/scare-fx.js';
 import { timing } from '../../data/shared/scares.json';
@@ -14,15 +12,14 @@ import { createMap, visibleMarks } from './map.js';
 import { tools, instrument, execute, reading, button, esc, number } from './instruments.js';
 import { bearing, distance, fmtTime, parseTime, spanSec } from './geo.js';
 
-registerPwa();
 const game = new Game5Engine(data);
 const chart = data.charts[0];
 const root = document.querySelector('#app');
 const find = selector => root.querySelector(selector);
 const levelById = id => game.L[id].L;
-const state = {quiet:!!load('game5:quiet',false)};
+const state = {quiet:prefs.get().quiet};
 const drafts = new Map();
-const reduced = () => state.quiet || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => state.quiet || reducedMotion();
 const timers = [];
 const counts = [0,0,0,0,0,0,1,3,4,5,0,6];
 const images = ['table','compass','clocks','twodots','tide','fishing','shutter','lowlight','skiff','cove','teeth','sheet'];
@@ -48,7 +45,7 @@ root.innerHTML = `
     <form id="sheet" autocomplete="off"></form><p id="feedback" role="status"></p>
   </aside>
   <dialog id="result" aria-labelledby="reportTitle"></dialog>
-  <dialog id="reset"><h2>Xoá tiến độ hải đồ?</h2><p>Cả số đo và các màn đã làm sẽ được đặt lại.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
+  <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá tiến độ hải đồ?</h2><p>Cả số đo và các màn đã làm sẽ được đặt lại.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
 
 const chartMap = createMap(find('#chart'),chart,state,commit => {
   state.error='';
@@ -147,7 +144,7 @@ function open(id) {
   });
   dispatch({type:'openChart'});
   const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 · Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
-  find('#brief').innerHTML=`<img alt="" src="${asset(`img/g5-l${String(level.n).padStart(2,'0')}-${images[level.n-1]}.webp`)}">
+  find('#brief').innerHTML=`<img loading="lazy" decoding="async" alt="" src="${asset(`img/g5-l${String(level.n).padStart(2,'0')}-${images[level.n-1]}.webp`)}">
     <h2>${esc(level.title)}</h2><p>${esc(level.goal)}</p>${frameNote}`;
   find('#feedback').textContent='';
   header(); renderTool(); renderSheet(); chartMap.home();
@@ -260,7 +257,7 @@ function report() {
     <div class="final-chart"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
     <p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
     <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p>
-    <div class="envelope"><img alt="" src="${asset(`img/g5-end-${chosen.toLowerCase()}.webp`)}"><p>${esc(ending.line)}</p></div>
+    <div class="envelope"><img loading="lazy" decoding="async" alt="" src="${asset(`img/g5-end-${chosen.toLowerCase()}.webp`)}"><p>${esc(ending.line)}</p></div>
     <p>12/12 màn · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
     <details><summary>Đọc lại sổ hải trình</summary>${data.levels.map(level=>`<p><b>${esc(level.title)}.</b> ${esc(level.finding)}</p>`).join('')}</details>
     ${button('close','Trở về hải đồ','class="primary"')}`;
@@ -278,7 +275,7 @@ function action(name,id) {
   state.error='';
   switch(name) {
     case 'audio': audio.setOn(!audio.on).then(()=>{if(audio.on) audio.ambience('quiet'); header();}); break;
-    case 'quiet': state.quiet=!state.quiet;save('game5:quiet',state.quiet);clearMoment();chartMap.draw();header();break;
+    case 'quiet': prefs.set({quiet:!state.quiet}); break;
     case 'restart': find('#reset').showModal();break;
     case 'cancel': find('#reset').close();break;
     case 'confirm': find('#reset').close();game.reset();manager.reset();drafts.clear();open(game.ids[0]);break;
@@ -344,5 +341,13 @@ document.addEventListener('keydown',event=>{
   } else chartMap.pan(horizontal,vertical);
 });
 
+function syncPreferences() {
+  state.quiet = prefs.get().quiet;
+  clearMoment();
+  chartMap.draw();
+  header();
+}
+prefs.onChange(syncPreferences);
+document.addEventListener('safety:change', syncPreferences);
 open(game.state.current??game.ids[0]);
 if (game.state.won) report();

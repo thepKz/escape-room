@@ -1,4 +1,5 @@
 import { audio } from '../../shared/audio.js';
+import { prefs } from '../../shared/prefs.js';
 import { key, slider, stepper, clamp, valid, times } from '../controls.js';
 import { staticLevel } from './logic.js';
 
@@ -61,7 +62,7 @@ export function tuner({ input, track }) {
     drag: ({ source, down }) => source === 'dial' && ['dial', Math.round(-down / 4)],
     act(state, action, argument, target) {
       if (action === 'dial') {
-        if (!state.moved && audio.on) audio.ambience('radio');
+        if (!state.moved && audio.on && !prefs.get().quiet) audio.ambience('radio');
         state.moved = true;
         state.dial = clamp(state.dial + Number(argument), low, high);
         track.staticBurst([{ noise: true, duration: 0.15 }], 0.1 + interference(state.dial));

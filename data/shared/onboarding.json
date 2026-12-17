@@ -131,6 +131,62 @@
           "successEvent": "transcript:opened"
         }
       ]
+    },
+    {
+      "game": 4, "screen": "G4:practice", "nextScreen": "G4:room",
+      "steps": [
+        {
+          "trigger": "G4:practice:ready", "durationSec": 15,
+          "text": "Chạm khung 02 trên dải phim.",
+          "mouseText": "Nhấp khung 02 trên dải phim.",
+          "highlightSelector": "[data-practice='film']", "successEvent": "frame:chosen"
+        },
+        {
+          "trigger": "frame:chosen", "durationSec": 15,
+          "text": "Chọn Đảo âm bản để đọc dấu in.",
+          "highlightSelector": "[data-practice='negative']", "successEvent": "frame:inverted"
+        },
+        {
+          "trigger": "frame:inverted", "durationSec": 20,
+          "text": "Tách hai ngón để phóng to dấu in.",
+          "mouseText": "Cuộn lên để phóng to dấu in.",
+          "buttonText": "Bấm + để phóng to dấu in.",
+          "highlightSelector": "[data-practice='stamp']", "successEvent": "stamp:zoomed"
+        },
+        {
+          "trigger": "stamp:zoomed", "durationSec": 10,
+          "text": "Đọc dấu in rồi chọn giờ tương ứng.",
+          "highlightSelector": "[data-practice='reading']", "successEvent": "stamp:read"
+        }
+      ]
+    },
+    {
+      "game": 5, "screen": "G5:practice", "nextScreen": "G5:chart",
+      "steps": [
+        {
+          "trigger": "G5:practice:ready", "durationSec": 12,
+          "text": "Chạm Thước để đo trên hải đồ tập.",
+          "mouseText": "Nhấp Thước để đo trên hải đồ tập.",
+          "highlightSelector": "[data-practice='ruler']", "successEvent": "ruler:selected"
+        },
+        {
+          "trigger": "ruler:selected", "durationSec": 18,
+          "text": "Chạm A rồi B để đặt hai đầu thước.",
+          "highlightSelector": "[data-practice='points']", "successEvent": "ruler:placed"
+        },
+        {
+          "trigger": "ruler:placed", "durationSec": 18,
+          "text": "Xoay thước tới 90 độ.",
+          "mouseText": "Kéo thước tới 90 độ.",
+          "buttonText": "Bấm + để xoay thêm 15 độ.",
+          "highlightSelector": "[data-practice='angle']", "successEvent": "angle:aligned"
+        },
+        {
+          "trigger": "angle:aligned", "durationSec": 12,
+          "text": "Lưu số đo vào sổ để dùng lại.",
+          "highlightSelector": "[data-practice='record']", "successEvent": "reading:saved"
+        }
+      ]
     }
   ]
 }

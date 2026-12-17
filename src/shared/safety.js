@@ -1,47 +1,119 @@
-// Cảnh báo nội dung lần đầu + nút "Tôi thấy không ổn" luôn có mặt. Dùng: mountSafety({ onQuiet }).
 import { prefs } from './prefs.js';
 import { audio } from './audio.js';
+import { icons } from './icons.js';
+import { clearScareFx } from './scare-fx.js';
+import './safety.css';
 
-export function mountSafety({ onQuiet } = {}) {
-  if (document.getElementById('safety-root')) return;
+let ready, trigger, settings, home;
+
+function trapTab(event) {
+  const dialog = event.target.closest('dialog[open]');
+  if (!dialog || event.key !== 'Tab') return;
+  const items = [...dialog.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
+    .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && !node.closest('[inert]') && node.getClientRects().length);
+  const first = items[0], last = items.at(-1);
+  if (!items.includes(event.target) || event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  }
+}
+
+function placeTrigger() {
+  if (!home || settings.open) return;
+  const active = document.activeElement?.closest('dialog[open]') || [...document.querySelectorAll('#app dialog[open]')].at(-1);
+  if (active?.classList.contains('sf-notice')) return;
+  const slot = active?.querySelector('[data-safety-slot]') || active || home;
+  if (trigger.parentElement !== slot) slot.append(trigger);
+}
+
+export function dockSafety(container) {
+  home = container;
+  placeTrigger();
+}
+
+function sync() {
+  const current = prefs.get();
+  for (const button of settings.querySelectorAll('[data-pref]')) {
+    const enabled = button.dataset.pref === 'sound' ? audio.on : current[button.dataset.pref];
+    button.setAttribute('aria-pressed', String(enabled));
+    button.querySelector('span').textContent = enabled ? 'Bật' : 'Tắt';
+  }
+  settings.querySelector('select').value = current.textScale;
+}
+
+function openSafety() {
+  if (settings.open) return;
+  if (audio.on) audio.hush();
+  clearScareFx();
+  sync();
+  settings.showModal();
+  document.dispatchEvent(new Event('safety:change'));
+}
+
+export function mountSafety() {
+  if (ready) return ready;
   const root = document.createElement('div');
   root.id = 'safety-root';
   root.innerHTML = `
-    <button type="button" class="sf-btn" aria-haspopup="dialog">Tôi thấy không ổn</button>
-    <dialog class="sf-dlg" aria-labelledby="sf-t"><form method="dialog">
+    <button type="button" class="sf-btn" aria-label="Tôi thấy không ổn" title="Tôi thấy không ổn (Shift + H)" aria-haspopup="dialog">${icons.hand}<span>Tôi thấy không ổn</span></button>
+    <dialog class="sf-dlg" data-screen="S22" aria-labelledby="sf-t" aria-describedby="sf-info">
       <h2 id="sf-t">Bạn ổn chứ?</h2>
-      <p>Trò chơi có không khí u tối và vài khoảnh khắc làm người chơi giật mình nhẹ. Không có máu me. Bạn có thể giảm bớt ngay.</p>
-      <div class="sf-row">
-        <button value="quiet" class="sf-primary">Bật Chế độ yên tĩnh</button>
-        <button value="mute">Tắt âm thanh</button>
-        <button value="text">Chữ lớn hơn</button>
-        <button value="close">Chơi tiếp</button>
-      </div></form></dialog>
-    <dialog class="sf-dlg sf-notice" aria-labelledby="sf-n"><form method="dialog">
+      <p id="sf-info">Đã tạm dừng và tắt tiếng. Chế độ yên tĩnh giữ lại manh mối, bỏ hiệu ứng gây giật mình.</p>
+      <form method="dialog" class="sf-row">
+        <button type="button" data-pref="quiet">Chế độ yên tĩnh <span></span></button>
+        <button type="button" data-pref="reduceMotion">Giảm chuyển động <span></span></button>
+        <button type="button" data-pref="sound">Âm thanh <span></span></button>
+        <label>Cỡ chữ <select><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+        <button class="sf-primary">Chơi tiếp</button>
+      </form>
+    </dialog>
+    <dialog class="sf-dlg sf-notice" data-screen="S02" aria-labelledby="sf-n" aria-describedby="sf-content">
       <h2 id="sf-n">Trước khi bắt đầu</h2>
-      <p>Mật Thất Lam kể một đêm bão trên đảo, có tiếng động và vài khoảnh khắc rợn tâm lý. Không máu, không xác. Âm thanh mặc định tắt.</p>
-      <div class="sf-row"><button value="ok" class="sf-primary">Tôi hiểu, bắt đầu</button><button value="quiet">Bắt đầu ở Chế độ yên tĩnh</button></div>
-    </form></dialog>`;
-  const css = document.createElement('style');
-  css.textContent = `
-    #safety-root .sf-btn{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #1d3a6b;background:#0b1d3aee;color:#9fb3d6;font:13px var(--font-ui,system-ui);cursor:pointer}
-    #safety-root .sf-btn:hover,#safety-root .sf-btn:focus-visible{color:#e8f0ff;border-color:#7fb2ff}
-    #safety-root .sf-dlg{max-width:min(420px,92vw);border:1px solid #1d3a6b;border-radius:14px;background:#071327;color:#e8f0ff;padding:20px}
-    #safety-root .sf-dlg::backdrop{background:#020611cc}
-    #safety-root h2{margin:0 0 8px;font:700 20px var(--font-serif,serif)} #safety-root p{margin:0 0 14px;line-height:1.55;color:#c7d6f2}
-    #safety-root .sf-row{display:grid;gap:8px} #safety-root .sf-row button{min-height:44px;border-radius:10px;border:1px solid #1d3a6b;background:#0b1d3a;color:#e8f0ff;font:600 14px var(--font-ui,system-ui);cursor:pointer}
-    #safety-root .sf-row .sf-primary{background:#2563eb;border-color:#7fb2ff}`;
-  document.head.append(css);
+      <p id="sf-content">Mật Thất Lam kể về một đêm bão trên đảo. Một vài hình ảnh và tiếng động có thể làm bạn giật mình. Không có máu me.</p>
+      <p>Không cần âm thanh để giải đố. Nút bàn tay giúp bạn tạm dừng, chỉnh chữ và giảm chuyển động.</p>
+      <form method="dialog" class="sf-row"><button value="ok" class="sf-primary">Tôi hiểu, vào chơi</button><button value="quiet">Vào chế độ yên tĩnh</button></form>
+    </dialog>`;
   document.body.append(root);
-
-  const [dlg, notice] = root.querySelectorAll('dialog');
-  const act = (v) => {
-    if (v === 'quiet') { prefs.set({ quiet: true }); onQuiet?.(true); }
-    else if (v === 'mute') audio.setOn(false);
-    else if (v === 'text') prefs.set({ textScale: Math.min(1.5, prefs.get().textScale + 0.25) });
+  trigger = root.querySelector('.sf-btn');
+  home = root;
+  settings = root.querySelector('dialog');
+  const notice = root.querySelector('.sf-notice');
+  trigger.onclick = openSafety;
+  settings.onclose = () => document.dispatchEvent(new Event('safety:change'));
+  settings.querySelector('select').onchange = event => prefs.set({ textScale: Number(event.target.value) });
+  settings.onclick = event => {
+    const key = event.target.closest('[data-pref]')?.dataset.pref;
+    if (!key) return;
+    if (key === 'sound') {
+      if (audio.on) audio.hush();
+      else audio.setOn(true);
+      sync();
+      document.dispatchEvent(new Event('safety:change'));
+    } else prefs.set({ [key]: !prefs.get()[key] });
   };
-  root.querySelector('.sf-btn').addEventListener('click', () => dlg.showModal());
-  dlg.addEventListener('close', () => act(dlg.returnValue));
-  notice.addEventListener('close', () => { prefs.set({ seenNotice: true }); act(notice.returnValue); });
-  if (!prefs.get().seenNotice) notice.showModal();
+  prefs.onChange(sync);
+  document.addEventListener('focusin', placeTrigger);
+  document.addEventListener('close', placeTrigger, true);
+  document.addEventListener('keydown', event => {
+    trapTab(event);
+    if (event.target.closest('#safety-root, .practice')) {
+      event.stopPropagation();
+      return;
+    }
+    if (event.shiftKey && event.key.toLowerCase() === 'h' && !event.target.matches('input, textarea, select')) {
+      event.preventDefault();
+      event.stopPropagation();
+      openSafety();
+    }
+  }, true);
+  ready = new Promise(resolve => {
+    if (prefs.get().seenNotice) return resolve();
+    notice.onclose = () => {
+      if (notice.returnValue === 'quiet') audio.hush();
+      prefs.set({ seenNotice: true, quiet: notice.returnValue === 'quiet' || prefs.get().quiet });
+      resolve();
+    };
+    notice.showModal();
+  });
+  return ready;
 }

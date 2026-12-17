@@ -1,6 +1,7 @@
 // ScareManager: quyết định khoảnh khắc rợn nào được phát, theo data/shared/scares.json.
 // Hàm thuần theo thời gian chơi (phút) truyền vào, nên test được bằng node. Không phát nếu quiet = true thì chỉ trả bản 'quiet'.
 import { load, save } from './storage.js';
+import { prefs, reducedMotion } from './prefs.js';
 
 export function createScareManager({ data, game, playMinutes, quiet = false, onScare, storageKey }) {
   const T = data.timing;
@@ -34,7 +35,7 @@ export function createScareManager({ data, game, playMinutes, quiet = false, onS
       st.fired.push(m.id);
       if (lv === 1) st.lastL1 = now; else if (lv === 2) { st.lastL2 = now; st.lastL1 = now; } else { st.lastL3 = now; st.lastL2 = now; st.lastL1 = now; }
       save(key, st);
-      onScare?.(m, { quiet });
+      onScare?.(m, { quiet: quiet || prefs.get().quiet || reducedMotion() });
       return m;
     },
     setQuiet(v) { quiet = !!v; },

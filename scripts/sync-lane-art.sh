@@ -13,4 +13,6 @@ for w in ../escape-room-astra ../escape-room-astra2; do
   for img in public/img/*; do
     [ -f "$w/$img" ] || cp "$img" "$w/$img"
   done
+  # Đưa vào index của làn để lần git merge main sau này không báo "untracked would be overwritten".
+  git -C "$w" add public/img >/dev/null 2>&1
 done

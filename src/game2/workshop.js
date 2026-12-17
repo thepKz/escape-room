@@ -64,6 +64,9 @@ const cues = {
   D1: 'Kho sáng · Bậc sáng',
   D2: 'Đầu vòng · Ô 6',
   D3: 'Kim 8 · Màn 23:47',
+  W3: 'Chia đều cho bình lớn và vừa',
+  W4: 'Mực nước / vạch đồng',
+  W6: 'Dấu nổi / số cần dập',
 };
 
 export function openLock(ui, id) {

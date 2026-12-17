@@ -10,6 +10,7 @@ import { element, button, link, itemImage, icon, panel } from './controls.js';
 import { openLock, openZoom, offering, chooseExit, showEnding } from './workshop.js';
 
 const rooms = {
+  'ham-nuoc': 'Hầm phụ. Tìm ống rút nước. Có thể về Hầm máy bất cứ lúc nào.',
   'ham-may': 'Kha nói cả đảo mất điện. Sao biển tối mà kim vẫn chỉ tám?',
   'thang-xoan': 'Một vệt phấn đi lên. Có tiếng chân ngay trên đầu.',
   'phong-nhat-ky': 'Mùi giấy ướt. Sáu chiếc bát, một cái úp.',
@@ -182,7 +183,7 @@ export class GameUI {
 
   render() {
     const { scene } = this.engine.state;
-    const { done, total } = this.engine.progress();
+    const { done, total } = this.engine.progress(!!this.data.scenes[scene].optional);
     this.title.textContent = this.data.scenes[scene].name;
     this.progress.textContent = `${done}/${total}`;
     this.progress.title = `Đã hoàn thành ${done} trong ${total} chốt`;
@@ -193,7 +194,10 @@ export class GameUI {
 
   spotIds() {
     const { scene, flags } = this.engine.state;
-    return this.data.scenes[scene].hotspots.filter((id) => !this.data.endings[id] || flags['lock:D3']);
+    return this.data.scenes[scene].hotspots.filter((id) => {
+      if (id === 'len-ham-nuoc') return flags['done:H4'];
+      return !this.data.endings[id] || flags['lock:D3'];
+    });
   }
 
   tell(text) {
@@ -201,8 +205,13 @@ export class GameUI {
     this.message.scrollTop = 0;
   }
 
+  localInventory() {
+    const { inventory, scene } = this.engine.state;
+    return inventory.filter(id => !!this.data.items[id].optional === !!this.data.scenes[scene].optional);
+  }
+
   renderInventory(preferred) {
-    const { inventory } = this.engine.state;
+    const inventory = this.localInventory();
     const focused = this.inventory.contains(document.activeElement);
     this.inventory.hidden = !inventory.length;
     this.bag.setAttribute('aria-label', `Túi đồ, ${inventory.length} vật`);
@@ -249,9 +258,12 @@ export class GameUI {
 
   openInventory() {
     const { body, dismiss, signal } = panel(this, 'Túi đồ', 'bag');
-    const { inventory, flags } = this.engine.state;
-    body.append(element('p', '', inventory.length ? 'Chọn một vật rồi chạm đích hoặc vật thứ hai để ghép.' : 'Túi trống. Thử mở tủ hoặc xem máng dầu.'));
+    const { flags, scene } = this.engine.state;
+    const inventory = this.localInventory();
+    const optional = this.data.scenes[scene].optional;
+    body.append(element('p', '', inventory.length ? 'Chọn một vật rồi chạm đích hoặc vật thứ hai để ghép.' : optional ? 'Ngăn đồ hầm nước đang trống.' : 'Túi trống. Thử mở tủ hoặc xem máng dầu.'));
     const mounted = this.data.combine.flatMap(({ a, b, result }) => {
+      if (!!this.data.items[result].optional !== !!optional) return [];
       const used = Object.entries(this.data.hotspots).some(([id, spot]) =>
         (flags[`done:${id}`] && spot.fit === result) || (flags[`lock:${id}`] && spot.tools?.includes(result)));
       return inventory.includes(result) || used ? [a, b] : [];
@@ -316,7 +328,10 @@ export class GameUI {
     if (item && !spot.useWith?.[item]) { this.tell(text); audio.fail(); return; }
     if (id === 'bat-up') { offering(this, text); return; }
     if (id === 'D3' && flags['lock:D3']) { chooseExit(this, text); return; }
-    if (goal) {
+    if (spot.pickup) {
+      this.render();
+      this.tell(text);
+    } else if (goal) {
       const target = effects.find((effect) => effect.kind === 'zoom')?.target || spot.detail;
       openZoom(this, id, text, target);
     } else this.tell(text);
@@ -332,15 +347,17 @@ export class GameUI {
     if (id === 'D3') { chooseExit(this, text); return; }
     if (!flags[`done:${id}`]) { openZoom(this, id, text); return; }
     const landing = ['S1', 'S2'].includes(id) && flags['done:S1'] && flags['done:S2'];
-    this.tell(landing ? `${text} Lên chiếu nghỉ ở bậc 60 của tháp, còn 57 bậc.` : text);
+    if (id === 'H4') this.tell('Có thể lên thang hoặc rẽ vào Hầm nước ở góc trên trái.');
+    else this.tell(landing ? `${text} Lên chiếu nghỉ ở bậc 60 của tháp, còn 57 bậc.` : text);
     this.scares.afterSolve(scene, id, flags);
   }
 
   hint(goalId) {
     const { scene, flags } = this.engine.state;
-    const goals = this.data.goals.filter((goal) => !flags[`done:${goal.id}`] && goal.after.every((id) => flags[`done:${id}`]));
+    const goals = this.data.goals.filter((goal) => !!goal.optional === !!this.data.scenes[scene].optional &&
+      !flags[`done:${goal.id}`] && goal.after.every((id) => flags[`done:${id}`]));
     const current = goals.find(({ id }) => id === goalId) || goals.find(({ id }) => this.data.hotspots[id].scene === scene) || goals[0];
-    if (!current) return;
+    if (!current) return this.tell('Đã mở hòm. Xem lại dấu tay hoặc về Hầm máy.');
     const { body, dismiss } = panel(this, 'Gợi ý', 'hint', { pause: true });
     const focus = element('select');
     focus.setAttribute('aria-label', 'Mục tiêu');

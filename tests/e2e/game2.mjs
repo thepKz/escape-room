@@ -16,10 +16,53 @@ export default async function play({ page, open, hit, find, key, fill, touch, sh
       for (let turn = 0; turn < Math.abs(delta); turn++) await key(slider, delta < 0 ? 'ArrowLeft' : 'ArrowRight');
     }
   }
+  async function cistern() {
+    await spot('len-ham-nuoc');
+    const inside = await state();
+    assert.equal(inside.scene, 'ham-may');
+    assert.equal(inside.subscene, 'ham-nuoc');
+    assert.equal(await find('.g2-stage').getAttribute('data-scene'), 'ham-nuoc');
+    await find('.g2-bg').evaluate(image => image.decode());
+    await hit('.g2-tools button[aria-label="Tìm vật"]');
+    await hit('.find button[aria-label="Đóng"]');
+    await spot('W2');
+    await spot('ve-may');
+    await spot('len-ham-nuoc');
+    await spot('W1');
+    await hit('.g2-tools button:first-child');
+    await hit('.bag button[aria-label="Đóng"]');
+    for (const [id, actions] of [['W3','01122012011220'],['W4','00122233'],['W6','011222233']]) {
+      if (id === 'W6') await spot('W5');
+      await spot(id);
+      await hit('.g2-lockdlg button[aria-label="Cách chơi"]');
+      await hit('.g2-zoom button[aria-label="Đóng"]');
+      await hit('.g2-lockdlg button[aria-label="Gợi ý"]');
+      for (let index = 0; index < 3; index++) {
+        await page.clock.fastForward(350);
+        await hit('.hint button.primary');
+      }
+      await hit('.hint button[aria-label="Đóng"]');
+      await act('submit');
+      assert.equal((await state()).counters[`wrong:${id}`], 1);
+      await act(actions[0]);
+      const draft = (await saved('game2:drafts'))[id];
+      await reload(`.g2-spot[data-id=${id}]`);
+      await spot(id);
+      assert.deepEqual((await saved('game2:drafts'))[id], draft);
+      for (const action of actions.slice(1)) await act(action);
+      await act('submit');
+      assert.equal((await state()).flags[`done:${id}`], true);
+    }
+    assert.match(await find('.g2-journal p').textContent(), /tay trái của Yên/);
+    assert.deepEqual(await saved('game2:progress'), { done:4, total:14 });
+    await spot('ve-may');
+    assert.equal((await state()).subscene, undefined);
+  }
   await page.clock.install();
   await open('.g2-spot');
   const doors = { S1:'len-thang-xoan', N1:'len-phong-nhat-ky', D1:'len-buong-den' };
   for (const [id, { answer }] of Object.entries(data.locks)) {
+    if (id === 'S1') await cistern();
     if (id === 'H3') await page.clock.fastForward(10 * 60000);
     if (doors[id]) await spot(doors[id]);
     if (id === 'N1') {

@@ -24,8 +24,16 @@ export class Game2Engine {
     this.data = data;
     this.io = storage ?? { load, save };
     const saved = this.io.load(SAVE_KEY, null);
-    if (validSave(data, saved)) this._s = saved;
-    else {
+    const { extension } = data;
+    if (validSave(data, saved)) {
+      const { subscene, ...state } = saved;
+      const legacy = extension && state.extensionVersion == null;
+      if (extension && state.extensionVersion === extension.version && subscene === extension.scene &&
+          state.scene === extension.entrance && state.flags['done:H4'] && !state.flags.won) state.scene = subscene;
+      if (extension) state.extensionVersion = extension.version;
+      this._s = state;
+      if (legacy) this._persist();
+    } else {
       this._s = this._fresh();
       this._persist();
       this.io.save('game2:drafts', {});
@@ -35,6 +43,7 @@ export class Game2Engine {
   _fresh() {
     return {
       v: STATE_VERSION,
+      ...(this.data.extension && { extensionVersion: this.data.extension.version }),
       scene: this.data.start,
       inventory: [],
       flags: {},
@@ -108,8 +117,8 @@ export class Game2Engine {
       && !!h.useWith?.[itemId] && this._allOk(h.requires);
   }
 
-  progress() {
-    const goals = this.data.goals || [];
+  progress(optional = false) {
+    const goals = (this.data.goals || []).filter(goal => !!goal.optional === optional);
     return { done: goals.filter((g) => this._ok(g.done)).length, total: goals.length };
   }
 
@@ -185,7 +194,9 @@ export class Game2Engine {
   }
 
   _persist() {
-    this.io.save(SAVE_KEY, this._s);
+    const { extension } = this.data;
+    const state = this._s.scene === extension?.scene ? { ...this._s, scene: extension.entrance, subscene: extension.scene } : this._s;
+    this.io.save(SAVE_KEY, state);
     this.io.save(PROGRESS_KEY, this.progress());
   }
 }

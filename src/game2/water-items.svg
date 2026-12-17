@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <view id="ong-cong" viewBox="0 0 80 80"/><view id="vong-da" viewBox="80 0 80 80"/>
+  <view id="ong-kin" viewBox="160 0 80 80"/><view id="bau-noi" viewBox="240 0 80 80"/>
+  <view id="sap-ong" viewBox="320 0 80 80"/><view id="giay-dau" viewBox="400 0 80 80"/>
+  <view id="to-sap" viewBox="480 0 80 80"/>
+  <defs>
+    <linearGradient id="metal" x2=".85" y2="1"><stop stop-color="#75422b"/><stop offset=".42" stop-color="#ffdc96"/><stop offset="1" stop-color="#93512c"/></linearGradient>
+    <path id="pipe" d="M17 14v30a23 23 0 0 0 46 0V14" fill="none" stroke="url(#metal)" stroke-width="13"/>
+    <path id="paper" d="M409 54l14 -47 46 11 -11 52 -41 -7z" fill="#efdaaa" stroke="#9e6e47" stroke-width="3"/>
+  </defs>
+  <use href="#pipe"/><circle cx="120" cy="40" r="24" fill="none" stroke="#bd8861" stroke-width="10"/>
+  <use href="#pipe" x="160"/><rect x="166" y="13" width="22" height="11" rx="3" fill="#76412a" stroke="#eeb481"/>
+  <ellipse cx="280" cy="42" rx="24" ry="30" fill="url(#metal)"/><path d="M255 40h50M280 14V4" stroke="#edbc7c" stroke-width="6"/>
+  <path d="M326 31l28 -18 37 14v28l-24 13 -41 -13z" fill="url(#metal)"/><path d="M326 31l28 -18 37 14 -24 15z" fill="#f4c671"/>
+  <use href="#paper"/><use href="#paper" x="80"/><circle cx="519" cy="40" r="17" fill="#9c512e" stroke="#d89d64" stroke-width="4"/>
+</svg>

@@ -12,6 +12,7 @@ const dial = (answer, ...wheels) => ({
 
 const scenes = {
   'ham-may': { name: 'Hầm máy', image: image('ham-may'), hotspots: [] },
+  'ham-nuoc': { name: 'Hầm nước', image: '/img/g2s-ham-nuoc-a.webp', hotspots: [], optional: true },
   'thang-xoan': { name: 'Thang xoắn', image: image('thang-xoan'), hotspots: [] },
   'phong-nhat-ky': { name: 'Phòng nhật ký', image: image('phong-nhat-ky'), hotspots: [] },
   'buong-den': { name: 'Buồng đèn', image: image('buong-den'), hotspots: [] },
@@ -31,6 +32,13 @@ const pressure = {
 };
 
 const items = {
+  'ong-cong': { name: 'Ống cong', desc: 'Đầu loe thiếu vòng đệm.', optional: true },
+  'vong-da': { name: 'Vòng da', desc: 'Bịt kín miệng ống.', optional: true },
+  'ong-kin': { name: 'Ống kín', desc: 'Rút nước giữa ba bình.', optional: true },
+  'bau-noi': { name: 'Bầu nổi', desc: 'Cài dưới dãy van.', optional: true },
+  'sap-ong': { name: 'Sáp ong', desc: 'Miết lên giấy mỏng.', optional: true },
+  'giay-dau': { name: 'Giấy dầu', desc: 'Thấm sáp để lấy dấu.', optional: true },
+  'to-sap': { name: 'Tờ sáp', desc: 'Áp vào đáy hòm gỗ.', optional: true },
   'dau-but': { name: 'Đầu bút', desc: 'Ngòi trống sao. Ren nhỏ, thiếu thân.' },
   'dai-do': { name: 'Dải đo bậc', desc: 'Một đầu có khuy gài vào chân thang. Đếm từ dưới lên.' },
   'moc-7': { name: 'Móc bảy khấc', desc: 'Đầu móc có ngàm kẹp ngang.' },
@@ -60,6 +68,8 @@ const items = {
 };
 
 const combine = [
+  { a: 'ong-cong', b: 'vong-da', result: 'ong-kin', consume: true },
+  { a: 'sap-ong', b: 'giay-dau', result: 'to-sap', consume: true },
   { a: 'moc-7', b: 'nam-cham', result: 'can-hut', consume: true },
   { a: 'than-but', b: 'dau-but', result: 'but', consume: true },
   { a: 'rang-lat', b: 'nua-song', result: 'chia', consume: true },
@@ -258,17 +268,59 @@ const nodes = {
   },
 };
 
+const water = {
+  W1: {
+    label: 'Giá ống', rect: rect(6, 13, 21, 25), after: ['H4'], give: ['ong-cong'],
+    reveal: 'Ống cong còn tốt. Miệng loe hở đúng một vòng da.',
+    hints: ['Nhìn lên tường trái.', 'Tìm ống đồng trên giá.', 'Chạm giá để lấy ống.'],
+  },
+  W2: {
+    label: 'Túi da', rect: rect(30, 12, 11, 23), after: ['H4'], give: ['vong-da'],
+    reveal: 'Vòng da còn mềm. Vừa khít miệng ống.',
+    hints: ['Tìm đồ vá ống.', 'Túi treo cạnh giá.', 'Lấy vòng da trong túi.'],
+  },
+  W3: {
+    label: 'Ba bình thông', rect: rect(24, 49, 28, 33), after: ['W1', 'W2'], give: ['bau-noi'],
+    lock: digits('440'), mechanism: 'pour', tools: ['ong-kin'], consume: ['ong-kin'],
+    missing: 'Ống phải kín mới rút được nước.',
+    prompt: 'Chia đôi nước cho bình lớn và vừa. Chạm bình cho rồi bình nhận. Nước tự chảy đến khi nguồn cạn hoặc đích đầy. Không được đổ ra ngoài.',
+    reveal: 'Nước vừa ngang khía, bầu nổi tuột khỏi chốt. Mang nó sang dãy van.',
+    hints: ['Dùng bình bé đong bớt.', 'Đổ đầy bình vừa, sang bé rồi trả bé về lớn.', 'Dồn phần dư sang bé. Lặp lại ba bước trên.'],
+  },
+  W4: {
+    label: 'Dãy van', rect: rect(53, 19, 28, 23), after: ['W3'], give: ['sap-ong'],
+    lock: digits('2132'), mechanism: 'valves', tools: ['bau-noi'], consume: ['bau-noi'],
+    missing: 'Ổ dưới dãy van vừa một bầu nổi.',
+    prompt: 'Mỗi nấc cấp một phần cho cột dưới van, hai phần cho cột kế bên phải. Van cuối vòng về cột đầu. Sau nấc ba là không. Khớp cả bốn mực.',
+    reveal: 'Bốn mực cùng khớp. Chốt bật ra một thỏi sáp ong. Ngăn lưới dưới chân đã mở.',
+    hints: ['Xét từ cột cao nhất.', 'Muốn được tám thì van bên trái phải kịch.', 'Van cuối còn bù hai phần. Tính tiếp từ cột đầu.'],
+  },
+  W5: {
+    label: 'Ngăn lưới', rect: rect(55, 61, 15, 18), after: ['W4'], give: ['giay-dau'],
+    reveal: 'Giấy dầu vẫn khô. Miết sáp lên rồi áp vào đáy hòm.',
+    hints: ['Tìm giấy khô.', 'Nhìn dưới dãy van.', 'Mở ngăn lưới sát nền.'],
+  },
+  W6: {
+    label: 'Hòm đồ nghề', rect: rect(73, 62, 24, 27), after: ['W5'], give: [],
+    lock: digits('1242'), mechanism: 'rubbing', tools: ['to-sap'], consume: ['to-sap'],
+    missing: 'Miết sáp lên giấy mới lấy được dấu trong gỗ.',
+    prompt: 'Chạm một thanh để dịch cả hàng sang phải một ô. Dấu cuối vòng về đầu. Đếm dấu nổi theo cột cho khớp hàng số dưới cùng.',
+    reveal: 'Dưới đáy hòm, Minh vẽ tay trái của Yên. Ba nét chì thử độ cao tay vịn. Nét cuối vừa tầm tay con.',
+    hints: ['Bắt đầu từ cột đầy.', 'Cột ba có dấu ở cả bốn hàng.', 'Bốn hàng lần lượt dịch một, hai, bốn rồi hai ô.'],
+  },
+};
+
 const hotspots = {};
 const locks = {};
 const goals = [];
 
 function addSpot(id, scene, label, area, requires, actions, useWith = {}) {
   scenes[scene].hotspots.push(id);
-  hotspots[id] = { scene, label, rect: area, rectStatus: 'provisional', requires, actions, useWith };
+  hotspots[id] = { scene, label, rect: area, rectStatus: scenes[scene].optional ? 'measured' : 'provisional', requires, actions, useWith };
 }
 
-for (const [id, node] of Object.entries(nodes)) {
-  const { scene, after, tools = [], consume = [], fit, reveal } = node;
+for (const [id, node] of Object.entries({ ...nodes, ...water })) {
+  const { scene = 'ham-nuoc', after, tools = [], consume = [], fit, reveal } = node;
   const requires = after.map(done);
   const opened = flag(`lock:${id}`);
   const trying = `trying:${id}`;
@@ -276,6 +328,12 @@ for (const [id, node] of Object.entries(nodes)) {
   const ready = tools.map((tool) => flag(placed(tool)));
   const open = [{ setFlag: trying }, say(node.prompt), { openLock: id }];
   const finish = [...node.give.map(give), { setFlag: `done:${id}` }, say(reveal)];
+  goals.push({ id, text: node.text ?? node.label, after, done: done(id), hints: node.hints, optional: !!scenes[scene].optional });
+  if (!node.lock) {
+    addSpot(id, scene, node.label, node.rect, requires, [{ when: done(id), then: [say(reveal)], else: finish }]);
+    hotspots[id].pickup = true;
+    continue;
+  }
   let reward = finish;
   if (fit) reward = [...fit.parts.map(give), say(fit.instruction)];
   if (id === 'D3') reward = [say(reveal)];
@@ -288,7 +346,6 @@ for (const [id, node] of Object.entries(nodes)) {
     else: [{ clearFlag: opened.flag }, say('Phải thử tại đúng ổ trước.')],
   }];
   locks[id] = { ...node.lock, mechanism: node.mechanism, prompt: node.prompt, onOpen };
-  goals.push({ id, text: node.text, after, done: done(id), hints: node.hints });
 
   const inspect = node.missing ? [say(node.missing)] : [];
   if (node.zoom) inspect.unshift({ zoom: image(node.zoom) });
@@ -320,6 +377,8 @@ function connect(from, to, gate, up, down) {
 }
 
 connect('ham-may', 'thang-xoan', 'H4', rect(44, 47, 21, 18), rect(5, 78, 22, 18));
+addSpot('len-ham-nuoc', 'ham-may', 'Hầm nước · tùy chọn', rect(26, 3, 19, 18), [done('H4')], [{ goto: 'ham-nuoc' }]);
+addSpot('ve-may', 'ham-nuoc', 'Về Hầm máy', rect(4, 41, 18, 47), [], [{ goto: 'ham-may' }]);
 connect('thang-xoan', 'phong-nhat-ky', 'S3', rect(75, 8, 20, 26), rect(4, 75, 21, 19));
 connect('phong-nhat-ky', 'buong-den', 'N4', rect(76, 5, 20, 25), rect(4, 78, 22, 18));
 
@@ -353,10 +412,22 @@ for (const [id, ending] of Object.entries(endings)) {
 }
 
 const win = { all: [
-  { scene: 'buong-den' }, ...goals.map((goal) => goal.done),
+  { scene: 'buong-den' }, ...goals.filter(goal => !goal.optional).map((goal) => goal.done),
   { any: Object.keys(endings).map((id) => flag(`ending:${id}`)) },
 ] };
 
-export default {
+export const withWater = {
+  extension: { version: 1, scene: 'ham-nuoc', entrance: 'ham-may' },
   start: 'ham-may', rectStatus: 'provisional', scenes, hotspots, items, combine, locks, goals, pressure, endings, win,
+};
+
+const core = (table, keep) => Object.fromEntries(Object.entries(table).filter(([id, entry]) => keep(entry, id)));
+const mainSpots = core(hotspots, (spot, id) => !scenes[spot.scene].optional && id !== 'len-ham-nuoc');
+const mainScenes = core(scenes, scene => !scene.optional);
+mainScenes['ham-may'] = { ...scenes['ham-may'], hotspots: scenes['ham-may'].hotspots.filter(id => mainSpots[id]) };
+
+export default {
+  start: withWater.start, rectStatus: withWater.rectStatus, scenes: mainScenes, hotspots: mainSpots,
+  items: core(items, item => !item.optional), combine: combine.filter(recipe => !items[recipe.result].optional),
+  locks: core(locks, (_, id) => mainSpots[id]), goals: goals.filter(goal => !goal.optional), pressure, endings, win,
 };

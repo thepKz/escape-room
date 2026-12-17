@@ -16,6 +16,7 @@ import { clocks } from './puzzles/clocks.js';
 import { discs } from './puzzles/discs.js';
 import { frames } from './puzzles/frames.js';
 import { mixer } from './puzzles/mix.js';
+import { coastMachine } from './coast.js';
 
 const knob = 'img/g3-item-knob.webp';
 const morseKey = 'img/g3-item-morse-key.webp';
@@ -31,6 +32,12 @@ export const stations = {
   discs:  { create: discs, name: 'Đĩa', scene: 'img/g3-cua-so-bao.jpg', icon: knob, label: 'Ghi nhịp' },
   frames: { create: frames, name: 'Băng phụ', scene: 'img/g3-desk-v2.webp', icon: headset, label: 'Ghép khung' },
   mix:    { create: mixer, name: 'Trộn', scene: 'img/g3-bang-noi-mach.jpg', icon: headset, label: 'Nghe phần trắng' },
+  spectrum: { create: coastMachine, name: 'Phổ đồ', scene: 'img/g3-may-thu.jpg', icon: knob, label: 'Bắt vệt' },
+  filters: { create: coastMachine, name: 'Lọc nhiễu', scene: 'img/g3-bang-noi-mach.jpg', icon: tube, label: 'Lọc' },
+  counters: { create: coastMachine, name: 'Đếm xung', scene: 'img/g3-desk-v3.webp', icon: knob, label: 'Chốt xung' },
+  shuttle: { create: coastMachine, name: 'Đọc lùi', scene: 'img/g3-may-ghi-am.jpg', icon: headset, label: 'Nhận điện' },
+  bearings: { create: coastMachine, name: 'Định hướng', scene: 'img/g3-desk-v2.webp', icon: knob, label: 'Định vị' },
+  echo: { create: coastMachine, name: 'Đèn tay', scene: 'img/g3-cua-so-bao.jpg', icon: morseKey, label: 'Rửa phim' },
 };
 
 function stationButton({ id, type }, action, primary = false) {
@@ -51,6 +58,12 @@ function stamp({ type, answer }) {
     case 'discs': return `Đồng ${answer.brass}, mica ${answer.mica} · Sáng ${answer.lit.join(', ')} · Nhịp ${answer.pulse.join(' / ')}`;
     case 'frames': return `${answer.frames.join(' ')} · Nền ${answer.noise.map(signed).join(' / ')}`;
     case 'mix': return `A ${signed(answer.A)} · B ${signed(answer.B)} · C ${signed(answer.C)}`;
+    case 'spectrum': return `Hàng ${answer.path.join(' ')}`;
+    case 'filters': return `Cuộn A–F: ${answer.levels.join(' ')}`;
+    case 'counters': return `${answer.count} xung`;
+    case 'shuttle': return `Ô ${answer.start} · ${answer.head ? 'dưới' : 'trên'} · lùi ${answer.stride}`;
+    case 'bearings': return `${signed(answer.offset)} · đảo ${'ABC'[answer.reverse]} · (${answer.col}, ${answer.row})`;
+    case 'echo': return `Ô ${answer.start} · trễ ${answer.delay} · ${answer.letters}`;
   }
 }
 
@@ -160,9 +173,12 @@ export class Shell {
     this.instrument = null;
     this.track.stop();
     const { state, index, done } = this.game;
-    const { current, solved } = state;
+    const { current } = state;
     const puzzle = index.get(current);
-    const progress = `${solved.length}/${index.size}`;
+    const tape = this.game.extra(current) ? this.game.coast : this.data;
+    this.root.querySelector('header strong').innerHTML = signal + esc(tape.title);
+    const count = this.game.progress(tape);
+    const progress = `${count.done}/${count.total}`;
     this.root.querySelector('[data-action="map"] span').textContent = progress;
     this.root.querySelector('[data-action="map"]').setAttribute('aria-label', `Bản đồ trạm, đã chốt ${progress}`);
     this.main.className = '';
@@ -188,13 +204,14 @@ export class Shell {
     const { create, label, icon } = stations[type];
     state.seenIntro = true;
     const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
-    const device = create({ input, results: results(), track: this.track });
+    const device = create({ type, input, results: results(), track: this.track });
     let detail = '';
     this.info = () => this.sheet(`Quy ước trạm · ${id}`, `
       <h3>${esc(title)}</h3><p>${esc(prompt)}</p>${device.reference}
       <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p>
       ${type === 'tune' ? `<blockquote>${esc(this.data.intro)}</blockquote>` : ''}`);
-    this.main.className = `station ${type}`;
+    if (this.game.extra(id)) this.info = () => this.sheet(`${id} · D${puzzle.difficulty}`, `<p>${esc(prompt)}</p><p>${esc(rules)}</p>`);
+    this.main.className = `station ${type}${this.game.extra(id) ? ' coast' : ''}`;
     this.main.innerHTML = `
       <div class="mission"><img src="${asset(icon)}" alt=""><h1><small>${esc(id)}</small>${esc(title)}</h1>
         <button data-action="info" aria-label="Quy ước trạm" aria-haspopup="dialog" title="Quy ước trạm">
@@ -245,15 +262,16 @@ export class Shell {
 
   receipt(puzzle) {
     const { available, ready, state } = this.game;
-    const next = available();
+    const extra = this.game.extra(puzzle.id);
+    const next = extra ? [this.game.nextCoast()].filter(Boolean) : available();
     this.main.className = 'receipt';
     this.main.innerHTML = `
       <article>
         <h1>${esc(puzzle.title)}</h1>
         <p class="paper">${esc(puzzle.id)} · ${esc(stamp(puzzle))}</p>
-        <details><summary>Lời trên băng</summary><blockquote>${esc(puzzle.reveal)}</blockquote></details>
+        ${extra ? `<blockquote>${esc(puzzle.reveal)}</blockquote>` : `<details><summary>Lời trên băng</summary><blockquote>${esc(puzzle.reveal)}</blockquote></details>`}
         <div class="actions">
-          ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map((station, index) => stationButton(station, 'visit', !index)).join('')}
+          ${ready() && !next.length ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map((station, index) => stationButton(station, 'visit', !index)).join('')}
           <button data-action="copy">Thử bản sao</button>
         </div>
       </article>`;
@@ -268,7 +286,11 @@ export class Shell {
   }
 
   map(focus) {
-    const { state, index, open, done, ready } = this.game;
+    const { state, index, open, done, ready, coast, extra } = this.game;
+    if (extra(state.current)) {
+      const list = coast.puzzles.map(({ id, title }) => `<li>${open(id) ? stationButton(index.get(id), 'visit', id === state.current) : `${lock} ${id}`} ${esc(title)} ${done(id) ? icons.check : ''}</li>`).join('');
+      return this.sheet(coast.title, `<ol class="map coast-map">${list}</ol><button data-action="visit" data-id="ending">Về bàn phát</button> <a class="home" href="index.html">Trang chủ</a>`);
+    }
     const rows = this.data.puzzles.map(({ id, title, requires }) => {
       const missing = requires.filter(key => !done(key));
       return `<li class="${id === (focus || state.current) ? 'marked' : ''}">
@@ -284,12 +306,17 @@ export class Shell {
   updatePin() {
     const pinned = this.game.index.get(this.game.state.pinned);
     const slot = this.main.querySelector('#pin');
+    if (slot && this.main.classList.contains('coast')) return;
     if (slot) slot.textContent = pinned ? `${pinned.id} · ${stamp(pinned)}` : '';
   }
 
   log() {
     const { state, index } = this.game;
-    const entries = state.solved.map(id => {
+    if (this.game.extra?.(state.current)) {
+      const entries = this.game.coast.puzzles.filter(({ id }) => this.game.done(id));
+      return this.sheet('Nhật ký bờ', `<blockquote>${esc(this.game.coast.intro)}</blockquote><div class="actions">${entries.map(station => stationButton(station, 'visit')).join('')}</div>`);
+    }
+    const entries = state.solved.filter(id => !this.game.extra?.(id)).map(id => {
       const puzzle = index.get(id);
       return `<section class="entry"><h3>${esc(id)} · ${esc(puzzle.title)}</h3><strong>${esc(stamp(puzzle))}</strong><p>${esc(puzzle.reveal)}</p>
         <button data-action="visit" data-id="${esc(id)}">Xem trạm</button>
@@ -322,6 +349,11 @@ export class Shell {
     switch (action) {
       case 'close': return this.dialog.close();
       case 'map': return this.map();
+      case 'coast': {
+        const { coast, nextCoast } = this.game;
+        const next = nextCoast() ?? coast.puzzles.at(-1);
+        return this.sheet(coast.title, `<blockquote>${esc(coast.intro)}</blockquote><div class="actions">${stationButton(next, 'visit', true)}</div>`);
+      }
       case 'info': return this.info();
       case 'need': return this.map(id);
       case 'visit': return this.select(id);

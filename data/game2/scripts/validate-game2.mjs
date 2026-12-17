@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { Game2Engine } from '../../../src/game2/engine.js';
-import data from '../game2.js';
+import { withWater as data } from '../game2.js';
+import { W3, W4, W6, valveLevels, valveTarget, stampCounts, stampTarget } from '../../../src/game2/mech/water.js';
 
 const { scenes, hotspots, items, locks, goals, endings } = data;
+const primary = goals.filter(goal => !goal.optional);
+const water = goals.filter(goal => goal.optional);
 const tap = (hotspot) => ({ type: 'tap', hotspot });
 const use = (hotspot, item) => ({ type: 'use', hotspot, item });
 const combine = (first, second) => ({ type: 'combine', a: first, b: second });
@@ -25,10 +28,12 @@ const engineAt = (state) => new Game2Engine(data, { storage: fakeStorage(state) 
 const compact = (text) => text.normalize('NFD').toUpperCase().replaceAll('Đ', 'D').replace(/[^A-Z0-9]/g, '');
 
 function checkData() {
-  assert.equal(Object.keys(scenes).length, 4);
+  assert.equal(Object.keys(scenes).length, 5);
   assert.equal(Object.keys(endings).length, 2);
-  assert.equal(goals.length, 14);
-  assert.deepEqual(goals.map(({ id }) => id), Object.keys(locks));
+  assert.equal(primary.length, 14);
+  assert.equal(water.length, 6);
+  assert.equal(Object.values(items).filter(item => item.optional).length, 7);
+  assert.deepEqual(goals.filter(goal => !hotspots[goal.id].pickup).map(({ id }) => id), Object.keys(locks));
   assert.deepEqual(data.pressure.phases.map(({ minute }) => minute), [0, 15, 30, 50, 62, 80, 90]);
   assert.equal(data.pressure.hardFail, false);
   assert.doesNotMatch(JSON.stringify(data), /"(?:counter|inc)":/, 'Nếu có điều kiện đếm, cần mở rộng khoá BFS');
@@ -36,7 +41,7 @@ function checkData() {
   assert.deepEqual(spots.sort(), Object.keys(hotspots).sort());
   for (const [id, spot] of Object.entries(hotspots)) {
     assert.ok(scenes[spot.scene].hotspots.includes(id), id);
-    assert.equal(spot.rectStatus, 'provisional', id);
+    assert.equal(spot.rectStatus, scenes[spot.scene].optional ? 'measured' : 'provisional', id);
     const { x: left, y: top, w: width, h: height } = spot.rect;
     assert.ok(left >= 0 && top >= 0 && width > 0 && height > 0 && left + width <= 100 && top + height <= 100, id);
     for (const item of Object.keys(spot.useWith)) assert.ok(items[item], `${id}: ${item}`);
@@ -46,15 +51,20 @@ function checkData() {
   const solutions = [...Object.values(locks).map(({ answer }) => answer), ...phrases].map(compact);
   const engine = engineAt();
   for (const { id, hints } of goals) {
-    const { answer, kind, digits, rings, prompt } = locks[id];
-    assert.ok(prompt.trim() && answer.length, id);
-    if (kind === 'digits') {
-      assert.match(answer, /^\d+$/, id);
-      assert.equal(answer.length, digits, id);
-    } else {
-      assert.equal(kind, 'dial', id);
-      assert.equal(rings.length, answer.length, id);
-      rings.forEach(({ chars }, index) => assert.ok(chars.includes(answer[index]), id));
+    if (locks[id]) {
+      const { answer, kind, digits, rings, prompt } = locks[id];
+      assert.ok(prompt.trim() && answer.length, id);
+      if (kind === 'digits') {
+        assert.match(answer, /^\d+$/, id);
+        assert.equal(answer.length, digits, id);
+      } else {
+        assert.equal(kind, 'dial', id);
+        assert.equal(rings.length, answer.length, id);
+        rings.forEach(({ chars }, index) => assert.ok(chars.includes(answer[index]), id));
+      }
+      const before = engine.state;
+      engine.dispatch(submit(id, answer));
+      assert.deepEqual(engine.state, before, `${id}: nộp sớm làm đổi trạng thái`);
     }
     assert.equal(hints.length, 3, id);
     assert.equal(new Set(hints.map(compact)).size, 3, id);
@@ -67,9 +77,6 @@ function checkData() {
     for (const level of [0, 1, 2, 2]) {
       assert.deepEqual(engine.dispatch({ type: 'hint', goal: id }), [{ kind: 'hint', goal: id, level, text: hints[level] }]);
     }
-    const before = engine.state;
-    engine.dispatch(submit(id, answer));
-    assert.deepEqual(engine.state, before, `${id}: nộp sớm làm đổi trạng thái`);
   }
   assert.deepEqual(engine.progress(), { done: 0, total: 14 });
   console.log(`Dữ liệu: ${Object.keys(scenes).length} phòng, ${spots.length} điểm chạm, ${goals.length} nút, ${goals.length * 3} gợi ý không chứa nguyên đáp án.`);
@@ -126,7 +133,7 @@ function play(ending, order, retry) {
   const restored = new Game2Engine(data, { storage });
   for (const other of Object.keys(endings)) assert.ok(!hasWin(restored.dispatch(tap(other))));
   assert.deepEqual(restored.state, engine.state);
-  console.log(`Chơi thử ${ending}: ${path.length + 1} bước chính${retry ? ` + ${Object.keys(locks).length} lần nhập sai` : ''}, tải lại sau mỗi lần ghép, win đúng một lần.`);
+  console.log(`Chơi thử ${ending}: ${path.length + 1} bước chính${retry ? ` + ${primary.length} lần nhập sai` : ''}, tải lại sau mỗi lần ghép, win đúng một lần.`);
 }
 
 function* actions({ state, pending }) {
@@ -167,14 +174,17 @@ function checkReachability(queue) {
   const unfinished = queue.filter(({ state }) => !state.flags.won);
   for (const ending of Object.keys(endings)) {
     const wins = queue.filter(({ state }) => state.flags.won && state.flags[`ending:${ending}`]);
-    assert.ok(wins.length, `Không tới được ${ending}`);
-    const reachesWin = new Set(wins);
-    for (const node of reachesWin) {
-      for (const parent of node.parents) reachesWin.add(parent);
+    assert(wins.some(node => water.every(goal => !isDone(node.state, goal.id))), `Không bỏ qua được hầm: ${ending}`);
+    const full = wins.filter(node => water.every(goal => isDone(node.state, goal.id)));
+    for (const targets of [wins, full]) {
+      const reachesWin = new Set(targets);
+      for (const node of reachesWin) {
+        for (const parent of node.parents) reachesWin.add(parent);
+      }
+      const dead = unfinished.filter((node) => !reachesWin.has(node));
+      assert.equal(dead.length, 0, `Không tới được ${ending} từ ${dead[0]?.key}`);
     }
-    const dead = unfinished.filter((node) => !reachesWin.has(node));
-    assert.equal(dead.length, 0, `Không tới được ${ending} từ ${dead[0]?.key}`);
-    console.log(`BFS → ${ending}: ngắn nhất ${wins[0].distance} bước, tới được từ cả ${unfinished.length} trạng thái chưa thắng.`);
+    console.log(`BFS → ${ending}: ngắn nhất ${wins[0].distance} bước, đủ hầm ${full[0].distance} bước, tới được từ cả ${unfinished.length} trạng thái chưa thắng.`);
   }
 }
 
@@ -209,7 +219,7 @@ function explore() {
       }
       assert.equal(hasWin(effects), !!next.flags.won);
       if (next.flags.won) {
-        assert.equal(engine.progress().done, goals.length);
+        assert.equal(engine.progress().done, primary.length);
         assert.equal(Object.keys(endings).filter((id) => next.flags[`ending:${id}`]).length, 1);
       }
       const target = enqueue(next, dialog(effects), node.distance + 1);
@@ -228,13 +238,35 @@ function explore() {
   }
   checkReachability(queue);
   assert.deepEqual(used, new Set(Object.keys(items)), 'Có vật chưa được dùng trong đồ thị thắng');
-  assert.equal(images.size, 9);
+  assert.equal(images.size, 10);
   for (const image of images) assert.ok(existsSync(new URL(`../../../public${image}`, import.meta.url)), image);
   console.log(`BFS: ${queue.length} trạng thái, 0 ngõ cụt, dùng được ${used.size}/${Object.keys(items).length} vật, tìm thấy ${images.size} ảnh.`);
   checkBranches(frontiers);
 }
 
+function checkWaterLocks() {
+  for (const [id, mechanism, count, matches] of [
+    ['W3', W3, 3, ({ levels }) => !levels[2] && levels[0] === levels[1]],
+    ['W4', W4, 4, state => valveLevels(state).every((level, slot) => level === valveTarget[slot])],
+    ['W6', W6, 4, state => stampCounts(state).every((level, slot) => level === stampTarget[slot])],
+  ]) {
+    const visited = new Set();
+    const queue = [mechanism.initial];
+    const solutions = new Set();
+    for (const state of queue) {
+      const key = JSON.stringify(state);
+      if (visited.has(key)) continue;
+      visited.add(key);
+      if (matches(state)) solutions.add(mechanism.encode(state));
+      for (let index = 0; index < count; index++) queue.push(mechanism.move(state, String(index)));
+    }
+    assert.deepEqual([...solutions], [locks[id].answer], id);
+    console.log(`${id} · ${visited.size} trạng thái máy, một mã khớp.`);
+  }
+}
+
 checkData();
+checkWaterLocks();
 play('got-khuyet', 'H1 H2 H3 H4 S1 S2 S3 N2 N1 N3 N4 D1 D2 D3', false);
 play('khan-xo', 'H2 H1 H3 H4 S2 S1 S3 N1 N3 N2 N4 D2 D1 D3', true);
 explore();

@@ -1,4 +1,5 @@
 import { shiftChar } from './logic.js';
+import { checkCoast } from './coast.js';
 
 const integer = (value, [low, high]) => Number.isInteger(value) && value >= low && value <= high;
 const same = (left, right) => Array.isArray(left) && left.length === right.length && right.every((value, index) => left[index] === value);
@@ -145,5 +146,6 @@ const checks = { tune, morse, patch, wheel, tape, clocks, discs, frames, mix };
 
 export function judge(puzzle, attempt, results) {
   if (!attempt || typeof attempt !== 'object' || Array.isArray(attempt) || puzzle.requires.some(id => !results[id])) return 'Thiếu dữ liệu hoặc chứng cứ.';
+  if (!checks[puzzle.type]) return checkCoast(puzzle, attempt, results);
   return checks[puzzle.type](puzzle.input, attempt, results) ?? '';
 }

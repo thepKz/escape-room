@@ -1,120 +1,67 @@
-// Bánh xe mật mã: vòng ngoài cố định (chữ mã), vòng trong xoay (chữ giải).
-import { audio } from '../../shared/audio.js';
-import { caesar, shiftChar } from './logic.js';
+import { key, slider, stepper, valid, ringDrag } from '../controls.js';
+import { decipher, wrap } from './rules.js';
 
-const norm = (s) => String(s).toUpperCase().replace(/\s+/g, ' ').trim();
-const CSS = `
-.g3c{max-width:390px;margin:auto;padding:16px;box-sizing:border-box;background:linear-gradient(#0b1d16,#07130f);color:#d8efe3;border:1px solid #1d3a2e;border-radius:16px;font:16px/1.4 system-ui,sans-serif;text-align:center}
-.g3c svg{width:100%;max-width:320px;touch-action:none;cursor:grab;user-select:none;border-radius:50%}
-.g3c svg:focus-visible,.g3c button:focus-visible{outline:2px solid #c9a45c;outline-offset:3px}
-.g3c svg.drag{cursor:grabbing}
-.g3c .in{transition:transform .25s ease}
-.g3c .drag .in{transition:none}
-.g3c text{font:600 13px system-ui,sans-serif;fill:#d8efe3}
-.g3c .in text{fill:#3ddc97}
-.g3c .row{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}
-.g3c button{min-width:44px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #2c5a47;background:#0e2a20;color:#d8efe3;font:inherit;cursor:pointer}
-.g3c button.ok{background:#3ddc97;color:#07130f;border:0;font-weight:700}
-.g3c button:disabled{opacity:.5;cursor:default}
-.g3c .plain{min-height:2.8em;margin:8px 0;padding:8px;border-radius:10px;background:#0a1a14;color:#c9a45c;letter-spacing:.08em;word-break:break-word}
-.g3c .cipher{opacity:.7;margin:4px 0;letter-spacing:.08em;word-break:break-word}
-@media (prefers-reduced-motion:reduce){.g3c .in{transition:none}}`;
-
-export function createCipherWheel({ alphabet, cipherText, expectedPlain, onSolve }) {
-  const L = alphabet.length, step = 360 / L;
-  // Hướng quay phụ thuộc shiftChar cộng hay trừ; dò một lần.
-  const dir = alphabet.indexOf(shiftChar(alphabet[0], 1, alphabet)) === 1 ? 1 : -1;
-  let shift = 0, solved = false, drag = null;
-
-  const ring = (r, cls) => [...alphabet].map((ch, i) => {
-    const a = (i * step - 90) * Math.PI / 180;
-    return `<text class="${cls}" x="${(r * Math.cos(a)).toFixed(1)}" y="${(r * Math.sin(a)).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${ch}</text>`;
-  }).join('');
-
-  const el = document.createElement('div');
-  el.className = 'g3c';
-  el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', 'Bánh xe mật mã');
-  el.innerHTML = `<style>${CSS}</style>
-<p class="cipher"></p>
-<svg viewBox="-150 -150 300 300" tabindex="0" role="slider" aria-label="Phép dịch của bánh xe" aria-valuemin="0" aria-valuemax="${L - 1}">
-<circle r="146" fill="#0b1d16" stroke="#c9a45c" stroke-width="2"/>
-<circle r="110" fill="#0e2a20" stroke="#2c5a47"/>
-<circle r="74" fill="#07130f" stroke="#2c5a47"/>
-${ring(128, 'out')}
-<g class="in">${ring(92, 'inl')}</g>
-<path d="M-8,-150 L8,-150 L0,-136Z" fill="#c9a45c"/>
-</svg>
-<div class="row"><button type="button" class="dn" aria-label="Giảm phép dịch">−</button><output class="n" aria-live="polite"></output><button type="button" class="up" aria-label="Tăng phép dịch">+</button></div>
-<p class="plain" aria-live="polite"></p>
-<button type="button" class="ok">Xác nhận</button>
-<p class="msg" role="status"></p>`;
-
-  const $ = (s) => el.querySelector(s);
-  const svg = $('svg'), inner = $('.in'), out = $('.n'), plain = $('.plain'), msg = $('.msg');
-  $('.cipher').textContent = 'Mật mã: ' + cipherText;
-
-  const render = () => {
-    inner.style.transform = `rotate(${-dir * shift * step}deg)`;
-    out.textContent = `Dịch: ${shift}`;
-    plain.textContent = caesar(cipherText, shift, alphabet);
-    svg.setAttribute('aria-valuenow', shift);
-    svg.setAttribute('aria-valuetext', `Dịch ${shift}`);
-  };
-  const set = (n) => {
-    const v = ((n % L) + L) % L;
-    if (v === shift) return;
-    shift = v; audio.click(); render(); msg.textContent = '';
-  };
-  const lock = (v) => {
-    el.querySelectorAll('button').forEach((b) => { b.disabled = v; });
-    svg.tabIndex = v ? -1 : 0; svg.setAttribute('aria-disabled', v);
+export function wheels({ input, results }) {
+  const { slips, alphabet } = input;
+  const labels = ['lẻ', 'chẵn'];
+  const size = alphabet.length;
+  const letters = text => text.replace(/[^A-Z]/g, '');
+  const source = state => letters(slips[state.slip]);
+  const plain = state => {
+    let index = 0;
+    return slips[state.slip].replace(/[A-Z]/g, () => state.text[index++] ?? '_');
   };
 
-  const ang = (e) => {
-    const r = svg.getBoundingClientRect();
-    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
-  };
-  svg.addEventListener('pointerdown', (e) => {
-    if (solved) return;
-    const a = ang(e);
-    drag = { s: shift, last: a, acc: 0 };
-    svg.setPointerCapture(e.pointerId); svg.classList.add('drag');
-  });
-  svg.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const a = ang(e);
-    let d = a - drag.last;
-    if (d > 180) d -= 360; else if (d < -180) d += 360;
-    drag.acc += d; drag.last = a;
-    set(drag.s + Math.round(-dir * drag.acc / step));
-  });
-  const end = () => { drag = null; svg.classList.remove('drag'); };
-  svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', end);
-  svg.addEventListener('keydown', (e) => {
-    if (solved) return;
-    const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
-    if (k) { e.preventDefault(); set(shift + k); }
-    else if (e.key === 'Home') { e.preventDefault(); set(0); }
-  });
-  $('.dn').onclick = () => set(shift - 1);
-  $('.up').onclick = () => set(shift + 1);
-  $('.ok').onclick = () => {
-    if (solved) return;
-    if (norm(caesar(cipherText, shift, alphabet)) === norm(expectedPlain)) {
-      solved = true; lock(true); audio.success();
-      msg.textContent = 'Đã giải mã.';
-      onSolve?.();
-    } else {
-      audio.fail(); msg.textContent = 'Chưa đọc được. Xoay tiếp.';
-    }
-  };
+  function plate({ steps, side }, from, to) {
+    const rings = steps.map((step, layer) => `<g class="${side === layer ? 'selected' : ''}">
+      <circle r="${126 - 27 * layer}"/>
+      ${Array.from(alphabet, (letter, index) => `<text transform="rotate(${360 * (index + step) / size}) translate(0 ${-107 + 27 * layer})">${letter}</text>`).join('')}</g>`).join('');
+    return `<svg viewBox="-130 -130 260 260" aria-hidden="true">${rings}<circle r="65"/><path d="M-6 -129h12L0 -121Z"/><text class="window" y="8">${from} → ${to}</text></svg>`;
+  }
 
-  render();
   return {
-    el,
-    destroy() { el.remove(); },
-    reset() { solved = false; shift = 0; lock(false); msg.textContent = ''; render(); },
+    initial: { slip: Object.keys(slips)[0], steps: [0, 0], side: 0, cursor: 0, text: '' },
+    valid: state => typeof state.slip === 'string' && Object.hasOwn(slips, state.slip) && valid(state.cursor, 0, source(state).length - 1) &&
+      valid(state.side, 0, 1) && Array.isArray(state.steps) && state.steps.length === 2 && state.steps.every(step => valid(step, 0, size - 1)) &&
+      typeof state.text === 'string' && /^[A-Z_]{0,32}$/.test(state.text),
+    reference: `<div class="paper"><b>Thẻ xung · ${results.T2.groups.join(' / ')}</b><p>P rồi số liên. Nấc lẻ trước, chẵn sau. Ghi tiến, đọc lùi. Bỏ qua khe giấy.</p></div>`,
+    render(state) {
+      const { side, slip, cursor, steps } = state;
+      const from = source(state)[cursor];
+      const to = letters(decipher(input, slip, steps))[cursor];
+      const center = slider('turn', `Bánh ${labels[side]}`, steps[side], 0, size - 1, plate(state, from, to), 'class="wheel-plate"');
+      return `<div class="decoder">
+        <div class="row">${Object.keys(slips).map(id => key(`slip:${id}`, `Liên ${id}`, slip === id)).join('')}</div>
+        <div class="reading">${slips[slip]}</div>
+        <div class="row">${labels.map((name, index) => key(`side:${index}`, `Bánh ${name} · ${steps[index]}`, index === side)).join('')}</div>
+        ${stepper('turn', 'nấc', center)}
+        <div class="print-row">${key('move:-1', 'Lùi')} ${key('print', `In chữ ${to}`)} ${key('move:1', 'Tới')}</div>
+        <label class="transcript">Lời gốc<input data-field="plain" autocomplete="off" spellcheck="false" maxlength="32" value="${state.text ? plain(state) : ''}"></label>
+      </div>`;
+    },
+    drag: gesture => ringDrag(gesture, size),
+    point(state, field, box) {
+      if (field.dataset.field !== 'plain' || !field.value) return;
+      state.cursor = Math.min(source(state).length - 1, field.value.slice(0, field.selectionStart).replace(/[\s/]/g, '').length);
+      const to = letters(decipher(input, state.slip, state.steps))[state.cursor];
+      box.querySelector('.window').textContent = `${source(state)[state.cursor]} → ${to}`;
+      box.querySelector('[data-key="print"]').textContent = `In chữ ${to}`;
+    },
+    act(state, action, argument, value) {
+      const count = source(state).length;
+      if (action === 'slip' && state.slip !== argument) Object.assign(state, { slip: argument, cursor: 0, text: '' });
+      if (action === 'side') state.side = Number(argument);
+      if (action === 'turn') state.steps[state.side] = wrap(state.steps[state.side] + Number(argument), size);
+      if (action === 'move') state.cursor = wrap(state.cursor + Number(argument), count);
+      if (action === 'plain') state.text = value.toUpperCase().replace(/[\s/]/g, '').replace(/[^A-Z_]/g, '_');
+      if (action === 'print') {
+        const buffer = [...state.text.padEnd(count, '_')];
+        buffer[state.cursor] = letters(decipher(input, state.slip, state.steps))[state.cursor];
+        state.text = buffer.join('');
+        state.cursor = wrap(state.cursor + 1, count);
+      }
+    },
+    status: state => `Chữ ${state.cursor + 1}/${source(state).length} · bánh ${labels[state.cursor % 2]}. In từng chữ hoặc gõ lời gốc.`,
+    read: state => ({ slip: state.slip, steps: state.steps, plain: state.text.length === source(state).length ? plain(state) : '' }),
   };
 }

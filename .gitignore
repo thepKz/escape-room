@@ -5,3 +5,4 @@ dist/
 .DS_Store
 lanes/*/workspace/
 assets-src/*.png
+assets-src/gen.log

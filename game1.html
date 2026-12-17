@@ -1,4 +1,42 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mật Thất Lam · game 1</title></head>
-<body><p style="padding:24px;font-family:sans-serif;color:#9fb3d6">Đang dựng game 1.</p></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#040a16">
+  <title>Hồ Sơ Lam Đảo · Mật Thất Lam</title>
+  <link rel="stylesheet" href="/src/game1/board.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="top">
+      <a class="back" href="./index.html" aria-label="Về trang chủ"><i data-icon="back"></i></a>
+      <div class="ttl"><small id="caseNo">Hồ sơ LD-1999-01</small><h1 id="caseTitle">Hồ Sơ Lam Đảo</h1></div>
+      <button class="btn" id="btnGoals" aria-haspopup="dialog"><span id="goalCount">0/5</span> trọng điểm</button>
+    </header>
+    <main class="stage">
+      <div class="viewport" id="viewport" tabindex="0" aria-label="Bàn điều tra. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to.">
+        <div class="world" id="world">
+          <svg class="strings" id="strings" aria-hidden="true"></svg>
+        </div>
+        <div class="uvlens" id="uvlens" hidden></div>
+      </div>
+      <aside class="panel" id="panel" hidden aria-label="Kết luận"></aside>
+    </main>
+    <nav class="dock" aria-label="Công cụ">
+      <button class="tool on" data-tool="hand" aria-pressed="true"><i data-icon="hand"></i><span>Kéo</span></button>
+      <button class="tool" data-tool="uv" aria-pressed="false"><i data-icon="uv"></i><span>Đèn UV</span></button>
+      <button class="tool" data-tool="link" aria-pressed="false"><i data-icon="thread"></i><span>Nối chỉ</span></button>
+      <button class="tool" data-tool="note" aria-pressed="false"><i data-icon="note"></i><span>Ghi chú</span></button>
+      <span class="sep"></span>
+      <button class="mini" id="zOut" aria-label="Thu nhỏ">−</button>
+      <button class="mini zoom" id="zFit" aria-label="Vừa khung"><b id="zPct">100%</b></button>
+      <button class="mini" id="zIn" aria-label="Phóng to">+</button>
+      <button class="tool" id="btnList"><i data-icon="list"></i><span>Hồ sơ</span></button>
+    </nav>
+    <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Đọc tài liệu"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="/src/game1/main.js"></script>
+</body>
+</html>

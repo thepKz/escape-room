@@ -1,3 +1,4 @@
+@import './fonts.css';
 :root {
   --bg-0: #040a16;
   --bg-1: #071327;
@@ -13,10 +14,10 @@
   --danger: #ff7a8a;
   --ok: #6ee7b7;
   --radius: 14px;
-  --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
-  --font-hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
-  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-serif: Lora, Georgia, serif;
+  --font-hand: "Patrick Hand", "Segoe Print", cursive;
+  --font-mono: "Xanh Mono", "Cascadia Mono", Consolas, monospace;
   --tap: 44px;
   color-scheme: dark;
 }
@@ -34,3 +35,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary { background: linear-gradient(180deg, #4f94ff, #2563eb); border-color: #7fb2ff; color: #fff; }
 .btn.ghost { background: transparent; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+[hidden] { display: none !important; }

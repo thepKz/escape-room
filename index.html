@@ -3,19 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#040a16">
+  <meta name="theme-color" content="#050d1c">
+  <meta name="description" content="Ba trò chơi phá án và thoát hiểm trên Lam Đảo, đêm bão 14/11/1999. Chơi trên điện thoại hoặc máy tính.">
   <title>Mật Thất Lam · Ba trò chơi thoát hiểm</title>
   <link rel="stylesheet" href="/src/hub/hub.css">
 </head>
 <body>
   <main class="hub">
-    <header class="hero">
-      <p class="eyebrow">Lam Đảo · Đêm bão 14/11/1999</p>
-      <h1>Mật Thất Lam</h1>
-      <p class="lead">Ngọn hải đăng tắt lúc 23:47. Người gác đèn biến mất. Ba trò chơi, ba góc nhìn, một sự thật.</p>
-    </header>
-    <section class="cards" id="cards" aria-label="Danh sách trò chơi"></section>
-    <footer class="foot"><button class="btn ghost" id="reset">Xoá tiến độ</button></footer>
+    <section class="hero">
+      <img class="hero-img" src="./assets/cover-game2.jpg" alt="Buồng đèn hải đăng trong đêm bão" fetchpriority="high">
+      <div class="hero-shade"></div>
+      <div class="hero-copy">
+        <p class="eyebrow">Lam Đảo · đêm bão 14/11/1999</p>
+        <h1>Mật Thất Lam</h1>
+        <p class="lead">Đèn tắt lúc 23:47. Người gác đèn không còn trên tháp. Mỗi game là một cách nhìn lại cùng một đêm.</p>
+        <a class="cta" href="#games">Bắt đầu điều tra</a>
+      </div>
+    </section>
+    <section class="games" id="games" aria-label="Ba trò chơi"></section>
+    <footer class="foot">
+      <button class="linkbtn" id="reset">Xoá tiến độ đã lưu</button>
+      <span>Lưu tự động trên thiết bị này.</span>
+    </footer>
   </main>
   <script type="module" src="/src/hub/hub.js"></script>
 </body>

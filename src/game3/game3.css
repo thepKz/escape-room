@@ -151,6 +151,7 @@ article > * + * { margin-top: 20px; }
 dialog { border: 1px solid var(--edge); background: var(--navy); color: var(--ink); padding: 0; width: min(95vw, 530px); max-height: 90svh; border-radius: 14px; overscroll-behavior: contain; }
 dialog::backdrop { background: #020915cd; }
 body:has(dialog[open]) { overflow: hidden; }
+#app:has(> dialog[open]) > :not(dialog) { visibility: hidden; }
 dialog > section { padding: 0 24px 24px; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; padding: 14px 0; background: var(--navy); z-index: 1; }
 .sheet-head button { padding: 6px; }

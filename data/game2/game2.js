@@ -100,7 +100,7 @@ const nodes = {
     missing: 'Giá trống có chỗ kẹp một cây bút nguyên vẹn. Chỉ thử trên phôi trắng.',
     prompt: 'Hai dấu nối trên phôi ở răng 2 và 7. Đế có lỗ 1, 4, 9, 11. Trượt thẳng cả phôi để hai dấu cùng trùng lỗ, rồi hạ bút trên bản sao.',
     give: ['dai-dong'],
-    reveal: 'Ngòi chạy trên bản sao: chuông 23:30, màn 23:47. Nét ở 8 không hề đứt. Giấy gốc còn nguyên.',
+    reveal: 'Bản sao: chuông 23:30, màn 23:47. Nét ở 8 liền. Giấy gốc nguyên vẹn.',
     hints: [
       'Đầu và thân bút dùng chung một cỡ ren.',
       'Trượt tờ giấy không làm hai dấu xa nhau hơn.',
@@ -191,7 +191,7 @@ const nodes = {
     tools: ['can-phao'], zoom: 'ban-hai-do', missing: 'Thước xoay quanh chân tháp. Thiếu giấy can có lỗ kim của phao mới.',
     prompt: 'Gốc trái dưới. Tháp (0,0), phao cũ (1,2), phao mới (3,2). Trên hàng y = 4: B là Bến Trong (2,4), C là Bãi Cạn (4,4), R là Răng Lược (6,4). Kéo dài tia từ tháp qua từng phao. Chọn nơi tia gặp hàng ấy, cũ trước, mới sau.',
     give: ['la-che', 'dau-troi'],
-    reveal: 'Theo cặp trắng cũ thì vào bến. Theo cặp mới thì đâm vào Răng Lược. Sương đã đánh dấu chỗ phao trôi từ 22:03. Dưới thước có lá che hình đá.',
+    reveal: 'Cặp trắng cũ dẫn vào bến, cặp mới vào Răng Lược. Sương đánh dấu phao trôi lúc 22:03. Dưới thước có lá che hình đá.',
     hints: [
       'Lỗ kim giữ một đầu thước ở chân tháp.',
       'Mỗi lần chỉ đi qua một phao. Đừng nối hai phao với nhau.',

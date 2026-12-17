@@ -1,4 +1,5 @@
-import { back, title, information } from './board.js';
+import { back, title } from './board.js';
+import { information } from './reader.js';
 import { shareLines } from './archive.js';
 import { bindFile } from './files.js';
 import { linkCount } from '../shared/crossref.js';
@@ -6,9 +7,11 @@ import { linkCount } from '../shared/crossref.js';
 export function ending(desk, choose) {
   desk.innerHTML = `${back}<div class="letterpress">${title('Người Thứ Bảy')}
     <p>Đảo chỉ có sáu người. Người thứ bảy cầm bút là bạn.</p>
-    ${information('Đọc biên bản', `<p>Gió đã thôi giật cánh cửa kho. Trên bàn còn bảy mẩu giấy. Bạn đặt tờ in giờ đỏ lên dòng trao chìa. Hai vết bấm ghim chồng khít.</p>
-    <p>Cùng một bàn tay, cùng một phút. Đảo vẫn chỉ có sáu người. Không có ai bước từ tàu lên bậc.</p>
-    <p>Ở cuối biên bản có một chỗ trống. Người thứ bảy được cầm bút là bạn, người đọc lại đêm ấy sau bão.</p>`)}
+    ${information('Đọc biên bản', [
+      '<p>Gió đã thôi giật cánh cửa kho. Trên bàn còn bảy mẩu giấy. Bạn đặt tờ in giờ đỏ lên dòng trao chìa. Hai vết bấm ghim chồng khít.</p>',
+      '<p>Cùng một bàn tay, cùng một phút. Đảo vẫn chỉ có sáu người. Không có ai bước từ tàu lên bậc.</p>',
+      '<p>Ở cuối biên bản có một chỗ trống. Người thứ bảy được cầm bút là bạn, người đọc lại đêm ấy sau bão.</p>',
+    ])}
     <h2>Bạn đặt bản đối chiếu ở đâu?</h2>
     <div class="tools"><button class="action" data-choice="send">Gửi về bến</button><button data-choice="keep">Để bên sổ trực</button></div>
     </div>`;
@@ -46,24 +49,24 @@ export function report(desk, board, session) {
     : 'Bạn gấp bản đối chiếu vào sổ trực. Ca mới nhặt được nó giữa hai trang dính muối. Từ tối ấy, trên mỗi tờ giấy đều ghi rõ tên đồng hồ.';
   desk.innerHTML = `${back}${title('Báo cáo cuối')}
     <div class="bench"><section><h2>${session.ending === 'send' ? 'Đã gửi về bến' : 'Bên sổ trực'}</h2>${information('Báo cáo bổ sung', `<p>${result}</p>`)}
-      <dl class="ticks"><dt>Trò chơi đã khép</dt><dd>${board.games.filter(game => game.finished).length} / 5</dd>
-      <dt>Mối nối đã tìm</dt><dd>${board.links.length} / ${linkCount}</dd>
-      <dt>Ngăn đã giải</dt><dd>3 / 3</dd><dt>Gợi ý liên game</dt><dd>${session.hints.length}</dd></dl>
+      <dl class="ticks"><dt>Trò chơi</dt><dd>${board.games.filter(game => game.finished).length} / 5</dd>
+      <dt>Mối nối</dt><dd>${board.links.length} / ${linkCount}</dd>
+      <dt>Ngăn</dt><dd>3 / 3</dd><dt>Gợi ý</dt><dd>${session.hints.length}</dd></dl>
       <a class="back" href="#ket">Đọc lại đoạn kết</a></section>
-      <section><img class="seal" src="./img/ui-hai-dang-emblem.jpg" alt="">
-      <details><summary>Xem thẻ</summary><p>Thẻ chỉ ghi thành tích chung và thời gian giải ba ngăn, không kèm nhật ký hay đoạn kết.</p>
-      <pre id="share-text" tabindex="0"></pre></details>
-      <div class="tools">${navigator.share ? '<button id="share">Chia sẻ văn bản</button>' : ''}<button id="copy">Sao chép</button><button class="action" id="png" disabled>Tải ảnh</button></div>
+      <section id="share-text"><img class="seal" src="./img/ui-hai-dang-emblem.jpg" alt="">
+      <div class="tools">${information('Thẻ thành tích', '<pre tabindex="0"></pre>', { face: 'Xem thẻ', style: 'preview' })}
+      ${navigator.share ? '<button id="share">Chia sẻ văn bản</button>' : ''}<button id="copy">Sao chép</button><button class="action" id="png" disabled>Tải ảnh</button></div>
       <p role="status"></p></section></div>`;
   const status = desk.querySelector('[role=status]');
-  const preview = desk.querySelector('#share-text');
+  const preview = desk.querySelector('#share-text pre');
   preview.textContent = message;
   desk.querySelector('#copy').onclick = async () => {
     try { await navigator.clipboard.writeText(message); status.textContent = 'Đã sao chép.'; }
     catch {
-      preview.closest('details').open = true;
+      preview.closest('dialog').showModal();
+      preview.focus();
       window.getSelection().selectAllChildren(preview);
-      status.textContent = 'Hãy sao chép phần văn bản đã chọn.';
+      status.textContent = 'Hãy sao chép văn bản.';
     }
   };
   const png = desk.querySelector('#png');

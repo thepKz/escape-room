@@ -9,6 +9,7 @@ import { stageStatus, submit } from './puzzles.js';
 import { journalKey, sessionKey, mergeSession, restoreSession } from './archive.js';
 import { bindPuzzle, workbench } from './workbench.js';
 import { journal } from './journal.js';
+import { bindReader } from './reader.js';
 
 const desk = document.querySelector('#desk');
 const warning = document.querySelector('#warning');
@@ -26,6 +27,7 @@ quiet.onclick = () => prefs.set({ quiet: !prefs.get().quiet });
 prefs.onChange(options => quiet.setAttribute('aria-pressed', String(options.quiet)));
 mountSafety();
 document.querySelector('.top').append(document.querySelector('#safety-root'));
+bindReader(desk);
 
 function persist(stored = load(sessionKey, null)) {
   session = mergeSession(session, stored);
@@ -33,7 +35,7 @@ function persist(stored = load(sessionKey, null)) {
   const expected = JSON.stringify(session);
   if (JSON.stringify(stored) !== expected) save(sessionKey, session);
   warning.hidden = JSON.stringify(load(sessionKey, null)) === expected;
-  warning.textContent = warning.hidden ? '' : 'Trình duyệt không lưu được. Tiến độ mới chỉ có trong thẻ này.';
+  warning.textContent = warning.hidden ? '' : 'Chưa lưu vào máy.';
 }
 
 function startTimer() {
@@ -68,6 +70,7 @@ function mountPuzzle(board, stage) {
 
 async function render() {
   stopTimer();
+  desk.querySelector('.reader[open]')?.close();
   displayed = session;
   refreshJournal = null;
   const current = ++revision;

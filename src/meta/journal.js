@@ -1,7 +1,8 @@
 import { gameNames } from '../shared/crossref.js';
 import { load, save } from '../shared/storage.js';
 import { importJournal, journalKey, journalJSON, maxFileBytes, maxLength } from './archive.js';
-import { back, title, information } from './board.js';
+import { back, title } from './board.js';
+import { information } from './reader.js';
 import { bindFile } from './files.js';
 
 const labels = ['Cả năm trò chơi', ...gameNames];
@@ -43,7 +44,7 @@ export function journal(desk) {
           <input id="file" type="file" accept="application/json,.json" hidden></div>
         <p role="status"></p>
       </section>
-      <section><h2>Ghi chép đã lưu</h2><div id="notes"></div></section>
+      <section id="notes"></section>
     </div>`;
   const form = desk.querySelector('form');
   const status = desk.querySelector('[role=status]');
@@ -51,29 +52,43 @@ export function journal(desk) {
   const file = desk.querySelector('#file');
 
   function refresh(message = '') {
+    const reading = list.querySelector('dialog[open]');
+    reading?.close();
     list.replaceChildren();
     let notes;
     try {
       notes = snapshot().notes;
       const blob = new Blob([journalJSON(notes)], { type: 'application/json' });
       bindFile(desk.querySelector('#export'), blob, 'nhat-ky-lam-dao.json', status);
-      for (const button of desk.querySelectorAll('button')) button.disabled = false;
+      for (const button of desk.querySelectorAll('button:not(dialog button)')) button.disabled = false;
       status.textContent = pending ? 'Không lưu được trên máy. Hãy xuất JSON trước khi rời trang.' : message;
     } catch (error) {
-      status.textContent = `Không thể đọc nhật ký đã lưu. ${error.message}`;
-      for (const button of desk.querySelectorAll('button')) button.disabled = true;
+      status.textContent = error.message;
+      for (const button of desk.querySelectorAll('button:not(dialog button)')) button.disabled = true;
       return;
     }
-    list.textContent = notes.length ? '' : 'Chưa có ghi chép.';
-    for (const note of notes) {
-      const article = document.createElement('article');
-      article.innerHTML = `<h3>${labels[note.game]}</h3><p></p><button>Xoá</button>`;
-      article.querySelector('p').textContent = note.text;
-      article.querySelector('button').onclick = () => {
-        if (confirm('Xoá ghi chép này khỏi nhật ký?')) commit(current => difference(current, [note]), 'Đã xoá ghi chép.');
-      };
-      list.prepend(article);
+    if (!notes.length) {
+      list.textContent = 'Chưa có ghi chép.';
+      if (reading) form.elements.text.focus();
+      return;
     }
+    const pages = notes.reverse().flatMap((note, index) => {
+      const parts = note.text.match(/[\s\S]{1,132}(?:\s|$)|[\s\S]{1,132}/gu);
+      return parts.map((text, part) => ({ note, text, label: `${notes.length - index}. ${labels[note.game]}${parts.length > 1 ? ` · ${part + 1}/${parts.length}` : ''}` }));
+    });
+    list.innerHTML = information('Nhật ký', pages.map(({ label }) => `<h3>${label}</h3><p></p><button>Xoá ghi chép</button>`), {
+      face: `Đọc ghi chép (${notes.length})`, style: 'notes-open',
+    });
+    list.querySelectorAll('article').forEach((article, index) => {
+      const { note, text } = pages[index];
+      article.querySelector('p').textContent = text;
+      article.querySelector('button').onclick = () => {
+        if (!confirm('Xoá ghi chép này khỏi nhật ký?')) return;
+        article.closest('dialog').close();
+        commit(current => difference(current, [note]), 'Đã xoá ghi chép.');
+      };
+    });
+    if (reading) list.querySelector('[data-read]').focus();
   }
 
   async function commit(mutate, message) {

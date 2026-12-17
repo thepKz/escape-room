@@ -29,7 +29,10 @@ export class GameUI {
     this.drafts = drafts && typeof drafts === 'object' && !Array.isArray(drafts) ? drafts : {};
     this.reduced = reducedMotion;
     this.scares = createScares({ data: scareData, playMinutes: () => this.clock.seconds / 60,
-      reduced: reducedMotion, onScare: (moment, options) => this.scareStage.play(moment, options) });
+      reduced: reducedMotion, onScare: (moment, options) => {
+        if (this.inventory.contains(document.activeElement)) this.title.focus({ preventScroll: true });
+        this.scareStage.play(moment, options);
+      } });
   }
 
   start() {
@@ -114,6 +117,7 @@ export class GameUI {
     this.scareStage = createScareStage(this.scene.stage, caption);
     this.scene.stage.append(caption);
     this.title = element('h2');
+    this.title.tabIndex = -1;
     this.message = element('p');
     this.message.setAttribute('role', 'status');
     const journal = element('section', 'g2-journal');
@@ -302,6 +306,7 @@ export class GameUI {
     }
     if (has('gotoScene')) {
       this.render();
+      this.title.focus({ preventScroll: true });
       this.tell(`${rooms[this.engine.state.scene]} Đã lưu.`);
       if (!this.scares.quiet && !this.reduced()) audio.creak();
       return;

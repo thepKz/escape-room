@@ -12,7 +12,7 @@ export function morseStrip({ input, track }) {
     const { cursor, cuts, loop } = state;
     const run = runs[cursor];
     const position = `${cursor + 1}/${count} · ${run.side} ${run.cells} ô · ${run.beats} nhịp`;
-    return `<div class="pulses" aria-hidden="true">${runs.map(({ cells, side }, index) => `<i data-run="${index}" data-key="run:${index}" data-drag="${index}" data-drop="${index}" class="${side === 'im' ? 'quiet' : ''} ${cursor === index ? 'here' : ''} ${loop.includes(index) ? 'boundary' : ''}" style="flex:${Number(cells)}"></i>`).join('')}</div>
+    return `<div class="pulses" data-pick="run" data-drag="wave" aria-hidden="true">${runs.map(({ cells, side }, index) => `<i data-run="${index}" class="${side === 'im' ? 'quiet' : ''} ${cursor === index ? 'here' : ''} ${loop.includes(index) ? 'boundary' : ''}" style="flex:${Number(cells)}"></i>`).join('')}</div>
       <input type="range" data-field="cursor" aria-label="Đoạn xung" aria-valuetext="${esc(position)}" min="0" max="${count - 1}" value="${cursor}">
       <div class="row"><output>${esc(position)}</output>
         <select data-field="cut" aria-label="Ngắt tại đoạn này">${options([['', 'Liền nét'], ['|', 'Ngắt chữ |'], ['/', 'Ngắt cụm /']], cuts[cursor])}</select></div>`;

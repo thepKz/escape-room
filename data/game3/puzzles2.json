@@ -10,7 +10,7 @@
       "input": { "columns": ["235", "1346", "245", "1356", "246", "135"], "sum": 21 },
       "answer": { "path": [2,3,4,5,4,3] },
       "hints": ["Thử từ mép phải nếu vướng ngõ cụt.", "Thử các vệt bắt đầu ở hàng 2. Loại vệt có hai đỉnh.", "Leo từ 2 lên 5 rồi xuống hai bậc."],
-      "reveal": "23:43. Tiếng Sáo Nâu đứt ngang một chữ. Trên kênh bờ còn một giọng gọi hộ."
+      "reveal": "23:43. Trên bản thu của bờ, tiếng Sáo Nâu mất phần cuối chữ. Vẫn còn một giọng gọi hộ."
     },
     {
       "id": "T11", "revision": 1, "type": "filters", "title": "Sáu cuộn lọc", "difficulty": 4, "requires": ["T10"],

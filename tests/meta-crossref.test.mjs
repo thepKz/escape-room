@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import catalogue from '../data/meta/links.json' with { type: 'json' };
+import shore from '../data/game4/shore.json' with { type: 'json' };
+import chart from '../data/game5/charts.json' with { type: 'json' };
+import offshore from '../data/game5/offshore.json' with { type: 'json' };
 import { validate } from '../data/meta/scripts/validate-meta.mjs';
 import { crossref, readGames } from '../src/shared/crossref.js';
 import { playExpanded, playFive } from './meta-fixtures.mjs';
@@ -16,6 +19,17 @@ test('Danh mục: đối chiếu từng nguồn, từ chối sai ID, vòng, trư
   assert.throws(() => validate(changed({ answer: 'không hiển thị' })));
   assert.throws(() => validate(changed({ title: 'Giờ 23:47' })), /lộ đáp án/);
   assert.throws(() => validate(changed({ opens: 'Minh còn sống.' })), /lộ đáp án/);
+});
+
+test('Cuộn và hải đồ thứ hai: từng mối nối trỏ đúng phép đo, không chỉ đúng mã màn', () => {
+  const books = { 4: shore, 5: offshore };
+  const kinds = {
+    'quang-toi': 'pulse', 'hai-ngon': 'track', 'muc-khia': 'tide', 'khac-dem': 'rollover', 'ghe-bac': 'return',
+  };
+  for (const [id, kind] of Object.entries(kinds)) {
+    const { to } = catalogue.find(link => link.id === id);
+    assert.equal(books[to.game]?.levels.find(level => level.id === to.id)?.kind, kind, id);
+  }
 });
 
 test('Chỉ đọc mười khoá; tiến độ tổng hợp, phiên cũ và dữ liệu hỏng không cấp chứng cứ', () => {
@@ -64,6 +78,13 @@ test('Cả hai đầu là bắt buộc, không sửa đầu vào, không mở b�
   saves[2].state.solved.shift();
   saves[3].state.answers.M1.ok = false;
   saves[4].state.done['G5-01'] = false;
+  const remaining = crossref(saves).links.filter(link => link.to.game !== 2);
+  assert.deepEqual(remaining.map(link => link.id), ['thuoc']);
+  const [{ from, to }] = remaining;
+  assert.deepEqual(from, { game: 1, id: 'D07.a' });
+  assert.deepEqual(to, { game: 5, id: 'G5-05' });
+  assert.equal(chart.levels.find(level => level.id === to.id).link[0], from.game);
+  saves[4].state.done['G5-05'] = false;
   assert(crossref(saves).links.every(link => link.to.game === 2));
   assert(!stageStatus(crossref(saves), { solved: 3 }).some(stage => stage.solved));
 });

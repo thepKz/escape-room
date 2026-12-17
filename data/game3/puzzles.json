@@ -111,16 +111,16 @@
           {"id":"B", "edges":[1,4], "words":["Chúng","tôi"]},
           {"id":"C", "edges":[2,1], "words":["chấm","trắng."]},
           {"id":"D", "edges":[1,3], "words":["Nâu.","Sáo"]},
-          {"id":"E", "edges":[5,1], "words":["gãy.","phát","Giàn"]}
+          {"id":"E", "edges":[5,1], "words":["gãy.","phát","Giàn","[...]"]}
         ]
       },
-      "answer": {"order":["D-","B+","A-","C+","E-"], "text":"Sáo Nâu. Chúng tôi thấy hai chấm trắng. Giàn phát gãy."},
+      "answer": {"order":["D-","B+","A-","C+","E-"], "text":"Sáo Nâu. Chúng tôi thấy hai chấm trắng. [...] Giàn phát gãy."},
       "hints": [
         "Đừng nối bằng nghĩa của câu. Có ba mẩu ở vòng giữa và hai cách đi quanh vòng ấy.",
         "Từ ổ 3 tới 5, D và E phải đảo. Giữ mũi tên B xuôi để chọn đường qua mép 1.",
         "Xếp D−, B+, A−, C+, E−. Mép nối đọc 3, 1, 4, 2, 1, 5."
       ],
-      "reveal": "Câu ‘Giàn phát gãy’ chấm dứt đúng vết cắt đỏ 23:47. Kề nó là bản nội thoại: ‘Ba xuống Bậc Tây đi.’ Người nói là Yên."
+      "reveal": "Hai lượt gọi cách nhau ba phút. Câu ‘Giàn phát gãy’ dứt đúng vết cắt đỏ 23:47. Trên dải nội thoại, Yên gọi: ‘Ba xuống Bậc Tây đi.’"
     },
     {
       "id": "T6",
@@ -142,7 +142,7 @@
         "Chuông 23:30 nằm dưới 23:34 đỏ. Trượt tờ đỏ sang trái 4 phút rồi kiểm tra dấu màn.",
         "Đỏ nhanh 4. Tàu im 23:43, Yên gọi 23:45, màn xuống 23:47. Từ im đến màn là 4 phút."
       ],
-      "reveal": "Tàu đã im bốn phút trước khi đèn tắt. Kim vẫn ở 8. Minh kéo màn, không hề cắt điện. Đồng hồ bộ thu phụ cũng dùng giờ đỏ."
+      "reveal": "Khi màn khép, tàu đã im bốn phút. Kim vẫn chỉ 8. Bóng cao vẫn ăn dòng. Đồng hồ bộ thu phụ cũng dùng giờ đỏ."
     },
     {
       "id": "T7",

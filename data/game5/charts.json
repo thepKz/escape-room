@@ -1,1 +1,450 @@
-{"schema":"matthatlam.game5.charts/1","constants":{"grid_m":100,"variation_deg_E":2,"kn_m_per_min":30.87,"draft_m":2.6,"margin_m":0.5,"need_water_m":3.1,"surge_m":0.4,"red_ahead_s":240,"frame":{"x":[-1200,300],"y":[-1200,500]},"storage_key":"mtl.g5.v1"},"deviation_card":[[0,1],[45,2],[90,1],[135,0],[180,-1],[225,-2],[270,-1],[315,0],[360,1]],"tide":{"unit":"m","interp":"linear","marks":[["18:20",0.6],["19:20",0.83],["20:20",1.3],["21:20",2.0],["22:20",2.7],["23:20",3.17],["00:20",3.4]]},"bible_anchors":{"vessel_silent":"23:43","shutter":"23:47","low_light_3_1_2":"23:48","skiff_leaves":"23:52","pickup":"23:58","last_signal":"00:12:56","last_signal_red":"00:16:56"},"functions":[{"name":"bearing","sig":"(from:[x,y],to:[x,y])->deg 0..360"},{"name":"dist","sig":"(a,b)->m"},{"name":"c2t","sig":"(compass_deg)->true_deg int"},{"name":"redToTower","sig":"(\"HH:MM[:SS]\")->\"HH:MM:SS\""},{"name":"spanSec","sig":"(t1,t2)->s, qua 00:00"},{"name":"tideAt","sig":"(\"HH:MM\")->m"},{"name":"onLine","sig":"(a,b,pts,thr_m)->id"},{"name":"dr","sig":"(from,true_deg,kn,min)->[x,y]"},{"name":"fix2","sig":"(markA,brgA,markB,brgB)->[x,y]"},{"name":"nearestApproach","sig":"(track,pts)->m"}],"charts":[{"id":"CL-1","scale_m_per_cell":100,"points":{"T":[0,0],"BT":[-150,87],"B0":[-190,110],"B1":[-251,67],"S":[-90,-70],"GH":[-138,-99],"MN":[-420,-700],"M":[-332,-213],"V":[-647,-1079]},"hazards":{"teeth":[{"id":"R1","p":[-300,-80],"depth":0.4},{"id":"R2","p":[-300,-40],"depth":-1.0},{"id":"R3","p":[-300,0],"depth":-2.0},{"id":"R4","p":[-300,40],"depth":-0.8},{"id":"R5","p":[-300,80],"depth":-1.5}]},"lights":[{"id":"B1","at":"$pt.B1","kind":"flash","on_s":1,"period_s":5},{"id":"S","at":"$pt.S","kind":"group","pattern":[3,1,2],"on_s":1,"gap_in_group_s":1,"gap_between_s":4,"period_s":21,"from":"23:48"},{"id":"depot","kind":"fixed","usable_as_mark":false},{"id":"T","at":"$pt.T","kind":"high","dark_from":"23:47"}],"profiles":{"285":{"unit":"m_from_T:depth_m","rows":[[350,4],[400,8],[450,11],[500,13],[600,15],[700,17],[800,19],[900,21],[1000,23],[1100,25],[1200,27]]}},"fixes":{"F40":[-1063,285],"F43":[-705,189],"F47":[-467,125],"F54":[-507,3],"M":[-332,-213],"V":[-647,-1079]}}],"tracks":{"sao_nau":[{"id":"A1","t":["23:40","23:43"],"c":102,"true":105,"kn":4.0,"from":"F40","to":"F43"},{"id":"A2","t":["23:43","23:47"],"c":102,"true":105,"kn":2.0,"from":"F43","to":"F47"},{"id":"A3","t":["23:47","23:54"],"c":null,"true":198,"kn":0.6,"from":"F47","to":"F54","note":"trôi"},{"id":"A4","t":["23:54","23:57"],"c":139,"true":141,"kn":3.0,"from":"F54","to":"M"},{"id":"A5","t":["23:58","00:12:56"],"c":199,"true":200,"kn":2.0,"from":"M","to":"V"}],"thuyen_nan":[{"id":"N1","t":["23:52","23:57"],"true":239,"kn":1.8,"from":"S","to":"M"}]},"levels":[{"n":1,"id":"G5-01","title":"Hải đồ trên bàn","status":"full","diff":"D1","minutes":4,"goal":"Nối Bậc Tây với tháp: đọc hướng thật và khoảng cách.","data":["$pt.S","$pt.T"],"answer":{"checks":[{"input":"bearing_deg","fn":"bearing","args":["$pt.S","$pt.T"],"expect":52.1,"tol":1},{"input":"dist_m","fn":"dist","args":["$pt.S","$pt.T"],"expect":114.0,"tol":8}]},"hints":["Hướng đi từ Bậc Tây tới tháp, không phải chiều ngược lại.","Thước song song nối hai điểm rồi đi bộ sang một vòng của hoa gió. Chọn vòng đọc hướng thật.","Đếm ô lưới rồi đối chiếu compa trên thước tỉ lệ. Mỗi ô là 100 m; kết quả nằm hơi trên một ô."],"traps":["đọc ngược 180°","đọc vòng từ (lệch 2°)","đếm ô sai tỉ lệ"]},{"n":2,"id":"G5-02","title":"La bàn Sáo Nâu","status":"full","diff":"D1","minutes":4,"goal":"Đổi ba hướng la bàn trong sổ hải trình sang hướng thật.","data":{"compass":[102,139,199],"deviation":"$deviation_card","variation_deg_E":"$const.variation_deg_E"},"answer":{"checks":[{"input":"true_1","fn":"c2t","args":[102],"expect":105,"tol":0},{"input":"true_2","fn":"c2t","args":[139],"expect":141,"tol":0},{"input":"true_3","fn":"c2t","args":[199],"expect":200,"tol":0}]},"hints":["La bàn sang thật cần hai hiệu chỉnh nối nhau: lệch của tàu rồi biến sai.","Lệch tra theo bảng, nội suy tuyến tính giữa hai hàng kẹp hướng, làm tròn độ. Biến sai Đông thì cộng.","Làm riêng từng hướng. Hướng đầu nằm giữa hai hàng 090 và 135 của bảng lệch."],"traps":["quên lệch","trừ biến sai thay vì cộng"]},{"n":3,"id":"G5-03","title":"Giờ tháp, giờ đỏ","status":"full","diff":"D2","minutes":5,"goal":"Đưa nhãn dải đỏ về giờ tháp và xếp thứ tự.","data":{"red_labels":[["chuông","23:34"],["tàu im","23:47"],["Yên gọi","23:49"],["tiếp điểm màn","23:51"],["tín hiệu cuối","00:16:56"]],"red_ahead_s":"$const.red_ahead_s"},"answer":{"checks":[{"input":"tower_1","fn":"redToTower","args":["23:34"],"expect":"23:30:00","tol":0},{"input":"tower_2","fn":"redToTower","args":["23:47"],"expect":"23:43:00","tol":0},{"input":"tower_3","fn":"redToTower","args":["23:49"],"expect":"23:45:00","tol":0},{"input":"tower_4","fn":"redToTower","args":["23:51"],"expect":"23:47:00","tol":0},{"input":"tower_5","fn":"redToTower","args":["00:16:56"],"expect":"00:12:56","tol":0},{"input":"gap_silent_to_shutter_s","fn":"spanSec","args":["23:43:00","23:47:00"],"expect":240,"tol":0}]},"hints":["Dải đỏ chạy nhanh so với tháp; giờ tháp luôn đến sau hoặc bằng nhãn trừ chênh.","Chênh cố định, không đổi tốc độ. Với nhãn sau nửa đêm, phép trừ phải qua 00:00 sang ngày trước đó rồi quay lại ngày mới đúng.","Hai nhãn giống nhau về chữ số có thể thuộc hai loại việc khác nhau; sau khi quy đổi, so khoảng cách giữa chúng."],"traps":["đọc nhãn đỏ thành giờ tháp","coi tàu im và kéo màn cùng phút","trừ qua 00:00 ra 23:12:56"]},{"n":4,"id":"G5-04","title":"Hai chấm chồng nhau","status":"design","diff":"D2","minutes":5,"expect":[{"fn":"bearing","args":["$pt.T","$pt.B1"],"expect":284.9,"tol":1},{"fn":"onLine","args":["$pt.T","$pt.B1","$hazards.teeth",10],"expect":"R5"},{"fn":"dist","args":["$pt.B0","$pt.B1"],"expect":74.6,"tol":8},{"fn":"bearing","args":["$pt.B0","$pt.B1"],"expect":234.8,"tol":3}]},{"n":5,"id":"G5-05","title":"Nước dâng","status":"design","diff":"D2","minutes":5,"expect":[{"fn":"tideAt","args":["21:44"],"expect":2.28,"tol":0.03},{"fn":"tideAt","args":["23:47"],"expect":3.27,"tol":0.03}],"note":"thước 2.68 lúc 21:44, dâng 0.40, thực 23:47 = 3.67"},{"n":6,"id":"G5-06","title":"Điểm tàu 23:40","status":"design","diff":"D3","minutes":6,"expect":{"chart_depth":24.95,"tol_depth":0.2,"profile_dist_m":1098,"tol_dist":10,"fix":"$fix.F40"}},{"n":7,"id":"G5-07","title":"Đến 23:47 và giờ chạm đá","status":"design","diff":"D3","minutes":6,"expect":{"fix":"$fix.F47","dr_tol_m":15,"dist_to_R5_m":173,"eta_s":168,"tol_s":10,"water_over_R5":2.18,"tol_water":0.08,"grounds":true,"note":"phép nếu, không phải sự kiện"}},{"n":8,"id":"G5-08","title":"Điểm tàu 23:54, đèn 3-1-2","status":"design","diff":"D4","minutes":7,"expect":{"lights":{"A":"S","B":"B1"},"true_bearings":[100,76],"fix":"$fix.F54","tol_m":15,"drift_m":129,"tol_drift":10}},{"n":9,"id":"G5-09","title":"Thuyền nan","status":"design","diff":"D3","minutes":5,"expect":{"bearing_S_M":239.4,"tol_b":1,"dist_m":281,"tol_d":10,"speed_kn":1.82,"tol_kn":0.08,"needs_sprint":true}},{"n":10,"id":"G5-10","title":"Vũng Khuất","status":"design","diff":"D3","minutes":5,"expect":{"span_min":14.93,"tol":0.02,"dist_m":922,"fix":"$fix.V","tol_m":20}},{"n":11,"id":"G5-11","title":"Răng Lược cho phép","status":"design","diff":"D4","minutes":7,"expect":{"passable":{"R1":true,"R2":false,"R3":false,"R4":false,"R5":false},"firstOk_R1":"21:46","tol_min":1}},{"n":12,"id":"G5-12","title":"Phiếu hải đồ","status":"design","diff":"D4","minutes":7,"expect":{"nearest_approach_m":109,"tol":10,"choice":"C"}}]}
+{
+  "schema": "matthatlam.game5.charts/1",
+  "constants": {
+    "grid_m": 100,
+    "variation_deg_E": 2,
+    "kn_m_per_min": 30.87,
+    "draft_m": 2.6,
+    "margin_m": 0.5,
+    "need_water_m": 3.1,
+    "surge_m": 0.4,
+    "red_ahead_s": 240,
+    "frame": {"x":[-1200,300],"y":[-1200,500]},
+    "storage_key": "mtl.g5.v1"
+  },
+  "deviation_card": [[0,1],[45,2],[90,1],[135,0],[180,-1],[225,-2],[270,-1],[315,0],[360,1]],
+  "tide": {
+    "unit": "m",
+    "interp": "linear",
+    "marks": [["18:20",0.6],["19:20",0.83],["20:20",1.3],["21:20",2],["22:20",2.7],["23:20",3.17],["00:20",3.4]]
+  },
+  "bible_anchors": {
+    "vessel_silent": "23:43",
+    "shutter": "23:47",
+    "low_light_3_1_2": "23:48",
+    "skiff_leaves": "23:52",
+    "pickup": "23:58",
+    "last_signal": "00:12:56",
+    "last_signal_red": "00:16:56"
+  },
+  "functions": [
+    {"name":"bearing","sig":"(from:[x,y],to:[x,y])->deg 0..360"},
+    {"name":"dist","sig":"(a,b)->m"},
+    {"name":"c2t","sig":"(compass_deg)->true_deg int"},
+    {"name":"redToTower","sig":"(\"HH:MM[:SS]\")->\"HH:MM:SS\""},
+    {"name":"spanSec","sig":"(t1,t2)->s, qua 00:00"},
+    {"name":"tideAt","sig":"(\"HH:MM\")->m"},
+    {"name":"onLine","sig":"(a,b,pts,thr_m)->id"},
+    {"name":"dr","sig":"(from,true_deg,kn,min)->[x,y]"},
+    {"name":"fix2","sig":"(markA,brgA,markB,brgB)->[x,y]"},
+    {"name":"nearestApproach","sig":"(track,pts)->m"}
+  ],
+  "charts": [
+    {
+      "id": "CL-1",
+      "scale_m_per_cell": 100,
+      "points": {
+        "T": [0,0],
+        "BT": [-150,87],
+        "B0": [-190,110],
+        "B1": [-251,67],
+        "S": [-90,-70],
+        "GH": [-138,-99],
+        "MN": [-420,-700],
+        "M": [-332,-213],
+        "V": [-647,-1079]
+      },
+      "hazards": {
+        "teeth": [
+          {"id":"R1","p":[-300,-80],"depth":0.4},
+          {"id":"R2","p":[-300,-40],"depth":-1},
+          {"id":"R3","p":[-300,0],"depth":-2},
+          {"id":"R4","p":[-300,40],"depth":-0.8},
+          {"id":"R5","p":[-300,80],"depth":-1.5}
+        ]
+      },
+      "lights": [
+        {"id":"B1","at":"$pt.B1","kind":"flash","on_s":1,"period_s":5},
+        {
+          "id": "S",
+          "at": "$pt.S",
+          "kind": "group",
+          "pattern": [3,1,2],
+          "on_s": 1,
+          "gap_in_group_s": 1,
+          "gap_between_s": 4,
+          "period_s": 21,
+          "from": "23:48"
+        },
+        {"id":"depot","kind":"fixed","usable_as_mark":false},
+        {"id":"T","at":"$pt.T","kind":"high","dark_from":"23:47"}
+      ],
+      "profiles": {
+        "285": {
+          "unit": "m_from_T:depth_m",
+          "rows": [[350,4],[400,8],[450,11],[500,13],[600,15],[700,17],[800,19],[900,21],[1000,23],[1100,25],[1200,27]]
+        }
+      },
+      "fixes": {"F40":[-1063,285],"F43":[-705,189],"F47":[-467,125],"F54":[-507,3],"M":[-332,-213],"V":[-647,-1079]}
+    }
+  ],
+  "tracks": {
+    "sao_nau": [
+      {"id":"A1","t":["23:40","23:43"],"c":102,"true":105,"kn":4,"from":"F40","to":"F43"},
+      {"id":"A2","t":["23:43","23:47"],"c":102,"true":105,"kn":2,"from":"F43","to":"F47"},
+      {"id":"A3","t":["23:47","23:54"],"c":null,"true":198,"kn":0.6,"from":"F47","to":"F54","note":"trôi"},
+      {"id":"A4","t":["23:54","23:57"],"c":139,"true":141,"kn":3,"from":"F54","to":"M"},
+      {"id":"A5","t":["23:58","00:12:56"],"c":199,"true":200,"kn":2,"from":"M","to":"V"}
+    ],
+    "thuyen_nan": [{"id":"N1","t":["23:52","23:57"],"true":239,"kn":1.8,"from":"S","to":"M"}]
+  },
+  "levels": [
+    {
+      "n": 1,
+      "id": "G5-01",
+      "title": "Hải đồ trên bàn",
+      "status": "full",
+      "diff": "D1",
+      "minutes": 4,
+      "goal": "Đo từ Bậc Tây (S) tới tháp Cát Lam (T). Chọn hai mốc trên hải đồ hoặc dưới thước. Mỗi ô rộng 100 m.",
+      "data": ["$pt.S","$pt.T"],
+      "answer": {
+        "checks": [
+          {"input":"bearing_deg","fn":"bearing","args":["$pt.S","$pt.T"],"expect":52.1,"tol":1},
+          {"input":"dist_m","fn":"dist","args":["$pt.S","$pt.T"],"expect":114,"tol":8}
+        ]
+      },
+      "hints": [
+        "Hướng đi từ Bậc Tây tới tháp, không phải chiều ngược lại.",
+        "Thước song song nối hai điểm rồi đi bộ sang một vòng của hoa gió. Chọn vòng đọc hướng thật.",
+        "Đếm ô lưới rồi đối chiếu compa trên thước tỉ lệ. Mỗi ô là 100 m; kết quả nằm hơi trên một ô."
+      ],
+      "traps": ["Đọc ngược 180°.","Chọn vòng trong."],
+      "needs": [],
+      "finding": "Hướng thật 052°, dài 114 m. Vòng trong chỉ hướng từ.",
+      "tool": "ruler",
+      "view": [-182,43,620],
+      "fields": {"bearing_deg":"Hướng thật (°)","dist_m":"Khoảng cách (m)"}
+    },
+    {
+      "n": 2,
+      "id": "G5-02",
+      "title": "La bàn Sáo Nâu",
+      "status": "full",
+      "diff": "D1",
+      "minutes": 4,
+      "goal": "Đổi ba hướng trong sổ lái sang hướng thật. La bàn của tàu có bảng lệch riêng.",
+      "data": {"compass":[102,139,199],"deviation":"$deviation_card","variation_deg_E":"$const.variation_deg_E"},
+      "answer": {
+        "checks": [
+          {"input":"true_1","fn":"c2t","args":[102],"expect":105,"tol":0},
+          {"input":"true_2","fn":"c2t","args":[139],"expect":141,"tol":0},
+          {"input":"true_3","fn":"c2t","args":[199],"expect":200,"tol":0}
+        ]
+      },
+      "hints": [
+        "La bàn sang thật cần hai hiệu chỉnh nối nhau: lệch của tàu rồi biến sai.",
+        "Lệch tra theo bảng, nội suy tuyến tính giữa hai hàng kẹp hướng, làm tròn độ. Biến sai Đông thì cộng.",
+        "Làm riêng từng hướng. Hướng đầu nằm giữa hai hàng 090 và 135 của bảng lệch."
+      ],
+      "traps": ["Bỏ lệch tàu.","Trừ biến sai Đông."],
+      "needs": [],
+      "finding": "Ba hướng thật lần lượt là 105°, 141° và 200°.",
+      "tool": "compass",
+      "view": [-182,43,620],
+      "fields": {"true_1":"C102° thành (°)","true_2":"C139° thành (°)","true_3":"C199° thành (°)"}
+    },
+    {
+      "n": 3,
+      "id": "G5-03",
+      "title": "Giờ tháp, giờ đỏ",
+      "status": "full",
+      "diff": "D2",
+      "minutes": 5,
+      "goal": "Dải đỏ nhanh 4 phút. Ghi giờ tháp theo thứ tự sự kiện, giữ cả giây của bản thu cuối.",
+      "data": {
+        "red_labels": [["chuông","23:34"],["tàu im","23:47"],["Yên gọi","23:49"],["tiếp điểm màn","23:51"],["tín hiệu cuối","00:16:56"]],
+        "red_ahead_s": "$const.red_ahead_s"
+      },
+      "answer": {
+        "checks": [
+          {"input":"tower_1","fn":"redToTower","args":["23:34"],"expect":"23:30:00","tol":0},
+          {"input":"tower_2","fn":"redToTower","args":["23:47"],"expect":"23:43:00","tol":0},
+          {"input":"tower_3","fn":"redToTower","args":["23:49"],"expect":"23:45:00","tol":0},
+          {"input":"tower_4","fn":"redToTower","args":["23:51"],"expect":"23:47:00","tol":0},
+          {"input":"tower_5","fn":"redToTower","args":["00:16:56"],"expect":"00:12:56","tol":0},
+          {"input":"gap_silent_to_shutter_s","fn":"spanSec","args":["23:43:00","23:47:00"],"expect":240,"tol":0}
+        ]
+      },
+      "hints": [
+        "Chuông trên trống hầm chỉ 23:30.",
+        "Trừ bốn phút, không bỏ số giây.",
+        "00:16:56 thành 00:12:56. Lấy giờ màn trừ giờ tàu im rồi đổi sang giây."
+      ],
+      "traps": ["Nhầm nhãn đỏ với giờ tháp.","Đọc nhầm ngày sau nửa đêm."],
+      "needs": [],
+      "finding": "Tàu im lúc 23:43, trước khi đèn cao tắt bốn phút.",
+      "tool": "clock",
+      "view": [-182,43,620],
+      "fields": {
+        "tower_1": "Chuông · 23:34",
+        "tower_2": "Tàu im · 23:47",
+        "tower_3": "Yên gọi · 23:49",
+        "tower_4": "Tiếp điểm · 23:51",
+        "tower_5": "Thu cuối · 00:16:56",
+        "gap_silent_to_shutter_s": "Từ im tới màn (giây)"
+      },
+      "link": [3,"Dải đỏ của Yên"]
+    },
+    {
+      "n": 4,
+      "id": "G5-04",
+      "title": "Hai chấm chồng nhau",
+      "status": "full",
+      "diff": "D2",
+      "minutes": 5,
+      "expect": [
+        {"fn":"bearing","args":["$pt.T","$pt.B1"],"expect":284.9,"tol":1},
+        {"fn":"onLine","args":["$pt.T","$pt.B1","$hazards.teeth",10],"expect":"R5"},
+        {"fn":"dist","args":["$pt.B0","$pt.B1"],"expect":74.6,"tol":8},
+        {"fn":"bearing","args":["$pt.B0","$pt.B1"],"expect":234.8,"tol":3}
+      ],
+      "needs": ["G5-01"],
+      "goal": "Đường dẫn cũ đi qua phao B0. Đổi sang B1 và kéo dài từ T ra biển. Đường mới cắt răng nào? Đo cả quãng phao trôi.",
+      "finding": "Đường mới 285° cắt R5. Phao rời vị trí cũ khoảng 75 m về hướng 235°.",
+      "tool": "sight",
+      "view": [-265,45,750],
+      "hints": [
+        "Chồng nhau là tàu nằm trên đường nối tháp và phao. Phao đã trôi: vẽ đường mới.",
+        "Thước nối T và B1, đi bộ sang hoa gió.",
+        "Răng gần đường nhất là thứ năm từ nam; compa B0-B1 khoảng 75 m."
+      ],
+      "traps": ["Dùng B0.","Chọn răng cao nhất."],
+      "fields": {"bearing_TB1":"T đến B1 (°)","tooth":"Răng bị cắt","dist_B0B1":"B0 đến B1 (m)","bearing_B0B1":"Hướng trôi (°)"},
+      "link": [1,"Tờ 13 · Hai bản luồng"]
+    },
+    {
+      "n": 5,
+      "id": "G5-05",
+      "title": "Nước dâng",
+      "status": "full",
+      "diff": "D2",
+      "minutes": 5,
+      "expect": [{"fn":"tideAt","args":["21:44"],"expect":2.28,"tol":0.03},{"fn":"tideAt","args":["23:47"],"expect":3.27,"tol":0.03}],
+      "note": "thước 2.68 lúc 21:44, dâng 0.40, thực 23:47 = 3.67",
+      "needs": [],
+      "goal": "Sương đọc 2,68 m lúc 21:44. Nước dâng do bão là phần cao hơn bảng triều, coi như không đổi suốt đêm.",
+      "finding": "Nước dâng 0,40 m. Lúc kéo màn, nước thực cao 3,67 m.",
+      "tool": "tide",
+      "view": [-265,45,750],
+      "hints": [
+        "Mốc giờ của bảng là :20, không phải giờ tròn.",
+        "Nội suy tuyến tính hai mốc kẹp giờ cần.",
+        "21:44 nằm giữa 21:20 (2.00) và 22:20 (2.70): 2.00 + 0.70×24/60."
+      ],
+      "traps": ["Dùng mốc giờ tròn.","Lấy đỉnh triều thay cho giờ kéo màn."],
+      "fields": {"table_2144":"Bảng 21:44 (m)","surge":"Nước dâng (m)","table_2347":"Bảng 23:47 (m)","real_2347":"Thực 23:47 (m)"},
+      "data": {"gauge":2.68,"time":"21:44"},
+      "link": [4,"Khung 17 · Thước dưới bậc"]
+    },
+    {
+      "n": 6,
+      "id": "G5-06",
+      "title": "Điểm tàu 23:40",
+      "status": "full",
+      "diff": "D3",
+      "minutes": 6,
+      "expect": {"chart_depth":24.95,"tol_depth":0.2,"profile_dist_m":1098,"tol_dist":10,"fix":"$fix.F40"},
+      "needs": ["G5-04","G5-05"],
+      "goal": "Hai chấm trắng chồng nhau. Máy dò sâu từ mặt nước chỉ 28,6 m. Trừ triều và nước dâng 0,40 m rồi tra mặt cắt 285° để đặt tàu ngoài phao.",
+      "finding": "F40 nằm ngoài phao, cách tháp khoảng 1.100 m trên đường dẫn sai.",
+      "tool": "sight",
+      "view": [-523,87,1400],
+      "hints": [
+        "Chồng nhau: tàu trên đường 285, phía ngoài.",
+        "28.6 tính từ mặt nước: trừ triều lúc 23:40 và nước dâng.",
+        "24.95 nằm giữa 23 (1000 m) và 25 (1100 m)."
+      ],
+      "traps": ["Đặt tàu phía 105°.","Quên nước dâng."],
+      "fields": {"chart_depth":"Độ sâu hải đồ (m)","profile_dist":"Cách tháp (m)","fix":"F40 · 23:40"},
+      "data": {"sounder":28.6,"profile":285,"time":"23:40"}
+    },
+    {
+      "n": 7,
+      "id": "G5-07",
+      "title": "Đến 23:47 và giờ chạm đá",
+      "status": "full",
+      "diff": "D3",
+      "minutes": 6,
+      "expect": {
+        "fix": "$fix.F47",
+        "dr_tol_m": 15,
+        "dist_to_R5_m": 173,
+        "eta_s": 168,
+        "tol_s": 10,
+        "water_over_R5": 2.18,
+        "tol_water": 0.08,
+        "grounds": true,
+        "note": "phép nếu, không phải sự kiện"
+      },
+      "needs": ["G5-02","G5-03","G5-06"],
+      "goal": "Từ F40, lái C102°: 4 nút trong 3 phút, rồi 2 nút trong 4 phút. Nếu giữ đà 2 nút sau 23:47, còn bao lâu tới R5? So nước trên đá khi ấy với mớn 2,60 m.",
+      "finding": "Chỉ là giả định: 173 m, còn 2 phút 48 giây. Đèn cao tắt, tàu không chạm đá.",
+      "tool": "plot",
+      "view": [-523,87,1400],
+      "hints": ["Đổi 102 sang hướng thật (G5-02).","1 nút = 30.87 m/phút.","Còn khoảng 173 m, 2 nút = 61.7 m/phút."],
+      "traps": ["Tính cả đoạn ở 4 nút.","Kể giả định như sự kiện."],
+      "fields": {
+        "fix": "F47 · 23:47",
+        "dist_to_R5": "Tới R5 (m)",
+        "eta_s": "Còn lại (giây)",
+        "water_over_R5": "Nước trên R5 (m)",
+        "grounds": "Sẽ mắc cạn?"
+      },
+      "link": [4,"F11 · Dấu in 23:51"]
+    },
+    {
+      "n": 8,
+      "id": "G5-08",
+      "title": "Điểm tàu 23:54, đèn 3-1-2",
+      "status": "full",
+      "diff": "D4",
+      "minutes": 7,
+      "expect": {"lights":{"A":"S","B":"B1"},"true_bearings":[100,76],"fix":"$fix.F54","tol_m":15,"drift_m":129,"tol_drift":10},
+      "needs": ["G5-01","G5-07"],
+      "goal": "Tháp tối. A chớp 3–1–2 ở 098°, B chớp đơn ở 074°, C sáng liên tục. La bàn cầm tay chỉ cộng 2° Đông. Dựng hai đường ngắm tới A và B.",
+      "finding": "Bậc Tây chớp lúc 23:48. Giao điểm cho thấy tàu trôi khoảng 129 m từ F47.",
+      "tool": "fix",
+      "view": [-341,-12,660],
+      "hints": [
+        "Đếm chớp: nhóm ba, một, hai.",
+        "La bàn cầm tay chỉ cộng biến sai. Vẽ phương vị ngược từ mỗi mốc.",
+        "Hai đường cắt nhau cách Bậc Tây khoảng 430 m về tây."
+      ],
+      "traps": ["Dùng đèn kho cố định.","Áp lệch tàu lên la bàn tay."],
+      "fields": {
+        "light_A": "Đèn A",
+        "light_B": "Đèn B",
+        "bearing_A": "Thật A (°)",
+        "bearing_B": "Thật B (°)",
+        "fix": "F54 · 23:54",
+        "drift_m": "Trôi từ F47 (m)"
+      },
+      "data": {"angles":[98,74],"pattern":[3,1,2]}
+    },
+    {
+      "n": 9,
+      "id": "G5-09",
+      "title": "Thuyền nan",
+      "status": "full",
+      "diff": "D3",
+      "minutes": 5,
+      "expect": {"bearing_S_M":239.4,"tol_b":1,"dist_m":281,"tol_d":10,"speed_kn":1.82,"tol_kn":0.08,"needs_sprint":true},
+      "needs": ["G5-02","G5-08"],
+      "goal": "Từ F54 tàu đi C139° ở 3 nút trong 3 phút đến M. Thuyền nan rời S lúc 23:52, áp sát lúc 23:57. Chèo bền 1,5 nút, nước rút 2 nút tối đa 6 phút.",
+      "finding": "281 m trong 5 phút, phải chèo nước rút. Lúc 23:58 ba người kéo Minh lên Sáo Nâu.",
+      "tool": "plot",
+      "view": [-341,-12,660],
+      "hints": ["C139 sang hướng thật; ba phút ở 3 nút.","Giờ rời 23:52, tàu áp sát 23:57.","281 m / 5 phút khoảng 56 m/phút."],
+      "traps": ["Tính 6 phút đến lúc kéo lên.","Bỏ biến sai."],
+      "fields": {"bearing_S_M":"Từ S đến M (°)","dist_m":"Đường chèo (m)","speed_kn":"Tốc độ (nút)","needs_sprint":"Phải nước rút?"},
+      "data": {"steady":1.5,"sprint":2,"maxMinutes":6},
+      "link": [2,"Thang ngoài · Cửa phía tây"]
+    },
+    {
+      "n": 10,
+      "id": "G5-10",
+      "title": "Vũng Khuất",
+      "status": "full",
+      "diff": "D3",
+      "minutes": 5,
+      "expect": {"span_min":14.93,"tol":0.02,"dist_m":922,"fix":"$fix.V","tol_m":20},
+      "needs": ["G5-02","G5-09"],
+      "goal": "Từ M lúc 23:58, tàu đi C199°, 2 nút. Định vị khi bộ thu phụ ghi tín hiệu lúc 00:12:56 ngày 15.",
+      "finding": "14 phút 56 giây. Tàu đã khuất sau Mũi Đá Nam.",
+      "tool": "plot",
+      "view": [-503,-388,1750],
+      "hints": ["Qua nửa đêm: 23:58 đến 00:00 là 2 phút.","199 sang 200.","2 nút × 14.93 phút khoảng 922 m."],
+      "traps": ["Nhầm 14 phút 56 giây với 14,56 phút.","Bỏ biến sai."],
+      "fields": {"span_min":"Thời gian (phút thập phân)","dist_m":"Đường đi (m)","fix":"V · 00:12:56"},
+      "link": [3,"Sáu giây trước dấu thứ tư"]
+    },
+    {
+      "n": 11,
+      "id": "G5-11",
+      "title": "Răng Lược cho phép",
+      "status": "full",
+      "diff": "D4",
+      "minutes": 7,
+      "expect": {"passable":{"R1":true,"R2":false,"R3":false,"R4":false,"R5":false},"firstOk_R1":"21:46","tol_min":1},
+      "needs": ["G5-04","G5-05"],
+      "goal": "Răng nào từng đủ nước trong bảng? Cần mớn 2,60 m cộng 0,50 m dự phòng. Cộng độ sâu ghi trên đá vào mực nước thực. Tìm phút đầu R1 đủ nước.",
+      "finding": "Chỉ R1 đủ nước, từ 21:46. Ngay cả lúc nước lớn R4 vẫn thiếu 10 cm.",
+      "tool": "tide",
+      "view": [-265,45,750],
+      "hints": ["Nước trên đá = độ sâu + triều + nước dâng.","Cần >= 3.1.","R4: -0.8 + 3.80 = 3.00 < 3.1."],
+      "traps": ["Bỏ dự phòng.","Quên 0,40 m dâng."],
+      "fields": {
+        "passable_R1": "R1 · +0,40 m",
+        "passable_R2": "R2 · −1,00 m",
+        "passable_R3": "R3 · −2,00 m",
+        "passable_R4": "R4 · −0,80 m",
+        "passable_R5": "R5 · −1,50 m",
+        "first_ok_R1": "R1 đủ từ (giờ tháp)"
+      }
+    },
+    {
+      "n": 12,
+      "id": "G5-12",
+      "title": "Phiếu hải đồ",
+      "status": "full",
+      "diff": "D4",
+      "minutes": 7,
+      "expect": {"nearest_approach_m":109,"tol":10,"choice":"C"},
+      "needs": ["G5-03","G5-10","G5-11"],
+      "goal": "Rà từng đoạn đường thật của Sáo Nâu. Đo từ các răng đá tới đoạn gần nhất rồi ghi phiếu.",
+      "finding": "F54 đến M đi vòng R1, còn cách đá 109 m.",
+      "tool": "route",
+      "view": [-503,-388,1750],
+      "hints": ["Nối sáu điểm theo giờ.","Mỗi đoạn tính khoảng cách từ điểm đến đoạn.","Kiểm tra khoảng hở giữa R1 và đoạn F54 đến M."],
+      "traps": ["Nhầm khoảng cách giả định 173 m với đường thật.","Cho thuyền nan đi tiếp."],
+      "fields": {"nearest_approach":"Gần nhất (m)","choice":"Kết luận"},
+      "options": [
+        {"id":"A","label":"Sáo Nâu chạm R5 lúc 23:50.","claim":"impact"},
+        {"id":"B","label":"Cả đảo mất điện khi đèn cao tắt.","claim":"blackout"},
+        {"id":"C","label":"Đèn cao tắt phá cặp dẫn sai. Đèn Bậc Tây và thuyền nan dẫn tàu vòng qua đá.","claim":"detour"},
+        {"id":"D","label":"Thuyền nan đi thẳng tới Vũng Khuất.","claim":"skiff"}
+      ]
+    }
+  ],
+  "moments": [
+    {
+      "id": "shutter",
+      "level": "L2",
+      "caption": "Hai chấm nhập một. Đèn cao tắt. Còn 2:48 nếu giữ đà.",
+      "game": "game5",
+      "minPlayMin": 0,
+      "trigger": {"event":"shutter"}
+    },
+    {
+      "id": "signal",
+      "level": "L1",
+      "caption": "Bậc Tây trả lời: ba, một, hai.",
+      "game": "game5",
+      "minPlayMin": 0,
+      "trigger": {"event":"signal"}
+    },
+    {
+      "id": "fourth",
+      "level": "L2",
+      "caption": "00:12:56 đến 00:13:02. Sáu giây sau, dấu thứ tư.",
+      "game": "game5",
+      "minPlayMin": 0,
+      "trigger": {"event":"fourth"}
+    }
+  ],
+  "endings": {
+    "A": {"title":"Ghim vào biên bản","line":"Việc giữ phiếu và động tác che đèn đã nêu trong biên bản."},
+    "B": {"title":"Niêm riêng","line":"Dấu chọn thứ tư 00:13:02. Phần sau đã niêm."}
+  }
+}

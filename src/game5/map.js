@@ -1,0 +1,198 @@
+import { bearing, distance, project, offsetDeg } from './geo.js';
+
+export const chartMarks = ['F40','F43','F47','F54','M','V'];
+export const markNames = { T:'Tháp Cát Lam', S:'Bậc Tây', B0:'Phao cũ', B1:'Phao trôi', MN:'Mũi Đá Nam', M:'Gặp thuyền', V:'Vũng Khuất' };
+const clamp = (value,low,high) => Math.max(low,Math.min(high,value));
+const cross = (left,top,size) => `M${left-size} ${top}h${2*size}M${left} ${top-size}v${size*2}`;
+const positions = { T:[10,-11],S:[10,17],B0:[9,-10],B1:[8,18],M:[-12,21],V:[10,-12] };
+
+export function visibleMarks(chart, count) {
+  const {T,S,B0,B1,MN} = chart.points;
+  return {T,S,B0,B1,MN,...Object.fromEntries(chart.hazards.teeth.map(tooth=>[tooth.id,tooth.p])),
+    ...Object.fromEntries(chartMarks.slice(0,count).map(id=>[id,chart.fixes[id]]))};
+}
+
+function rose(left,top,radius,angle) {
+  const ticks = Array.from({length:72},(_,index) => {
+    const major = index%9 === 0;
+    return `<path transform="rotate(${index*5})" d="M0 ${-radius}v${major?10:index%3?3:6}"/>`;
+  }).join('');
+  return `<g transform="translate(${left} ${top})" class="rose"><circle r="${radius}"/><circle r="${radius-14}" transform="rotate(2)" stroke-dasharray="1 3"/>${ticks}
+    <path d="${cross(0,0,radius-8)}"/><path class="course" d="M0 ${radius}V${-radius}l-4 9h8l-4 -9" transform="rotate(${angle})"/>
+    <text y="${-radius-6}" text-anchor="middle">B</text><text x="${radius+4}" y="4">Đ</text></g>`;
+}
+
+export function createMap(svg,chart,state,changed) {
+  let center, span, size, scale;
+  const screen = ([east,north]) => [size.width/2+(east-center[0])*scale,size.height/2-(north-center[1])*scale];
+  const world = ([left,top]) => [center[0]+(left-size.width/2)/scale,center[1]-(top-size.height/2)/scale];
+  const local = event => [event.clientX-size.left,event.clientY-size.top];
+  const line = (start,end,style) => `<path class="${style}" d="M${screen(start)} L${screen(end)}"/>`;
+  const path = (points,style) => `<polyline points="${points.map(screen).join(' ')}" class="${style}"/>`;
+  const wide = (origin,heading,style) => line(project(origin,heading,2200),project(origin,heading+180,2200),style);
+  const point = (coords,style) => `<circle transform="translate(${screen(coords)})" r="6" class="${style}"/>`;
+
+  function home() {
+    const [east,north,width] = state.level.view;
+    center = [east,north]; span = width;
+    draw();
+  }
+
+  function zoom(factor,focus = [size.width/2,size.height/2]) {
+    const keep = world(focus);
+    const previous = span;
+    span = clamp(span*factor,180,3000);
+    center = center.map((value,axis) => keep[axis]+(value-keep[axis])*span/previous);
+    draw();
+  }
+
+  function pan(horizontal,vertical) {
+    center = [center[0]+horizontal*span/6,center[1]+vertical*span/6];
+    draw();
+  }
+
+  function grid() {
+    const lines = [];
+    const [west,north] = world([0,0]);
+    const [east,south] = world([size.width,size.height]);
+    const spacing = chart.scale_m_per_cell;
+    const interval = scale*spacing < 45 ? 500 : 100;
+    for(let tick=Math.ceil(west/spacing)*spacing;tick<=east;tick+=spacing) {
+      lines.push(line([tick,north],[tick,south],tick===0?'axis':'gridline'));
+      if(tick%interval===0) lines.push(`<text x="${screen([tick,0])[0]+3}" y="15">${tick}</text>`);
+    }
+    for(let tick=Math.ceil(south/spacing)*spacing;tick<=north;tick+=spacing) {
+      lines.push(line([west,tick],[east,tick],tick===0?'axis':'gridline'));
+      if(tick%interval===0) lines.push(`<text x="5" y="${screen([0,tick])[1]-4}">${tick}</text>`);
+    }
+    return `<g class="grid">${lines.join('')}</g>`;
+  }
+
+  function coast() {
+    const coastLine = [[-162,90],[-120,120],[-113,112],[-55,175],[53,190],[94,166],[139,122],[130,53],[173,28],[136,-74],[141,-90],[98,-171],[97,-211],[54,-231],[-53,-435],[-90,-516],[-165,-547],[-208,-628],[-353,-662],[-420,-700],[-374,-639],[-275,-579],[-225,-545],[-231,-525],[-140,-434],[-121,-380],[-113,-295],[-56,-174],[-90,-70],[-87,-15],[-119,55],[-162,90]];
+    const contours = [1.14,1.34,1.65].map(factor => path(coastLine.map(([east,north])=>[east*factor,north*factor]),'contour')).join('');
+    return `${contours}${path(coastLine,'island')}<text class="island-name" transform="translate(${screen([30,68])}) rotate(-18)" text-anchor="middle">LAM ĐẢO</text>`;
+  }
+
+  function marks() {
+    const labels = Object.entries(state.marks).map(([id,coords]) => {
+      const [left,top] = screen(coords);
+      const rock = id.startsWith('R');
+      if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
+      const [dx,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
+      const label = scale>.69 && markNames[id] ? `${id} · ${markNames[id]}` : id;
+      const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
+      return `<g transform="translate(${left} ${top})" data-mark="${id}">${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
+    });
+    return `<g class="markers">${labels.join('')}</g>`;
+  }
+
+  function drawings() {
+    const {T: tower, B0: old, B1: moved, S: step} = chart.points;
+    const {tool, pair, pin, course, ship, rays, level} = state;
+    const track = chartMarks.map(id=>state.marks[id]).filter(Boolean);
+    const lines = [];
+    if (level.n>=4 || tool==='sight') {
+      lines.push(line(tower,project(tower,bearing(tower,old),1700),'old-line'));
+      lines.push(line(tower,project(tower,bearing(tower,moved),1700),'transit'));
+    }
+    if (track.length>1) lines.push(path(track,'track'));
+    if (state.marks.M) lines.push(line(step,state.marks.M,'skiff'));
+    if (tool==='sight') {
+      const buoy = state.old ? old : moved;
+      lines.push(line(ship,tower,'sight'),line(ship,buoy,'sight'),point(ship,'pencil'));
+    }
+    if (tool==='fix') for (const [mark,angle] of rays) lines.push(wide(mark,angle,'sight'));
+    if (['ruler','dividers'].includes(tool) && pair.length) {
+      lines.push(point(pair[0],'handle'));
+      if (pair[1]) {
+        if (tool==='ruler') {
+          lines.push(wide(pair[0],course,'parallel'));
+          const anchor = project(pair[0],course+90,16/scale);
+          lines.push(wide(anchor,course,'parallel'),line(pair[0],anchor,'parallel'));
+        } else lines.push(`<circle class="range" transform="translate(${screen(pair[0])})" r="${distance(...pair)*scale}"/>`);
+        lines.push(line(...pair,'measured'),point(pair[1],'handle'));
+      }
+    }
+    if (tool==='route' && state.closest) lines.push(line(...state.closest,'measured'));
+    if (tool==='plot' && state.leg.length>1) lines.push(path(state.leg,'measured'));
+    if (pin) lines.push(point(pin,'pencil'));
+    if (state.blink) lines.push(point(state.blink,'pulse'));
+    return lines.join('');
+  }
+
+  function draw() {
+    size = svg.getBoundingClientRect();
+    if (!size.width || !size.height || !center) return;
+    scale = Math.min(size.width,size.height)/span;
+    center[0] = clamp(center[0],-1300,380);
+    center[1] = clamp(center[1],-1300,580);
+    const radius = size.width < 520 ? 32 : 58;
+    const unit = span > 1350 ? 250 : span < 350 ? 50 : 100;
+    svg.setAttribute('viewBox',`0 0 ${size.width} ${size.height}`);
+    svg.innerHTML = `${coast()}${grid()}${drawings()}${marks()}
+      ${rose(size.width-radius-30,size.height-radius-30,radius,state.course)}
+      <g class="scale" transform="translate(22 ${size.height-23})"><path d="M0 -7V0h${unit*scale}v-7"/><text y="-12">${unit} m</text></g>`;
+  }
+
+  function place(coords,handle = -1) {
+    const nearest = Object.values(state.marks).find(mark => distance(mark,coords)*scale < 14);
+    const target = nearest ?? coords.map(Math.round);
+    if (state.tool==='sight') state.ship = target;
+    else if (state.tool==='ruler' || state.tool==='dividers') {
+      if (handle<0) {
+        if (state.pair.length>=2) state.pair=[];
+        state.pair.push(target);
+      } else state.pair[handle]=target;
+      if (state.pair.length===2) state.course=bearing(...state.pair);
+    } else state.pin = target;
+    draw();
+  }
+
+  const pointers = new Map();
+  const spread = () => distance(...pointers.values());
+  let down, handle, lastSpread, dragging;
+  svg.addEventListener('pointerdown',event => {
+    if (event.button!==0) return;
+    size = svg.getBoundingClientRect();
+    svg.setPointerCapture(event.pointerId);
+    const coords = local(event);
+    pointers.set(event.pointerId,coords);
+    down = coords; dragging = false;
+    handle = ['ruler','dividers'].includes(state.tool) ? state.pair.findIndex(mark => distance(screen(mark),coords)<18) : -1;
+    if (state.tool==='sight' && distance(screen(state.ship),coords)<22) handle = 0;
+    if (pointers.size===2) { lastSpread=spread(); dragging=true; }
+  });
+  svg.addEventListener('pointermove',event => {
+    if (!pointers.has(event.pointerId)) return;
+    const next=local(event);
+    pointers.set(event.pointerId,next);
+    if (pointers.size===2) {
+      const current=spread();
+      if (current && lastSpread) zoom(lastSpread/current);
+      lastSpread=current; return;
+    }
+    if (!down || !dragging && distance(next,down)<4) return;
+    dragging=true;
+    if (handle>=0) { place(world(next),handle); changed(false); }
+    else { center[0]-=(next[0]-down[0])/scale; center[1]+=(next[1]-down[1])/scale; draw(); }
+    down=next;
+  });
+  function finish(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    if (down && !dragging && event.type==='pointerup') place(world(local(event)));
+    if (down && (!dragging || handle>=0)) changed(true);
+    down=null;
+  }
+  svg.addEventListener('pointerup',finish);
+  svg.addEventListener('pointercancel',finish);
+  svg.addEventListener('wheel',event => {
+    event.preventDefault(); size=svg.getBoundingClientRect(); zoom(event.deltaY>0?1.2:1/1.2,local(event));
+  },{passive:false});
+  new ResizeObserver(draw).observe(svg);
+  return {draw,home,zoom,pan,place};
+}
+
+export function sightOffset(state) {
+  return offsetDeg(state.ship,state.marks.T,state.marks[state.old?'B0':'B1']);
+}

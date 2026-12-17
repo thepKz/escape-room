@@ -1,0 +1,188 @@
+{
+  "schema": "game4.frames/1",
+  "meta": {
+    "game": "game4",
+    "title": "Khung Hình Cuối",
+    "stampOffsetMin": 4,
+    "roll": { "frames": 24, "aspect": "3:2", "print": "10x15" },
+    "coordSpace": "normalized 0..1, origin top-left, on the frame image",
+    "coordStatus": "provisional until images generated; tune then rerun tests",
+    "answerForm": "plain",
+    "hashNote": "answerHash may be generated at build by scripts/hash-answers.mjs; never hand-written"
+  },
+  "tools": ["strip", "zoom", "negative", "redlight", "testStrip", "overlay", "shadowRuler", "angleRuler", "counter", "stampReader"],
+  "frames": [
+    { "id": "F01", "edge": "1", "stamp": { "date": "14.11.99", "time": "20:38" }, "towerTime": "20:34", "kind": "key", "img": "I01", "tags": ["kho-lit", "tower-lit"] },
+    { "id": "F02", "edge": "2", "stamp": null, "towerTime": null, "kind": "bg", "img": "I06", "tags": ["stamp-smeared"] },
+    { "id": "F03", "edge": "3", "stamp": null, "towerTime": null, "kind": "bg", "img": "I07", "tags": ["stamp-smeared"] },
+    { "id": "F04", "edge": "4", "stamp": { "date": "14.11.99", "time": "20:59" }, "towerTime": "20:55", "kind": "key", "img": "I02", "tags": ["step", "heel-soft", "chain-cloth"] },
+    { "id": "F05", "edge": "5", "stamp": null, "towerTime": null, "kind": "bg", "img": "I08", "tags": ["stamp-smeared"] },
+    { "id": "F06", "edge": "6", "stamp": null, "towerTime": null, "kind": "bg", "img": "I09", "tags": ["stamp-smeared"] },
+    { "id": "F07", "edge": "7", "stamp": null, "towerTime": null, "kind": "bg", "img": "I10", "tags": ["stamp-smeared", "wheel-marks"] },
+    { "id": "F08", "edge": "8", "stamp": null, "towerTime": null, "kind": "bg", "img": "I11", "tags": ["stamp-smeared"] },
+    { "id": "F09", "edge": "9", "stamp": null, "towerTime": null, "kind": "bg", "img": "I12", "tags": ["stamp-smeared"] },
+    { "id": "F10", "edge": "10", "stamp": { "date": "14.11.99", "time": "23:34" }, "towerTime": "23:30", "kind": "key", "img": "I03", "tags": ["kho-lit", "tower-lit", "bell-blur", "rain"] },
+    { "id": "F11", "edge": "11", "stamp": { "date": "14.11.99", "time": "23:51" }, "towerTime": "23:47", "kind": "key", "img": "I04", "tags": ["kho-lit", "tower-dark", "bell-still", "rain"], "transform": { "dx": 0.012, "dy": -0.008 } },
+    { "id": "F12", "edge": "12", "stamp": null, "towerTime": null, "kind": "blank", "img": "I13", "pinhole": [0.62, 0.38] },
+    { "id": "F13", "edge": "13", "stamp": null, "towerTime": null, "kind": "blank", "img": "I14", "pinhole": [0.62, 0.38] },
+    { "id": "F14", "edge": "14", "stamp": null, "towerTime": null, "kind": "blank", "img": "I15", "pinhole": [0.62, 0.38] },
+    { "id": "F15", "edge": "15", "stamp": null, "towerTime": null, "kind": "blank", "img": "I16", "pinhole": [0.62, 0.38] },
+    { "id": "F16", "edge": "16", "stamp": null, "towerTime": null, "kind": "blank", "img": "I17", "pinhole": [0.62, 0.38] },
+    { "id": "F17", "edge": "17", "stamp": { "date": "15.11.99", "time": "00:40" }, "towerTime": "00:36", "kind": "key", "img": "I05", "tags": ["step", "heel-soft", "heel-sharp"] },
+    { "id": "F18", "edge": "18", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F19", "edge": "19", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F20", "edge": "20", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F21", "edge": "21", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F22", "edge": "22", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F23", "edge": "23", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
+    { "id": "F24", "edge": "24", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" }
+  ],
+  "levels": [
+    {
+      "id": "M1", "title": "Sắp cuộn", "status": "full", "needs": [], "d": "D2", "min": 4,
+      "tools": ["strip", "stampReader"],
+      "frames": ["F01", "F04", "F10", "F11", "F17"],
+      "pieces": [
+        { "id": "PA", "frame": "F17", "edgeShown": "17", "upsideDown": false },
+        { "id": "PB", "frame": "F10", "edgeShown": "01", "upsideDown": true },
+        { "id": "PC", "frame": "F01", "edgeShown": "1", "upsideDown": false },
+        { "id": "PD", "frame": "F11", "edgeShown": "11", "upsideDown": false },
+        { "id": "PE", "frame": "F04", "edgeShown": "4", "upsideDown": false }
+      ],
+      "answer": { "type": "order", "value": ["F01", "F04", "F10", "F11", "F17"] },
+      "check": ["array equals answer", "stamp date then time strictly increasing along answer"],
+      "hints": [
+        "Số cạnh phim chạy theo mũi tên ở mép phim.",
+        "Một mảnh nằm ngược: đọc là 01 nhưng mũi tên quay ngược.",
+        "Mảnh dấu in 23:34 đứng thứ ba; xoay lại thì đọc là 10."
+      ],
+      "traps": ["đọc 01 thành 1", "xếp dấu 00:40 lên đầu vì quên ngày 15"]
+    },
+    {
+      "id": "M2", "title": "Giờ tháp", "status": "stub", "needs": ["M1"], "d": "D1", "min": 3,
+      "frames": ["F01", "F04", "F10", "F11", "F17"],
+      "clueCard": "Trống hầm: chuông thử vang 23:30 (giờ tháp).",
+      "answer": { "type": "value", "value": ["20:34", "20:55", "23:30", "23:47", "00:36"] }
+    },
+    {
+      "id": "M3", "title": "Âm bản", "status": "stub", "needs": ["M1"], "d": "D2", "min": 4,
+      "frames": ["F01", "F04", "F10", "F11", "F17"],
+      "answer": { "type": "set", "value": ["F01", "F10", "F11"] }
+    },
+    {
+      "id": "M4", "title": "Dải thử", "status": "full", "needs": ["M3"], "d": "D3", "min": 5,
+      "tools": ["testStrip", "negative"],
+      "frames": ["F11"],
+      "strips": [
+        { "sec": 4, "shadow": 0.20, "clip": 0.01 },
+        { "sec": 8, "shadow": 0.45, "clip": 0.03 },
+        { "sec": 12, "shadow": 0.82, "clip": 0.07 },
+        { "sec": 16, "shadow": 0.90, "clip": 0.38 },
+        { "sec": 20, "shadow": 0.92, "clip": 0.71 }
+      ],
+      "pass": { "shadowMin": 0.70, "clipMax": 0.15 },
+      "answer": { "type": "choice", "value": 12 },
+      "check": ["exactly one strip satisfies pass", "player picks the sec value"],
+      "hints": [
+        "Vùng tối phải còn đọc được chi tiết.",
+        "Vùng sáng không được trắng bệch.",
+        "Dải ở giữa."
+      ],
+      "traps": ["dải 16 trông rõ ở vùng tối nhưng cháy vạch sáng"],
+      "scare": "S1"
+    },
+    {
+      "id": "M5", "title": "Chồng F10 và F11", "status": "full", "needs": ["M2", "M4"], "d": "D4", "min": 8,
+      "tools": ["overlay", "zoom"],
+      "frames": ["F10", "F11"],
+      "alignTolerance": 0.004,
+      "alignMode": "translate",
+      "anchors": [
+        { "id": "cot_cua", "label": "cột cửa", "fixed": true, "F10": [0.30, 0.55], "F11": [0.312, 0.542] },
+        { "id": "thung_giay", "label": "thùng giấy", "fixed": true, "F10": [0.22, 0.78], "F11": [0.232, 0.772] },
+        { "id": "bong_kho", "label": "bóng đèn kho", "fixed": true, "F10": [0.38, 0.42], "F11": [0.392, 0.412] },
+        { "id": "ghe", "label": "ghế", "fixed": false, "F10": [0.62, 0.72], "F11": [0.632, 0.712], "reject": "Ghế người dời được, không nhận làm mốc." },
+        { "id": "ao_dau", "label": "áo dầu vắt lưng ghế", "fixed": false, "F10": [0.64, 0.60], "F11": [0.652, 0.592], "reject": "Áo dầu người dời được, không nhận làm mốc." }
+      ],
+      "diffs": [
+        { "id": "d_thap", "label": "đỉnh tháp sáng thành đen", "at": [0.80, 0.12], "r": 0.05, "real": true },
+        { "id": "d_chuong", "label": "quả chuông nhoè rồi đứng yên", "at": [0.50, 0.28], "r": 0.04, "real": false, "explain": "Chuông thử 23:30 (M2)." },
+        { "id": "d_mua1", "label": "vệt mưa", "at": [0.15, 0.20], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." },
+        { "id": "d_mua2", "label": "vệt mưa", "at": [0.55, 0.10], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." },
+        { "id": "d_mua3", "label": "vệt mưa", "at": [0.72, 0.45], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." }
+      ],
+      "answer": { "type": "set", "value": { "anchors": ["cot_cua", "thung_giay", "bong_kho"], "mark": "d_thap" } },
+      "check": [
+        "anchors set equals answer.anchors",
+        "translation within alignTolerance of (0.012, -0.008)",
+        "exactly one diff has real=true"
+      ],
+      "hints": [
+        "Mốc là vật người không dời được.",
+        "Khớp xong, loại vệt giải thích được bằng chuông và mưa.",
+        "Còn một vệt ở đỉnh tháp."
+      ],
+      "traps": ["lấy ghế, áo dầu làm mốc", "khoanh chuông vì đổi nhiều"]
+    },
+    {
+      "id": "M6", "title": "Dấu giày", "status": "full", "needs": ["M1"], "d": "D3", "min": 6,
+      "tools": ["zoom", "stampReader"],
+      "frames": ["F04", "F17"],
+      "clueCard": "Tờ 14, đối đế Minh: gót TRÁI sứt, sứt ở mép ngoài phía sau.",
+      "plates": [
+        { "id": "P1", "img": "I19", "foot": "R", "chip": null },
+        { "id": "P2", "img": "I20", "foot": "R", "chip": "outer-rear" },
+        { "id": "P3", "img": "I21", "foot": "L", "chip": "outer-rear" },
+        { "id": "P4", "img": "I22", "foot": "L", "chip": "inner-rear" }
+      ],
+      "answer": { "type": "choice", "value": "P3" },
+      "check": ["foot == L", "chip == outer-rear", "exactly one plate satisfies both"],
+      "hints": [
+        "Xác định trái hay phải bằng vòm gan bàn chân.",
+        "Hai trong bốn dấu là gương của nhau.",
+        "Sứt ở mép phía ngoài, sau gót."
+      ],
+      "traps": ["P2 đúng chỗ sứt nhưng sai chân", "P4 đúng chân nhưng sai chỗ sứt"]
+    },
+    {
+      "id": "M7", "title": "Hai số ảnh", "status": "stub", "needs": ["M6"], "d": "D1", "min": 3,
+      "frames": ["F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F17"],
+      "answer": { "type": "set", "value": ["F04", "F17"] }
+    },
+    {
+      "id": "M8", "title": "Hai lần in", "status": "stub", "needs": ["M7"], "d": "D3", "min": 5,
+      "frames": ["F04", "F17"],
+      "answer": { "type": "choice", "value": "sharp-newer" }
+    },
+    {
+      "id": "M9", "title": "Vạch chùm sáng", "status": "stub", "needs": ["M4"], "d": "D3", "min": 6,
+      "frames": ["F11"],
+      "streaks": { "count": 6, "spacingDeg": 15, "intensity": "constant", "end": "abrupt" },
+      "answer": { "type": "choice", "value": "A" }
+    },
+    {
+      "id": "M10", "title": "Thước bóng", "status": "stub", "needs": ["M5"], "d": "D3", "min": 5,
+      "frames": ["F10", "F11"],
+      "answer": { "type": "choice", "value": "unchanged" }
+    },
+    {
+      "id": "M11", "title": "Hạt bạc", "status": "stub", "needs": ["M4"], "d": "D2", "min": 4,
+      "frames": ["F12", "F13", "F14", "F15", "F16"],
+      "scare": "S3",
+      "answer": { "type": "choice", "value": "film-defect" }
+    },
+    {
+      "id": "M12", "title": "Phiếu rửa", "status": "stub", "needs": ["M2", "M5", "M8", "M9", "M10", "M11"], "d": "D2", "min": 4,
+      "answer": { "type": "choice", "value": "B" }
+    }
+  ],
+  "scares": [
+    { "id": "S1", "level": "M4", "trigger": "first drag of test strip to >= 16 s on F11", "quiet": "no audio, no motion, caption only" },
+    { "id": "S2", "level": "M3", "trigger": "first negative toggle on F11 with zoom >= 2x on tower tip", "quiet": "no shake, no audio, static eye, caption only" },
+    { "id": "S3", "level": "M11", "trigger": "first red-light toggle on F12", "quiet": "no pulse, dot does not flicker, caption only" }
+  ],
+  "endings": [
+    { "id": "A", "label": "Dán vào biên bản", "line": "Đèn cao che, không mất điện. Chưa rõ vì sao." },
+    { "id": "B", "label": "Niêm vào túi khô", "line": "Đèn cao che, không mất điện. Chưa rõ vì sao." }
+  ]
+}

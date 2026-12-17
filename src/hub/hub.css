@@ -1,0 +1,19 @@
+@import '../shared/theme.css';
+body { background: radial-gradient(1200px 600px at 70% -10%, #123a7a55, transparent), radial-gradient(900px 500px at 0% 110%, #0b2a5a66, transparent), var(--bg-0); }
+.hub { max-width: 1080px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
+.hero { padding: 48px 0 28px; }
+.eyebrow { color: var(--cyan); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; margin: 0 0 12px; }
+h1 { font-family: var(--font-serif); font-size: clamp(40px, 8vw, 84px); line-height: 1; margin: 0 0 16px; }
+.lead { color: var(--ink-dim); font-size: clamp(16px, 2.4vw, 20px); max-width: 640px; margin: 0; }
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 24px; }
+.card { background: linear-gradient(180deg, var(--bg-2), var(--bg-1)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .2s, border-color .2s; }
+.card:hover { transform: translateY(-3px); border-color: var(--blue-soft); }
+.card .art { aspect-ratio: 3/2; background: var(--bg-3) center/cover; }
+.card .body { padding: 16px 18px 18px; display: grid; gap: 8px; }
+.card h2 { margin: 0; font-family: var(--font-serif); font-size: 24px; }
+.card .kind { color: var(--cyan); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.card p { margin: 0; color: var(--ink-dim); font-size: 15px; line-height: 1.5; }
+.card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: var(--ink-dim); font-size: 13px; }
+.bar { height: 6px; border-radius: 99px; background: var(--bg-3); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.foot { margin-top: 36px; text-align: center; }

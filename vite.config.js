@@ -1,0 +1,16 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+
+export default defineConfig({
+  base: './',
+  build: {
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, 'index.html'),
+        game1: resolve(import.meta.dirname, 'game1.html'),
+        game2: resolve(import.meta.dirname, 'game2.html'),
+        game3: resolve(import.meta.dirname, 'game3.html'),
+      },
+    },
+  },
+});

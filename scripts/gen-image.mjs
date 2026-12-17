@@ -1,0 +1,37 @@
+// Gen ảnh qua 9router cục bộ. Khoá đọc từ biến môi trường IMG_KEY (không ghi vào repo).
+// Dùng: IMG_KEY=... node scripts/gen-image.mjs [id ...]   (bỏ trống = sinh mọi ảnh chưa có)
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import sharp from 'sharp';
+
+const root = resolve(import.meta.dirname, '..');
+const manifest = JSON.parse(readFileSync(resolve(root, 'assets-src/manifest.json'), 'utf8'));
+const key = process.env.IMG_KEY;
+const base = process.env.IMG_BASE || 'http://localhost:20128/v1';
+if (!key) { console.error('Thiếu IMG_KEY'); process.exit(1); }
+const STYLE = manifest.style;
+const want = process.argv.slice(2);
+const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : !existsSync(resolve(root, 'public/assets', i.out))));
+const CONC = Number(process.env.IMG_CONC || 2);
+
+async function one(job) {
+  const body = { model: 'cx/gpt-6-sol-image', prompt: `${job.prompt}. ${STYLE}`, n: 1, size: job.size || 'auto', quality: 'auto', output_format: 'png' };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${base}/images/generations`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      const buf = Buffer.from(j.data[0].b64_json, 'base64');
+      const out = resolve(root, 'public/assets', job.out);
+      mkdirSync(dirname(out), { recursive: true });
+      let img = sharp(buf);
+      if (job.width) img = img.resize({ width: job.width });
+      await (job.out.endsWith('.webp') ? img.webp({ quality: 82 }) : img.jpeg({ quality: 84, mozjpeg: true })).toFile(out);
+      console.log('xong', job.id, job.out);
+      return;
+    } catch (e) { console.error('lỗi', job.id, `lần ${attempt}`, e.message); }
+  }
+}
+
+const queue = [...jobs];
+await Promise.all(Array.from({ length: CONC }, async () => { while (queue.length) await one(queue.shift()); }));

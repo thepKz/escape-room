@@ -1,0 +1,16 @@
+{
+  "name": "escape-room",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host --strictPort --port 4780",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "vite": "^6.0.0"
+  }
+}

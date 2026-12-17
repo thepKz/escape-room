@@ -1,0 +1,10 @@
+{
+  "style": "Cinematic, deep navy and cyan color grade with small warm lamp highlights, moody 1999 coastal lighthouse mystery, photorealistic, no text, no letters, no watermark",
+  "images": [
+    { "id": "cover-game1", "out": "cover-game1.jpg", "width": 1200, "prompt": "Top-down investigator desk at night covered with old case documents, photographs pinned with blue string, magnifying glass, UV flashlight, storm lantern" },
+    { "id": "cover-game2", "out": "cover-game2.jpg", "width": 1200, "prompt": "Interior of a lighthouse lantern room during a storm at night, giant Fresnel lens glowing, rain on glass, brass railings, mysterious" },
+    { "id": "cover-game3", "out": "cover-game3.jpg", "width": 1200, "prompt": "Vintage shortwave radio station desk, glowing dials, headphones, Morse key, oscilloscope with cyan waveform, lighthouse beam outside the window" },
+    { "id": "desk-board", "out": "desk-board.jpg", "width": 1600, "prompt": "Seamless dark navy blue felt investigation table surface texture, subtle dust and fibers, soft vignette, nothing on it" },
+    { "id": "paper-aged", "out": "paper-aged.jpg", "width": 1000, "prompt": "Flat scan of aged cream-yellow paper texture with faint stains and fold lines, empty, front view, even lighting, nothing written on it" }
+  ]
+}

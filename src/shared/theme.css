@@ -1,0 +1,36 @@
+:root {
+  --bg-0: #040a16;
+  --bg-1: #071327;
+  --bg-2: #0b1d3a;
+  --bg-3: #122a50;
+  --line: #1d3a6b;
+  --blue: #3b82f6;
+  --blue-soft: #7fb2ff;
+  --cyan: #5ad1ff;
+  --ink: #e8f0ff;
+  --ink-dim: #9fb3d6;
+  --lamp: #ffd27a;
+  --danger: #ff7a8a;
+  --ok: #6ee7b7;
+  --radius: 14px;
+  --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-hand: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  --tap: 44px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg-0); color: var(--ink); font-family: var(--font-ui); }
+body { overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.btn {
+  min-height: var(--tap); padding: 0 18px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--bg-3), var(--bg-2)); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 600;
+}
+.btn:hover { border-color: var(--blue-soft); }
+.btn.primary { background: linear-gradient(180deg, #4f94ff, #2563eb); border-color: #7fb2ff; color: #fff; }
+.btn.ghost { background: transparent; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

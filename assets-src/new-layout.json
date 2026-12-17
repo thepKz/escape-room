@@ -1,0 +1,11 @@
+{
+  "scenes": { "ham-may": "g2h-ham-may-b", "thang-xoan": "g2h-thang-xoan-d", "phong-nhat-ky": "g2h-phong-nhat-ky-a", "buong-den": "g2h-buong-den-b", "ham-nuoc": "g2h-ham-nuoc-b" },
+  "rects": {
+    "H1": [73,5,26,92], "H4": [48,8,22,30], "H3": [8,45,30,30], "H2": [24,66,26,34], "kim": [12,76,10,18], "len-thang-xoan": [51,42,19,52], "len-ham-nuoc": [26,0,19,20],
+    "S2": [12,10,14,32], "S3": [50,14,14,18], "S1": [44,72,14,18], "ve-ham-may": [1,56,32,42], "len-phong-nhat-ky": [73,2,16,36], "lan-can": [68,40,30,56],
+    "N1": [14,29,19,50], "N2": [50,14,17,19], "N3": [34,55,40,44], "N4": [77,46,19,16], "bat-up": [80,68,18,17], "ve-thang-xoan": [0,56,14,38], "len-buong-den": [79,0,18,46],
+    "D1": [7,2,25,58], "D2": [71,55,29,42], "D3": [30,50,31,48], "ve-phong-nhat-ky": [8,66,25,34], "got-khuyet": [51,4,17,70], "khan-xo": [70,4,28,44],
+    "W1": [14,9,21,24], "W2": [36,13,9,27], "W3": [31,40,29,33], "W4": [55,16,31,32], "W5": [58,55,15,17], "W6": [72,58,27,32], "ve-may": [1,32,24,63]
+  },
+  "scene_of": { "ham-may": ["H1","H4","H3","H2","kim","len-thang-xoan","len-ham-nuoc"], "thang-xoan": ["S2","S3","S1","ve-ham-may","len-phong-nhat-ky","lan-can"], "phong-nhat-ky": ["N1","N2","N3","N4","bat-up","ve-thang-xoan","len-buong-den"], "buong-den": ["D1","D2","D3","ve-phong-nhat-ky","got-khuyet","khan-xo"], "ham-nuoc": ["W1","W2","W3","W4","W5","W6","ve-may"] }
+}

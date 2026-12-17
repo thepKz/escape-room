@@ -11,3 +11,5 @@ assets-src/llm-*.log
 assets-src/llm-last.txt
 gate-report.json
 assets-src/unused-img/
+assets-src/old-style/
+assets-src/real-test/

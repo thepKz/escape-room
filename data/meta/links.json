@@ -1,0 +1,92 @@
+[
+  {
+    "id": "chuong-thu", "from": { "game": 1, "id": "D08.a" }, "to": { "game": 4, "id": "M2" },
+    "title": "Cờ chuông trong ảnh thử",
+    "opens": "Dùng lúc cờ bật ở mặt sau ảnh để kiểm tra đồng hồ in trên viền phim."
+  },
+  {
+    "id": "tiep-diem", "from": { "game": 1, "id": "D11.b" }, "to": { "game": 3, "id": "T6" },
+    "title": "Tiếp điểm trên trống hầm",
+    "opens": "Theo dây lấy dấu từ trống tới dải đỏ để ghép hai vạch thuộc cùng một lần khép màn."
+  },
+  {
+    "id": "ban-sao", "from": { "game": 2, "id": "N2" }, "to": { "game": 3, "id": "T6" },
+    "title": "Hai nhãn giờ giống nhau",
+    "opens": "Lấy bản sao trong phòng nhật ký để tách giờ trên thẻ tàu khỏi giờ của trống máy."
+  },
+  {
+    "id": "phieu", "from": { "game": 1, "id": "D09.a" }, "to": { "game": 2, "id": "N1" },
+    "title": "Góc xước trên phiếu khẩn",
+    "opens": "So tên phao bên góc xước với tờ can dưới kẹp để tìm đúng tập giấy trong phòng nhật ký."
+  },
+  {
+    "id": "mat-than", "from": { "game": 1, "id": "D10.c" }, "to": { "game": 2, "id": "N1" },
+    "title": "Chiều đọc của tờ than",
+    "opens": "Dùng cạnh rách để định chiều tờ giấy trước khi soi phần chữ ngược trong ngăn kéo."
+  },
+  {
+    "id": "lo-xich", "from": { "game": 1, "id": "D10.a" }, "to": { "game": 2, "id": "D3" },
+    "title": "Số lô xích phao",
+    "opens": "Mang ghi chú trên bìa hoá đơn ra đối chiếu với dấu đúc dưới lớp khăn ở tay vịn."
+  },
+  {
+    "id": "got", "from": { "game": 1, "id": "D14.a" }, "to": { "game": 4, "id": "M6" },
+    "title": "Khuyết ở gót giày",
+    "opens": "Xoay bản dập cùng chiều mũi giày trong ảnh để so vị trí đinh bên mép vôi."
+  },
+  {
+    "id": "hai-cham", "from": { "game": 1, "id": "D13.a" }, "to": { "game": 5, "id": "G5-04" },
+    "title": "Hai chấm trắng",
+    "opens": "Chuyển đường chỉ trên giấy can sang hải đồ, lấy chân tháp làm gốc cho cả hai lần ngắm."
+  },
+  {
+    "id": "song-cua", "from": { "game": 1, "id": "D08.b" }, "to": { "game": 4, "id": "M5" },
+    "title": "Song cửa kho",
+    "opens": "Lấy mép sáng trên ảnh kẹp trong hồ sơ làm mốc đứng yên khi chồng hai âm bản."
+  },
+  {
+    "id": "nut-noi", "from": { "game": 1, "id": "D12.c" }, "to": { "game": 3, "id": "T6" },
+    "title": "Lượt gọi xuống bậc",
+    "opens": "Dùng hai đầu liên lạc ghi trên dải giấy để nhận ra lượt gọi nội bộ giữa các dấu thu."
+  },
+  {
+    "id": "bat-up", "from": { "game": 1, "id": "D02.a" }, "to": { "game": 3, "id": "seal" },
+    "title": "Vệt đáy bát",
+    "opens": "Đặt danh sách điểm danh cạnh chiếc bát úp trong đoạn riêng để kiểm lại số chỗ quanh bàn."
+  },
+  {
+    "id": "kim", "from": { "game": 2, "id": "H3" }, "to": { "game": 4, "id": "M10" },
+    "title": "Đường mực và bóng cửa",
+    "opens": "Dùng nét bút do máy vẽ để kiểm chứng điều thước bóng cho biết về nguồn sáng ở kho."
+  },
+  {
+    "id": "lien-giay", "from": { "game": 2, "id": "N1" }, "to": { "game": 3, "id": "T4" },
+    "title": "Liên giấy dưới kẹp",
+    "opens": "So dấu nhận trên ngăn gương với đầu điện văn để nối lại hành trình của tờ cảnh báo."
+  },
+  {
+    "id": "nhip", "from": { "game": 2, "id": "D2" }, "to": { "game": 3, "id": "T7" },
+    "title": "Nhịp chớp Bậc Tây",
+    "opens": "Đặt chốt đầu chu kỳ ở cùng một phía trên trống đèn và đĩa đọc để kiểm tra cách chia nhóm."
+  },
+  {
+    "id": "thang-ngoai", "from": { "game": 2, "id": "D3" }, "to": { "game": 5, "id": "G5-09" },
+    "title": "Cửa thang ngoài",
+    "opens": "Theo lối bậc vôi từ ổ chìa để xác định mép bờ cần đo chặng chèo trên hải đồ."
+  },
+  {
+    "id": "cuon-phu", "from": { "game": 3, "id": "T8" }, "to": { "game": 5, "id": "G5-10" },
+    "title": "Dấu đầu trên cuộn phụ",
+    "opens": "Dùng dấu khởi phát thay cho mép cuối bản gửi khi kéo đường tàu đến vũng khuất."
+  },
+  {
+    "id": "thuoc", "from": { "game": 4, "id": "M8" }, "to": { "game": 5, "id": "G5-05" },
+    "title": "Vạch phấn bên thước triều",
+    "opens": "Định vị chân thước trong ảnh ngưỡng cửa trước khi so mực nước trên hải đồ."
+  },
+  {
+    "id": "chum-sang", "from": { "game": 4, "id": "M9" }, "to": { "game": 5, "id": "G5-07" },
+    "title": "Mép cuối của vệt sáng",
+    "opens": "Lấy chỗ đứt trên vệt quay làm mốc để kiểm tra đoạn tàu chạy trước khi đổi hướng."
+  }
+]

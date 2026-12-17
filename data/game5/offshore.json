@@ -1,0 +1,109 @@
+{
+  "title":"Hải đồ thứ hai",
+  "intro":"Đêm 15–16/11, trạm bờ theo tàu cá Cò Biển để so lại đường Sáo Nâu đêm trước. Bắc ở trên. Điền số nguyên gần nhất, sai dưới nửa đơn vị.",
+  "ending":"Hai vệt thuộc hai đêm. Ở tốc độ đã ghi, Sáo Nâu không đủ giờ ghé Bậc Tây rồi tới vũng. Trạm bờ không nhận thêm lời nhắn nào.",
+  "tolerance":0.5,
+  "levels":[
+    {
+      "id":"H1", "kind":"compass", "difficulty":3, "title":"Qua vạch Bắc", "compass":358,
+      "task":"Nội suy tự sai, làm tròn rồi cộng lệch từ.",
+      "fields":[["correction","Tự sai (°)"],["heading","Hướng thật (°)"],["reverse","Đối hướng (°)"]],
+      "sheet":"15/11 · Cò Biển thử la bàn. Hướng tính từ Bắc theo chiều kim đồng hồ, từ 0 đến 359°. Lệch Đông mang dấu cộng. Đối hướng cách 180°.",
+      "hints":["Kẻ đoạn thẳng nối hai đầu thẻ. Tự sai thay đổi đều trên đoạn này.","358 gần 360 hơn 315. Cộng cả tự sai lẫn lệch từ trước khi rút về một vòng.","358 cộng 1 rồi cộng 2 thành 361°. Bớt một vòng, cộng nửa vòng để nhìn ngược."],
+      "trap":"Vượt Bắc thì bớt 360°.",
+      "finding":"Vạch 358° cho hướng thật 001°, nhìn ngược 181°. Không lấy 358° đặt thẳng lên lưới."
+    },
+    {
+      "id":"H2", "kind":"transfer", "difficulty":3, "title":"Thước chuyển điểm",
+      "from":[-2100,500], "start":"22:00", "minutes":6, "east":80, "current":[10,-20],
+      "task":"Chuyển A theo máy rồi theo dòng.",
+      "fields":[["run","Máy đi (m)"],["west","Tây (m)"],["north","Bắc (m)"]],
+      "sheet":"22:00 · T, B, Đ, N là Tây, Bắc, Đông, Nam. Ghi số mét từ tháp. Nhập quãng máy để kẻ vạch vàng, rồi đặt vòng tròn ở cuối mũi tên dòng chảy.",
+      "hints":["Tàu chạy sang Đông thì khoảng cách về phía Tây giảm.","Nhân cả ba vận tốc với sáu phút. Không cộng độ lớn của dòng xiên vào quãng máy.","Máy đi 480 m. Trừ thêm 60 m khỏi số Tây; trừ 120 m khỏi số Bắc."],
+      "trap":"Dòng cũng đẩy đủ sáu phút.",
+      "finding":"22:06 · B ở 1.560 m Tây, 380 m Bắc. Bỏ dòng sẽ lệch hơn 100 m."
+    },
+    {
+      "id":"H3", "kind":"fix", "difficulty":4, "title":"Hai đường ngắm",
+      "marks":[[-900,0],[-600,300]], "magnetic":[133,88], "time":"22:10",
+      "task":"Sửa góc từ, đo B tới giao điểm.",
+      "fields":[["angle1","X thật (°)"],["angle2","Y thật (°)"],["west","Tây (m)"],["length","Từ B (m)"]],
+      "sheet":"22:10 · X cách tháp 900 m về Tây. Y cách tháp 600 m Tây và 300 m Bắc. Góc từ đã bỏ tự sai. Nhập hai góc thật để dựng giao điểm từ tàu nhìn tới mốc.",
+      "hints":["Hai đường ngắm là từ tàu tới X và Y. Vẽ ngược mỗi tia qua mốc.","Cộng 2° cho cả hai. Y nằm đúng phía Đông nên tàu ngang vĩ độ với Y.","Giao điểm ở 1.200 Tây, 300 Bắc. Từ B đi 360 m Đông và 80 m Nam. Lấy đường chéo."],
+      "trap":"Đây là góc từ, không phải số la bàn.",
+      "finding":"22:10 · Điểm C ở 1.200 m Tây, 300 m Bắc. Độ dời từ B là 369 m."
+    },
+    {
+      "id":"H4", "kind":"residual", "difficulty":4, "title":"Dòng đổi chiều",
+      "end":[-780,180], "minutes":6, "east":80,
+      "task":"Tách dòng từ hai điểm C và D.",
+      "fields":[["west","Tây (m/phút)"],["south","Nam (m/phút)"],["length","Trôi cả chặng (m)"]],
+      "sheet":"22:16 · Từ C, máy giữ hướng Đông. D là điểm đo thật. Xác định nơi tàu lẽ ra tới nếu không có dòng, rồi nối nó với D. Thước nhận vận tốc dòng bạn nhập.",
+      "hints":["Dòng mới khác dòng ở A. Trừ chuyển động do máy khỏi độ dời thật.","Máy đưa tàu từ 1.200 Tây tới 720 Tây, vẫn ở 300 Bắc. D nằm về phía nào?","D lệch 60 m Tây và 120 m Nam. Chia từng phần cho sáu; lấy đường chéo trước khi chia để có tổng trôi."],
+      "trap":"Đừng dùng lại dòng cũ.",
+      "finding":"Dòng đổi sang Tây 10, Nam 20 m/phút. Bảng cũ đẩy tàu về phía lưới."
+    },
+    {
+      "id":"H5", "kind":"zone", "difficulty":4, "title":"Bãi thả lưới",
+      "to":[-500,0], "zone":[[-700,40],[-580,40],[-580,140],[-700,140]],
+      "via":{"A":[-700,40],"B":[-570,50],"C":[-730,0],"D":[-500,170]},
+      "task":"Ngắn nhất không chạm vùng cấm.",
+      "fields":[["via","Ngả",["A","B","C","D"]],["length","Dài (m)"],["extra","Hơn đi thẳng (m)"]],
+      "sheet":"Đi từ chấm trái sang phải qua đúng một ngả. Vùng gạch chéo cấm cả biên. Đổi ngả để đo tổng hai đoạn. Đường đứt là tuyến thẳng, không phải tuyến cho phép.",
+      "hints":["Cả đoạn tới ngả lẫn đoạn rời ngả đều phải nằm ngoài bãi.","A chạm đúng góc cấm. B ở ngoài nhưng đường vào đi xuyên bãi.","So C với D. Lấy tuyến ngắn hơn trừ đường thẳng 332,87 m, rồi mới làm tròn."],
+      "trap":"Chạm góc cũng bị cấm.",
+      "finding":"Ngả C dài 417 m, vòng thêm 84 m. Đi qua một điểm ngoài bãi chưa chắc tránh được lưới."
+    },
+    {
+      "id":"H6", "kind":"tide", "difficulty":4, "title":"Cửa nước R1",
+      "marks":[["22:10",2],["22:40",2.6]], "surge":0.2, "rock":"R1", "arrival":"22:30",
+      "task":"Tìm phút đầu đủ nước trên R1.",
+      "fields":[["minute","Mở 22:…"],["wait","Chờ (phút)"],["before","Phút trước (cm)"]],
+      "sheet":"15/11 · Nước trên đá bằng số hải đồ cộng triều và dâng. Triều biến thiên đều. Chờ tính từ lúc tới cửa; ghi độ sâu một phút trước khi đủ nước.",
+      "hints":["Dùng bảng đêm 15, không dùng nước dâng của đêm Sáo Nâu.","Đá và dâng góp 60 cm. Triều tăng hai xentimét mỗi phút.","Triều cần 250 cm, tức 25 phút sau 22:10. Lùi một phút để tính ô cuối."],
+      "trap":"Phải cộng cả đá và dâng.",
+      "finding":"Cửa mở 22:35. Một phút trước còn thiếu 2 cm. Nếu buộc đi ngay lúc 22:30, phải vòng xa."
+    },
+    {
+      "id":"H7", "kind":"detour", "difficulty":5, "title":"Qua Răng Lược",
+      "to":[-140,-260], "deep":80, "shallow":100,
+      "via":{"A":[-450,-180],"B":[-300,-240],"C":[-410,-140],"D":[-330,-170]},
+      "task":"Đi ngay 22:30. Chọn ngả ngắn nhất đủ hở.",
+      "fields":[["via","Ngả",["A","B","C","D"]],["length","Dài (m)"],["clear","Hở ít nhất (m)"]],
+      "sheet":"Thước đo từ đoạn gần nhất tới tâm răng đá gần nhất. Nước chưa đủ ở R1: cách mọi răng ít nhất 100 m. Khi cửa mở: 80 m. So trước khi làm tròn.",
+      "hints":["Tàu không chờ được tới 22:35. Dùng ngưỡng cạn cho cả đường.","99,50 m vẫn thiếu dù có thể ghi thành 100 m. Loại cả tuyến ngắn nhất.","So A và B. Chọn B, ghi chiều dài và khoảng hở nhỏ nhất chứ không ghi phần dư trên 100."],
+      "trap":"So khoảng hở chưa làm tròn.",
+      "finding":"Ngả B còn hở 102 m. Ngả C chỉ hở 99,50 m, chưa đạt dù số làm tròn là 100."
+    },
+    {
+      "id":"H8", "kind":"steer", "difficulty":5, "title":"Giữ đúng Nam",
+      "speed":50, "current":30, "minutes":8,
+      "task":"Bù dòng để vệt thật đúng Nam.",
+      "fields":[["heading","Mũi thật (°)"],["speed","Nam (m/phút)"],["distance","Đi được (m)"]],
+      "sheet":"23:56 · Tàu rời điểm chờ ở cuối đường vòng. Tam giác vận tốc vuông: tốc độ máy là cạnh huyền. Thử góc mũi trên thước. Chỉ làm tròn khi ghi phiếu.",
+      "hints":["Nước đẩy sang Đông. Mũi phải ghé về Tây của hướng Nam.","Tam giác 30–40–50. Tốc độ về Nam là cạnh còn lại, không phải 50 trừ 30.","Góc ghé là arctan(30/40), khoảng 37°. Cộng 180°. Nhân 40 với tám để tính chặng."],
+      "trap":"Mũi và đường đi khác nhau.",
+      "finding":"Mũi khoảng 217° bù dòng Đông. Tàu tiến về Nam 40 m/phút, được 320 m."
+    },
+    {
+      "id":"H9", "kind":"rollover", "difficulty":5, "title":"Hai sổ qua ngày",
+      "departure":"23:56", "date":15, "signalDate":15,
+      "task":"So giờ đến với giờ phát.",
+      "fields":[["day","Ngày đến",[14,15,16]],["minute","Đến 00:…"],["south","Nam (m)"],["elapsed","Chênh (giây)"]],
+      "sheet":"Dùng giờ tháp. Cò Biển đi đúng Nam từ điểm chờ 260 m Nam. Sáo Nâu phát đúng một lượt lúc 00:12:56 ngày 15/11. Không rút thời gian về cùng ngày.",
+      "hints":["Cò Biển rời lúc 23:56 ngày 15. Đồng hồ lật ngày trong chặng này.","Cộng 320 m về Nam. Lúc đến là 00:04 của ngày 16, không phải ngày 15.","Một ngày có 86.400 giây. Trừ tám phút 56 giây, không lấy riêng 536 giây."],
+      "trap":"Hai lần nửa đêm khác ngày.",
+      "finding":"00:04 ngày 16 · Sau bức điện 85.864 giây. Hai vệt khác đêm."
+    },
+    {
+      "id":"H10", "kind":"return", "difficulty":5, "title":"Đường về bị gạch",
+      "path":["M","S","V"], "leg":"A5",
+      "task":"Đêm đầu: thử ghé bậc M–S–V.",
+      "fields":[["span","Có (giây)"],["length","Qua S (m)"],["short","Thiếu (m)"]],
+      "sheet":"Sáo Nâu · M là chỗ vớt, S là Bậc Tây, V là vũng. Giả sử tàu không dừng ở S. Đo hai đoạn, trừ quãng đi được theo sổ. Làm tròn kết quả cuối.",
+      "hints":["Chỉ dùng đoạn từ 23:58 tới lúc phát điện. Không cộng thời gian của Cò Biển.","Hai nút là 61,74 m/phút. Đổi số giây thành phút trước khi nhân.","Có 896 giây. Cộng hai quãng qua S, rồi trừ 61,74 nhân 896 chia 60. Làm tròn số mét còn thiếu."],
+      "trap":"Đừng làm tròn từng đoạn.",
+      "finding":"Ghé bậc cần 1.434 m. Theo sổ máy, Sáo Nâu còn thiếu 512 m."
+    }
+  ]
+}

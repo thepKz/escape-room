@@ -18,6 +18,11 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-top .btn { min-height: 44px; padding: 0 12px; font-size: .85rem; }
 .g4-sq { min-width: 44px; padding: 0 !important; }
 .g4-flip svg { transform: scaleX(-1); }
+.g4-table { text-align: center; }
+.g4-table svg { width: 100%; max-height: 57vh; }
+.g4-table figcaption { font-variant-numeric: tabular-nums; }
+.g4-seams { display: flex; justify-content: space-evenly; }
+.g4-seams b { padding: 6px 12px; color: var(--lamp); border-inline: 1px dashed var(--ink-dim); }
 [aria-pressed="true"].btn.ghost { border-color: var(--g4-acc); color: var(--g4-acc); }
 
 /* thanh tiến độ và nút màn */

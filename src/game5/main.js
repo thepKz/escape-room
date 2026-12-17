@@ -11,4 +11,5 @@ registerPwa();
 await mountSafety();
 await onboarding(5);
 await import('./ui.js');
-dockSafety(document.querySelector('#app > header'));
+const header = document.querySelector('#app:not([hidden]) > header');
+if (header) dockSafety(header);

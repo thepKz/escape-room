@@ -4,7 +4,7 @@ import catalogue from '../data/meta/links.json' with { type: 'json' };
 import { validate } from '../data/meta/scripts/validate-meta.mjs';
 import { crossref, readGames } from '../src/shared/crossref.js';
 import { playFive } from './meta-fixtures.mjs';
-import { importJournal, journalJSON, restoreSession, shareLines } from '../src/meta/archive.js';
+import { importJournal, journalJSON, mergeSession, restoreSession, shareLines } from '../src/meta/archive.js';
 import { stageStatus } from '../src/meta/puzzles.js';
 
 test('Danh mục: đối chiếu từng nguồn, từ chối sai ID, vòng, trường thừa và lời giải', () => {
@@ -60,6 +60,61 @@ test('Cả hai đầu là bắt buộc, không sửa đầu vào, không mở b�
   saves[4].state.done['G5-01'] = false;
   assert(crossref(saves).links.every(link => link.to.game === 2));
   assert(!stageStatus(crossref(saves), { solved: 3 }).some(stage => stage.solved));
+});
+
+test('Ngăn C không tin bộ đếm, điểm lạ, điểm trùng hoặc hồ sơ chỉ mở tài liệu', () => {
+  const saves = playFive(false);
+  const first = saves[0].state;
+  first.done = 0;
+  assert.equal(crossref(saves).games[0].done, 5);
+  first.done = 5;
+  first.opened = first.opened.filter(id => id !== 'D14.b').concat('D14.a', 'D99.a');
+  const board = crossref(saves);
+  assert.equal(board.games[0].done, 4);
+  assert(!board.games[0].evidence.has('D99.a'));
+  assert(!board.games[0].finished);
+  assert(board.links.length >= 10);
+  assert(!stageStatus(board, { solved: 3 })[2].open);
+  first.opened.push('D14.b');
+  delete first.sheets[4].answer.route;
+  assert.equal(crossref(saves).games[0].done, 4);
+  first.sheets[0].threads = [];
+  assert.equal(crossref(saves).games[0].done, 0);
+  first.opened = [];
+  assert(!crossref(saves).games[0].finished);
+});
+
+test('Tiến độ đủ nhưng thiếu bằng chứng hoặc đoạn kết của từng trò đều khoá C', () => {
+  const saves = playFive();
+  const invalidate = [
+    state => { state.opened = []; },
+    state => { delete state.flags['ending:got-khuyet']; },
+    state => { state.seenEndings = []; },
+    state => { delete state.answers.M12; },
+    state => { delete state.done['G5-12']; },
+  ];
+  assert(stageStatus(crossref(saves), { solved: 2 })[2].open);
+  invalidate.forEach((change, index) => {
+    const copy = structuredClone(saves);
+    change(copy[index].state);
+    const board = crossref(copy);
+    assert(!board.games[index].finished, board.games[index].name);
+    assert(!stageStatus(board, { solved: 2 })[2].open);
+  });
+});
+
+test('Hai thẻ hội tụ bất kể thứ tự ghi, không tính trùng thời gian và vẫn chọn lại được kết', () => {
+  const first = { version: 1, solved: 2, seconds: 95, hints: ['B', 'B', 'D'], ending: 'keep', endingTurn: 8 };
+  const second = { version: 1, solved: 3, seconds: 80, hints: ['A'], ending: 'send' };
+  const merged = mergeSession(first, second);
+  assert.deepEqual(merged, { ...second, hints: ['A', 'B'], seconds: 95, endingTurn: 0 });
+  assert.deepEqual(mergeSession(second, first), merged);
+  assert.deepEqual(mergeSession(merged, merged), merged);
+  assert.deepEqual(mergeSession(merged, { ...merged, version: 2, seconds: 800 }), merged);
+  const other = { ...second, ending: 'keep', hints: ['C'] };
+  assert.deepEqual(mergeSession(merged, other), mergeSession(first, mergeSession(other, second)));
+  assert.equal(mergeSession(other, merged).ending, 'keep');
+  assert.equal(mergeSession({ ...merged, endingTurn: 1 }, other).ending, 'send');
 });
 
 test('Nhật ký nhập gộp nguyên tử, chống trùng, từ chối dữ liệu tiến độ', () => {

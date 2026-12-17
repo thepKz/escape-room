@@ -17,14 +17,29 @@ async function play(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: touch, hasTouch: touch, reducedMotion: touch ? 'reduce' : 'no-preference' });
   page.setDefaultTimeout(15000);
   page.setDefaultNavigationTimeout(35000);
-  await page.addInitScript(() => {
+  await page.addInitScript(enabled => {
     Object.defineProperty(navigator, 'clipboard', { value: { async writeText(text) { window.copied = text; } } });
     Object.defineProperty(navigator, 'share', { value: async data => { window.shared = data; } });
-  });
+    Object.defineProperty(navigator, 'canShare', { value: data => enabled && data.files?.[0] instanceof File });
+  }, touch);
   page.on('pageerror', error => { errors.push(error.message); console.error(error); });
   page.on('response', response => { if (response.status() >= 400) errors.push(response.url()); });
   const select = selector => page.locator(selector);
   const click = selector => select(selector)[touch ? 'tap' : 'click']();
+  async function checkFile(download, type) {
+    assert.equal(await select('#share-file').count(), touch ? 1 : 0);
+    if (!touch) return;
+    await click('#share-file');
+    const shared = await page.evaluate(async () => {
+      const [file] = window.shared.files;
+      const bytes = await file.arrayBuffer();
+      return { name: file.name, type: file.type, hash: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))] };
+    });
+    const bytes = await readFile(await download.path());
+    assert.equal(shared.name, download.suggestedFilename());
+    assert.equal(shared.type, type);
+    assert.deepEqual(shared.hash, [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]);
+  }
   const density = async name => {
     const result = await page.evaluate(async section => {
       await document.fonts.ready;
@@ -82,6 +97,7 @@ async function play(width, height) {
   await shot('journal');
   const [download] = await Promise.all([page.waitForEvent('download'), click('#export')]);
   assert.equal(JSON.parse(await readFile(await download.path(), 'utf8')).notes.length, 2);
+  await checkFile(download, 'application/json');
   const original = await page.evaluate(saves => {
     const pairs = saves.flatMap((row, index) => Object.entries(row).map(([field, value]) => [`matthat-lam:game${index + 1}:${field}`, JSON.stringify(value)]));
     for (const [key, text] of pairs) localStorage.setItem(key, text);
@@ -145,6 +161,7 @@ async function play(width, height) {
   await select('#share-text').waitFor({ state: 'attached' });
   await page.reload();
   const shared = await select('#share-text').textContent();
+  await select('#png:enabled').waitFor();
   await density('bao-cao');
   assert.doesNotMatch(shared, /Riêng tư|23:58|Minh|E6|bến|sổ trực/);
   await shot('report');
@@ -157,6 +174,7 @@ async function play(width, height) {
   const image = await readFile(await card.path());
   assert.equal(image.readUInt32BE(16), 1200);
   assert.equal(image.readUInt32BE(20), 720);
+  await checkFile(card, 'image/png');
   await click('.back[href="#bang"]');
   await select('.drawer.ready').first().waitFor();
   await density('full');
@@ -171,8 +189,90 @@ async function play(width, height) {
   console.log(`${width}x${height}: bảng, an toàn, JSON, A/B/C, kết, tải lại, chia sẻ PNG, thu hồi và bảo toàn dữ liệu: đạt.`);
 }
 
+async function twoTabs() {
+  const context = await browser.newContext();
+  context.setDefaultTimeout(12000);
+  context.on('page', page => page.on('pageerror', error => errors.push(error.message)));
+  const [first, second] = await Promise.all([context.newPage(), context.newPage()]);
+  const url = server.resolvedUrls.local[0] + 'meta.html#A';
+  await first.addInitScript(saves => {
+    localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice: true }));
+    saves.forEach(({ state }, index) => localStorage.setItem(`matthat-lam:game${index + 1}:state`, JSON.stringify(state)));
+  }, playFive());
+  await first.goto(url);
+  await second.goto(url);
+  await first.fill('[name=fast]', '4');
+  await first.click('#hint');
+  await second.evaluate(() => localStorage.setItem('matthat-lam:meta:session', JSON.stringify({
+    version: 1, solved: 0, hints: ['B'], seconds: 90,
+  })));
+  await second.waitForFunction(() => JSON.parse(localStorage.getItem('matthat-lam:meta:session')).hints.join() === 'A,B');
+  assert.equal(await first.inputValue('[name=fast]'), '4');
+  await first.fill('[name=minute]', '58');
+  await first.fill('#shift', '11');
+  await first.click('#puzzle button[type=submit]');
+  await second.waitForSelector('#puzzle', { state: 'detached' });
+  const session = await second.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:meta:session')));
+  assert.equal(session.solved, 1);
+  assert.deepEqual(session.hints, ['A', 'B']);
+  assert(session.seconds >= 90);
+
+  const tabs = [first, second];
+  await Promise.all(tabs.map(page => page.click('.journal')));
+  async function holdLock() {
+    await first.evaluate(() => new Promise(held => {
+      navigator.locks.request('matthat-lam:meta:journal', () => new Promise(release => {
+        window.release = release;
+        held();
+      }));
+    }));
+  }
+  async function releaseAfter(count) {
+    await first.waitForFunction(async expected => {
+      const { pending } = await navigator.locks.query();
+      return pending.filter(lock => lock.name === 'matthat-lam:meta:journal').length === expected;
+    }, count);
+    await first.evaluate(() => window.release());
+  }
+  await holdLock();
+  await Promise.all(tabs.map(async (page, index) => {
+    await page.fill('#entry textarea', `Thẻ ${index}`);
+    await page.click('#entry button');
+  }));
+  await first.fill('#entry textarea', 'Bản nháp');
+  await releaseAfter(2);
+  for (const page of tabs) {
+    await page.waitForSelector('#notes article:nth-child(2)');
+    assert.deepEqual((await page.locator('#notes p').allTextContents()).sort(), ['Thẻ 0', 'Thẻ 1']);
+  }
+  await holdLock();
+  for (const [index, page] of tabs.entries()) {
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#notes article').filter({ hasText: `Thẻ ${index}` }).locator('button').click();
+  }
+  await second.setInputFiles('#file', { name: 'nhap.json', mimeType: 'application/json',
+    buffer: Buffer.from(journalJSON([{ game: 3, text: 'Nhập thêm' }])) });
+  await releaseAfter(3);
+  for (const page of tabs) {
+    await page.getByText('Nhập thêm').waitFor();
+    assert.deepEqual(await page.locator('#notes p').allTextContents(), ['Nhập thêm']);
+  }
+  await second.evaluate(() => localStorage.removeItem('matthat-lam:meta:journal'));
+  await first.getByText('Chưa có ghi chép.').waitFor();
+  await second.fill('#entry textarea', 'Sau khi xoá');
+  await second.click('#entry button');
+  await first.getByText('Sau khi xoá').waitFor();
+  await second.evaluate(() => localStorage.clear());
+  await first.getByText('Chưa có ghi chép.').waitFor();
+  assert.equal(await first.inputValue('#entry textarea'), 'Bản nháp');
+  assert.equal(await first.evaluate(() => localStorage.getItem('matthat-lam:meta:session')), null);
+  await context.close();
+  console.log('Hai thẻ: gộp tiến độ, giữ bản nháp, thêm/xoá/nhập đồng thời và xoá kho: đạt.');
+}
+
 try {
   await server.listen();
+  await twoTabs();
   await Promise.all([play(1366, 768), play(390, 844)]);
   assert.deepEqual(errors, []);
 } finally {

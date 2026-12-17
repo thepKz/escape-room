@@ -25,8 +25,18 @@ function checkSources() {
   assert.deepEqual(sources.map(source => source.version), [fresh().v, roomVersion, restore(radio, null).state.version, filmVersion, navigation.state.version]);
   assert.deepEqual(navigation.ids, ids(chart.levels));
   assert.equal(sources[0].caseVersion, dossier.version);
-  assert.equal(sources[0].total, dossier.focuses.length);
+  assert.deepEqual(sources[0].points, known[0]);
+  assert.equal(sources[0].threadsPerFocus, dossier.scoring.threadsPerFocus);
+  assert.deepEqual(sources[0].focuses, dossier.focuses.map(focus => {
+    const points = new Set(focus.overlays.flatMap(name => dossier.overlays[name].points));
+    for (const group of focus.evidence) {
+      const pairs = group.map(([from, , to]) => [from, to]);
+      for (const id of pairs[0]) if (pairs.every(pair => pair.includes(id))) points.add(id);
+    }
+    return { id: focus.id, fields: Object.keys(focus.fields), overlays: focus.overlays, points: [...points].sort() };
+  }));
   assert.deepEqual(sources[1].scenes, Object.keys(room.scenes));
+  assert.deepEqual(sources[1].endings, Object.keys(room.endings));
   assert.deepEqual(sources[1].goals, ids(room.goals));
   for (const goal of room.goals) assert.deepEqual(goal.done, { flag: `done:${goal.id}` });
   assert.deepEqual(sources[2].endings, ids(radio.decision.endings));

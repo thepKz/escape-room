@@ -1,6 +1,6 @@
 import { back, title, information } from './board.js';
 import { shareLines } from './archive.js';
-import { download } from './journal.js';
+import { bindFile } from './files.js';
 import { linkCount } from '../shared/crossref.js';
 
 export function ending(desk, choose) {
@@ -35,7 +35,7 @@ async function card(lines) {
   });
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error();
-  download(blob, 'ho-so-chung.png');
+  return blob;
 }
 
 export function report(desk, board, session) {
@@ -53,7 +53,7 @@ export function report(desk, board, session) {
       <section><img class="seal" src="./img/ui-hai-dang-emblem.jpg" alt="">
       <details><summary>Xem thẻ</summary><p>Thẻ chỉ ghi thành tích chung và thời gian giải ba ngăn, không kèm nhật ký hay đoạn kết.</p>
       <pre id="share-text" tabindex="0"></pre></details>
-      <div class="tools">${navigator.share ? '<button id="share">Chia sẻ</button>' : ''}<button id="copy">Sao chép</button><button class="action" id="png">Tải ảnh</button></div>
+      <div class="tools">${navigator.share ? '<button id="share">Chia sẻ văn bản</button>' : ''}<button id="copy">Sao chép</button><button class="action" id="png" disabled>Tải ảnh</button></div>
       <p role="status"></p></section></div>`;
   const status = desk.querySelector('[role=status]');
   const preview = desk.querySelector('#share-text');
@@ -66,7 +66,10 @@ export function report(desk, board, session) {
       status.textContent = 'Hãy sao chép phần văn bản đã chọn.';
     }
   };
-  desk.querySelector('#png').onclick = () => card(lines).catch(() => { status.textContent = 'Không tạo được ảnh. Hãy sao chép văn bản.'; });
+  const png = desk.querySelector('#png');
+  card(lines).then(blob => {
+    if (png.isConnected) bindFile(png, blob, 'ho-so-chung.png', status);
+  }).catch(() => { status.textContent = 'Không tạo được ảnh. Hãy sao chép văn bản.'; });
   if (navigator.share) desk.querySelector('#share').onclick = async () => {
     try { await navigator.share({ text: message }); }
     catch (error) { if (error.name !== 'AbortError') status.textContent = 'Hãy dùng nút sao chép hoặc tải ảnh.'; }

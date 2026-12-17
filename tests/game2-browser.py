@@ -24,6 +24,13 @@ def play(browser, mobile):
             item.click()
 
     def snap(name):
+        if name.endswith('-zoom') or name in ('chon-ket', 'ending'):
+            photo = page.locator('.g2-zoom .detail img, .exit-photo, .g2-win .ending-photo')
+            assert photo.evaluate('''async image => {
+                await image.decode();
+                const rect = image.getBoundingClientRect();
+                return image.naturalWidth > 0 && rect.width > 0 && rect.height > 0;
+            }'''), name
         density = page.evaluate('window.__density()')
         assert density['chars'] <= 220 and density['controls'] <= 14, (name, density)
         if len(sys.argv) > 2:
@@ -180,6 +187,8 @@ def play(browser, mobile):
         page.reload()
         ending = 'khan-xo' if mobile else 'got-khuyet'
         page.wait_for_selector(f'[data-ending="{ending}"]')
+        expected = 'end-giong-noi.jpg' if mobile else 'end-ben-sang.jpg'
+        assert page.locator('.g2-win img.ending-photo').get_attribute('src').endswith(expected)
         snap('ending')
         click('summary:has-text("Báo cáo")')
         assert page.locator('tbody tr').count() == 14

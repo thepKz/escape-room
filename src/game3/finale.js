@@ -21,26 +21,41 @@ export function finale(shell, ended) {
   });
   main.className = 'finale';
   if (ended) {
-    shell.room(ending === 'air' ? 'end-a.webp' : 'end-b.webp');
+    const air = ending === 'air';
+    const complete = seenEndings.length === endings.length;
+    shell.room(air ? 'img/g3-end-a.webp' : 'img/g3-end-b.webp');
+    main.className = air ? 'finale ending air' : 'finale ending seal';
     const chosen = endings.find(item => item.id === ending);
     const broadcast = ending === 'air' ? ['report', 'before', 'knock', 'after'] : ['report', 'before', 'knock'];
     main.innerHTML = `<article>
       <h1>${esc(chosen.label)}</h1>
+      <p class="coda">${air ? 'Cả bến nghe tiếng “ba”.' : 'Chỉ Yên nghe tiếng “ba”.'}</p>
       <details><summary>Sau buổi phát</summary><blockquote>${esc(chosen.text)}</blockquote></details>${report}
       <details><summary>Lời trên băng</summary><p data-part="before">${esc(head)}</p><strong data-part="knock">Một tiếng gõ.</strong>
       ${ending === 'air' ? `<p data-part="after">${esc(tail)}</p>` : '<p>Hết bản phát. Phần sau tiếng gõ đã niêm cho Yên.</p>'}</details>
       <div class="actions">
         <button id="listen">Nghe lại</button>
-        <button data-action="visit" data-id="decision" class="primary">Về bản sao</button>
+        <button data-action="visit" data-id="decision" class="${complete ? '' : 'primary'}">Về bản sao</button>
+        ${complete ? '<button id="epilogue" class="primary">Hậu truyện</button>' : ''}
       </div>
       <p>Kết đầu: ${esc(label(firstEnding))} · Đã xem ${seenEndings.length}/${endings.length}</p>
       <button data-action="restart">Chơi lại</button>
     </article>`;
     main.querySelector('#listen').onclick = () => listen(broadcast);
+    if (complete) main.querySelector('#epilogue').onclick = () => {
+      shell.stop();
+      shell.room('img/g3-end-epilogue.webp');
+      main.className = 'finale ending epilogue';
+      main.innerHTML = `<article><h1>Hết ca trực</h1>
+        <p class="coda">Trời sáng. Chiếc áo mưa vẫn vắt trên lưng ghế.</p>
+        <button data-action="visit" data-id="ending">Về bản phát</button></article>`;
+      main.focus();
+      window.scrollTo(0, 0);
+    };
     if (navigator.userActivation?.isActive) listen(broadcast);
     return;
   }
-  shell.room('desk-v2.webp');
+  shell.room('img/g3-dai-vo-tuyen.jpg');
   main.innerHTML = `<article>
     <h1>${esc(prompt)}</h1>
     <div class="splice-point">

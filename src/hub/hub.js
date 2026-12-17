@@ -1,4 +1,6 @@
 import { mountSafety } from '../shared/safety.js';
+import '../shared/density.js';
+import { icons } from '../shared/icons.js';
 import { registerPwa } from '../shared/pwa.js';
 registerPwa();
 import { load, reset } from '../shared/storage.js';
@@ -16,15 +18,26 @@ const GAMES = [
     text: 'Dựng lại đường đi của Sáo Nâu và chiếc thuyền nan bằng phương vị, độ sâu và thủy triều.' },
 ];
 const root = document.getElementById('games');
+const guide = document.getElementById('guide');
+guide.querySelector('button').innerHTML = icons.close;
+const info = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg>';
 for (const g of GAMES) {
   const st = load(g.id + ':progress', { done: 0, total: 0 });
   const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
-  const a = document.createElement('a');
-  a.className = 'game'; a.href = g.href;
-  a.innerHTML = `<img src="./img/${g.img || 'cover-' + g.id + '.jpg'}" alt="" loading="lazy">
-    <div class="body"><span class="no">${g.no} · ${g.kind}${g.beta ? ' · thử nghiệm' : ''}</span><h2>${g.title}</h2><p>${g.text}</p>
-    <div class="meta"><span>${g.time}</span><div class="bar" role="progressbar" aria-label="Tiến độ ${g.title}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct ? pct + '%' : 'Chưa chơi'}</span></div></div>`;
-  root.appendChild(a);
+  const entry = document.createElement('article');
+  entry.innerHTML = `<a class="game" href="${g.href}">
+    <img src="./img/${g.img || 'cover-' + g.id + '.jpg'}" alt="" loading="lazy">
+    <div class="body"><h2>${g.title}</h2>
+    <div class="meta"><div class="bar" role="progressbar" aria-label="Tiến độ ${g.title}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct}%</span></div></div></a>
+    <button class="info" aria-label="Giới thiệu ${g.title}" aria-haspopup="dialog">${info}</button>`;
+  entry.querySelector('button').onclick = () => {
+    guide.querySelector('h2').textContent = g.title;
+    guide.querySelector('.kind').textContent = `${g.no} · ${g.kind} · ${g.time}${g.beta ? ' · thử nghiệm' : ''}`;
+    guide.querySelector('.description').textContent = g.text;
+    guide.querySelector('a').href = g.href;
+    guide.showModal();
+  };
+  root.appendChild(entry);
 }
 document.getElementById('reset').addEventListener('click', () => {
   if (!confirm('Xoá toàn bộ tiến độ của mọi trò chơi?')) return;

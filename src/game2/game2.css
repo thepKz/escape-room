@@ -154,7 +154,7 @@
 .g2-win table { width: 100%; margin: 10px auto 20px; font-variant-numeric: tabular-nums; border-collapse: collapse; font-size: .86rem; text-align: right; }
 .g2-win :is(td,th) { border-bottom: 1px solid var(--rim); padding: 7px 4px; }
 .g2-win :is(td,th):first-child { text-align: left; }
-.g2-win[data-ending="khan-xo"] .ending-photo { object-fit: cover; height: 24dvh; object-position: left 72%; }
+.exit-photo { width: 100%; height: min(17dvh, 140px); object-fit: cover; object-position: center 60%; }
 
 .g2-caption { position: absolute; z-index: 4; bottom: 5%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%; background: #061321ee; border-radius: 6px; padding: 12px 18px; text-align: center; }
 .g2-caption button { margin-left: 12px; font-size: .87rem; }

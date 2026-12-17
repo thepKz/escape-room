@@ -335,10 +335,12 @@ addSpot('bat-up', 'phong-nhat-ky', 'Bát úp bên sổ giao ca', rect(73, 68, 20
 
 const endings = {
   'got-khuyet': {
+    image: '/img/end-ben-sang.jpg', alt: 'Bậc bến ướt trong ánh bình minh',
     label: 'Xoay chìa, nhìn xuống bậc vôi', rect: rect(42, 11, 22, 27),
     text: 'Cửa mở. Máy vẫn gõ đều dưới hầm. Dấu gót khuyết của Minh in trên vôi, chỉ có chiều đi xuống. Khăn trên tay vịn vừa xổ, để lộ số lô xích phao trên hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao.',
   },
   'khan-xo': {
+    image: '/img/end-giong-noi.jpg', alt: 'Máy thu và cuộn băng bên cửa sổ nhìn ra tháp',
     label: 'Xoay chìa, nhìn dọc tay vịn', rect: rect(70, 12, 23, 29),
     text: 'Cửa mở. Một sợi khăn mắc vào tay áo. Dưới khăn, số lô trên mắt xích trùng với lô xích phao ở hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao. Máy vẫn gõ. Trên bậc vôi, gót khuyết của Minh không có dấu trở lên.',
   },

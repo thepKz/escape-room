@@ -29,7 +29,7 @@ body { font-size: 0.9375rem; line-height: 1.55; background: var(--navy); }
   position: fixed;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(#04101fe0, #02112270 56%, #041120f0), var(--scene) center / cover;
+  background: linear-gradient(#0311229c, #02112230 56%, #041120b8), var(--scene) center / cover;
 }
 h1, h2, h3 { margin: 0; font-family: var(--font-serif); line-height: 1.25; color: var(--cream); text-wrap: balance; }
 h1 { font-size: clamp(1.8rem, 2.4vw, 2.4rem); letter-spacing: -0.028em; }
@@ -76,7 +76,11 @@ header [data-action="sound"] { border-color: var(--edge); }
 main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station { width: min(92%, 800px); padding-block: 14px; }
 .mission, .submit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.mission h1 { font-size: clamp(1.15rem, 5.1vw, 2rem); }
+.mission h1 { margin-right: auto; font-size: clamp(1.15rem, 5.1vw, 2rem); }
+.mission img, .station-link img { width: 44px; height: 44px; object-fit: contain; }
+.station-link img { width: 32px; height: 32px; }
+.station { position: relative; isolation: isolate; }
+.station::before { content: ''; position: absolute; z-index: -1; inset: 0 -5vw; background: linear-gradient(90deg, transparent, #031020c9 7% 93%, transparent); }
 .mission button { padding: 0; border-radius: 50%; color: var(--ice); }
 .target, #pin { color: var(--lamp); font-weight: 600; padding-bottom: 10px; }
 .target:empty { display: none; }
@@ -113,7 +117,7 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
   display: grid;
   align-content: center;
   grid-template-columns: minmax(0, 1fr);
-  background: linear-gradient(155deg, #233e51, #102942 33%, #091a2b 76%, #102536);
+  background: linear-gradient(155deg, #233e51c9, #102942d9 33%, #091a2be0 76%, #102536c9), url('/img/ui-kim-loai-xanh.jpg') center / cover;
   border-radius: 18px;
   box-shadow: inset 0 2px 1px #8dabb5, inset 0 0 0 6px #091525, inset 0 0 0 7px #486572, 0 16px 34px #0009;
   user-select: none;
@@ -136,8 +140,14 @@ article > * + * { margin-top: 20px; }
 .splice-point b, .entry strong { display: block; color: var(--ice); }
 .splice-point strong { font-family: var(--font-serif); font-weight: 400; color: var(--lamp); }
 .choices button { flex: 1; }
-.mix .bench { animation: feed .52s ease-out; }
-@keyframes feed { from { transform: translateX(-22px); clip-path: inset(0 8% 0 0); } to { transform: translateX(0); clip-path: inset(-40px); } }
+.ending.air article { margin-inline: 0 auto; }
+.ending .coda { color: var(--lamp); font: 1.15rem/1.5 var(--font-serif); margin-top: 8px; }
+.ending details + details { margin-top: 0; }
+#app:has(.ending)::before { background: linear-gradient(#04101f33, #02112214 60%, #04112099), var(--scene) center / cover; }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-reduce-motion="0"][data-quiet="0"] .station .bench { animation: feed .24s ease-out; }
+}
+@keyframes feed { from { opacity: .72; filter: brightness(.85); } }
 dialog { border: 1px solid var(--edge); background: var(--navy); color: var(--ink); padding: 0; width: min(95vw, 530px); max-height: 90svh; border-radius: 14px; overscroll-behavior: contain; }
 dialog::backdrop { background: #020915cd; }
 body:has(dialog[open]) { overflow: hidden; }
@@ -156,7 +166,13 @@ dialog > section { padding: 0 24px 24px; }
 .entry { margin-top: 1rem; }
 .entry strong { margin: .5rem 0; font-size: 1rem; }
 @media (max-width: 899px) {
-  #app::before { background: linear-gradient(#031121df 4%, #06162f8f 38%, #061423ee 95%), var(--scene) center / cover; }
+  .station::before { inset-inline: -4%; background: linear-gradient(transparent, #031020c9 10% 92%, transparent); }
+  .mission img { width: 36px; height: 36px; }
+  .ending { margin-block: auto 0; padding-top: 30svh; }
+  #app:has(.ending)::before { top: 54px; background: linear-gradient(transparent 20%, var(--navy) 55%), var(--scene) var(--focus, center) top / auto 52% no-repeat; }
+  #app:has(.ending.air) { --focus: right; }
+  #app:has(.ending.seal) { --focus: left; }
+  .ending article { background: #07172bde; }
   body { font-size: .875rem; }
   header { gap: 0; padding: calc(5px + env(safe-area-inset-top)) 8px 5px; }
   header a, header button { margin: 0; padding: 5px; border: 0; }

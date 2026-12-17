@@ -4,6 +4,8 @@ import { createServer } from 'vite';
 import { Game2Engine } from '../src/game2/engine.js';
 import story from '../data/game2/game2.js';
 import data from '../data/game3/puzzles.json' with { type: 'json' };
+import { playFive } from './meta-fixtures.mjs';
+import { stations } from '../src/game3/shell.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const server = await createServer({ server: { host: '127.0.0.1' } });
@@ -34,6 +36,7 @@ async function measure(viewport) {
   const page = await browser.newPage({ viewport, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
   page.on('pageerror', error => failures.push(error.message));
   page.setDefaultTimeout(6000);
+  page.setDefaultNavigationTimeout(30000);
   await page.addInitScript(() => {
     localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice: true, sound: false }));
     for (const game of [2, 3]) localStorage.setItem(`matthat-lam:game${game}:onboarding`, '"completed"');
@@ -70,11 +73,24 @@ async function measure(viewport) {
         await check('S2-danh-dau');
       }
     }
+    for (const full of [false, true]) {
+      const id = full ? 'got-khuyet' : 'khan-xo';
+      await load(2, playFive(full)[1].state);
+      const photo = page.locator(`[data-ending="${id}"] .ending-photo`);
+      await photo.evaluate(image => image.decode());
+      assert.ok((await photo.getAttribute('src')).endsWith(story.endings[id].image));
+      await check(id);
+    }
     const solved = [];
-    for (const { id } of data.puzzles) {
+    const scene = () => page.locator('#app').evaluate(node => getComputedStyle(node, '::before').backgroundImage);
+    for (const { id, type } of data.puzzles) {
       await load(3, { version: `cat-lam:1:${data.version}`, current: id, solved, seenIntro: solved.length > 0 });
       await page.waitForSelector('main.station');
       assert.equal(await page.locator('main h1 small').textContent(), id);
+      assert.ok((await scene()).includes(stations[type].scene));
+      const icon = page.locator('.mission img');
+      await icon.evaluate(image => image.decode());
+      assert.ok((await icon.getAttribute('src')).endsWith(stations[type].icon));
       await check(id);
       if (id === 'T7') {
         await page.click('[data-key="split"]');
@@ -86,6 +102,18 @@ async function measure(viewport) {
       await load(3, { version: `cat-lam:1:${data.version}`, current, solved, seenEndings: ['air'], ending: 'air' });
       await check(current);
     }
+    assert.ok((await scene()).includes('g3-end-a.webp'));
+    assert.equal(await page.locator('#epilogue').count(), 0);
+    await load(3, { version: `cat-lam:1:${data.version}`, current: 'ending', solved, seenEndings: ['seal'], ending: 'seal' });
+    assert.ok((await scene()).includes('g3-end-b.webp'));
+    await check('seal');
+    await load(3, { version: `cat-lam:1:${data.version}`, current: 'ending', solved, seenEndings: ['air', 'seal'], ending: 'seal' });
+    await check('both');
+    await page.click('#epilogue');
+    assert.ok((await scene()).includes('g3-end-epilogue.webp'));
+    await check('epilogue');
+    await page.click('[data-id="ending"]');
+    assert.ok((await scene()).includes('g3-end-b.webp'));
   } finally {
     await page.close();
   }

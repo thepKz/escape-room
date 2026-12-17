@@ -1,5 +1,5 @@
 import { button, diagram, el, fold, ico, label, row, select, text, timeInput, title } from './dom.js';
-import { alignment, dossier, ended, points } from './game.js';
+import { instrument } from './instruments.js';
 import { redToTower } from './clocks.js';
 
 export const layerNames = {
@@ -9,12 +9,16 @@ export const layerNames = {
 
 export function layerButton(ui, name) {
   const proof = ui.store.state.proofs[name];
-  return button([ico(proof ? 'check' : 'layers'), layerNames[name], proof && ' · Đã kiểm'],
+  const title = ui.store.game.dossier.overlays[name].title;
+  return button([ico(proof ? 'check' : 'layers'), title ?? layerNames[name], proof && !title && ' · Đã kiểm'],
     () => ui.go('overlay', { name }), proof ? 'control ok' : 'control', { 'data-layer': name });
 }
 
 export function layers(ui) {
   const { state } = ui.store;
+  const { dossier } = ui.store.game;
+  if (ui.store.active === 'bac-tay') return dossier.focuses.map(focus =>
+    fold(`${focus.id} · ${focus.title}`, focus.overlays.map(name => layerButton(ui, name))));
   return [text('Chọn hai lớp để đối chiếu. Mở các vị trí trên giấy trước khi kiểm. Thước giờ đỏ dùng chung cho cả bàn.'),
     ...Object.entries(dossier.overlays).map(([name, overlay]) => {
       const opened = overlay.points.filter(id => state.opened.includes(id)).length;
@@ -36,7 +40,7 @@ function mirrorField(values, tune) {
     String(values.mirror ?? false), value => tune({ mirror: value === 'true' }), null));
 }
 
-function carbon(values, tune) {
+function carbon(values, tune, points) {
   const holes = points.get('D10.c').point.facts.holes;
   const grid = Array.from({ length: 8 }, (_, index) => {
     const center = 20 + index * 40;
@@ -57,7 +61,7 @@ function sole(values, tune) {
     value => tune({ rotation: Number(value) }), null)), mirrorField(values, tune)];
 }
 
-function chart(values, tune) {
+function chart(values, tune, points) {
   const coast = points.get('D13.a').point.facts;
   const grid = Array.from({ length: 7 }, (_, index) => `<path d="M${index * 44 + 26} 16V178"/><text x="${index * 44 + 26}" y="198">${index}</text>`);
   const rays = [coast.old, coast.drift].map(([column], index) => {
@@ -78,6 +82,7 @@ const events = {
 };
 
 function clockStrip(ui, name, values, tune) {
+  const { dossier, points } = ui.store.game;
   const { state } = ui.store;
   const ids = [...dossier.overlays[name].points];
   if (name === 'clocks' && state.opened.includes('D12.b')) ids.push('D12.b');
@@ -137,16 +142,22 @@ function clockStrip(ui, name, values, tune) {
 
 export function overlay(ui, { name }) {
   const { store } = ui, { state } = store;
+  const { dossier, points, alignment, ended } = store.game;
   const spec = dossier.overlays[name];
   const ready = spec.points.every(id => state.opened.includes(id));
   const sources = spec.points.map(id => {
     const { doc, point } = points.get(id);
     const open = state.opened.includes(id);
+    if (spec.instrument) return button([ico(open ? 'check' : 'book'), id], () => {
+      if (!open) return ui.openDoc(doc.id,id);
+      ui.message(`${id} · ${doc.title}`, [text(point.text)], [['Mở tờ', () => ui.openDoc(doc.id,id)], ['Trở lại']]);
+    }, 'control', { 'data-source':id, 'aria-label':`${id} · ${point.location}` });
     return button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở · ${point.location}`)],
       () => ui.openDoc(doc.id, id), 'jump', { 'data-source': id });
   });
   const clock = ['clocks', 'photo', 'call'].includes(name);
-  const body = ready ? [fold('Cách căn và nguồn', text(spec.instruction), clock && [text(dossier.clocks.rule),
+  const body = spec.instrument ? [text(spec.instruction), row(sources), !ready && text('Mở các dòng chưa có dấu kiểm.')] :
+    ready ? [fold('Cách căn và nguồn', text(spec.instruction), clock && [text(dossier.clocks.rule),
     text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.')], sources)] :
     [text(spec.instruction), text('Cần mở những vị trí sau trước khi kiểm:'), sources];
   if (!ready || ended(state)) return body;
@@ -163,8 +174,9 @@ export function overlay(ui, { name }) {
     ui.go('focus');
   }
   const render = { carbon, chart, sole }[name];
-  body.push(el('div', { className: 'apparatus' }, render ? render(values, tune) : clockStrip(ui, name, values, tune)),
-    state.proofs[name] && text('Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
+  body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :
+    render ? render(values, tune, points) : clockStrip(ui, name, values, tune)),
+    state.proofs[name] && text(spec.instrument ? 'Đã lưu phép căn.' : 'Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
     button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }));
   return body;
 }

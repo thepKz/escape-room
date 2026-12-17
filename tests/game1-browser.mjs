@@ -258,11 +258,11 @@ async function play(width, height, hints) {
     await page.reload();
     await find('.finale').waitFor();
     const progress = () => page.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:game1:progress')));
-    assert.deepEqual(await progress(), { done: 5, total: 5 });
+    assert.deepEqual(await progress(), { done: 5, total: 11 });
     await nav('settings');
     await press(page.getByText('Xoá tiến độ', { exact: true }));
     await press('#message .primary');
-    assert.deepEqual(await progress(), { done: 0, total: 5 });
+    assert.deepEqual(await progress(), { done: 0, total: 11 });
     console.log(`${width}x${height} · ${hints} bậc/phiếu · 38 điểm mở · 3 rợn · 6 phép chồng · 5 phiếu · ${score}/100 · tải lại và xoá đạt`);
   } catch (error) {
     console.error(width, (await find('#panel').innerText()).slice(-520), await find('#toast').textContent());

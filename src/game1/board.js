@@ -1,10 +1,6 @@
-import layout from '../../data/game1/board.json';
 import { createPanZoom } from '../shared/panzoom.js';
-import { documents, dossier } from './game.js';
 import { el, ico } from './dom.js';
 
-export const positions = new Map(layout.documents.map(position => [position.id, position]));
-export const watch = new Map(layout.watch.map(person => [person.doc, person]));
 export const image = name => {
   const extension = /^g1-(?:tex|photo|map|obj|portrait)-/.test(name) ? 'webp' : 'jpg';
   return new URL(`${import.meta.env.BASE_URL}img/${name}.${extension}`, document.baseURI).href;
@@ -14,30 +10,32 @@ const relationColor = { 'bác': '#fa7864', 'khớp': '#5ad1ff', 'trước': '#ff
 
 export function portrait(person, archive = false) {
   return el('img', { className: 'portrait', src: image(archive && person.archive ? person.archive : person.portrait),
-    alt: archive ? `Ảnh thẻ ${person.name}` : '', decoding: 'async', draggable: false });
+    alt: archive && !person.pending ? `Ảnh thẻ ${person.name}` : '', decoding: 'async', draggable: false });
 }
 
-export function rollCall() {
+export function rollCall(layout) {
   return el('span', { className: 'roll-call', 'aria-hidden': 'true' }, layout.watch.map(person => portrait(person)));
 }
 
-function cover(doc, position) {
+function cover(doc, position, { layout, watch }) {
   const { id, type } = doc;
   const photo = id === 'D08' || id === 'D14';
   const strip = id === 'D11' || id === 'D12';
-  const kind = photo ? 'photo' : strip ? 'strip' : id === 'D13' ? 'chart' : 'form';
+  const kind = position.kind ?? (photo ? 'photo' : strip ? 'strip' : id === 'D13' ? 'chart' : 'form');
   const icon = type === 'Lời khai' ? 'voice' : kind === 'form' ? 'note' : kind;
   const paper = el('div', { id:`paper-${id}`, className:`doc ${kind}`, role:'option', 'data-id':id, title:type },
     el('span', { className:'tag' }, ico(icon), id), el('strong', {}, position.short));
   Object.assign(paper.style, { width: `${position.w}px`, height: `${position.h}px`,
     transform: `rotate(${position.rotation}deg)`, zIndex: position.z });
   paper.dataset.art = faceImage(id, position.faces[0]);
-  if (id === 'D02') paper.append(rollCall());
+  if (id === 'D02' || id === 'B01') paper.append(rollCall(layout));
   if (type === 'Lời khai') paper.append(portrait(watch.get(id)));
   return paper;
 }
 
 export function createBoard({ store, openDoc, pair, toast }) {
+  const { dossier, positions, documents, layout } = store.game;
+  const [openingId] = dossier.openingDocuments;
   const viewport = document.querySelector('#viewport');
   const world = document.querySelector('#world');
   const strings = document.querySelector('#strings');
@@ -45,7 +43,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
   const papers = new Map();
   const bounds = { x: 0, y: 0, w: layout.width, h: layout.height };
   const moved = { ...store.state.desk.moved };
-  let active = false, drag = null, timer, selected = 'D08', dirty = false;
+  let active = false, drag = null, timer, selected = openingId, dirty = false;
   const persist = () => {
     clearTimeout(timer);
     timer = null;
@@ -57,6 +55,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
     min: .08, max: 4, bounds: () => bounds,
     ignore: event => !!drag || (active && event.target.closest('.doc')),
     onChange: ({k}) => {
+      if (!viewport.isConnected) return;
       viewport.classList.toggle('overview', k < .36);
       clearTimeout(timer);
       timer = setTimeout(persist, 180);
@@ -139,7 +138,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
   }, { root: viewport, rootMargin: '100px' });
   for (const position of layout.documents) {
     const id = position.id;
-    const paper = cover(documents.get(id), position);
+    const paper = cover(documents.get(id), position, store.game);
     papers.set(id, paper);
     place(id);
     world.append(paper);
@@ -213,7 +212,7 @@ export function createBoard({ store, openDoc, pair, toast }) {
     if (doc) { select(doc.dataset.id); openDoc(selected); }
   });
   function reset() {
-    select('D08');
+    select(openingId);
     for (const id of papers.keys()) { delete moved[id]; place(id); }
     if (active) arrange.click();
     opening();
@@ -226,5 +225,5 @@ export function createBoard({ store, openDoc, pair, toast }) {
     zoom.apply();
   } else opening();
   refresh();
-  return { refresh, opening, reset, flush };
+  return { refresh, opening, reset, flush, disconnect: () => visible.disconnect() };
 }

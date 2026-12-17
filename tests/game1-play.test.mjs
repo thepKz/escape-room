@@ -252,7 +252,7 @@ test('Lưu/khôi phục qua storage thật với bộ nhớ giả: lớp dở, g
   memory.set(key, JSON.stringify(complete));
   store = createStore();
   assert.deepEqual(store.state, complete);
-  assert.deepEqual(JSON.parse(memory.get('matthat-lam:game1:progress')), { done: 1, total: 5 });
+  assert.deepEqual(JSON.parse(memory.get('matthat-lam:game1:progress')), { done: 1, total: 11 });
   memory.set('another', 'ok');
   store.clear();
   assert.deepEqual(createStore().state, { ...fresh(), quiet: true });

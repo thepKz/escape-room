@@ -43,7 +43,8 @@ export function scoreFocus(data, focusId, threads = [], answer = {}, context = {
     if (context.signed && !context.signed.includes(prior)) missing.push({ prior });
   }
   const complete = !invalid && !missing.length && !extra.length && threads.length === scoring.threadsPerFocus;
-  const score = invalid ? 0 : matched.filter(Boolean).length * scoring.perGroup + (complete ? scoring.completeBonus : 0);
-  const max = scoring.threadsPerFocus * scoring.perGroup + scoring.completeBonus;
+  const bonus = focus.completeBonus ?? scoring.completeBonus;
+  const score = invalid ? 0 : matched.filter(Boolean).length * scoring.perGroup + (complete ? bonus : 0);
+  const max = scoring.threadsPerFocus * scoring.perGroup + bonus;
   return { score, max, complete, matched, missing, extra, explanation: complete ? focus.explanation : focus.retry };
 }

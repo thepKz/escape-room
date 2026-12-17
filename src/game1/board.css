@@ -308,3 +308,58 @@ dialog .row { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) {
   dialog::backdrop { animation: none; }
 }
+
+#case-switch { display:flex; align-items:center; gap:12px; font:inherit; letter-spacing:inherit; text-align:left; }
+#case-switch::after { content:''; width:8px; height:8px; border:solid var(--brass); border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+#case-switch:hover { color:var(--brass); }
+.cases { width:min(720px,94vw); max-width:none; background:var(--bg-1); }
+.case-cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-block:22px 16px; }
+.case-card { display:grid; grid-template-columns:1fr auto; align-items:end; text-align:left; padding:18px; min-height:300px;
+  position:relative; isolation:isolate; overflow:hidden; border-radius:12px; background:#071327; color:#faf2de; }
+.case-card img, .case-card::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.case-card::after { content:''; z-index:-1; background:linear-gradient(transparent 25%,#061326ed 80%); }
+.case-card strong { font:600 1.5rem/1.4 var(--font-serif); grid-column:1/-1; }
+.case-card span, .case-card b { font-size:.92rem; align-self:start; margin-top:8px; color:var(--brass); }
+#message .case-card { grid-template-rows:1fr auto; height:clamp(218px,39dvh,320px); }
+.case-card[aria-current=true] { outline:1px solid var(--brass); }
+.case-card:enabled:is(:hover,:focus-visible) { outline:3px solid var(--cyan); outline-offset:3px; }
+.case-card:disabled img { filter:grayscale(.9) brightness(.65); }
+.app[data-case=bac-tay] .landscape { background-image:linear-gradient(transparent 62%,var(--bg-1)),url('/img/g1-photo-boat-deck.webp'); }
+.app[data-case=bac-tay] .apparatus > svg { max-height:195px; }
+.app[data-case=bac-tay] .apparatus svg circle.ink { fill:#a54226; }
+.app[data-case=bac-tay] [data-source] { flex:1; font-size:.88rem; padding-inline:6px; gap:5px; }
+.app[data-case=bac-tay] [data-source] svg { width:16px; }
+.app[data-case=bac-tay] .doc .roll-call { margin-top:auto; margin-bottom:24px; width:100%; }
+.app[data-case=bac-tay] .doc[data-id=B01] { background-image:linear-gradient(#eee1c788,#eee1c7bb),url('/img/g1-photo-wharf.webp'); background-size:cover; }
+.app[data-case=bac-tay] .doc[data-id=B01] .portrait { width:100%; }
+.app[data-case=bac-tay] .tabs { flex-wrap:nowrap; gap:5px; }
+.app[data-case=bac-tay] .tabs .control { padding-inline:4px; }
+.app[data-case=bac-tay] .body > details[open] .layer-row { margin-block:10px; }
+.app[data-case=bac-tay] .body > details[open] > [data-layer] { margin-right:8px; }
+.app[data-case=bac-tay] .paper > img { max-height:170px; object-fit:contain; }
+.app[data-page=thread] h1, .app[data-page=focus]:has(.body > details[open]) h1,
+.app[data-page=book] .body:has(details[open]) > :not(details[open]),
+.app[data-page=reader] .body:has(> details[open]) > :not(details),
+.app[data-page=reader] .body:has(.paper > details[open]) > :not(.paper),
+.paper:has(> details[open]) > :not(details),
+.app[data-page=reader] .paper:has(.point details[open]) > details,
+.app[data-page=reader] .body:has(.point details[open]) > details,
+.app[data-page=reader] .paper:has(.point details[open]) .point:not(:has(details[open])),
+.app[data-case=bac-tay][data-page=reader] #dock button:not([data-page=list]),
+.app[data-page=thread]:has(.body > details[open]) .body > :not(details[open]),
+.app[data-page=layers] .body:has(> details[open]) > details:not([open]),
+.app[data-page=report]:has(.body > details[open]) .body > :not(details),
+.app[data-page=intro]:has(.dispatch details[open]) .dispatch > :not(details),
+.app[data-page=focus] .top > a,
+.app:is([data-page=layers],[data-page=book],[data-page=settings]) :is(.top .registry, .top a, .top h1, .top [data-page=settings]),
+.app[data-page=layers] #dock,
+.app[data-page=book] #dock button:not([data-page=list]),
+.app[data-page=settings] #dock button:not([data-page=book]),
+.app #table[inert] :is(.tag, strong, #strings text) { display:none; }
+.app:is([data-page=settings],[data-page=book]) #dock { display:flex; }
+.app[data-case=bac-tay][data-page=desk] #strings text { display:none; }
+@media (max-width:600px) {
+  .case-cards { grid-template-columns:1fr; }
+  #message .case-card { min-height:146px; height:clamp(146px,25dvh,222px); padding:14px; }
+  .case-card strong { font-size:1.32rem; }
+}

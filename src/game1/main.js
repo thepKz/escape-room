@@ -4,9 +4,8 @@ import { prefs, reducedMotion } from '../shared/prefs.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
 import { onboarding, tipAfterSkip } from '../shared/onboarding.js';
 import { registerPwa } from '../shared/pwa.js';
-import { createBoard, positions } from './board.js';
+import { createBoard, image } from './board.js';
 import { button, el, ico, row, text, title } from './dom.js';
-import { current, documents, dossier, ended } from './game.js';
 import { createStore } from './store.js';
 import { focusPanel, report, thread, updateTimers } from './ui-focus.js';
 import { listing, notebook } from './ui-notebook.js';
@@ -22,10 +21,36 @@ const panel = document.querySelector('#panel');
 const app = document.querySelector('#app');
 const modal = document.querySelector('#message');
 const home = document.querySelector('#table');
+const switcher = document.querySelector('#case-switch');
 const goals = document.querySelector('#btnGoals');
 const small = matchMedia('(max-width: 760px)');
 const history = [];
 let board, toastTimer, ticker;
+
+function chooseCase() {
+  const cards = store.list().map(({ id, title, done, total, unlocked }) => {
+    const caption = !unlocked ? 'Ký đủ 5 phiếu Lam Đảo để mở' : done === total ? 'Đã ký' : done ? 'Tiếp tục' : 'Mở hồ sơ';
+    const photo = id === 'lam-dao' ? 'g1-anh-thap' : 'g1-photo-boat-bow';
+    return button([el('img', { src:image(photo), alt:'' }),
+      el('strong', {}, title), el('span', {}, caption),
+      unlocked && el('b', {}, `${done}/${total}`)], () => {
+      modal.close();
+      if (store.active === id) return;
+      board.flush();
+      if (!store.select(id)) return;
+      board.disconnect();
+      board = null;
+      history.length = 0;
+      toast('');
+      home.replaceChildren(...blankTable.cloneNode(true).childNodes);
+      draw();
+      board = createBoard({ store, openDoc, pair, toast });
+      if (!store.state.intro) panel.querySelector('h2').focus();
+    }, 'case-card', { disabled:!unlocked, 'data-case':id, 'aria-current':id === store.active });
+  });
+  message('Đêm 14/11/1999', [el('div', {className:'case-cards'}, cards)], [['Trở lại']], 'cases');
+}
+switcher.onclick = chooseCase;
 
 function toast(copy) {
   const output = document.querySelector('#toast');
@@ -83,6 +108,7 @@ function syncPreferences() {
 }
 
 function chill(id) {
+  const { dossier } = store.game;
   const moment = dossier.chills.find(item => item.id === id);
   const effects = !store.state.quiet && !reducedMotion();
   if (effects && audio.on) audio.tone(74, 1.8, 'sine', .075);
@@ -90,10 +116,12 @@ function chill(id) {
 }
 
 function intro() {
+  const { dossier } = store.game;
+  const shore = store.active === 'bac-tay';
   return [el('div', { className: 'landscape', 'aria-hidden': 'true' }),
     el('div', { className: 'dispatch' }, el('h2', { tabIndex: -1 }, dossier.openingQuestion),
-      text('Sáu người nhận ca. Năm người ký tên.'),
-      row(button(['Mở ảnh', ico('arrow')], () => openDoc(dossier.openingDocuments[0]), 'primary', { 'aria-label':'Mở ảnh cửa kho' }),
+      text(shore ? 'Bốn suất cá. Ba người khai.' : 'Sáu người nhận ca. Năm người ký tên.'),
+      row(button(['Mở ảnh', ico('arrow')], () => openDoc(dossier.openingDocuments[0]), 'primary', { 'aria-label':shore ? 'Mở ảnh ngoài khơi' : 'Mở ảnh cửa kho' }),
         button('Tự xem bàn', () => go('desk'), 'minor')),
       el('details', {}, el('summary', {}, 'Đọc lời nhắn'), text(dossier.opening),
         text('Chạm vào giấy để đọc. Mỗi dòng mở được sẽ tự vào sổ.', 'dim')))];
@@ -101,28 +129,28 @@ function intro() {
 
 function settings() {
   const { state } = store;
+  const { dossier } = store.game;
   return [text(store.saved ? 'Đã lưu trên thiết bị này.' : 'Không lưu được trên thiết bị. Đừng đóng thẻ nếu muốn tiếp tục.', store.saved ? 'ok' : 'warning'),
     button([ico(audio.on ? 'sound' : 'mute'), audio.on ? 'Tắt âm thanh' : 'Bật âm thanh'], toggleSound),
     button(`Chế độ yên tĩnh: ${state.quiet ? 'bật' : 'tắt'}`, () => quiet(!state.quiet), 'control', { 'aria-pressed': state.quiet }),
-    text('Yên tĩnh bỏ tiếng động bất ngờ, mờ đèn và rung chữ. Nút bàn tay mở tuỳ chọn cỡ chữ và chuyển động.', 'dim'),
-    title('Cách điều tra'), text(dossier.opening),
-    text('Mở Hồ sơ để chọn tờ không cần kéo. Xem từng mặt, chạm các dòng để đọc, soi hoặc lật. Sổ giữ cả vị trí và lời ghi. Ctrl+K để tìm, Esc để trở lại.'),
-    text('Dùng Chồng để kiểm hai lớp. Nối từ dòng thứ nhất sang dòng thứ hai. Mở Trọng điểm ở trên để đọc câu hỏi và nộp bản sửa. H mở gợi ý, Shift+H tạm dừng.'),
-    text(dossier.scoring.rule),
+    button('Chọn hồ sơ', chooseCase),
+    button('Cách điều tra', () => message('Cách điều tra', [text('Mở Hồ sơ để chọn tờ. Chạm từng dòng để đọc, soi hoặc lật. Đặt chồng để so nguồn. Nối một dây cho mỗi mục, rồi nộp ở Trọng điểm.')], [['Trở lại']])),
+    button('Tính điểm', () => message('Tính điểm', [text(dossier.scoring.rule)], [['Trở lại']])),
     button('Xếp lại bàn', () => { go('desk'); board.reset(); }),
-    button('Xoá tiến độ', () => message('Xoá tiến độ?', [text('Mất các vị trí đã mở, ghi chú, dây và phiếu của riêng Hồ Sơ Lam Đảo. Không thể hoàn tác.')],
+    button('Xoá tiến độ', () => message('Xoá tiến độ?', [text(`Xoá riêng ${dossier.title}. Không thể hoàn tác.`),
+      store.active === 'lam-dao' && text('Bậc Tây vẫn được lưu nhưng sẽ khoá đến khi ký lại Lam Đảo.')],
       [['Giữ lại'], ['Xoá và chơi lại', () => {
         store.clear(); history.length = 0; draw(); board.reset();
       }, true]]), 'control warning')];
 }
 
 function openDoc(doc, point) {
-  const face = positions.get(doc).faces.find(item => item.pointIds.includes(point));
+  const face = store.game.positions.get(doc).faces.find(item => item.pointIds.includes(point));
   go('reader', { doc, face: face?.id ?? 'front', point });
 }
 
 function pair(first, second) {
-  const matches = Object.entries(dossier.overlays).filter(([, spec]) =>
+  const matches = Object.entries(store.game.dossier.overlays).filter(([, spec]) =>
     [first, second].every(doc => spec.points.some(id => id.startsWith(doc))));
   if (matches.length === 1) return go('overlay', { name: matches[0][0] });
   toast('Chọn hai lớp trong khay đối chiếu.');
@@ -132,7 +160,7 @@ function pair(first, second) {
 function signed(focus) {
   history.length = 0;
   draw();
-  if (ended(store.state)) return;
+  if (store.game.ended(store.state)) return;
   const heading = `${focus.id} · Đã ký${store.saved ? ' và lưu' : ''}`;
   message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
     ['Mở nhật ký', () => go('book')], ['Phiếu tiếp theo', null, true],
@@ -143,7 +171,7 @@ function go(page, fields = {}, replace = false) {
   document.querySelector('#toast').textContent = '';
   const { state } = store;
   if (!state.intro) store.send('start');
-  if (ended(state) && ['focus', 'thread'].includes(page)) page = 'report';
+  if (store.game.ended(state) && ['focus', 'thread'].includes(page)) page = 'report';
   if (page === 'desk') history.length = 0;
   else if (!replace && state.intro && page !== state.view.page) {
     const query = document.querySelector('#find')?.value;
@@ -159,13 +187,14 @@ function back() {
   go(page, view, true);
 }
 
-const ui = { store, toast, message, go, openDoc, refresh, chill, signed, layerButton: name => layerButton(ui, name) };
+const ui = { store, toast, message, go, openDoc, refresh, chill, signed, chooseCase, layerButton: name => layerButton(ui, name) };
 const pages = { list: listing, reader, book: notebook, layers, overlay, focus: focusPanel, thread, report, settings };
 function pageTitle(view) {
+  const { current, documents, dossier } = store.game;
   const focus = current(store.state);
   return {
-    list: 'Hồ sơ · 14 tài liệu', reader: `${view.doc} · ${documents.get(view.doc)?.title}`,
-    book: 'Sổ bằng chứng', layers: 'Đặt chồng', overlay: layerNames[view.name],
+    list: `Hồ sơ · ${documents.size} tài liệu`, reader: `${view.doc} · ${documents.get(view.doc)?.title}`,
+    book: 'Sổ bằng chứng', layers: 'Đặt chồng', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
     focus: `${focus?.id} · ${focus?.title}`, thread: 'Nối chỉ', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
   }[view.page];
 }
@@ -178,12 +207,19 @@ function refresh(point) {
 
 function draw(keep) {
   const { state } = store, { view } = state;
+  const { dossier, ended, positions, current } = store.game;
+  if (app.dataset.case !== store.active) {
+    app.dataset.case = store.active;
+    switcher.textContent = dossier.title;
+    document.title = `${dossier.title} · Mật Thất Lam`;
+    document.querySelector('.registry').textContent = store.active === 'lam-dao' ? 'LD / 1999' : 'BT / 1999';
+  }
   const page = state.intro ? view.page : 'intro';
   const active = { reader: 'list', overlay: 'layers', intro: 'desk' }[page] ?? page;
   app.dataset.page = page;
   if (ended(state) || !state.intro) { clearInterval(ticker); ticker = null; }
   else ticker ??= setInterval(tick, 1000);
-  home.inert = ['focus','list','reader','overlay','thread','report'].includes(page) || (small.matches && !['desk', 'intro'].includes(page));
+  home.inert = !['desk', 'intro'].includes(page);
   document.querySelectorAll('button[data-page]').forEach(node => node.setAttribute('aria-pressed', node.dataset.page === active));
   document.querySelector('#goalCount').textContent = `${state.done}/${dossier.focuses.length}`;
   goals.classList.toggle('on', page === 'focus' || page === 'report');
@@ -202,10 +238,10 @@ function draw(keep) {
     button(ico('back'), back, 'icon', { 'aria-label': 'Trở lại' }), heading,
     page !== 'focus' && button(ico('close'), () => go('desk'), 'icon', { 'aria-label': 'Đóng bảng' })), body);
   if (page === 'focus') {
-    const image = ['wharf','boat-deck','generator','lamp-door','boot-print'][state.done];
-    app.style.setProperty('--scene', `url("${new URL(`img/g1-photo-${image}.webp`, document.baseURI)}")`);
+    const scene = current(state).scene ?? ['wharf','boat-deck','generator','lamp-door','boot-print'][state.done];
+    app.style.setProperty('--scene', `url("${image(`g1-photo-${scene}`)}")`);
   }
-  updateTimers(store.state);
+  updateTimers(store);
   body.scrollTop = keep?.scroll ?? view.scroll ?? 0;
   const point = keep ? keep.point : view.point;
   const region = [...panel.querySelectorAll('[data-point]')].find(node => node.dataset.point === point);
@@ -217,6 +253,7 @@ function draw(keep) {
 }
 
 document.querySelectorAll('[data-icon]').forEach(node => node.append(ico(node.dataset.icon)));
+const blankTable = home.cloneNode(true);
 document.querySelectorAll('button[data-page]').forEach(node => { node.onclick = () => go(node.dataset.page); });
 goals.onclick = () => go('focus');
 prefs.onChange(syncPreferences);
@@ -248,11 +285,11 @@ document.addEventListener('keydown', event => {
     if (area) { area.closest('details').open = true; area.focus(); }
   }
 });
-window.addEventListener('pagehide', board.flush);
+window.addEventListener('pagehide', () => board.flush());
 document.addEventListener('visibilitychange', () => { if (document.hidden) board.flush(); });
 function tick() {
   const { state } = store;
-  if (document.hidden || document.querySelector('dialog[open]') || !state.intro || ended(state) || state.view.page === 'settings') return;
+  if (document.hidden || document.querySelector('dialog[open]') || !state.intro || store.game.ended(state) || state.view.page === 'settings') return;
   store.send('tick', { value: 1 });
-  updateTimers(store.state);
+  updateTimers(store);
 }

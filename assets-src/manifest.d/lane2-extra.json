@@ -8,6 +8,24 @@
       "prompt": "Black-and-white archival identity photograph, frontal head and shoulders of a Vietnamese woman in her late thirties, a tide observer at a coastal island station in the late nineties. Sun-weathered cheeks, straight black hair swept back in a low bun with a few flyaways, no glasses, quiet firm expression, plain light collared work shirt. Neutral pale grey studio background, soft flat daylight, fine silver gelatin grain, slightly worn paper edge. Match a creased personnel file print, centered face. No text, no letters, no numbers, no stamps, no logos.",
       "neutral": true,
       "pri": 0
+    },
+    {
+      "id": "g1-portrait-luu",
+      "out": "g1-portrait-luu.webp",
+      "width": 640,
+      "size": "1024x1536",
+      "prompt": "Black and white archival identity portrait of an adult Vietnamese fishing boat lookout, a woman in her thirties with windblown short hair, a plain canvas deck jacket and a steady intent gaze. Frontal centered head and shoulders against a neutral pale grey backdrop. Late nineties fishing cooperative file print, silver gelatin grain, softly worn corners. No text, no letters, no numbers, no stamps, no logos.",
+      "neutral": true,
+      "pri": 0
+    },
+    {
+      "id": "g1-portrait-ren",
+      "out": "g1-portrait-ren.webp",
+      "width": 640,
+      "size": "1024x1536",
+      "prompt": "Black and white archival identity portrait of a Vietnamese fishing boat mechanic in his fifties. Lean cheeks, a close grey crop, faint moustache, oil darkened work shirt collar, tired kind eyes. Frontal centered head and shoulders against a neutral pale grey backdrop. Late nineties fishing cooperative file print, silver gelatin grain, softly worn corners. No text, no letters, no numbers, no stamps, no logos.",
+      "neutral": true,
+      "pri": 0
     }
   ]
 }

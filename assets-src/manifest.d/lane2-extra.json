@@ -42,6 +42,351 @@
       "prompt": "Black and white archival identity portrait of a Vietnamese fishing boat mechanic in his fifties. Lean cheeks, a close grey crop, faint moustache, oil darkened work shirt collar, tired kind eyes. Frontal centered head and shoulders against a neutral pale grey backdrop. Late nineties fishing cooperative file print, silver gelatin grain, softly worn corners. No text, no letters, no numbers, no stamps, no logos.",
       "neutral": true,
       "pri": 0
+    },
+    {
+      "id": "g1-photo-boat-deck", "out": "g1-photo-boat-deck.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Exactly FIVE adult fishermen on a wet wooden trawler at night. Four unobstructed men in rain jackets by the winch, two left and two right, four complete separate heads. A single mast at right hides most of the fifth man: show only half his head and one shoulder peeking around its right edge. No other heads, reflections or silhouettes. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-mess-table", "out": "g1-photo-mess-table.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Whole bare mess table from above. Exactly SEVEN separate enamel rice bowls: three on the far side, three on the near side and one at the left end. Beside EACH bowl one visible pair of parallel chopsticks, fourteen sticks total. Right end empty. No other dishes, utensils, stacked bowls or cropped places. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-fuel-store", "out": "g1-photo-fuel-store.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Looking down onto a dusty concrete fuel store floor. Exactly FOUR upright blue oil drums in one row along the back left wall, separate lids. Exactly TWO pale clean circular footprints side by side on the empty floor to their right, each a full drum diameter. No other drums, circles, buckets or round shadows. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-hook-a", "out": "g1-photo-hook-a.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Straight-on wooden wall at a lighthouse door. One black iron hook at 35% across, 23% down. Exactly ONE yellow rain cape on it, entirely visible between 19% and 51% across. One kerosene lamp at 82% right beside the door. Leave bare wooden boards from 52% to 74% across. No second coat, spare hooks or person. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-boots-rack", "out": "g1-photo-boots-rack.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Exactly TWO black rubber work boots on a wooden shelf. Both soles face camera. Thick dried red earth only on the boot at left, bare clean rubber on the right. Nothing else on the rack. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-boat-bow", "out": "g1-photo-boat-bow.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Blue wooden fishing boat prow in daylight, both flanks visible. Exactly two painted eyes, one per side. Only the eye on the viewer’s left is smeared and hastily repainted, the right one crisp. No other boats. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-wharf", "out": "g1-photo-wharf.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Along wet stone steps down to a small pier at dawn. Exactly one wooden trawler tied alongside at left, one coil of rope on the nearer step. No other boats or people. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-anh-tau-ca", "out": "g1-anh-tau-ca.jpg", "width": 900, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dem",
+      "prompt": "Single wooden fishing trawler at an island pier, broadside at dusk. One faint white paint mark on the hull, a simple scuff, no lettering, no second boat or crew visible. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-anh-kho", "out": "g1-anh-kho.jpg", "width": 900, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Night in rain. One small stone storehouse, a single warm lit barred window, glass centred at 43% across and 60% down, 5% wide and 11% tall. Bars cast narrow strips onto a tide staff. At upper right ONE lighthouse silhouette, its lantern room entirely BLACK. No beacon, extra lit pane elsewhere, people or light in sky. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-anh-thap", "out": "g1-anh-thap.jpg", "width": 900, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "A single island lighthouse in night rain, tower visible against grey sky at right, its lantern room entirely black. No beam, moon, stars or white dot at the top. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-boot-print", "out": "g1-photo-boot-print.webp", "width": 1240, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Early test at outdoor stair threshold. ONE faint round left rubber heel in damp lime, tiny crescent chip on the outside rear, red basalt grit in V grooves. No chalk line. Lower steps clean. Plain wooden ruler on left. No other impression or person. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-anh-vet-giay", "out": "g1-anh-vet-giay.jpg", "width": 900, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Later at the wet lime-dusted stair. Overhead, fresh descending LEFT boot impression, toe down, cutting across a new horizontal chalk stripe. Crescent notch on outer heel (upper right in this view); two stud marks, outer one nearer the heel. Faint older rounded heel underneath at threshold. One wooden ruler alongside. No ascending track or shoe. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-shore-night", "out": "g1-photo-shore-night.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Night from a boat, wet dark rocks curving around a concealed cove. Exactly ONE tiny steady white dot on a low buoy at centre right just above water. No high light, beam, stars, boats or bright reflections. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-lamp-door", "out": "g1-photo-lamp-door.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Inside a lighthouse at narrow iron stairs: one heavy green steel door, a single sliding iron bolt on the inside face, rust below the hinge. No padlock or second doorway. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-generator", "out": "g1-photo-generator.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "One old diesel generator in engine room. Single round fuel gauge, rectangular cans at left, one steady bare bulb overhead, stained concrete. No second engine, fire, smoke or people. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g1-photo-dusk-sky", "out": "g1-photo-dusk-sky.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g1-dau",
+      "prompt": "Late afternoon over rough sea. One white lighthouse on a single small island with rows of fish-scale slate and yellow clouds above it. No other towers. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I01", "out": "g4-I01.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Locked view of one stone storehouse, warm four-pane window divided by a single cross at (26%,43%), wooden chair below (36%,75%), bronze bell (46%,33%), doorpost (52%,61%), steady warm door bulb (54%,39%), tied cardboard box (76%,81%), single lighthouse lantern room (76%,9%). Positions from top left. Shadows of doorpost and box fixed. No people or other lights. Before rain, still bell, bright white beacon at tower top. No shafts or streaks of light. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I03", "out": "g4-I03.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Locked view of one stone storehouse, warm four-pane window divided by a single cross at (26%,43%), wooden chair below (36%,75%), bronze bell (46%,33%), doorpost (52%,61%), steady warm door bulb (54%,39%), tied cardboard box (76%,81%), single lighthouse lantern room (76%,9%). Positions from top left. Shadows of doorpost and box fixed. No people or other lights. Night rain twelve degrees from vertical. One bright beacon ON at top, bell blurred by swinging. Dark oilskin over chair. Preserve registration. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I31", "out": "g4-I31.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Locked view of one stone storehouse, warm four-pane window divided by a single cross at (26%,43%), wooden chair below (36%,75%), bronze bell (46%,33%), doorpost (52%,61%), steady warm door bulb (54%,39%), tied cardboard box (76%,81%), single lighthouse lantern room (76%,9%). Positions from top left. Shadows of doorpost and box fixed. No people or other lights. Night rain twelve degrees from vertical. One bright beacon ON at top, bell blurred by swinging. Dark oilskin over chair. Preserve registration. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I04", "out": "g4-I04.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Locked view of one stone storehouse, warm four-pane window divided by a single cross at (26%,43%), wooden chair below (36%,75%), bronze bell (46%,33%), doorpost (52%,61%), steady warm door bulb (54%,39%), tied cardboard box (76%,81%), single lighthouse lantern room (76%,9%). Positions from top left. Shadows of doorpost and box fixed. No people or other lights. Night rain twelve degrees from vertical. Beacon OFF, black glass at top, bell still. Window and door bulb remain bright. Dark oilskin over chair. Preserve registration. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I32", "out": "g4-I32.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Locked view of one stone storehouse, warm four-pane window divided by a single cross at (26%,43%), wooden chair below (36%,75%), bronze bell (46%,33%), doorpost (52%,61%), steady warm door bulb (54%,39%), tied cardboard box (76%,81%), single lighthouse lantern room (76%,9%). Positions from top left. Shadows of doorpost and box fixed. No people or other lights. Night rain twelve degrees from vertical. Beacon OFF, black glass at top, bell still. Window and door bulb remain bright. Dark oilskin over chair. Preserve registration. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I26", "out": "g4-I26.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-kho",
+      "prompt": "Exactly TWO landscape prints clipped side by side to one line under red safelight. Same storehouse and tower. Left print lit tower, right print black lantern. Lower window lit in both. No third print. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I02", "out": "g4-I02.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead view of one limewashed stone step. Plain wooden ruler at (19%,84%), metal stud at (74%,66%). Old rounded left heel mark at (36%,54%). Exactly ONE impression, outer rear chipped, no sharp edge or chalk stripe. Chain taut across upper edge, one link wrapped in a rag. No second mark or foot. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I05", "out": "g4-I05.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead view of one limewashed stone step. Plain wooden ruler at (19%,84%), metal stud at (74%,66%). Old rounded left heel mark at (36%,54%). Exactly TWO overlapping left heel marks. New sharp-edged impression at (47%,55%) cuts through older soft mark; crescent chip at outer rear left. Toes up. No chain, people or opposite track. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I33", "out": "g4-I33.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead view of one limewashed stone step. Plain wooden ruler at (19%,84%), metal stud at (74%,66%). Old rounded left heel mark at (36%,54%). Exactly TWO overlapping left heel marks. New sharp-edged impression at (47%,55%) cuts through older soft mark; crescent chip at outer rear left. Toes up. No chain, people or opposite track. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I10", "out": "g4-I10.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "One wheeled filing trolley on stone. Exactly TWO round wheel scuffs in front, left and right, equal diameter. Complete circles. No tread, heel, chain or ruler. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I19", "out": "g4-I19.webp", "width": 640, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead evidence photo of exactly ONE shoe impression in white lime. Full outline, toe UP, heel DOWN. RIGHT sole, arch indented on viewer left, intact heel, no damage. No other damage, mark, ruler or shoe. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I20", "out": "g4-I20.webp", "width": 640, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead evidence photo of exactly ONE shoe impression in white lime. Full outline, toe UP, heel DOWN. RIGHT sole, arch indented on viewer left, crescent missing from outside rear at LOWER RIGHT. No other damage, mark, ruler or shoe. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I21", "out": "g4-I21.webp", "width": 640, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead evidence photo of exactly ONE shoe impression in white lime. Full outline, toe UP, heel DOWN. LEFT sole, arch indented on viewer right, crescent missing from outside rear at LOWER LEFT. No other damage, mark, ruler or shoe. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I22", "out": "g4-I22.webp", "width": 640, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-got",
+      "prompt": "Overhead evidence photo of exactly ONE shoe impression in white lime. Full outline, toe UP, heel DOWN. LEFT sole, arch indented on viewer right, crescent missing from inside rear at LOWER RIGHT. No other damage, mark, ruler or shoe. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I06", "out": "g4-I06.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "Single wooden chair under one storehouse window. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I07", "out": "g4-I07.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "Stacked cardboard boxes against stone, no chair. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I08", "out": "g4-I08.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "One bronze bell housing with screwed lid on stone shelf. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I09", "out": "g4-I09.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "One wooden storehouse doorpost against stone close up. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I11", "out": "g4-I11.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "One tin tube lying horizontally on workbench with hand tools. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I12", "out": "g4-I12.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "One empty covered passage beneath eaves, wet but unmarked floor. No human, footprint, round scuffs, lime step, wrapped chain or tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I18", "out": "g4-I18.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-cuon",
+      "prompt": "Single dark unexposed leader frame with faint edge fog and fine grain. Centre black, no figures, scenery, points, sprocket holes or scratches. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I13", "out": "g4-I13.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-hat",
+      "prompt": "Near-white blank overexposed 35mm frame, fine silver grain. Exactly ONE tiny bright pinhole 62% across and 38% down from upper left. Exactly two fainter dust specks at 12% across, 31% down and 78% across, 19% down. No other dots, border, scratches, subject or edge marks. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I14", "out": "g4-I14.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-hat",
+      "prompt": "Near-white blank overexposed 35mm frame, fine silver grain. Exactly ONE tiny bright pinhole 62% across and 38% down from upper left. Exactly two fainter dust specks at 20% across, 31% down and 78% across, 33% down. No other dots, border, scratches, subject or edge marks. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I15", "out": "g4-I15.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-hat",
+      "prompt": "Near-white blank overexposed 35mm frame, fine silver grain. Exactly ONE tiny bright pinhole 62% across and 38% down from upper left. Exactly two fainter dust specks at 28% across, 31% down and 78% across, 47% down. No other dots, border, scratches, subject or edge marks. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I16", "out": "g4-I16.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-hat",
+      "prompt": "Near-white blank overexposed 35mm frame, fine silver grain. Exactly ONE tiny bright pinhole 62% across and 38% down from upper left. Exactly two fainter dust specks at 36% across, 31% down and 78% across, 61% down. No other dots, border, scratches, subject or edge marks. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I17", "out": "g4-I17.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-hat",
+      "prompt": "Near-white blank overexposed 35mm frame, fine silver grain. Exactly ONE tiny bright pinhole 62% across and 38% down from upper left. Exactly two fainter dust specks at 44% across, 31% down and 78% across, 75% down. No other dots, border, scratches, subject or edge marks. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I23", "out": "g4-I23.webp", "width": 640, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "Small harbour darkroom, single red safelight over trays on a wooden bench, film hanging above. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I24", "out": "g4-I24.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "Wide harbour darkroom with one red safelight, one enlarger and developing trays. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I25", "out": "g4-I25.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "One small film shop at quay after a storm, single shutter half down at dawn. No sign. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I27", "out": "g4-I27.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "Single sealed transparent pouch of prints on bench, red safelight. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I28", "out": "g4-I28.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "One enlarger head above a tray, easel and one blank test strip alongside under red safelight. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I29", "out": "g4-I29.webp", "width": 640, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "One film roll hanging from one peg with one weight at bottom. Dark red safelight. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g4-I30", "out": "g4-I30.webp", "width": 640, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g4-phong",
+      "prompt": "One blank ruled receipt under red safelight, horizontal lines only. No signature. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, stamps or extra people."
+    },
+    {
+      "id": "g5-l03-clocks", "out": "g5-l03-clocks.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "Two round wall clocks side by side above one red paper strip. Left minute hand at minute 43, right at minute 47, both just before midnight. Exactly four minutes apart. Plain unnumbered dials. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l04-twodots", "out": "g5-l04-twodots.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "From boat in rain: exactly TWO discrete white dots on a single vertical line. Upper dot on the tower, lower dot on a buoy. Clear dark gap. No third light or reflection. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l06-fishing", "out": "g5-l06-fishing.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "From a small wooden fishing boat with a bit of its bow at bottom. Exactly TWO white lights ahead, higher tower lamp directly above lower buoy lamp in rain. Nothing else bright in sea or sky. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l07-shutter", "out": "g5-l07-shutter.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "One lighthouse lantern room seen from sea. Single opaque steel shutter closing completely over the upper beacon, no beam remains, no second lighthouse or glare. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l08-lowlight", "out": "g5-l08-lowlight.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "One low hand lamp on a dark stone landing in rain just above water at lower left. Short dim reflection on wet rock attached to lamp. Tower dark. No other points or beams. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l10-cove", "out": "g5-l10-cove.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "One distant ship lamp, single faint white point at 13% across and 39% down in the open water left of a black headland, hidden cove at night. No other lights, stars or reflections. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-moment-1", "out": "g5-moment-1.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "Over dark chart edge, exactly TWO aligned points, one above the other: upper light almost extinguished by shutter, lower buoy steady. No third dot, glare or beam. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-moment-2", "out": "g5-moment-2.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "Dark chart at foot of coastal window. One tiny low hand lamp on a stone step. A single exposure during a pulse. Tower entirely dark. No other lamps or trails. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-moment-3", "out": "g5-moment-3.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "A single white pinpoint low on a boat in a night cove, rocks barely visible at right. One instant only, no other lights, trail, stars, moon or reflections. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-depot-light", "out": "g5-depot-light.webp", "width": 1240, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "One warehouse doorway in heavy night rain, exactly one steady fixed warm lamp inside above door. No second light, beacon, lit sky, beam or people. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-tower", "out": "g5-tower.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g5-den",
+      "prompt": "One island lighthouse in storm, black lantern glass, no bright points, beams or light anywhere on the tower. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l01-table", "out": "g5-l01-table.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "Overhead chart desk, one parallel rule with two connected rails and one brass divider. One double ring compass rose at right. Blank bearings, no plotted track. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l02-compass", "out": "g5-l02-compass.webp", "width": 1240, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "One brass marine compass with a single unmarked card in a wooden binnacle. One worn closed logbook beside it. No second dial or clock. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l05-tide", "out": "g5-l05-tide.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "One wooden tide staff by stone steps. One row of unnumbered horizontal ticks, one waterline rising against it. No extra scale, light or person. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l09-skiff", "out": "g5-l09-skiff.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "Exactly one tiny woven skiff with one indistinct seated adult rowing alongside rocks in rain. One hand lantern on board, no passengers, faces, second boat or lights. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l11-teeth", "out": "g5-l11-teeth.webp", "width": 1240, "size": "1536x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "Five jagged rock teeth in a row partly submerged at high tide. Exactly FIVE distinct tips from left to right, one deeper passage at the first. No extra rocks or whitecaps. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-l12-sheet", "out": "g5-l12-sheet.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "One working chart clipped to a board; a single dotted pencil track curves around the first group of rocks without touching them. No alternative route or grid values. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-end-chart", "out": "g5-end-chart.webp", "width": 1240, "size": "1024x1536", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "Overhead nautical chart under one lamp, coast at edge only. Leave centre field empty for six fix points and dashed skiff leg added by viewer. Zero baked-in track dots or lines. Real worn materials, coastal Vietnam, 1999 flash snapshot. No text, letters, numbers, labels or extra people."
+    },
+    {
+      "id": "g5-tool-sight", "out": "g5-tool-sight.webp", "width": 1240, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "Vietnamese ship in 1999, one worn brass sighting scope on a bench at night. Inside its glass exactly two almost overlapping white points, one vertically above the other. No third point or lettering. Real compact camera flash snapshot."
+    },
+    {
+      "id": "g5-tool-clock", "out": "g5-tool-clock.webp", "width": 1240, "size": "1024x1024", "pri": 0,
+      "force": true, "qaGroup": "g5-ban",
+      "prompt": "One brass tower clock with one smaller red offset dial on its right, exactly two dials. Red hand four minute ticks ahead. Plain unnumbered tick marks. No letters or numbers. Real Vietnamese coastal radio room, 1999 flash snapshot."
     }
   ]
 }

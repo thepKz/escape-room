@@ -78,7 +78,8 @@ export default async function play(ui) {
   const ending = touch ? 'A' : 'B';
   await click('endpick', ending);
   assert.match(await find('.g4-line').innerText(), /Chưa rõ vì sao/);
-  assert.equal((await saved('scare:game4')).fired.length, 3);
+  assert.deepEqual((await saved('game4:state')).flags.scares, {S1:true, S2:true, S3:true});
+  assert.deepEqual((await saved('scare:game4'))?.fired ?? [], [], 'Chế độ yên tĩnh không phát hiệu ứng');
   await shot('ket');
   await playBench(ui, 'game4', route);
   assert.equal((await saved('game4:state')).ending, ending);

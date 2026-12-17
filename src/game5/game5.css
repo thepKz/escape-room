@@ -95,6 +95,29 @@ svg text { fill: #dfedfe; stroke: none; }
 :is(#brief, #moment):not([hidden]) { display:flex; align-items:center; gap:16px; padding-block:6px 20px; }
 :is(#brief, #moment) img { width: 29%; height: 98px; object-fit: cover; border-radius: 8px; }
 #brief p { margin:6px 0 0; color:var(--lamp); }
+#brief .cove-print { width:29%; flex:none; position:relative; }
+#brief .cove-print img { display:block; width:100%; height:auto; }
+:root[data-quiet="0"][data-reduce-motion="0"] {
+  & #sea::after {
+    content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(ellipse at 54% 41%,transparent 42%,#020911b8 100%);
+  }
+  & .cove-print::before {
+    content:''; position:absolute; inset:0; border-radius:8px; pointer-events:none;
+    background:radial-gradient(ellipse at 40% 53%,transparent 51%,#020810a8);
+  }
+  & .cove-print[data-haunt=cove]::after {
+    content:''; position:absolute; pointer-events:none; left:13.2%; top:38.7%;
+    width:6px; height:5px; transform:translate(-50%,-50%); opacity:0;
+    background:radial-gradient(#fff1c8 10%, #ffcc6c91 43%, transparent 72%);
+    animation:late-light 4.8s ease-in-out;
+  }
+}
+@keyframes late-light {
+  0%, 22%, 65%, 100% { opacity:0; }
+  11% { opacity:.92; }
+  80% { opacity:.65; }
+}
 #brief button { margin-left:auto; border-radius:50%; color:var(--lamp); font:bold 1.25rem var(--font-serif); }
 #station, #sheet { padding-block: 14px; border-top: 1px solid var(--line); }
 #tools { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; position: relative; }
@@ -169,7 +192,7 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
 [data-scene=shutter] .signals span { flex-direction: column; }
 [data-scene=shutter] .signals i:first-child { opacity: .12; }
 @media (prefers-reduced-motion:no-preference) {
-  main:has([data-act=quiet][aria-pressed=false]) [data-scene=shutter] .signals i:first-child { animation: shutter 1.35s ease-out; }
+  main:has([data-act=quiet][aria-pressed=false]) [data-scene=shutter]:not([data-still]) .signals i:first-child { animation: shutter 1.35s ease-out; }
   @keyframes shutter { 0%,50% { opacity: 1; } }
 }
 @media (max-width: 900px), (orientation: portrait) {

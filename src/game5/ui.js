@@ -3,9 +3,8 @@ import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save, reset } from '../shared/storage.js';
-import { createScareManager } from '../shared/scare.js';
+import { roomPacing } from '../game4/room-pacing.js';
 import { playScareFx } from '../shared/scare-fx.js';
-import { timing } from '../../data/shared/scares.json';
 import data from '../../data/game5/charts.json';
 import offshore from '../../data/game5/offshore.json';
 import { Campaign } from '../game4/campaign.js';
@@ -44,8 +43,10 @@ const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút',
 const shortTitles = ['Hai mốc','La bàn','Hai đồng hồ','Chồng phao','Nước dâng','Điểm 23:40',
   'Giờ chạm đá','Điểm 23:54','Thuyền nan','Vũng Khuất','Răng Lược','Phiếu hải đồ'];
 const lightNames = { S:'S · Bậc Tây',B1:'B1 · Phao',depot:'Đèn kho',T:'T · Tháp' };
-const activeTime = () => data.levels.reduce((total,level) => total + (game.state.done[level.id]?level.minutes:0),0);
-const manager = createScareManager({data:{timing,moments:data.moments},game:'game5',playMinutes:activeTime,onScare:playMoment});
+const manager = roomPacing('game5', {
+  active: () => !root.hidden && !game.state.won,
+  moments:data.moments, objects:['cove'], onScare:playMoment,
+});
 
 root.innerHTML = `
   <header><h1>Hải Đồ Đêm Bão</h1>
@@ -107,11 +108,12 @@ function playMoment(moment,{quiet}) {
   find('#brief').hidden=true;
   scene.dataset.scene=moment.id;
   scene.hidden=false;
-  find('#sea').dataset.scene=moment.id;
+  scene.toggleAttribute('data-still', quiet);
   if (quiet) {
     state.blink = signal?chart.points.S:shutter?chart.fixes.F47:chart.fixes.V;
     chartMap.draw(); return;
   }
+  find('#sea').dataset.scene=moment.id;
   playScareFx(moment);
   const later = (callback,delay) => timers.push(setTimeout(callback,delay));
   if (signal) {
@@ -139,7 +141,6 @@ function dispatch(event) {
   const events = game.dispatch({id:state.level.id,...event});
   for (const effect of events) {
     if (effect.kind!=='chill') continue;
-    manager.setQuiet(reduced());
     const moment=data.moments[effect.moment-1];
     if (!manager.emit(moment.id)) playMoment(moment,{quiet:true});
   }
@@ -176,10 +177,15 @@ function open(id) {
   });
   dispatch({type:'openChart'});
   find('#voyage').open=false;
-  find('#brief').innerHTML=`<img decoding="async" alt="" src="${asset(level.image)}">
+  const photo = `<img decoding="async" alt="" src="${asset(level.image)}">`;
+  find('#brief').innerHTML=`${level.n === 10 ? `<span class="cove-print">${photo}</span>` : photo}
     <div><h2>${level.n} · ${shortTitles[level.n-1]}</h2><p>${tasks[level.n-1]}</p></div>${button('info','i','title="Nhiệm vụ và hướng dẫn" aria-label="Nhiệm vụ và hướng dẫn"')}`;
   find('#feedback').textContent='';
   header(); renderTool(false); renderSheet(); chartMap.home();
+  if (level.n === 10) {
+    const cove = find('.cove-print');
+    manager.cue('cove', () => cove);
+  }
   find('#desk').scrollTop=0; window.scrollTo(0,0);
 }
 

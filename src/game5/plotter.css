@@ -8,7 +8,7 @@
   display: block;
   width: 100%;
   max-height: 52vh;
-  background: linear-gradient(var(--veil),var(--veil)), var(--chart) center / cover;
+  background: var(--corners, none), linear-gradient(var(--veil),var(--veil)), var(--chart) center / cover;
   fill: none;
 }
 .watch-plot text {

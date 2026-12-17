@@ -19,12 +19,14 @@ export function shadowReading(shadow) {
   return `${shadow.label}: ${ratio.toFixed(2)} × cao · ${angle.toFixed(1)}°`;
 }
 
+export const filmBase = frame => frame.pinhole ? 'I13' : frame.img;
+
 export function trace(frame, level, state, draft) {
   const { transform, id } = frame;
   const pair = id === 'F10' || id === 'F11';
   const print = level.outline && level.frames.includes(id);
   const dark = id === 'F11';
-  const background = print ? 'I02' : frame.base ?? frame.img;
+  const background = print ? 'I02' : frame.base ?? filmBase(frame);
   let layer = '';
   if (pair) {
     layer += `<rect width="150" height="100" fill="#061b35" opacity=".23"/>`;
@@ -53,7 +55,7 @@ export function trace(frame, level, state, draft) {
   if (level.streaks && dark) {
     layer += `<g fill="#ffdea0" stroke="#ffdea0" stroke-width=".72">${dot(level.center)}${rays(level).map(point => line(level.center, point) + dot(point)).join('')}</g>`;
   }
-  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="#370f12" opacity=".94"/><g fill="#ca8b64">${frame.dust.map(dot).join('')}</g>`;
+  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="#370f12"/><g fill="#ca8b64">${frame.dust.map(dot).join('')}</g>`;
   return `<div class="g4-registered" style="transform:translate(${(transform?.dx ?? 0)*100}%,${(transform?.dy ?? 0)*100}%)"><img draggable="false" alt="" src="${asset(`img/g4-${background}.webp`)}"><svg viewBox="0 0 150 100" aria-hidden="true">${layer}</svg></div>`;
 }
 

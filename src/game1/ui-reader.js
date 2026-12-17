@@ -78,7 +78,8 @@ export function reader(ui, view) {
     person && el('header', {}, portrait(person, true)),
     fold('Xuất xứ', el('strong', {}, face.label), text(doc.date ? `${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} · ${doc.time}`, 'byline'),
       el('small', {}, doc.type), face.id === 'front' && text(doc.summary, 'hand')),
-    (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' }),
+    (photo || (doc.id === 'D13' && face.id === 'front')) && el('div', { className:'print-frame' },
+      el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' })),
     face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>
       el('img', { src: image(imageId), alt, decoding: 'async' }))),
     face.pointIds.map(id => region(ui, id)),

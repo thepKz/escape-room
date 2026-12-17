@@ -165,7 +165,10 @@ async function play(width,height,ending) {
   assert.ok((await page.locator('.envelope img').getAttribute('src')).endsWith(`g5-end-${ending.toLowerCase()}.webp`));
   assert.match(await page.locator('.final-chart img').getAttribute('src'), /g5-end-chart\.webp$/);
   assert.equal(await page.locator('#result .ship').count(),6);
-  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game5')).fired),['shutter','signal','fourth']);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:game5:state')).chill),
+    {1:true, 2:true, 3:true});
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game5'))?.fired ?? []),[],
+    'Vẫn thấy đủ các tín hiệu nhưng không có hiệu ứng trong tám phút đầu');
   await capture('end'); await click('close'); await page.waitForFunction(()=>window.chartDisconnects===1);
   await click('report'); await page.keyboard.press('Escape'); await page.waitForFunction(()=>window.chartDisconnects===2);
   await click('restart'); await click('confirm');

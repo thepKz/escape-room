@@ -3,6 +3,7 @@
   "meta": {
     "game": "game4",
     "title": "Khung Hình Cuối",
+    "harbour": "I25",
     "stampOffsetMin": 4,
     "roll": {"frames":24,"aspect":"3:2","print":"10x15"},
     "coordSpace": "normalized 0..1, origin top-left, on the frame image",
@@ -57,6 +58,7 @@
       "towerTime": "23:30",
       "kind": "key",
       "img": "I03",
+      "print": "I31",
       "tags": ["kho-lit","tower-lit","bell-blur","rain"],
       "window": [0.256,0.433],
       "lamp": [0.543,0.39],
@@ -70,6 +72,7 @@
       "towerTime": "23:47",
       "kind": "key",
       "img": "I04",
+      "print": "I32",
       "tags": ["kho-lit","tower-dark","bell-still","rain"],
       "transform": {"dx":0.012,"dy":-0.008},
       "window": [0.256,0.433],
@@ -134,6 +137,7 @@
       "towerTime": "00:36",
       "kind": "key",
       "img": "I05",
+      "print": "I33",
       "tags": ["step","heel-soft","heel-sharp"],
       "prints": ["round","sharp"],
       "glare": [0.185,0.38],
@@ -150,6 +154,7 @@
   "levels": [
     {
       "id": "M1",
+      "scene": "I23",
       "title": "Sắp cuộn",
       "status": "full",
       "needs": [],
@@ -177,6 +182,7 @@
     },
     {
       "id": "M2",
+      "scene": "I24",
       "title": "Giờ tháp",
       "status": "full",
       "needs": ["M1"],
@@ -199,6 +205,7 @@
     },
     {
       "id": "M3",
+      "scene": "I29",
       "title": "Âm bản",
       "status": "full",
       "needs": ["M1"],
@@ -215,6 +222,7 @@
     },
     {
       "id": "M4",
+      "scene": "I28",
       "title": "Dải thử",
       "status": "full",
       "needs": ["M3"],
@@ -240,6 +248,7 @@
     },
     {
       "id": "M5",
+      "scene": "I28",
       "title": "Chồng F10 và F11",
       "status": "full",
       "needs": ["M2","M4"],
@@ -279,6 +288,7 @@
     },
     {
       "id": "M6",
+      "scene": "I02",
       "title": "Dấu giày",
       "status": "full",
       "needs": ["M1"],
@@ -303,6 +313,7 @@
     },
     {
       "id": "M7",
+      "scene": "I29",
       "title": "Hai số ảnh",
       "status": "full",
       "needs": ["M6"],
@@ -318,6 +329,7 @@
     },
     {
       "id": "M8",
+      "scene": "I33",
       "title": "Hai lần in",
       "status": "full",
       "needs": ["M7"],
@@ -341,6 +353,7 @@
     },
     {
       "id": "M9",
+      "scene": "I32",
       "title": "Vạch chùm sáng",
       "status": "full",
       "needs": ["M4"],
@@ -366,6 +379,7 @@
     },
     {
       "id": "M10",
+      "scene": "I31",
       "title": "Thước bóng",
       "status": "full",
       "needs": ["M5"],
@@ -400,6 +414,7 @@
     },
     {
       "id": "M11",
+      "scene": "I29",
       "title": "Hạt bạc",
       "status": "full",
       "needs": ["M4"],
@@ -423,6 +438,7 @@
     },
     {
       "id": "M12",
+      "scene": "I30",
       "title": "Phiếu rửa",
       "status": "full",
       "needs": ["M2","M5","M8","M9","M10","M11"],
@@ -462,7 +478,7 @@
     {"id":"S3","level":"M11","trigger":"first red-light toggle on F12","rank":"L1"}
   ],
   "endings": [
-    {"id":"A","label":"Dán vào biên bản","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."},
-    {"id":"B","label":"Niêm vào túi khô","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."}
+    {"id":"A","img":"I26","label":"Dán vào biên bản","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."},
+    {"id":"B","img":"I27","label":"Niêm vào túi khô","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."}
   ]
 }

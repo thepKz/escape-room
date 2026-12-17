@@ -51,6 +51,7 @@ async function play(width,height,ending) {
   assert.equal(await page.locator('.g4-reel').evaluate(node=>node.style.transform),'');
   assert.equal(await page.locator('.g4-fr.cur').getAttribute('id'),'reel-F02');
   const shot = async id => {
+    await page.locator('.g4-brief img, .g4-scene img, [data-k^="piece:"] img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
     const issues = await page.evaluate(() => {
       const small = [...document.querySelectorAll('button')].filter(button => button.offsetWidth && (button.offsetWidth<44 || button.offsetHeight<44));
       return [...small.map(button=>button.dataset.k), ...(document.documentElement.scrollWidth>innerWidth?['tràn ngang']:[])];
@@ -61,7 +62,12 @@ async function play(width,height,ending) {
   for (const level of data.levels) {
     const solution = derive(level,data);
     if (level.id !== 'M1') await click('lv',level.id);
+    assert.ok((await page.locator('.g4-brief img').getAttribute('src')).endsWith(`g4-${level.scene}.webp`));
     if (level.id === 'M1') {
+      for (const frame of data.frames.filter(frame => frame.print)) {
+        const src = await page.locator(`[data-k="piece:${frame.id}"] img`).getAttribute('src');
+        assert.ok(src.endsWith(`g4-${frame.print}.webp`));
+      }
       await click('hint'); await reload();
       await click('info'); assert.ok((await page.locator('[data-r=info]').innerText()).includes(level.hints[0])); await click('closeinfo');
       await click('piece','F10'); await click('tool','stampReader'); await reload();
@@ -123,7 +129,11 @@ async function play(width,height,ending) {
     await click('submit');
     assert.equal(await page.locator('.g4-lv.done').count(),Number(level.id.slice(1)),`${level.id}: ${await page.locator('.g4-log').textContent()}`);
   }
+  const picture = page.locator('[data-r=end] .g4-scene img');
+  await picture.evaluate(img => img.decode());
+  assert.match(await picture.getAttribute('src'), /g4-I25\.webp$/);
   await click('endpick',ending); await page.reload();
+  assert.match(await picture.getAttribute('src'), ending === 'A' ? /g4-I26\.webp$/ : /g4-I27\.webp$/);
   assert.match(await page.locator('.g4-line').innerText(),/Chưa rõ vì sao/);
   await shot('end');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game4')).fired.length),3);

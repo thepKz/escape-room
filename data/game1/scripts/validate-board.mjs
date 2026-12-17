@@ -53,6 +53,19 @@ assert.equal(documents.length, 14);
 assert.deepEqual(documents.map(doc => doc.id).sort(), dossier.documents.map(doc => doc.id).sort());
 assert.equal(new Set(documents.map(doc => doc.z)).size, documents.length, 'Trùng lớp giấy');
 checkImage(board.imageId);
+assert.deepEqual(board.watch.map(person => person.name).sort(), [...dossier.people].sort());
+assert.equal(new Set(board.watch.map(person => person.portrait)).size, 6);
+for (const [index, person] of board.watch.entries()) {
+  const record = dossier.documents.find(doc => doc.id === person.doc);
+  assert(record.author.startsWith(person.name), person.name);
+  assert.equal(record.type, index < 5 ? 'Lời khai' : 'Sổ nhật ký đèn');
+  checkImage(person.portrait);
+  if (index === 5) {
+    assert.equal(person.name, 'Tạ Quang Minh');
+    assert.equal(person.portrait, 'g1-portrait-missing');
+    checkImage(person.archive);
+  } else assert(!person.archive);
+}
 const shapes = new Map();
 for (const doc of documents) {
   const { id, faces } = doc;
@@ -68,6 +81,10 @@ for (const doc of documents) {
   for (const face of faces) {
     assert(face.id && face.label.trim() && Array.isArray(face.pointIds), id);
     checkImage(face.imageId);
+    for (const print of face.prints ?? []) {
+      assert(print.alt.trim(), `Thiếu mô tả ảnh ${id}`);
+      checkImage(print.imageId);
+    }
   }
   const source = dossier.documents.find(item => item.id === id);
   assert.deepEqual(faces.flatMap(face => face.pointIds).sort(), source.points.map(point => point.id).sort(),

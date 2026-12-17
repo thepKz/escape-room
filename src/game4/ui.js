@@ -69,7 +69,7 @@ export function createUI(root, engine, data) {
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
     `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
-  const ph = (f, label, cls) => phImg(f.img, label, cls);
+  const ph = (frame, label) => phImg(frame.print ?? frame.img, label);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
   const kindOf = level => {
@@ -180,7 +180,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const start = clamp(index - 2, 0, data.frames.length - 6);
       const items = data.frames.slice(start, start + 6).map((f, position) => {
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
-        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${ph(f, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
+        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${phImg(f.img, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
       }).join('');
       return `<div class="g4-strip-h"><span>35 mm · ${index+1}/${data.frames.length}</span>
 <span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
@@ -210,7 +210,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (S.mode === 'shadowRuler' && lv.shadows) extra += `<div class="g4-ctl">${lv.shadows[lv.frames[0]].map((shadow,index) => `<button class="btn" ${k('measure',index)}>Đo ${esc(shadow.label.toLowerCase())}</button>`).join('')}</div>`;
       if (lv.id === 'M3') extra += `<div class="g4-ctl"><button class="btn ghost" ${k('focus')}>Soi cửa sổ</button></div>`;
       if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi ${S.seen.size}/5</p>`;
-      return `<h2 class="g4-h">${lv.id} · ${esc(lv.title)}</h2><p class="g4-task">${prompts[lv.id]}</p>
+      return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id} · ${esc(lv.title)}</h2><p class="g4-task">${prompts[lv.id]}</p></div></div>
 <div class="g4-tools" role="group" aria-label="Công cụ phòng tối">${tools}<button class="g4-tool g4-info" ${k('info')} aria-label="Hướng dẫn và manh mối" title="Hướng dẫn và manh mối">i</button></div>${extra}
 <div class="g4-panel">${panel(s, lv)}</div>
 <p class="g4-log" role="status" aria-live="polite">${esc(S.log.at(-1) ?? '')}</p>`;
@@ -220,11 +220,11 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (!S.showEnding) return '';
       const e = data.endings.find((x) => x.id === S.endPick);
       const opts = data.endings.map((x) => `<button class="btn ${x.id === S.endPick ? 'primary' : ''}" ${k('endpick', x.id)} aria-pressed="${x.id === S.endPick}">${esc(x.label)}</button>`).join('');
-      const scene = e ? `<div class="g4-scene">${phImg(e.id === 'A' ? 'I26' : 'I27', e.label)}<p class="g4-line">${esc(e.line)}</p></div>` : '';
+      const scene = `<div class="g4-scene">${phImg(e?.img ?? data.meta.harbour, e?.label ?? 'Tiệm ảnh ở bến')}${e ? `<p class="g4-line">${esc(e.line)}</p>` : ''}</div>`;
       const state = st();
       const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
       return `<div class="g4-endbox">
-<h2 id="g4-et">Phiếu rửa đã ký</h2><p>Cuộn trở về cuộn treo. Gửi bản in đôi F10 + F11 ở đâu?</p>
+<h2 id="g4-et">Phiếu rửa đã ký</h2><p>Gửi bản in F10 và F11 ở đâu?</p>
 <div class="g4-endopts">${opts}</div>${scene}
 <p>Lê Mộc · Người rửa: ___________</p>
 <h3>Báo cáo phòng tối</h3><p>${state.done.length}/12 màn · ${state.score}/1200 điểm · ${sum(state.hints)} gợi ý · ${sum(state.wrong)} lần sai</p>
@@ -553,6 +553,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       case 'info': {
         const info = R('info');
         info.innerHTML = `<div class="g4-endbox"><h2 id="g4-it">${esc(lv.title)}</h2>
+          <div class="g4-scene">${phImg(lv.scene, lv.title)}</div>
           <p>${esc(lv.task)}</p>${lv.clueCard ? `<p class="g4-clue">${esc(lv.clueCard)}</p>` : ''}
           <p>Vuốt cuộn phim hoặc dùng mũi tên. Chọn một khung để xem chi tiết.</p>
           ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label} · ${TOOL_META[tool].key}</p>`).join('')}

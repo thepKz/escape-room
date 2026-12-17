@@ -95,6 +95,7 @@ try {
         if (item.chars > 220 || item.controls > 14 || item.overflow) failures.push(`${row} bước ${index+1}: ${JSON.stringify(item)}`);
       }
       if (process.env.SHOTS && ['intro', 'desk', 'M1', 'G5-01'].includes(name)) {
+        await page.locator('img:visible').evaluateAll(images => Promise.all(images.map(img => img.decode())));
         await page.screenshot({ path:`${process.env.SHOTS}/${name}-${width}.jpg` });
       }
     }

@@ -43,6 +43,7 @@ async function play(width,height,ending) {
   const fill=(key,value)=>page.locator(`[data-control="${key}"]`).fill(String(value));
   const checkReading=async regex=>assert.match(await page.locator('#reading').textContent(),regex);
   const capture=async name=>{
+    await page.locator('#brief img, #tools img, #moment img, #result img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
     const issues=await page.evaluate(()=>{
       const small=[...document.querySelectorAll('button')].filter(button=>button.offsetWidth && (button.offsetWidth<44 || button.offsetHeight<44));
       return [...small.map(button=>button.dataset.act),...(document.documentElement.scrollWidth>innerWidth?['ngang']:[])];
@@ -55,11 +56,15 @@ async function play(width,height,ending) {
       await activate('#voyage summary'); await activate(`#levels [data-id="${level.id}"]`);
       await activate('#adjust summary');
     }
+    const scene = await page.locator('#brief img').getAttribute('src');
+    assert.ok(scene.endsWith(level.image) && scene.includes(`g5-l${String(level.n).padStart(2,'0')}-`));
     if (level.n===1) {
       await click('hint'); assert.equal(await focus(),'hint'); await page.reload();
       await click('info'); await page.locator('#instructions li').waitFor(); await click('closeInfo');
       assert.equal(await page.locator('#tools details').count(),3);
       assert.equal(await page.locator('[data-act=tool]').count(),9);
+      assert.equal(await page.locator('[data-act=tool][aria-label][aria-keyshortcuts]').count(),9);
+      assert.equal(await page.locator('[data-act=tool] img').count(),6);
       assert.equal(await page.locator('#instrument select').count(),0);
       await click('zoomIn'); await click('zoomOut'); await activate('#voyage summary'); await click('home');
       const chart=page.locator('#chart');
@@ -110,7 +115,12 @@ async function play(width,height,ending) {
       await fill('heading',105);await fill('speed',4);await fill('minutes',3);await click('leg');
       await fill('speed',2);await fill('minutes',4);await click('leg');await checkReading(/R5/);
     }
-    if(level.n===8) {await fill('angleA',100);await fill('angleB',76);await click('intersection');await checkReading(/Trôi/);}
+    if(level.n===8) {
+      await click('info'); assert.match(await page.locator('#instructions .depot').getAttribute('src'), /g5-depot-light\.webp$/);
+      await page.locator('#instructions .depot').evaluate(img=>img.decode());
+      await click('closeInfo');
+      await fill('angleA',100);await fill('angleB',76);await click('intersection');await checkReading(/Trôi/);
+    }
     if(level.n===9) {
       await fill('heading',141);await fill('speed',3);await fill('minutes',3);await click('leg');await click('skiff');await checkReading(/1,82/);
     }
@@ -140,10 +150,18 @@ async function play(width,height,ending) {
     }
     await capture(level.n);
     await activate('#sheet button[type=submit]');
+    const moment = [7,8,10].indexOf(level.n) + 1;
+    if (moment) {
+      assert.ok((await page.locator('#moment img').getAttribute('src')).endsWith(`g5-moment-${moment}.webp`));
+      assert.equal(await page.locator('#sea #moment').count(),0);
+      await page.locator('#moment img').evaluate(img=>img.decode());
+    }
     assert.equal(await page.locator('#levels .done').count(),level.n,`${width}/${level.id}: ${await page.locator('#feedback').textContent()}`);
   }
   await page.reload();
   assert.equal(await page.locator('#reportTitle').innerText(),data.endings[ending].title);
+  assert.ok((await page.locator('.envelope img').getAttribute('src')).endsWith(`g5-end-${ending.toLowerCase()}.webp`));
+  assert.match(await page.locator('.final-chart img').getAttribute('src'), /g5-end-chart\.webp$/);
   assert.equal(await page.locator('#result .ship').count(),6);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game5')).fired),['shutter','signal','fourth']);
   await capture('end'); await click('close'); await page.waitForFunction(()=>window.chartDisconnects===1);

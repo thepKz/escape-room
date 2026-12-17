@@ -1,6 +1,22 @@
 {
   "images": [
     {
+      "id": "g5-offshore-desk", "out": "g5-offshore-desk.webp", "width": 1200, "size": "1536x1024", "pri": 0,
+      "prompt": "Vietnamese coastal watch station after a storm in the late nineties, brass dividers, parallel ruler and an unmarked compass on damp chart paper, amber task light, dark blue window behind the desk. Documentary film still. No people, no text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "g5-offshore-trawler", "out": "g5-offshore-trawler.webp", "width": 1200, "size": "1536x1024", "pri": 0,
+      "prompt": "Through the salt-streaked glass of a coastal watch hut, a small Vietnamese wooden fishing trawler beyond a row of jagged black rocks, distant golden running lamps, long cold swell and receding rain at midnight, restrained analogue film grain, navy and amber. No readable markings, no text, no letters, no numbers, no logos."
+    },
+    {
+      "id": "g4-shore-contact", "out": "g4-shore-contact.webp", "width": 1200, "size": "1536x1024", "pri": 0,
+      "prompt": "Macro photograph of curled perforated film strips and torn contact prints on a wet Vietnamese harbour darkroom bench at night. Faint inverted coastal silhouettes in silver emulsion, warm amber edge light, deep indigo shadows, analogue grain. No text, no letters, no numbers, no logos, no markings."
+    },
+    {
+      "id": "g4-shore-watch", "out": "g4-shore-watch.webp", "width": 1200, "size": "1536x1024", "pri": 0,
+      "prompt": "Late nineties Vietnamese coast seen through a fixed telephoto camera from a distant pier, a dark lighthouse above a lit warehouse window, tiny warm hand lamp near a stone landing through storm rain, cold indigo water, grainy silver print. No identifiable people, no text, no letters, no numbers, no logos."
+    },
+    {
       "id": "g1-portrait-suong",
       "out": "g1-portrait-suong.webp",
       "width": 640,

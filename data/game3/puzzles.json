@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "title": "Tín Hiệu Cuối",
+  "intro": "Cát Lam, sau bão. Năm chữ ký. Sáu cái bát. Trên hộp băng, Yên viết: ‘Làm ơn nghe hết cả phần trắng.’",
+  "puzzles": [
+    {
+      "id": "T1",
+      "type": "tune",
+      "title": "Giữa hai bờ nhiễu",
+      "requires": [],
+      "minutes": 5,
+      "prompt": "Ghim hai bờ của Sáo Nâu, đặt kim vào giữa và ghi tần số thật.",
+      "rules": "Mặt số lệch đều. Hai bờ cách nhau đúng độ rộng thẻ, mang số răng trái rồi phải như hình. Chỉ tần số thật mới được tra danh bạ.",
+      "input": {
+        "dialRange": [600, 660],
+        "unit": "kHz",
+        "reference": {"dial": 604, "actual": 600},
+        "peaks": [[610,3], [616,2], [622,3], [628,3], [634,2], [640,2], [646,3], [652,2]],
+        "width": 12,
+        "teeth": [2,3],
+        "channels": [612,618,624,630,642]
+      },
+      "answer": {"edges": [616,628], "dial": 622, "actual": 618},
+      "hints": [
+        "Đừng săn đỉnh to nhất. Thẻ tàu vẽ hai bờ, ở giữa mới là chỗ nghe.",
+        "Hai cặp đúng răng là 616–628 và 634–646. Mặt số chỉ cao hơn số thật 4.",
+        "Ghim 616 và 628, vặn đến 622. Ghi 618 kHz vào sổ. Cặp kia cho 636, không có trong danh bạ."
+      ],
+      "reveal": "Sáo Nâu, ba người. Tiếng cuối trên kênh chính bị xé đôi. Bên dưới giọng tàu còn một hàng xung sao lệnh và tiếng máy quay không tải."
+    },
+    {
+      "id": "T2",
+      "type": "morse",
+      "title": "Chữ nằm ở chỗ im",
+      "requires": ["T1"],
+      "minutes": 6,
+      "prompt": "Chọn cực mang tin, chia bốn ký tự Morse và chép hai cụm vào thẻ.",
+      "rules": "Bút thử để vết ở phần im. Dải cắt sát hai đầu tin, xen kẽ im và rè, bắt đầu im. Độ dài tính bằng ô. Chia cho số ô mỗi nhịp trước khi tra bảng.",
+      "input": {
+        "first": "im",
+        "unit": 2,
+        "runs": [2,2,6,2,6,2,2, 6, 6,2,2,2,2,2,2,2,2, 14, 2,2,2,2,2,2,6,2,6, 6, 2,2,2,2,6,2,6,2,6],
+        "marks": {"1": ".", "3": "-"},
+        "gaps": {"1": "", "3": "|", "7": "/"},
+        "alphabet": {"A":".-", "N":"-.", "P":".--.", "R":".-.", "S":"...", "T":"-", "0":"-----", "1":".----", "2":"..---", "3":"...--", "4":"....-", "5":".....", "6":"-....", "7":"--...", "8":"---..", "9":"----."}
+      },
+      "answer": {"polarity": "im", "groups": ["P6","32"]},
+      "hints": [
+        "Mẩu thử có vết bút ở hõm, không phải ở đỉnh tiếng rè.",
+        "Hai ô là một nhịp. Đọc phần im 2 hoặc 6 ô thành chấm hoặc gạch. Rè 6 ngăn chữ, rè 14 ngăn cụm.",
+        "Đặt cực im. Bốn ký tự là ‘.--. | -.... / ...-- | ..---’. Chép P6 rồi 32."
+      ],
+      "reveal": "P6 là liên 06, không phải phòng số sáu. Hai số sau là hai nấc bánh sao lệnh. Trên mép giấy có hai lỗ kẹp xuyên cả lớp than."
+    },
+    {
+      "id": "T3",
+      "type": "patch",
+      "title": "Vết dây trên nỉ",
+      "requires": ["T1"],
+      "minutes": 7,
+      "prompt": "Khôi phục năm dây đầu đọc. Đừng bỏ qua những vết dây đè nhau.",
+      "rules": "Hai dãy đều đọc từ trên xuống. Mỗi đầu dùng một lần. C thấp hơn A hai ổ. B và D kề nhau. E nằm trên D. Mỗi cặp dây đổi thứ tự giữa hai dãy tính một giao, kể cả khi nhiều dây cắt cùng chỗ.",
+      "input": {
+        "inputs": ["A","B","C","D","E"],
+        "outputs": [1,2,3,4,5],
+        "below": {"from":"A", "to":"C", "distance":2},
+        "adjacent": ["B","D"],
+        "above": ["E","D"],
+        "crossings": 4
+      },
+      "answer": {"A":1, "B":4, "C":3, "D":5, "E":2},
+      "hints": [
+        "Thử kê A và C trước. Chừa hai ổ liền nhau cho B và D.",
+        "Hai cách còn lại theo A đến E là 14352 và 15342. Đếm cặp đảo thứ tự, không đếm chấm trên hình.",
+        "Nối A1, B4, C3, D5, E2. B cắt C và E; C và D mỗi dây còn cắt E."
+      ],
+      "reveal": "C và D giữ đầu cùng đuôi băng. E soi trống chớp. Sổ của Kha có một dòng nhỏ: ‘Tháo lúc nước lên. Có đoạn tôi quấn ngược.’"
+    },
+    {
+      "id": "T4",
+      "type": "wheel",
+      "title": "Liên giấy không được đi",
+      "requires": ["T2"],
+      "minutes": 6,
+      "prompt": "Chọn đúng liên, đặt hai bánh rồi chép lời gốc của trạm.",
+      "rules": "Cụm đầu trên thẻ là P và số liên. Hai chữ số cụm sau đặt lên bánh lẻ và chẵn. Máy ghi tiến; khi đọc phải lùi. Chỉ chữ cái chạy bánh, không đặt lại ở khoảng trắng hay dấu gạch. Bảng chữ quay vòng.",
+      "input": {
+        "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        "slips": {"05":"OKC RPF", "06":"SJDQ WTRK / JKX VLP", "09":"SKG JPT"}
+      },
+      "answer": {"slip":"06", "steps":[3,2], "plain":"PHAO TROI / GIU TIN"},
+      "hints": [
+        "Một người ghi, một người đọc: chiều quay của họ ngược nhau.",
+        "Chọn 06. Từ chữ S lùi 3 ra P; từ J lùi 2 ra H. Tiếp tục luân phiên, bỏ qua khe giấy.",
+        "Bánh lẻ 3, bánh chẵn 2. Chép PHAO TROI / GIU TIN. Chữ V sau GIU dùng bánh chẵn."
+      ],
+      "reveal": "‘Phao trôi. Giữ tin.’ Dấu nhận 22:16 của Viễn vẫn hằn trên liên. Can luồng cho thấy hai chấm trắng giờ dẫn vào Răng Lược. Kẹp sau liên là dải giờ tháp và tấm đục lỗ của đèn thấp."
+    },
+    {
+      "id": "T5",
+      "type": "tape",
+      "title": "Dán từ mặt lưng",
+      "requires": ["T3"],
+      "minutes": 7,
+      "prompt": "Lắp đủ năm mẩu băng chính từ C đến D. Đặt chiều chạy của từng mẩu trước khi nghe.",
+      "rules": "Lấy số ổ của C và D trên bảng dây làm mép đầu và cuối. Hai mép chạm nhau phải cùng số. Dấu + giữ chiều đang thấy, dấu − đảo cả mép và thứ tự tiếng. Mẩu còn mũi tên phải chạy xuôi.",
+      "input": {
+        "startPort":"C", "endPort":"D", "forward":"B",
+        "pieces": [
+          {"id":"A", "edges":[2,4], "words":["hai","thấy"]},
+          {"id":"B", "edges":[1,4], "words":["Chúng","tôi"]},
+          {"id":"C", "edges":[2,1], "words":["chấm","trắng."]},
+          {"id":"D", "edges":[1,3], "words":["Nâu.","Sáo"]},
+          {"id":"E", "edges":[5,1], "words":["gãy.","phát","Giàn"]}
+        ]
+      },
+      "answer": {"order":["D-","B+","A-","C+","E-"], "text":"Sáo Nâu. Chúng tôi thấy hai chấm trắng. Giàn phát gãy."},
+      "hints": [
+        "Đừng nối bằng nghĩa của câu. Có ba mẩu ở vòng giữa và hai cách đi quanh vòng ấy.",
+        "Từ ổ 3 tới 5, D và E phải đảo. Giữ mũi tên B xuôi để chọn đường qua mép 1.",
+        "Xếp D−, B+, A−, C+, E−. Mép nối đọc 3, 1, 4, 2, 1, 5."
+      ],
+      "reveal": "Câu ‘Giàn phát gãy’ chấm dứt đúng vết cắt đỏ 23:47. Kề nó là bản nội thoại: ‘Ba xuống Bậc Tây đi.’ Người nói là Yên."
+    },
+    {
+      "id": "T6",
+      "type": "clocks",
+      "title": "Hai lần 23:47",
+      "requires": ["T4","T5"],
+      "minutes": 6,
+      "prompt": "Trượt giấy đỏ trên trống giờ tháp. Chép giờ thật của ba sự kiện và khoảng từ im đến màn.",
+      "rules": "Hai dải chạy cùng tốc độ. Dấu chuông và dấu kéo màn phải đồng thời khớp. Độ lệch là giờ đỏ trừ giờ tháp, tính bằng phút. Khoảng từ im đến màn tính theo chiều thời gian đi tới.",
+      "input": {
+        "offsetRange": [-10,10],
+        "tower": {"bell":"23:30", "curtain":"23:47"},
+        "red": {"bell":"23:34", "silence":"23:47", "call":"23:49", "curtain":"23:51"},
+        "current": [8,8,8]
+      },
+      "answer": {"offset":4, "silence":"23:43", "call":"23:45", "curtain":"23:47", "gap":4},
+      "hints": [
+        "Hai số giống nhau chưa chắc đánh dấu cùng một việc. Hãy tìm tiếng chuông ở cả hai bản.",
+        "Chuông 23:30 nằm dưới 23:34 đỏ. Trượt tờ đỏ sang trái 4 phút rồi kiểm tra dấu màn.",
+        "Đỏ nhanh 4. Tàu im 23:43, Yên gọi 23:45, màn xuống 23:47. Từ im đến màn là 4 phút."
+      ],
+      "reveal": "Tàu đã im bốn phút trước khi đèn tắt. Kim vẫn ở 8. Minh kéo màn, không hề cắt điện. Đồng hồ bộ thu phụ cũng dùng giờ đỏ."
+    },
+    {
+      "id": "T7",
+      "type": "discs",
+      "title": "Nhịp dưới chân tháp",
+      "requires": ["T3","T4"],
+      "minutes": 8,
+      "prompt": "Chồng hai đĩa của đèn Bậc Tây, tìm hai góc quay và số chớp trong từng cung.",
+      "rules": "Ô đánh số 0–11 cố định, xoay thuận thì cộng nấc, qua 11 về 0. Cả hai đĩa cùng thủng mới sáng. Số ổ E và số liên phải sáng; hai vệt muội phải tối. Đếm từ ô 0, mỗi cung bốn ô. Ba số chớp là 1, 2, 3 mỗi số đúng một lần.",
+      "input": {
+        "size": 12, "sectorSize": 4,
+        "brass": [1,4,5,6,8,9,10,11],
+        "mica": [1,3,5,6,7,9,10,11],
+        "litPort": "E", "dark": [0,7], "counts": [1,2,3]
+      },
+      "answer": {"brass":5, "mica":8, "lit":[1,2,3,6,9,11], "pulse":[3,1,2]},
+      "hints": [
+        "Muốn ô sáng thì từng đĩa đều phải có lỗ ở đó. Muốn tối thì một lớp kín là đủ.",
+        "Giữ sáng ô 2 và 6. Loại các cặp để lọt sáng ở 0 hoặc 7, rồi kiểm số chớp theo từng cung.",
+        "Đồng +5, mica +8. Sáu lỗ trùng ở 1,2,3 / 6 / 9,11. Nhịp 3–1–2."
+      ],
+      "reveal": "Đèn thấp chỉ đường tránh đá. Từ thang ngoài, dấu gót sứt đi xuống sợi xích tay vịn. Trên hộp thu phụ: ‘Số chớp mỗi cung là số giây tới dấu kế.’"
+    },
+    {
+      "id": "T8",
+      "type": "frames",
+      "title": "Sáu giây bên kia phút",
+      "requires": ["T6","T7"],
+      "minutes": 6,
+      "prompt": "Ghim bốn khung thuộc cùng một bản gửi trên cuộn phụ, theo thứ tự đến.",
+      "rules": "Dấu khởi phát trên phiếu máy tàu dùng giờ tháp. Các khung dùng giờ đỏ. Sau dấu đầu, cộng lần lượt ba khoảng giây từ trống chớp. Mỗi khung mang cặp lỗ vào, ra; lỗ ra khớp lỗ vào tiếp theo. Ghép cả hai đầu biên in trên hộp.",
+      "input": {
+        "startTower": "00:12:56", "firstHole": 1, "lastHole": 5,
+        "frames": [
+          {"id":"K", "red":"00:17:00", "holes":[3,2], "sample":-2},
+          {"id":"R", "red":"00:16:56", "holes":[1,3], "sample":3},
+          {"id":"H", "red":"00:16:59", "holes":[2,3], "sample":2},
+          {"id":"V", "red":"00:17:02", "holes":[6,5], "sample":5},
+          {"id":"D", "red":"00:16:57", "holes":[3,4], "sample":4},
+          {"id":"M", "red":"00:16:59", "holes":[3,4], "sample":-1},
+          {"id":"A", "red":"00:12:56", "holes":[1,3], "sample":1},
+          {"id":"P", "red":"00:17:02", "holes":[2,3], "sample":-3},
+          {"id":"S", "red":"00:17:00", "holes":[4,6], "sample":0},
+          {"id":"L", "red":"00:16:56", "holes":[1,2], "sample":-4}
+        ]
+      },
+      "answer": {"frames":["R","M","S","V"], "noise":[3,-1,0,5]},
+      "hints": [
+        "Đổi giờ trước khi đếm giây. Có khung cùng giờ nhưng thuộc đường ghi khác.",
+        "Trên dải đỏ, chọn các giây 56, 59, 00, 02. Làm ngược từ lỗ ra 5 ở khung cuối.",
+        "Chọn R, M, S, V. Lỗ đi 1,3,4,6,5. Đọc bốn mẫu nền: 3, −1, 0, 5."
+      ],
+      "reveal": "Sáo Nâu, máy dự phòng: ‘Ba người rời bến. Vớt thêm một từ thuyền nan lúc 23:58. Cả bốn còn đây.’ Sau câu ấy có người kéo máy lại gần."
+    },
+    {
+      "id": "T9",
+      "type": "mix",
+      "title": "Phần trắng",
+      "requires": ["T8"],
+      "minutes": 7,
+      "prompt": "Đưa cả bốn vạch nền về đúng 0 để nghe người thứ tư.",
+      "rules": "Từng cần nhận số nguyên từ −2 đến +2. Một nấc cộng cả hàng in cạnh cần vào bốn mẫu nền đã ghim; nấc âm trừ hàng ấy. Không được cắt mất mẫu nào.",
+      "input": {
+        "range": [-2,2],
+        "tracks": {"A":[1,1,0,1], "B":[0,1,1,-1], "C":[1,0,1,1]},
+        "target": [0,0,0,0]
+      },
+      "answer": {"A":-1, "B":2, "C":-2},
+      "hints": [
+        "Vạch thứ ba đã bằng 0. Hai cần nào phải bù nhau để giữ nó ở đó?",
+        "B và C đối nhau. Vạch một đòi A + C = −3, vạch hai đòi A + B = 1. Cộng lại để tìm A.",
+        "Kéo A xuống −1, B lên 2, C xuống −2. Vạch cuối: 5 − 1 − 2 − 2 = 0."
+      ],
+      "reveal": "‘Đây là Tạ Quang Minh. Tôi kéo màn để họ đừng chập hai đốm trắng. Tôi đang ở trên Sáo Nâu.’ Một tiếng gõ, rồi rất khẽ: ‘Yên, đoạn này cho con thôi. Xích phao ở dưới tay con. Tờ nhận có cả chữ ba. Ba nói dối con.’"
+    }
+  ],
+  "decision": {
+    "after": "T9",
+    "prompt": "Ai được nghe sau tiếng gõ?",
+    "publicReport": "Viễn nhận và giữ cảnh báo 06. Sáo Nâu im trước khi Minh che đèn tránh bãi đá. Minh còn sống trên tàu lúc gửi tin.",
+    "endings": [
+      {"id":"air", "label":"Phát trọn băng", "privateRecipient":"public", "text":"Trên bến, ai cũng nghe chữ ‘ba’ trước khi Yên kịp ra khỏi phòng. Người ghi biên bản mở thêm một dòng cho chữ ký thứ hai. Yên tháo cái loa ngoài hiên."},
+      {"id":"seal", "label":"Niêm đoạn riêng cho Yên", "privateRecipient":"Yên", "text":"Ngoài hiên chỉ có tiếng gõ. Yên đeo tai nghe, lật chiếc bát thứ sáu lên. Trên tờ thông báo ngoài bến, chỗ người đồng ký vẫn để trống."}
+    ]
+  }
+}

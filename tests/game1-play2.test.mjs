@@ -30,6 +30,22 @@ function originalSave(count) {
   return island.play(state,{type:'note',id:'journal',value:'Góc trên có vết ghim.'});
 }
 
+test('Bậc Tây: tên bãi và hiệu đèn khớp giữa chứng cứ và mọi lựa chọn', () => {
+  const row = island.points.get('D13.b').point.facts.landmarks;
+  const map = shore.points.get('B12.b').point;
+  assert.deepEqual(map.facts, row);
+  assert.ok(map.text.includes(row[4]));
+  const {fields} = shore.dossier.focuses.find(focus => focus.id === 'B3');
+  for (const field of [fields.safe, fields.hazard]) {
+    assert.deepEqual(field.options.toSorted(), Object.values(row).sort());
+  }
+  const signals = shore.points.get('B13.b').point;
+  assert.equal(signals.facts['1–2–3'], 'Đèn thử');
+  assert.ok(signals.text.includes('Đèn thử 1–2–3'));
+  const [, ...options] = shore.dossier.overlays.pulse.controls.light;
+  assert.deepEqual(options.sort(), Object.values(signals.facts).sort());
+});
+
 test('Bậc Tây: khôi phục mọi tiền tố, sáu phiếu, mười phép và 100 điểm', () => {
   let state = start(shore);
   for (const index of route.keys()) {

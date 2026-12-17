@@ -33,6 +33,19 @@ function* candidates(level, frames) {
   else yield* (level.plates || level.options).map(option => option.id);
 }
 
+function validateAnchors(level, frames) {
+  const [base, overlay] = level.frames;
+  const { dx, dy } = frames.get(overlay).transform;
+  const fixed = level.anchors.filter(point => point.fixed);
+  assert.equal(fixed.length, 3, level.id);
+  for (const point of fixed) {
+    const errorX = point[overlay][0] - point[base][0] - dx;
+    const errorY = point[overlay][1] - point[base][1] - dy;
+    assert.ok(Math.max(Math.abs(errorX), Math.abs(errorY)) <= level.alignTolerance + 1e-9,
+      `${level.id}: mốc ${point.id} lệch giữa ${base} và ${overlay}`);
+  }
+}
+
 export function validate(source) {
   const frames = new Map(source.frames.map(frame => [frame.id, frame]));
   assert.equal(frames.size, 24);
@@ -62,6 +75,7 @@ export function validate(source) {
     assert.ok(level.status === 'full' && level.task && level.finding && level.traps.length && level.tools.length, id);
     assert.ok(level.frames.every(frame => frames.has(frame)) && level.tools.every(tool => source.tools.includes(tool)), id);
     assert.equal(new Set(level.hints).size, 3, id);
+    if (level.anchors) validateAnchors(level, frames);
     const choices = [...candidates(level, frames)];
     counts[id] = choices.length;
     const expected = derive(level, source);

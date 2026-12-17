@@ -33,6 +33,16 @@ test('Đá tính cả điểm trên biên, chạm đỉnh và trùng cạnh, kh�
   assert.equal(nearestMark({B0:[0,0]},[10,0],2),undefined);
 });
 
+test('CL-1: chỉ nghỉ dài sau nhóm hai, đèn kho không chớp', () => {
+  const source = structuredClone(data);
+  const {lights} = source.charts[0];
+  const signal = lights.find(light => light.id === 'S');
+  assert.deepEqual(signal.pattern, [3,1,2]);
+  assert.equal(lights.find(light => light.id === 'depot').kind, 'fixed');
+  signal.gap_between_s = 4;
+  assert.throws(() => validate(source), /Đèn S: quãng tối/);
+});
+
 test('CL-1: dựng sáu điểm từ nhật ký và số đo, bot đi hết đồ thị', () => {
   assert.equal(validate(data),48);
   const changed = structuredClone(data);

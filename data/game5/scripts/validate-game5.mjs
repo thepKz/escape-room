@@ -16,9 +16,25 @@ function candidates(field, value, chart, level) {
   return [value,0,value*2,value/2];
 }
 
+function validateSignal(chart, observation) {
+  const signal = chart.lights.find(light => light.id === 'S');
+  assert.equal(signal.kind, 'group');
+  assert.deepEqual(signal.pattern, observation.pattern);
+  assert.equal(signal.period_s, 21);
+  const groups = signal.pattern.length;
+  const flashes = signal.pattern.reduce((sum, count) => sum + count, 0);
+  const lit = flashes * signal.on_s;
+  const inside = (flashes - groups) * signal.gap_in_group_s;
+  const between = (groups - 1) * signal.gap_between_s;
+  const lastGap = signal.period_s - lit - inside - between;
+  assert.deepEqual([signal.on_s, signal.gap_in_group_s, signal.gap_between_s, lastGap],
+    [1, 1, 3, 6], 'Đèn S: quãng tối dài nhất phải nằm sau nhóm hai');
+}
+
 export function validate(source) {
   const bot = new Game5Engine(source,{storage:{load(){},save(){}}});
   const chart = source.charts[0];
+  validateSignal(chart, source.levels.find(level => level.id === 'G5-08').data);
   const {values,track} = reconstruct(source);
   assert.equal(bot.ids.length,12);
   assert.deepEqual(bot.skipped,[]);

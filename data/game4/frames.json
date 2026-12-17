@@ -258,9 +258,10 @@
       "frames": ["F10","F11"],
       "alignTolerance": 0.004,
       "alignMode": "translate",
+      "clueCard": "Mộc ghi bên lề: “21:05, tôi kê thùng giấy lên cao rồi chằng chặt vào giá cố định.”",
       "anchors": [
         {"id":"cot_cua","label":"cột cửa","fixed":true,"F10":[0.52,0.61],"F11":[0.532,0.602]},
-        {"id":"thung_giay","label":"thùng giấy","fixed":true,"F10":[0.762,0.813],"F11":[0.774,0.805]},
+        {"id":"thung_giay","label":"thùng giấy đã chằng chặt","fixed":true,"F10":[0.762,0.813],"F11":[0.774,0.805]},
         {"id":"bong_kho","label":"bóng đèn kho","fixed":true,"F10":[0.543,0.39],"F11":[0.555,0.382]},
         {"id":"ghe","label":"ghế","fixed":false,"F10":[0.365,0.755],"F11":[0.377,0.747],"reject":"Ghế người dời được, không nhận làm mốc."},
         {
@@ -281,7 +282,7 @@
       ],
       "answer": {"type":"set","value":{"anchors":["cot_cua","thung_giay","bong_kho"],"mark":"d_thap"}},
       "check": ["anchors set equals answer.anchors","translation within alignTolerance of (0.012, -0.008)","exactly one diff has real=true"],
-      "hints": ["Mốc là vật người không dời được.","Khớp xong, loại vệt giải thích được bằng chuông và mưa.","Còn một vệt ở đỉnh tháp."],
+      "hints": ["Tìm những vật đã gắn hoặc buộc chặt vào kho trước cả hai lần chụp.","Khớp xong, loại vệt giải thích được bằng chuông và mưa.","Còn một vệt ở đỉnh tháp."],
       "traps": ["lấy ghế, áo dầu làm mốc","khoanh chuông vì đổi nhiều"],
       "task": "Chồng hai ảnh, kéo tới khi ba mốc đứng yên trùng nhau. Chọn ba mốc và khoanh vệt không do mưa hay chuông.",
       "finding": "Chỉ đỉnh tháp đổi sáng thành tối mà không giải thích được bằng mưa hay chuông."
@@ -296,7 +297,7 @@
       "min": 6,
       "tools": ["zoom","stampReader"],
       "frames": ["F04","F17"],
-      "clueCard": "Tờ 14, đối đế Minh: gót TRÁI sứt, sứt ở mép ngoài phía sau.",
+      "clueCard": "Đối bản dập trong sổ trực với ảnh số 14 trong Hồ Sơ. Giữ mũi giày hướng lên.",
       "plates": [
         {"id":"P1","img":"I19","foot":"R","chip":null},
         {"id":"P2","img":"I20","foot":"R","chip":"outer-rear"},
@@ -307,9 +308,9 @@
       "check": ["foot == L","chip == outer-rear","exactly one plate satisfies both"],
       "hints": ["Xác định trái hay phải bằng vòm gan bàn chân.","Hai trong bốn dấu là gương của nhau.","Sứt ở mép phía ngoài, sau gót."],
       "traps": ["P2 đúng chỗ sứt nhưng sai chân","P4 đúng chân nhưng sai chỗ sứt"],
-      "task": "Đối vòm bàn chân và chỗ khuyết trên bốn bản dập. Mũi giày hướng lên.",
+      "task": "Trong bốn bản dập, tìm bản khớp cả vòm chân lẫn chỗ khuyết ở gót.",
       "finding": "Bản dập P3 có khuyết ngoài sau ở gót trái.",
-      "links": [{"game":1,"label":"Hồ Sơ, tờ 14: bản đối đế"}]
+      "links": [{"game":1,"label":"Hồ Sơ: bản dập ở bìa sau sổ trực (D01.d) và ảnh dấu giày (D14.a)"}]
     },
     {
       "id": "M7",
@@ -460,7 +461,7 @@
       "options": [
         {"id":"A","label":"Cả đảo mất điện."},
         {"id":"B","label":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."},
-        {"id":"C","label":"Có người che đèn vì chữ ký khống."},
+        {"id":"C","label":"Có người che đèn để giấu một sai phạm."},
         {"id":"D","label":"Bóng cao hỏng, kho dùng máy dự phòng."}
       ],
       "hints": [
@@ -478,7 +479,7 @@
     {"id":"S3","level":"M11","trigger":"first red-light toggle on F12","rank":"L1"}
   ],
   "endings": [
-    {"id":"A","img":"I26","label":"Dán vào biên bản","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."},
-    {"id":"B","img":"I27","label":"Niêm vào túi khô","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."}
+    {"id":"A","img":"I26","label":"Dán vào biên bản","line":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."},
+    {"id":"B","img":"I27","label":"Niêm vào túi khô","line":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."}
   ]
 }

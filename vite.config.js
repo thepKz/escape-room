@@ -9,6 +9,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(import.meta.dirname, 'index.html'),
+        meta: resolve(import.meta.dirname, 'meta.html'),
         game1: resolve(import.meta.dirname, 'game1.html'),
         game2: resolve(import.meta.dirname, 'game2.html'),
         game3: resolve(import.meta.dirname, 'game3.html'),

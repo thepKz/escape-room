@@ -4,6 +4,8 @@ import { Game2Engine } from './engine.js';
 import { GameUI } from './ui.js';
 import demo from './data/demo.js';
 import layout from '../../data/game2/layout.json';
+import { registerPwa } from '../shared/pwa.js';
+registerPwa();
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 

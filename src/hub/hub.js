@@ -1,3 +1,5 @@
+import { registerPwa } from '../shared/pwa.js';
+registerPwa();
 import { load, reset } from '../shared/storage.js';
 
 const GAMES = [

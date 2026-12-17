@@ -108,6 +108,7 @@ export function mountSafety() {
   }, true);
   ready = new Promise(resolve => {
     if (prefs.get().seenNotice) return resolve();
+    notice.addEventListener('cancel', (event) => event.preventDefault());
     notice.onclose = () => {
       if (notice.returnValue === 'quiet') audio.hush();
       prefs.set({ seenNotice: true, quiet: notice.returnValue === 'quiet' || prefs.get().quiet });

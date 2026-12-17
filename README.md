@@ -35,3 +35,10 @@ Chơi ngoại tuyến sau lần tải đầu (service worker). Tiến độ lưu
 ## Quy trình
 
 Mốc chỉ đóng khi `node scripts/gate.mjs` xanh và đã xem bằng trình duyệt ở hai cỡ màn hình. Nội dung hư cấu, không dùng người thật, không máu me; có Chế độ yên tĩnh tắt hiệu ứng rợn.
+
+## Hỗ trợ và giới hạn đã biết
+
+- Trình duyệt: Chrome/Edge/Firefox bản hiện hành, Safari iOS và macOS >= 15.5 (cần `<dialog>`, `structuredClone`, `findLast`). Bản cũ hơn không được hỗ trợ.
+- Đây là trang tĩnh: đáp án nằm trong gói tải về, người chủ động mở DevTools có thể xem được. Đây là spoiler có chủ ý; không có máy chủ chấm điểm.
+- Tiến độ lưu trong localStorage của từng thiết bị; xoá dữ liệu trình duyệt sẽ mất tiến độ (Hồ sơ chung có xuất/nhập nhật ký JSON).
+- Service worker chỉ hoạt động trên HTTPS hoặc localhost.

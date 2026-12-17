@@ -6,7 +6,19 @@ const DEFAULTS = { quiet: false, textScale: 1, reduceMotion: false, seenNotice: 
 const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const legacyQuiet = () => [1, 2, 4, 5].some(game => load(`game${game}:quiet`, false)) || load('game1:state', null)?.quiet === true;
 const stored = load(KEY, null);
-let cur = { ...DEFAULTS, ...stored, quiet: stored?.quiet ?? legacyQuiet() };
+const SCALES = new Set([1, 1.25, 1.5]);
+// Chuẩn hoá: mọi trường sai kiểu hoặc ngoài tập cho phép quay về mặc định (state hỏng không làm UI hỏng theo).
+const normalize = (raw) => {
+  const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  return {
+  quiet: v.quiet === true,
+  textScale: SCALES.has(v.textScale) ? v.textScale : DEFAULTS.textScale,
+  reduceMotion: v.reduceMotion === true,
+  seenNotice: v.seenNotice === true,
+  };
+};
+let cur = normalize(stored);
+if (typeof stored?.quiet !== 'boolean') cur.quiet = legacyQuiet();
 const subs = new Set();
 
 export const reducedMotion = () => cur.reduceMotion || !!motion?.matches;
@@ -19,7 +31,7 @@ function notify() {
 export const prefs = {
   get: () => ({ ...cur }),
   set(patch) {
-    cur = { ...cur, ...patch };
+    cur = normalize({ ...cur, ...patch });
     save(KEY, cur);
     notify();
   },
@@ -37,7 +49,7 @@ function apply() {
 motion?.addEventListener('change', notify);
 globalThis.addEventListener?.('storage', event => {
   if (event.key !== 'matthat-lam:prefs') return;
-  cur = { ...DEFAULTS, ...load(KEY, {}) };
+  cur = normalize(load(KEY, {}));
   notify();
 });
 apply();

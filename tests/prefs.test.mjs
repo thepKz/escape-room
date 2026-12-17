@@ -11,3 +11,12 @@ test('mặc định và lưu', () => {
   assert.equal(seen, 1);
   assert.equal(JSON.parse(localStorage.getItem('matthat-lam:prefs')).textScale, 1.25);
 });
+
+test('state hỏng hoặc null quay về mặc định', async () => {
+  localStorage.setItem('matthat-lam:prefs', JSON.stringify({ textScale: 1000000, quiet: 'false', seenNotice: 'yes' }));
+  const mod = await import('../src/shared/prefs.js?hong=1');
+  const p = mod.prefs.get();
+  assert.equal(p.textScale, 1);
+  assert.equal(p.quiet, false);
+  assert.equal(p.seenNotice, false);
+});

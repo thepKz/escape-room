@@ -24,3 +24,12 @@ new GameUI(engine, data, document.getElementById('app')).start();
 addEventListener('pointerdown', () => {
   if (audio.on) audio.ambience('tower');
 }, { once: true, capture: true });
+
+// Điện thoại dọc: giữ cảnh ở giữa khi đổi cảnh hoặc xoay màn hình.
+const wrap = document.querySelector('.g2-wrap');
+if (wrap) {
+  const center = () => { wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2; };
+  new MutationObserver(center).observe(wrap, { childList: true, subtree: true });
+  addEventListener('resize', center);
+  requestAnimationFrame(center);
+}

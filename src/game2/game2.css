@@ -291,3 +291,9 @@
 @keyframes lk-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 .g2-item-pic { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); pointer-events: none; }
+
+/* Điện thoại dọc: cảnh cao hết khung, kéo ngang để xem */
+@media (max-aspect-ratio: 4/5) {
+  .g2-wrap { display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 8px 0; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .g2-stage { flex: none; height: calc(100cqh - 4px); width: calc((100cqh - 4px) * 1.5); max-height: 100cqh; border-radius: 0; }
+}

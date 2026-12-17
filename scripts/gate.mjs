@@ -10,6 +10,7 @@ const walk = (d, pred, out = []) => { if (!existsSync(join(root, d))) return out
 const tests = [...walk('tests', (p) => p.endsWith('.test.mjs')), ...walk('src', (p) => p.endsWith('.test.mjs'))];
 const validators = walk('data', (p) => /\/scripts\/validate-.*\.mjs$/.test(p));
 const steps = [
+  { name: 'hygiene', cmd: 'node', args: ['scripts/hygiene.mjs'] },
   { name: 'unit tests', cmd: 'node', args: ['--test', ...tests] },
   ...validators.map((v) => ({ name: v, cmd: 'node', args: [v] })),
   { name: 'build', cmd: 'npx', args: ['vite', 'build'] },

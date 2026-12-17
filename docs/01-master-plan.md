@@ -243,7 +243,7 @@ M0 (nền + canon, chặn tất cả)
 | M0-A6 | Tương phản token | `npm run check:tokens` | mọi cặp chữ/nền >= 4,5:1 (chữ lớn >= 3:1); `--dim` bị chặn trên `--tide` |
 | M0-A7 | Phủ phông tiếng Việt | test `font-coverage` (Playwright) | 134 tổ hợp chữ cái + `"Ạ ậ ế ỡ Ữ ự Đ đ"` đều đúng phông (độ rộng khác phông dự phòng); tổng woff2 <= 160 KB |
 | M0-A8 | Hub + game0 chạy | `npm run check:visual -- --profiles=mobile,desktop` | 0 `console.error`; `scrollWidth <= innerWidth`; mọi `button/a/[role=button]/input` >= 44 px trên mobile; ảnh 390x844 và 1366x768 của hub, game0, màn cảnh báo |
-| M0-A9 | Không lộ khoá | `node scripts/check-secrets.mjs` | 0 kết quả cho mẫu `sk-`, `egg-local`, `Authorization: Bearer`, `IMG_KEY=`; `.env*` có trong `.gitignore` |
+| M0-A9 | Không lộ khoá | `node scripts/check-secrets.mjs` | 0 kết quả cho mẫu `sk-`, `<khoá egg>`, `Authorization: Bearer`, `IMG_KEY=`; `.env*` có trong `.gitignore` |
 | M0-A10 | Lint chuỗi | `scripts/lint-strings.mjs` | 100% chuỗi `vi` ở NFC; không có chuỗi nghi tiếng Việt không dấu ("khong", "duoc", "nguoi"); không có cụm UI cấm "Trọng điểm", "Niêm phong", "Gỡ dây" (C12) |
 | M0-A11 | Thời đại | `scripts/check-era.mjs` | mọi vật dụng trong dữ liệu có mặt trong `era-ledger.json` với năm <= 1999, trừ 12 lỗi thời đại có chủ đích |
 | M0-A12 | Tải ban đầu | `check-budget` | hub JS gzip <= 25 KB; engine <= 30 KB gzip |

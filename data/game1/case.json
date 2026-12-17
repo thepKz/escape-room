@@ -1,0 +1,479 @@
+{
+  "id": "game1",
+  "version": 1,
+  "title": "Hồ Sơ Lam Đảo",
+  "durationMinutes": [60, 90],
+  "opening": "Lam Đảo, 02 giờ sáng 15 tháng 11 năm 1999. Sáu người nhận ca. Năm người ký tên. Người thứ sáu giữ ngọn đèn mà tàu Sáo Nâu vẫn trông vào để về bến. Xin đừng viết thêm chữ “chết” vào sau tên ông. Hãy sửa những dòng anh chị có thể chứng minh là sai.",
+  "openingDocuments": ["D08", "D02", "D11"],
+  "openingQuestion": "Cùng một phút không?",
+  "people": ["Tạ Quang Minh", "Tạ Thu Yên", "Bùi Viễn", "Đỗ Kha", "Lê Mộc", "Hà Sương"],
+  "clocks": {
+    "utcOffset": "+07:00",
+    "tower": "Giờ tháp · sổ ca, dấu nhận cơ, trống hầm",
+    "red": "Giờ đỏ · dải đài và máy ảnh, viền răng cưa",
+    "rule": "Hai thước chạy đều, cùng tốc độ. Cộng số nấc đã chọn vào giờ đỏ để đọc theo tháp. Mỗi nấc một phút. Qua nửa đêm phải đổi ngày.",
+    "shiftRange": [-10, 10],
+    "initialShift": 0
+  },
+  "actions": {
+    "read": "Đọc mặt đang mở",
+    "flip": "Lật mặt sau",
+    "unfold": "Mở nếp gấp",
+    "tear": "Tách góc rách của bản sao",
+    "uv": "Soi lớp lót bằng đèn UV",
+    "lens": "Phóng nét dưới kính lúp",
+    "stamp": "Ép bản can dấu mộc",
+    "hands": "Tách hai nét chữ",
+    "overlay": "Đặt hai lớp lên nhau"
+  },
+  "documents": [
+    {
+      "id": "D01", "type": "Sổ nhật ký đèn", "title": "Sổ trực Cát Lam",
+      "author": "Tạ Quang Minh", "date": "1999-11-14", "time": "20:04", "clock": "tower",
+      "summary": "Gáy khâu bằng chỉ cước. Bên lề có hình một bàn tay trái nhỏ, vẽ trước nét tay vịn.",
+      "points": [
+        {
+          "id": "D01.a", "location": "Đầu trang · ô nhận chìa", "actions": ["read"],
+          "text": "14-11. 20g04. Nhận chìa. Buồng đèn chỉ mình tôi, Tạ Quang Minh. Ai lên thay phải ký vào ô bên. 23g37. Đã xem tờ cô Mộc đưa. Vẫn một mình. [Ô giao thay bỏ trống. Không có lượt vào nào khác trước khi màn khép.]",
+          "facts": {"watch": ["Tạ Quang Minh"]}
+        },
+        {
+          "id": "D01.b", "location": "Tai gấp bên dòng 23 giờ", "actions": ["unfold", "lens"],
+          "text": "23:45. con gọi – bậc. [Hai ô kế để trắng.]",
+          "facts": {"time": "23:45", "receiver": "Tháp"}
+        },
+        {
+          "id": "D01.c", "location": "Lề trái · chì dưới hai chấm", "actions": ["hands"],
+          "text": "[Dưới nét mực cũ, chữ chì của người trực.] Đừng cho họ nhìn thấy hai chấm cùng một lúc. Phao rời chỗ, phải bỏ một chấm. Ngoài ấy có với tay ra được đâu."
+        },
+        {
+          "id": "D01.d", "location": "Bìa sau · bản dập trên vôi", "actions": ["flip", "lens"],
+          "text": "Gót trái, giày của Tạ Quang Minh. Mũi ↑. Khuyết bán nguyệt mé ngoài, đinh số 2 thấp hơn đinh số 1. [Không đôi nào khác trong sổ cấp giày có cả ba dấu.]",
+          "facts": {"owner": "Tạ Quang Minh", "sole": ["trái", "khuyết ngoài", "đinh 2 thấp"]}
+        }
+      ]
+    },
+    {
+      "id": "D02", "type": "Biên bản", "title": "Kiểm người sau bão",
+      "author": "Lê Mộc ghi, năm người ký", "date": "1999-11-15", "time": "02:00", "clock": "tower",
+      "summary": "Sáu ô ký tên. Ô cuối thấp hơn các ô kia một dòng. Có vết đáy bát trên góc giấy.",
+      "points": [
+        {
+          "id": "D02.a", "location": "Giữa trang · điểm danh và ý kiến", "actions": ["read"],
+          "text": "Trạm đèn Cát Lam. Hồi 02 giờ ngày 15 tháng 11 năm 1999. Điểm danh lúc 20 giờ ngày 14: đủ sáu. Có mặt ký: Viễn, Sương, Kha, Yên, Mộc. Người gác đèn Tạ Quang Minh: mất tích. Ý kiến thợ máy: cả đảo mất điện lúc ngọn cao tắt. Hai cuộn băng niêm chờ khô, chưa nghe."
+        },
+        {
+          "id": "D02.b", "location": "Dưới mép bản báo chèn · tàu cá", "actions": ["unfold"],
+          "text": "Sáo Nâu. Ba người đi tàu, không tính vào sáu người trên trạm. Tin cuối kênh chính, dấu thẻ SN, hai vạch xiên: “Giàn phát gãy”. [Chữ “chìm” gạch bỏ.] Sửa: mất liên lạc. Không ghi giờ tháp ở đây.",
+          "facts": {"signal": "SN//"}
+        },
+        {
+          "id": "D02.c", "location": "Ô thứ sáu · mép dưới", "actions": ["lens"],
+          "text": "[Nghiêng tờ giấy thấy chữ Minh. Không có mực. Nét lõm chạy qua cả đường kẻ, cùng hàng với vết tì “trực ngày 13”.]"
+        }
+      ]
+    },
+    {
+      "id": "D03", "type": "Lời khai", "title": "Người ở đầu máy",
+      "author": "Tạ Thu Yên khai, Lê Mộc ghi", "date": "1999-11-15", "time": "01:35", "clock": "tower",
+      "summary": "Người khai: Tạ Thu Yên, điện báo viên, con ông Minh. Mép giấy nhàu đúng chỗ đặt ngón cái.",
+      "points": [
+        {
+          "id": "D03.a", "location": "Dòng đáp lúc 01:36", "actions": ["read"],
+          "text": "Tôi không hề gọi ba xuống bậc."
+        },
+        {
+          "id": "D03.b", "location": "Chân tờ · nét nhỏ bên chữ Mộc", "actions": ["hands"],
+          "text": "[Yên tự chú.] Hồi thử tôi đọc “hai, không, ba, không”. Mỗi số một tiếng. Trên dải giấy, ô MIỆNG có dấu Y hai gạch là giọng tôi, Tạ Thu Yên; ô TAY ghi người bấm. Đừng chép ngược hai cột.",
+          "facts": {"voiceMark": "Y=", "speaker": "Tạ Thu Yên"}
+        },
+        {
+          "id": "D03.c", "location": "Mặt sau · chữ sát mép", "actions": ["flip"],
+          "text": "Hồi bé, tôi gọi một tiếng thì ba gõ trả hai cái. Lúc ấy tôi biết ba còn ở bên kia tường."
+        }
+      ]
+    },
+    {
+      "id": "D04", "type": "Lời khai", "title": "Túi áo trưởng trạm",
+      "author": "Bùi Viễn", "date": "1999-11-15", "time": "01:39", "clock": "tower",
+      "summary": "Đọc lại lời ghi nháp lúc 00:56 để đưa vào biên bản. Câu cửa miệng: “Để tôi chịu.”",
+      "points": [
+        {
+          "id": "D04.a", "location": "Dòng giữa · lần đầu nhận tin báo trôi", "actions": ["read"],
+          "text": "Qua nửa đêm tôi mới cầm phiếu 06 lần đầu."
+        },
+        {
+          "id": "D04.b", "location": "Lưng tờ · nẹp túi kẹp vào hồ sơ", "actions": ["flip", "lens"],
+          "text": "Kẹp đồng hai răng là của tôi. Cách đúng một con chữ, chiếc bên phải hơi sứt. Tôi kẹp không biết bao nhiêu tờ chứ đâu chỉ có tờ ấy."
+        }
+      ]
+    },
+    {
+      "id": "D05", "type": "Lời khai", "title": "Hai con số của thợ máy",
+      "author": "Đỗ Kha khai, Lê Mộc ghi", "date": "1999-11-15", "time": "01:33", "clock": "tower",
+      "summary": "Hai đầu dòng có hai vết khoanh. Người khai xin tự chịu lỗi nếu máy hỏng.",
+      "points": [
+        {
+          "id": "D05.a", "location": "Dòng đầu · nguyên nhân", "actions": ["read"],
+          "text": "Cả đảo mất điện đúng lúc đèn tắt."
+        },
+        {
+          "id": "D05.b", "location": "Hai đầu dòng dưới nét gạch", "actions": ["lens"],
+          "text": "[Mộc ghi ở hai đầu: 8 … 8.] Kim nhánh trên. Lúc trước là tám. Lúc sau cũng tám. Cô đừng bắt tôi kể mặt người. Hỏi số, tôi nhớ."
+        }
+      ]
+    },
+    {
+      "id": "D06", "type": "Lời khai", "title": "Người đếm liên giấy",
+      "author": "Lê Mộc, thủ kho", "date": "1999-11-15", "time": "01:37", "clock": "tower",
+      "summary": "Một tờ tự khai gấp tư. Thứ tự hai đoạn viết ngược với thứ tự hai việc xảy ra.",
+      "points": [
+        {
+          "id": "D06.a", "location": "Ô đếm liên · 01:38", "actions": ["read"],
+          "text": "Lúc 22:16 tôi đưa tận tay ông Viễn liên 06. Ông kẹp vào túi áo. [Ghi thêm: Tập tôi đặt vào khay hồi 21:22 là tập trắng. Lần này có chữ cô Sương.]",
+          "facts": {"ticket": "06", "time": "22:16", "recipient": "Bùi Viễn"}
+        },
+        {
+          "id": "D06.b", "location": "Nếp thứ hai · 01:37", "actions": ["unfold"],
+          "text": "Tôi còn cầm hộ nút nói. Yên bảo: ‘Ba xuống Bậc Tây đi.’ [Mộc ghi tiếp: Hết tiếng “đi” tôi nhả nút. Trên giấy tôi gạch hai gạch vào dấu giọng cô ấy.]",
+          "facts": {"speaker": "Tạ Thu Yên", "request": "Xuống Bậc Tây"}
+        },
+        {
+          "id": "D06.c", "location": "Lề lưng · máy ảnh", "actions": ["flip", "hands"],
+          "text": "Máy ảnh tôi lấy giờ theo mặt đỏ của Yên khi đồng hồ tháp chỉ 20:32. Không vặn lại. Cô ấy đọc từng số, tôi đánh dấu cả cuộn bằng viền răng cưa."
+        }
+      ]
+    },
+    {
+      "id": "D07", "type": "Lời khai", "title": "Vạch nước cuối cùng",
+      "author": "Hà Sương khai, Lê Mộc ghi", "date": "1999-11-15", "time": "01:30", "clock": "tower",
+      "summary": "Người đo triều kẻ vạch bậc đá thay cho gạch đầu dòng.",
+      "points": [
+        {
+          "id": "D07.a", "location": "Ngang vạch triều · 01:31", "actions": ["read"],
+          "text": "Khi ngọn cao biến mất, tôi còn đọc được mực nước dưới đèn cửa kho."
+        },
+        {
+          "id": "D07.b", "location": "Lưng tờ · cung nhìn từ chòi", "actions": ["flip"],
+          "text": "Thuyền tự đứt dây. [Dòng dưới: Từ chòi chỉ đến đầu ghềnh. Qua đó, giơ cả đèn lên tôi cũng chịu. Ô người cầm đèn để trống.]"
+        }
+      ]
+    },
+    {
+      "id": "D08", "type": "Ảnh đôi", "title": "Cửa sáng, đỉnh đen",
+      "author": "Lê Mộc", "date": "1999-11-14", "time": "23:34", "clock": "red",
+      "summary": "Hai ảnh liền cuộn, viền răng cưa. Ảnh sau in 23:51. Đỉnh tháp đen, có một ô sáng ở thấp.",
+      "points": [
+        {
+          "id": "D08.a", "location": "Mặt sau ảnh thử · cờ chuông", "actions": ["flip"],
+          "text": "23:34. [Cờ chuông thử đồng bộ bật lên. Bảng số đỏ trong ảnh trùng giờ in. Ghép mép phim: không đổi bộ giờ giữa hai tấm.]",
+          "facts": {"time": "23:34", "event": "bell"}
+        },
+        {
+          "id": "D08.b", "location": "Ảnh sau · song cửa và viền phút", "actions": ["lens"],
+          "text": "23:51. [Đỉnh tháp không còn chấm trắng. Ánh từ sau song cửa kho hắt ra, bị từng thanh chắn cắt thành những vệt trên thước nước.]",
+          "facts": {"time": "23:51", "storeLit": true, "towerVisible": false}
+        }
+      ]
+    },
+    {
+      "id": "D09", "type": "Phiếu báo chờ chuyển điện", "title": "Hai vạch phao",
+      "author": "Hà Sương viết, Bùi Viễn nhận", "date": "1999-11-14", "time": "22:12", "clock": "tower",
+      "summary": "Liên chòi nhìn kèm tai sổ nhận. Viết lúc 22:12, người đo ký 22:14. Dòng số bị xước. Có ô nhận riêng.",
+      "points": [
+        {
+          "id": "D09.a", "location": "Góc xước · số và tên phao", "actions": ["lens"],
+          "text": "06. KHẨN. Phao trắng dẫn Bến Trong trôi. Thấy lệch lần đầu hồi 22:03. Vạch cũ (1,2), mới (3,2), cùng lưới tháp. Nhờ chuyển ngay cho tàu quay về. Ký: Hà Sương.",
+          "facts": {"ticket": "06", "old": [1, 2], "drift": [3, 2]}
+        },
+        {
+          "id": "D09.b", "location": "Tai sổ · đường kẻ qua hai lỗ", "actions": ["unfold", "lens"],
+          "text": "[Lưới tám cột đọc từ trái. Ba khoảng bằng một con chữ. Sổ nhận: 05 lỗ 1,4; 06 lỗ 5,8; 09 lỗ 4,8. Vết răng sứt sát mép phải. Đường kẻ chạy sang ô dập giờ.]",
+          "facts": {"columns": 8, "holes": {"05": [1, 4], "06": [5, 8], "09": [4, 8]}}
+        },
+        {
+          "id": "D09.c", "location": "Ô dập giờ nhận · mép phải", "actions": ["unfold", "stamp"],
+          "text": "[Dấu cơ giờ tháp.] NHẬN 14-11 22:16. Bùi Viễn. [Nét ép lệnh tiếp bên dưới cùng liên, không đóng đè phút nhận: GIỮ TIN. Chữ cuối hằn sâu qua giấy.]",
+          "facts": {"time": "22:16", "recipient": "Bùi Viễn", "order": "GIỮ TIN"}
+        }
+      ]
+    },
+    {
+      "id": "D10", "type": "Hoá đơn và giấy lót", "title": "Bìa gấp làm tư",
+      "author": "Quầy HTX Vạn Chân, Lê Mộc giữ", "date": "1999-11-12", "time": "09:10", "clock": "tower",
+      "summary": "Một góc bìa đã rách. Bên dưới có hai lớp giấy. Lớp trên ghi một số lô xích phao, không có liên người gác ký.",
+      "points": [
+        {
+          "id": "D10.a", "location": "Mặt quầy · dòng cộng", "actions": ["read"],
+          "text": "Hoá đơn 60. Đôi pin đại: 4.000 đ. Hai ruột bút bi: 1.000 đ. Cộng năm nghìn đồng. [Mặt bìa ghi chì: Xích phao, đã lắp. Số lô trùng mắt xích dưới khăn ở bậc.]"
+        },
+        {
+          "id": "D10.b", "location": "Dưới góc bong · khung giấy lót", "actions": ["tear", "uv", "flip"],
+          "text": "[Khung nền bắt sáng. Than ngược chừa một vệt tối. Lật theo mũi tên đọc thuận:] 06 … PHAO TRẮNG … GIỮ TIN. [Không có chữ ký người gác.]",
+          "facts": {"ticket": "06", "order": "GIỮ TIN"}
+        },
+        {
+          "id": "D10.c", "location": "Mặt than ngược · cạnh rách trên", "actions": ["tear", "flip", "lens"],
+          "text": "[Mặt than đang nhìn ngược: hai lỗ cột 1 và 4, răng sứt phía trái. Giữ nguyên cạnh trên, soi gương trái phải để áp vào sổ. Với tám cột, cột mới bằng 9 trừ cột cũ.]",
+          "facts": {"holes": [1, 4]}
+        }
+      ]
+    },
+    {
+      "id": "D11", "type": "Băng giấy dòng điện", "title": "Trống hầm máy",
+      "author": "Bộ ghi cơ, Đỗ Kha chú giải", "date": "1999-11-14", "time": "23:30", "clock": "tower",
+      "summary": "Đoạn trích theo giờ tháp. Bút đã rời trống, nét mực cũ không đứt. Cạnh trên có một vòng mực quanh tiếng chuông.",
+      "points": [
+        {
+          "id": "D11.a", "location": "Rãnh thứ nhất · vòng mực", "actions": ["read"],
+          "text": "23:30. Chuông thử đồng bộ. Một lần duy nhất ở cả trống hầm, máy đỏ và cờ ảnh. Không tính tiếng chuông trả lời đầu ca.",
+          "facts": {"time": "23:30", "event": "bell"}
+        },
+        {
+          "id": "D11.b", "location": "Mép quăn · tiếp điểm màn", "actions": ["unfold"],
+          "text": "23:47. [Rãnh tiếp điểm khép kín một lần, không mở lại.] Màn sắt chắn riêng tia cao. Chỉ kéo bằng tay tại buồng đèn, không tự sập. Sau khi khép, lần mở cửa ngoài đầu tiên vạch một vệt phấn ngang bậc vôi.",
+          "facts": {"time": "23:47", "event": "screen", "manual": true, "barrier": "Màn sắt"}
+        },
+        {
+          "id": "D11.c", "location": "Dải giữa · đường dòng và chú giải", "actions": ["lens"],
+          "text": "[Kim nhánh bóng cao giữ 8, một nét liền từ chuông qua tiếp điểm và hết 23:48. Vạch 0 ở dưới.] Cửa kho và bóng cao chung nguồn, cả hai không có pin. Mất nguồn kéo kim xuống 0, dù chỉ một thoáng.",
+          "facts": {"current": 8, "continuous": true, "sharedSupply": true, "battery": false}
+        }
+      ]
+    },
+    {
+      "id": "D12", "type": "Dải điện đài", "title": "Bốn rãnh viền đỏ",
+      "author": "Máy đài, Tạ Thu Yên chép giờ gốc", "date": "1999-11-14", "time": "23:34", "clock": "red",
+      "summary": "Dải giờ đỏ gấp ở cuối. Rãnh liên lạc với tàu và rãnh nói trong trạm chạy song song; không có bản ghi của máy thu phụ trong tập này.",
+      "points": [
+        {
+          "id": "D12.a", "location": "Rãnh chuông · đầu dải", "actions": ["read"],
+          "text": "23:34. Thử đồng bộ. [Dấu cờ và một vạch chuông.]",
+          "facts": {"time": "23:34", "event": "bell"}
+        },
+        {
+          "id": "D12.b", "location": "Kênh chính · dòng thẻ tàu", "actions": ["lens"],
+          "text": "23:47. SN // … Giàn phát gãy. [Kênh chính im. Dải nhiễu trước đó còn giữ hai mép, không có vết cắt.]",
+          "facts": {"time": "23:47", "signal": "SN//"}
+        },
+        {
+          "id": "D12.c", "location": "Rãnh nội thoại · hai cột hẹp", "actions": ["unfold", "hands"],
+          "text": "23:49. Đầu gọi: ĐÀI. Đầu nhận: THÁP. TAY: Mộc. MIỆNG: Y= (hai gạch). [Chép nhanh: Ba … Bậc Tây … đi. Hết lượt.]",
+          "facts": {"time": "23:49", "voiceMark": "Y=", "receiver": "Tháp"}
+        },
+        {
+          "id": "D12.d", "location": "Nếp cuối · tiếp điểm", "actions": ["unfold"],
+          "text": "23:51. [Tiếp điểm màn kín. Dây lấy dấu từ chính tiếp điểm trên trống hầm.]",
+          "facts": {"time": "23:51", "event": "screen"}
+        }
+      ]
+    },
+    {
+      "id": "D13", "type": "Bản luồng và lá can", "title": "Hai chấm trắng",
+      "author": "Ban luồng Cửa Sậy, Hà Sương và Lê Mộc kẻ can", "date": "1999-11-10", "time": "08:00", "clock": "tower",
+      "summary": "Bản luồng cũ kẹp lá can ngày 14-11, lúc 23:13–23:14. Hai lỗ kim giữ dấu bờ. Không dùng làm hải đồ thật.",
+      "points": [
+        {
+          "id": "D13.a", "location": "Chú giải · hai dấu bờ", "actions": ["read"],
+          "text": "Lưới lấy gốc trái dưới. Trục ngang trước, đứng sau. Tháp (0,0); phao trắng cũ (1,2). Dấu trên can: (3,2). Muốn vào bến, nhà thuyền ngắm chấm trắng cao và chấm trắng thấp chập lại. Đèn chớp Bậc Tây là đèn riêng, không phải phao.",
+          "facts": {"tower": [0, 0], "old": [1, 2], "drift": [3, 2]}
+        },
+        {
+          "id": "D13.b", "location": "Lá can · hàng ngoài biển", "actions": ["unfold", "overlay"],
+          "text": "Hàng 4: cột 2 Bến Trong, 4 Bãi Cạn, 6 đá Răng Lược. Đặt trùng hai dấu bờ, kéo chỉ từ tháp qua phao tới hàng 4. Thử cả hai lần. Muốn thử mất một chấm, che riêng ngọn cao.",
+          "facts": {"row": 4, "landmarks": {"2": "Bến Trong", "4": "Bãi Cạn", "6": "Đá Răng Lược"}}
+        }
+      ]
+    },
+    {
+      "id": "D14", "type": "Ảnh dấu giày", "title": "Dưới khe cửa",
+      "author": "Lê Mộc", "date": "1999-11-15", "time": "00:40", "clock": "red",
+      "summary": "Hai số ảnh được Yên đánh dấu để rửa chung. Thước gỗ đặt cạnh vôi ướt, chìa vẫn trong ổ. Không có ảnh nào ngoài ghềnh.",
+      "points": [
+        {
+          "id": "D14.a", "location": "Mặt ghi hướng · ảnh có thước", "actions": ["flip", "lens"],
+          "text": "15-11, 00:40 đỏ. [Từ ngưỡng ra thang ngoài, mũi ↓ theo biển chỉ Bậc Tây. Dấu chân đi xuống đè lên vạch phấn mới. Gót trái khuyết bán nguyệt mé ngoài, đinh 2 thấp hơn đinh 1 khi xoay mũi lên. Không có vết đi ngược trong ảnh.]",
+          "facts": {"sole": ["trái", "khuyết ngoài", "đinh 2 thấp"], "route": "Thang ngoài xuống Bậc Tây"}
+        },
+        {
+          "id": "D14.b", "location": "Ảnh thử nhỏ · ô bên trái", "actions": ["unfold"],
+          "text": "14-11, 20:59 đỏ. [Thử cửa để xem chỗ dột. Một vết gót đứng tại ngưỡng, các bậc dưới còn nguyên vôi, chưa có vạch phấn ngang.]"
+        }
+      ]
+    }
+  ],
+  "overlays": {
+    "carbon": {
+      "instruction": "Giữ cạnh rách ở trên, chọn mặt để căn răng sứt và đường kẻ sổ. Đọc hai cột lỗ từ trái sang phải.",
+      "points": ["D10.c", "D09.b"], "expected": {"mirror": true, "columns": [5, 8]}
+    },
+    "clocks": {
+      "instruction": "Giữ trống hầm đứng yên. Trượt giờ đỏ từng phút, ghim hai dấu thử đồng bộ và kiểm lại ở hai tiếp điểm.",
+      "points": ["D12.a", "D11.a", "D12.d", "D11.b"], "expected": {"shift": -4}
+    },
+    "photo": {
+      "instruction": "Mang thước đang dùng sang ảnh. Kiểm bằng cờ chuông rồi đọc giờ tháp của ảnh sau.",
+      "points": ["D08.a", "D11.a", "D08.b"], "expected": {"shift": -4, "time": "23:47"}
+    },
+    "call": {
+      "instruction": "Chồng rãnh nội thoại đã căn lên sổ nhận của người gác. Chọn đúng dòng cùng phút.",
+      "points": ["D12.c", "D01.b"], "expected": {"shift": -4, "time": "23:45"}
+    },
+    "chart": {
+      "instruction": "Đặt hai dấu bờ, kéo chỉ từ tháp qua từng phao. Ghi hai cột cắt hàng ngoài biển theo thứ tự cũ, mới. Che thử một chấm.",
+      "points": ["D09.a", "D13.a", "D13.b"], "expected": {"columns": [2, 6], "cover": "Ngọn cao"}
+    },
+    "sole": {
+      "instruction": "So ảnh cũ với ảnh mới. Xoay hướng mũi bản dập cho trùng dấu bước mới, đối chỗ khuyết và hai đinh.",
+      "points": ["D01.d", "D14.a", "D14.b"], "expected": {"rotation": 180, "mirror": false}
+    }
+  },
+  "scoring": {
+    "relations": ["khớp", "bác", "trước"], "symmetric": ["khớp"],
+    "threadsPerFocus": 4, "perGroup": 4, "completeBonus": 4, "max": 100,
+    "rule": "Nộp đúng bốn dây riêng biệt từ các điểm đã mở. Mỗi nhóm cần một dây hợp lệ. Chỉ cộng thưởng và ký khi đủ nhóm, đáp án, phép chồng và các phiếu trước. Không trừ điểm gợi ý."
+  },
+  "focuses": [
+    {
+      "id": "F1", "title": "Lần đầu cầm phiếu", "requires": [], "overlays": ["carbon"],
+      "question": "Ai nhận tận tay phiếu báo trôi 06 lần đầu, vào giờ tháp nào, và đã xử lý thế nào?",
+      "fields": {
+        "recipient": {"label": "Người nhận", "input": "people"},
+        "time": {"label": "Giờ nhận", "input": "time"},
+        "order": {"label": "Lệnh", "options": ["PHÁT NGAY", "GIỮ TIN", "HUỶ TIN"]}
+      },
+      "answer": {"recipient": "Bùi Viễn", "time": "22:16", "order": "GIỮ TIN"},
+      "evidence": [
+        [["D06.a", "bác", "D04.a"]],
+        [["D10.b", "khớp", "D09.a"]],
+        [["D10.c", "khớp", "D09.b"]],
+        [["D09.c", "bác", "D04.a"]]
+      ],
+      "hints": [
+        "Trong hai lời kể, từ nào khiến chuyện cầm hai lần vẫn không cứu được người khai?",
+        "Số ngoài bìa hoá đơn khác số trên giấy lót; thử soi chỗ góc bong.",
+        "Đặt răng sứt D10 lên tai D09, đọc dấu nhận cùng chữ ký rồi so với “lần đầu” ở D04."
+      ],
+      "slots": ["Hai lời về lần đầu", "Số trên giấy lót", "Vết chung của hai lớp", "Giờ nhận bác lời khai"],
+      "trap": "22:16 chỉ là giờ lập phiếu, hoặc Viễn đã nhận báo trôi từ lúc nhận tập giấy trắng.",
+      "explanation": "Sương viết lúc 22:12. Dấu cơ trong ô nhận và lời trao tận tay cùng chỉ 22:16. Đúng liên 06, không phải hoá đơn 60 hay liên 05. Lệnh giữ hằn sang than. Không suy ra tên người đồng ký thay xích.",
+      "retry": "Dòng nào ghi giờ nhận chứ không phải giờ lập?"
+    },
+    {
+      "id": "F2", "title": "Hai lần 23:47", "requires": [], "overlays": ["clocks"],
+      "question": "Phải cộng mấy phút vào giờ đỏ? Sáo Nâu im trên kênh chính lúc mấy giờ tháp, trước, cùng hay sau khi màn kín?",
+      "fields": {
+        "shift": {"label": "Số phút cộng vào giờ đỏ", "input": "shift"},
+        "time": {"label": "Giờ im trên kênh chính", "input": "time"},
+        "order": {"label": "So với màn kín", "options": ["Sau", "Cùng lúc", "Trước"]}
+      },
+      "answer": {"shift": -4, "time": "23:43", "order": "Trước"},
+      "evidence": [
+        [["D12.a", "khớp", "D11.a"]],
+        [["D12.d", "khớp", "D11.b"]],
+        [["D12.b", "khớp", "D02.b"]],
+        [["D12.b", "trước", "D11.b"]]
+      ],
+      "hints": [
+        "Có hai sự kiện mỗi máy đều ghi. Sự kiện nào chỉ xảy ra một lần lúc thử đồng bộ?",
+        "Giữ giấy hầm đứng yên. Nếu ghép hai số 23:47, hai chuông ở đâu?",
+        "Trượt dải đỏ lùi bốn nấc; thử lại vết màn, rồi đọc dòng tàu ngang hàng với giờ tháp."
+      ],
+      "slots": ["Mốc âm thanh", "Mốc cơ khí", "Nhận dạng lượt tàu", "Thứ tự hai sự kiện"],
+      "trap": "Hai nhãn 23:47 chỉ cùng một phút nên tắt đèn làm tàu im.",
+      "explanation": "Chuông và màn cùng buộc trừ bốn phút. Lượt SN kết thúc lúc 23:43 tháp, trước khi kéo màn bốn phút. Lời cuối là “Giàn phát gãy”, không phải tin tàu chìm.",
+      "retry": "Cách căn này giữ được cả hai mốc chung không?"
+    },
+    {
+      "id": "F3", "title": "Cửa sáng trong đêm mất điện", "requires": ["F2"], "overlays": ["photo"],
+      "question": "Cả đảo có mất điện khi ngọn cao biến mất không? Bóng cao còn ăn dòng không, cái gì đã chắn sáng?",
+      "fields": {
+        "blackout": {"label": "Mất điện cả đảo", "options": ["Có", "Không"]},
+        "current": {"label": "Số chỉ nhánh bóng cao", "options": [0, 8, 16]},
+        "barrier": {"label": "Vật chắn", "options": ["Màn mưa", "Không có", "Màn sắt"]}
+      },
+      "answer": {"blackout": "Không", "current": 8, "barrier": "Màn sắt"},
+      "evidence": [
+        [["D07.a", "bác", "D05.a"]],
+        [["D08.a", "khớp", "D11.a"]],
+        [["D08.b", "khớp", "D07.a"], ["D08.b", "khớp", "D11.b"]],
+        [["D11.c", "bác", "D05.a"]]
+      ],
+      "hints": [
+        "Người đo triều cần ánh sáng để làm gì?",
+        "Hai số 8 trước và sau vẫn để hở một khả năng. Hãy xem đoạn giữa chúng.",
+        "Căn ảnh chuông theo D11, soi song cửa ảnh sau rồi đặt vệt 8 cạnh tiếp điểm 23:47."
+      ],
+      "slots": ["Hai lời về nguồn điện", "Kiểm giờ máy ảnh", "Ảnh xác nhận điều gì?", "Vệt giấy bác lời khai"],
+      "trap": "Ảnh chụp khi điện đã có lại, hoặc cửa kho dùng pin.",
+      "explanation": "23:51 đỏ đúng là 23:47 tháp. Cửa kho sáng, không pin, chung nguồn. Nhánh bóng cao vẫn ăn dòng liên tục ở mức 8 trong khi tiếp điểm báo kín. Màn sắt chặn ánh chứ điện không mất.",
+      "retry": "Hai số đo rời có loại được một thoáng mất điện không?"
+    },
+    {
+      "id": "F4", "title": "Bàn tay trên nút nói", "requires": ["F2"], "overlays": ["call"],
+      "question": "Ai cất tiếng gọi, lúc nào theo giờ tháp, đầu nào nhận, và lời gọi đi xa đến đâu?",
+      "fields": {
+        "speaker": {"label": "Người nói", "input": "people"},
+        "time": {"label": "Giờ gọi", "input": "time"},
+        "receiver": {"label": "Đầu nhận", "options": ["Sáo Nâu", "Tháp", "Bờ"]},
+        "request": {"label": "Nội dung", "options": ["Hạ thuyền ra biển", "Chuyển điện", "Xuống Bậc Tây"]}
+      },
+      "answer": {"speaker": "Tạ Thu Yên", "time": "23:45", "receiver": "Tháp", "request": "Xuống Bậc Tây"},
+      "evidence": [
+        [["D06.b", "bác", "D03.a"]],
+        [["D12.c", "khớp", "D03.b"]],
+        [["D12.c", "khớp", "D01.b"]],
+        [["D12.c", "trước", "D11.b"]]
+      ],
+      "hints": [
+        "Tay ai giữ nút có bắt buộc là miệng người đó nói không?",
+        "So cách đánh dấu thử máy và cột đầu nhận; đừng đọc giờ đỏ như giờ sổ.",
+        "Đặt 23:49 đỏ cạnh tai gấp sổ Minh. Chép đến đúng chữ cuối Mộc nghe, đừng thêm động từ."
+      ],
+      "slots": ["Hai lời về cuộc gọi", "Người cất tiếng", "Đầu dây bên kia", "Cuộc gọi và màn"],
+      "trap": "Người giữ nút là người nói; hoặc Yên sai cha chèo ra biển.",
+      "explanation": "Dấu giọng là của Yên. Mộc chỉ giữ nút. Đầu tháp ghi “con gọi – bậc” lúc 23:45, trước màn kín. Lời gọi xuống Bậc Tây kết thúc khi Mộc nhả nút, không phải lệnh hạ thuyền.",
+      "retry": "Dây nào xác nhận đầu nghe và dây nào xác nhận giọng?"
+    },
+    {
+      "id": "F5", "title": "Để tàu khỏi theo đèn", "requires": ["F1", "F3", "F4"], "overlays": ["chart", "sole"],
+      "question": "Ai tại tháp có thể khép màn? Bỏ một chấm trắng ngăn tàu theo hướng nào, và đôi giày người trực để dấu theo lối nào?",
+      "fields": {
+        "keeper": {"label": "Người khép màn", "input": "people"},
+        "hazard": {"label": "Đích đường ngắm bị cắt", "options": ["Bến Trong", "Đá Răng Lược", "Bãi Cạn"]},
+        "route": {"label": "Dấu đi tiếp", "options": ["Thang trong xuống hầm", "Cửa kho ra chòi", "Thang ngoài xuống Bậc Tây"]}
+      },
+      "answer": {"keeper": "Tạ Quang Minh", "hazard": "Đá Răng Lược", "route": "Thang ngoài xuống Bậc Tây"},
+      "evidence": [
+        [["D01.a", "khớp", "D11.b"]],
+        [["D09.a", "khớp", "D13.a"]],
+        [["D13.b", "khớp", "D01.c"]],
+        [["D14.a", "khớp", "D01.d"]]
+      ],
+      "hints": [
+        "Còn điện thì có khi nào tối lại an toàn hơn sáng?",
+        "Cố định tháp, đổi vị trí phao. Kéo chỉ quá phao cho đến ngang đá.",
+        "Che chấm cao ở đường mới; kiểm người trực cạnh chốt tay, rồi xoay hình đế cho cùng hướng mũi thang. Dừng nơi ảnh hết dấu."
+      ],
+      "slots": ["Người bên cơ cấu", "Vạch dùng để ngắm", "Vì sao bỏ một chấm?", "Dấu vết rời tháp"],
+      "trap": "Đường cũ an toàn nên cứ để sáng; lời kể về dây thuyền đủ để kết luận Minh đã chết.",
+      "explanation": "Chỉ Minh ở bên cần kéo. Cặp trắng mới dẫn qua đá thay vì vào Bến Trong. Che ngọn cao làm mất dấu ngắm sai. Sau khi màn khép, gót khuyết và hai đinh in xuống thang ngoài về Bậc Tây. Không biết chuyện ngoài ghềnh từ tập này.",
+      "retry": "Đang dùng vạch phao nào và dấu giày nào có trước khi màn khép?"
+    }
+  ],
+  "chills": [
+    {
+      "id": "R1", "whenAll": ["D02.a", "D02.c"], "title": "Người ký thứ sáu",
+      "text": "Chữ Minh hiện ngay chỗ vừa để trống. Nghiêng giấy thêm chút nữa, nét lõm chạy qua đường kẻ. Vết tì của ngày hôm trước, không một giọt mực mới."
+    },
+    {
+      "id": "R2", "whenAll": ["D07.a", "D08.b"], "title": "Một người vẫn đứng đọc",
+      "text": "Trên thước nước có những ngón tay, dài thêm từng đốt. Lùi ảnh ra. Hoá ra là ánh cửa kho bị song chia thành từng vệt."
+    },
+    {
+      "id": "R3", "whenAll": ["D03.c", "D01.b"], "title": "Con gọi",
+      "text": "“Hồi bé, tôi gọi một tiếng thì ba gõ trả hai cái.” Sát bên là “con gọi – bậc”. Hai ô sau đó để trắng. Không có tiếng gõ trả lời."
+    }
+  ],
+  "ending": "Sửa “mất điện” thành “che đèn”. Sửa “không ai gọi” thành “con gọi”. Ở dòng Tạ Quang Minh, xin giữ nguyên hai chữ “mất tích”."
+}

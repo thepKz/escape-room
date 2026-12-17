@@ -1,0 +1,50 @@
+import '../shared/theme.css';
+import './game4.css';
+import data from '../../data/game4/frames.json';
+import { Game4Engine } from './logic.js';
+import { createUI } from './ui.js';
+import { registerPwa } from '../shared/pwa.js';
+import { audio } from '../shared/audio.js';
+import { icons } from '../shared/icons.js';
+
+registerPwa();
+
+const engine = new Game4Engine(data);
+const ui = createUI(document.getElementById('app'), engine, data);
+
+// Nền âm sau lần chạm đầu (trình duyệt chặn tự phát).
+const startAmbience = () => { if (audio.on) audio.ambience('quiet'); };
+addEventListener('pointerdown', startAmbience, { once: true });
+addEventListener('keydown', startAmbience, { once: true });
+
+const slot = ui.slot;
+
+const back = document.createElement('a');
+back.className = 'btn ghost';
+back.href = 'index.html';
+back.setAttribute('aria-label', 'Về trang chính');
+back.innerHTML = `${icons.back}<span>Về</span>`;
+
+const restart = document.createElement('button');
+restart.type = 'button';
+restart.className = 'btn ghost';
+restart.textContent = 'Chơi lại';
+
+// Xoá tiến độ không hoàn tác: bấm hai lần.
+let armed = false;
+let timer = 0;
+restart.addEventListener('click', () => {
+  if (!armed) {
+    armed = true;
+    restart.textContent = 'Bấm lại để xoá tiến độ';
+    timer = setTimeout(() => { armed = false; restart.textContent = 'Chơi lại'; }, 3500);
+    return;
+  }
+  clearTimeout(timer);
+  armed = false;
+  restart.textContent = 'Chơi lại';
+  engine.reset();
+  ui.reset();
+});
+
+slot.append(back, restart);

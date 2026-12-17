@@ -1,0 +1,4 @@
+Dựa vào docs/game5-design.md (kèm theo), viết hai tệp:
+1) data/game5/charts.json - dữ liệu máy đọc được của Game 5 "Hải Đồ Đêm Bão" theo schema đã mô tả trong tài liệu (charts[], hazards, legs, answers kiểm được bằng hàm thuần, hints), ít nhất 3 màn đầy đủ (màn 1, 2, 3) với số liệu nhất quán (toạ độ lưới, phương vị, độ sâu, giờ khớp bible: 23:43 tàu im, 23:47 màn sắt, 23:48 chớp 3-1-2, 23:52 thuyền rời bậc, 23:58 vớt), gợi ý 3 bậc mỗi màn, không đáp án nguyên văn trong gợi ý. JSON thuần hợp lệ, gọn.
+2) assets-src/manifest.d/g5.json - manifest gen ảnh từ danh sách 30 ảnh trong tài liệu: {"images":[{"id":"g5-...","out":"g5-....webp","width":1240,"size":"1536x1024","prompt":"..."}]} (size '1536x1024' ngang, '1024x1536' dọc, '1024x1024' vuông; thêm 'no text, no letters, no numbers' nếu thiếu).
+ĐỊNH DẠNG: hai tệp `=== FILE: đường/dẫn ===` rồi JSON thuần (không ```), kết bằng `=== END ===`.

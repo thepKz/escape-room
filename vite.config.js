@@ -12,6 +12,8 @@ export default defineConfig({
         game1: resolve(import.meta.dirname, 'game1.html'),
         game2: resolve(import.meta.dirname, 'game2.html'),
         game3: resolve(import.meta.dirname, 'game3.html'),
+        game4: resolve(import.meta.dirname, 'game4.html'),
+        game5: resolve(import.meta.dirname, 'game5.html'),
       },
     },
   },

@@ -1,0 +1,7 @@
+Viết LÕI LOGIC thuần (không DOM) cho Game 5 "Hải Đồ Đêm Bão" theo docs/game5-design.md và data/game5/charts.json (kèm theo; đọc kỹ schema, các hàm kiểm đáp án và màn mẫu). ESM thuần, KHÔNG emoji, tiếng Việt có dấu.
+Viết:
+1) src/game5/geo.js - hàm thuần hải đồ: bearing(a,b) độ 0-360, distance(a,b) hải lý theo lưới của tài liệu, project(point,bearing,dist), angleDiff, pointInPolygon, segmentCrossesHazard(a,b,hazards), depthAt(chart,point), tideAt(table,time), applyCurrent(...), nếu tài liệu cần thêm phép tính khác thì thêm đúng theo tài liệu.
+2) src/game5/logic.js - class Game5Engine(data,{storage}) với dispatch(event), state, progress(), reset(); event: openChart, plotLeg (người chơi đặt điểm/phương vị/khoảng cách), measure (công cụ), answer, hint (0..3), goto; kiểm đáp án bằng hàm thuần theo schema (dung sai trong dữ liệu), màn mở khoá theo đồ thị phụ thuộc, hiệu ứng {kind:'say'|'unlock'|'reveal'|'levelDone'|'hint'|'win'|'chill'}; lưu 'game5:state' có version, save('game5:progress',{done,total}) (import { load, save } from '../shared/storage.js', cho truyền storage giả).
+3) src/game5/logic.test.mjs - node:test: geo.js (bearing/distance/projection có ví dụ số), chuỗi event giải mọi màn có dữ liệu mẫu tới win, đáp án sai không mở khoá, gợi ý 0..3, lưu/khôi phục.
+Nếu charts.json chưa đủ dữ liệu một màn, ghi chú đầu logic.js và bỏ qua màn đó.
+ĐỊNH DẠNG: mỗi tệp `=== FILE: đường/dẫn ===` rồi nội dung đầy đủ, không bọc ```; kết bằng `=== END ===`.

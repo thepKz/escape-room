@@ -28,8 +28,16 @@ async function one(job) {
       const out = resolve(root, 'public/img', job.out);
       mkdirSync(dirname(out), { recursive: true });
       let img = sharp(buf);
+      if (job.chroma) {
+        const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], k = g - Math.max(r, b);
+          if (k > 40) data[i + 3] = 0; else if (k > 12) { data[i + 3] = Math.round(255 * (1 - (k - 12) / 28)); data[i + 1] = Math.max(r, b); }
+        }
+        img = sharp(data, { raw: info });
+      }
       if (job.width) img = img.resize({ width: job.width });
-      await (job.out.endsWith('.webp') ? img.webp({ quality: 82 }) : img.jpeg({ quality: 84, mozjpeg: true })).toFile(out);
+      await (job.out.endsWith('.webp') ? img.webp({ quality: 84, alphaQuality: 92 }) : img.jpeg({ quality: 84, mozjpeg: true })).toFile(out);
       console.log('xong', job.id, job.out);
       return;
     } catch (e) { console.error('lỗi', job.id, `lần ${attempt}`, e.message); }

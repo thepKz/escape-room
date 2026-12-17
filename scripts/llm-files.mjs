@@ -32,11 +32,12 @@ for await (const chunk of res.body) {
     try { const j = JSON.parse(line.slice(5)); if (j.error) console.error('API lỗi', JSON.stringify(j.error).slice(0, 300)); const fr = j.choices?.[0]?.finish_reason; if (fr) console.log('finish', fr); text += j.choices?.[0]?.delta?.content || ''; if (text.length - lastLog >= 3000) { lastLog = text.length; console.log('stream', text.length, 'ky tu', Math.round((Date.now() - t0) / 1000) + 's'); } } catch { /* dòng dở */ }
   }
 }
+const stripFence = (t) => t.replace(/^\s*```[a-z]*\r?\n/, '').replace(/\r?\n```\s*$/, '').replace(/\s+$/, '');
 const re = /=== FILE: (.+?) ===\r?\n([\s\S]*?)(?==== FILE: |=== END ===|$)/g;
 let m, n = 0;
 while ((m = re.exec(text))) {
   const p = m[1].trim(); const out = resolve(root, p);
   if (!out.startsWith(root)) { console.error('bỏ qua đường dẫn ngoài repo', p); continue; }
-  mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, m[2].replace(/\s+$/, '') + '\n'); console.log('ghi', p, m[2].length); n++;
+  mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, stripFence(m[2]) + '\n'); console.log('ghi', p, m[2].length); n++;
 }
 if (!n) { console.error('Không có tệp nào. Độ dài trả lời', text.length); writeFileSync(resolve(root, 'assets-src/llm-last.txt'), text); process.exit(2); }

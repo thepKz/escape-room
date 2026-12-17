@@ -1,190 +1,219 @@
-// Câu đố Morse: nghe/nhìn xung, ghi lại bằng nút hoặc phím, so với target.
+// Câu đố Morse cho Game 3 "Tín Hiệu Cuối". Đích chỉ nằm trong closure, không xuất hiện trong DOM.
+import { encodeMorse, decodeMorse, normalizeMorse, MORSE } from './logic.js';
 import { audio } from '../../shared/audio.js';
-import { icons } from '../../shared/icons.js';
-import { MORSE, encodeMorse, decodeMorse, normalizeMorse } from './logic.js';
 
-const CSS_ID = 'g3-morse-css';
 const CSS = `
-.g3m{display:flex;flex-direction:column;gap:12px;color:var(--ink);font-family:var(--font-ui)}
-.g3m-hint{margin:0;font-family:var(--font-serif);font-size:1.02rem;line-height:1.5}
-.g3m-hint small{display:block;margin-top:4px;color:var(--ink-dim);font-family:var(--font-ui);font-size:.82rem}
-.g3m-bar{display:flex;flex-wrap:wrap;gap:8px}
-.g3m-bar .btn[aria-pressed="true"],.g3m-bar .btn[aria-expanded="true"]{border-color:var(--cyan);color:var(--cyan)}
-.g3m-bar .btn:disabled{opacity:.6}
-.g3m-scope{width:100%;height:72px;display:block;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-1)}
-.g3m-chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-1)}
-.g3m-chart div{display:flex;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:8px;background:var(--bg-2);font-family:var(--font-mono);font-size:.9rem}
-.g3m-chart b{color:var(--lamp)}
-.g3m-chart span{color:var(--ink-dim);letter-spacing:.08em}
-.g3m-rec{min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-1);font:1.3rem var(--font-mono);letter-spacing:.18em;white-space:pre-wrap;word-break:break-all}
-.g3m-rec:empty::before{content:'Chưa ghi gì';color:var(--ink-dim);font:.95rem var(--font-ui);letter-spacing:0}
-.g3m-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.g3m-key{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--bg-3),var(--bg-2));font-weight:600;touch-action:manipulation}
-.g3m-key:active:not(:disabled){background:var(--blue)}
-.g3m-key:disabled,.g3m-edit .btn:disabled{opacity:.45;cursor:default}
-.g3m-key i{display:block;background:currentColor}
-.g3m-key .d{width:16px;height:16px;border-radius:50%}
-.g3m-key .l{width:46px;height:12px;border-radius:6px}
-.g3m-key .s{width:46px;height:12px;background:none;border:3px solid currentColor;border-top:none;border-radius:0 0 4px 4px}
-.g3m-edit{display:flex;gap:8px}
-.g3m-text{margin:0;color:var(--ink-dim);font-size:.9rem}
-.g3m-text b{color:var(--lamp);font:700 1.1rem var(--font-mono);letter-spacing:.1em;margin-left:6px}
-.g3m-status{margin:0;min-height:1.4em;font-size:.95rem;color:var(--ink-dim)}
-.g3m-status.err{color:var(--danger)}
-.g3m-status.ok{color:var(--ok)}
+.mp-root{display:grid;gap:12px;max-width:640px;font:inherit;color:inherit}
+.mp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mp-btn{min-height:44px;min-width:44px;padding:8px 16px;border:1px solid #6b7a8c;border-radius:8px;background:#1d2733;color:#e8edf3;font:inherit;cursor:pointer}
+.mp-btn:hover{background:#26364a}
+.mp-btn:focus-visible{outline:3px solid #ffd35a;outline-offset:2px}
+.mp-btn[aria-pressed="true"],.mp-btn[aria-expanded="true"]{border-color:#ffd35a}
+.mp-btn[disabled]{opacity:.5;cursor:not-allowed}
+.mp-big{flex:1 1 0;min-height:64px;font-size:1.25rem}
+.mp-scope{display:flex;gap:10px;align-items:center}
+.mp-canvas{flex:1;width:100%;height:60px;background:#0d1219;border:1px solid #3a4756;border-radius:8px}
+.mp-lamp{width:44px;height:44px;border-radius:50%;background:#2a2f36;border:2px solid #6b7a8c;flex:none}
+.mp-lamp.mp-on{background:#ffd35a;border-color:#fff3c4;box-shadow:0 0 14px #ffd35a}
+.mp-rec,.mp-dec{min-height:44px;padding:8px 12px;border:1px solid #3a4756;border-radius:8px;background:#0d1219;font-family:monospace;font-size:1.2rem;word-break:break-all}
+.mp-rec{letter-spacing:.15em}
+.mp-label{font-size:.85rem;opacity:.8}
+.mp-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px 12px;margin:0;padding:8px;border:1px solid #3a4756;border-radius:8px;font-family:monospace;list-style:none}
+.mp-table[hidden]{display:none}
+.mp-status{min-height:1.4em}
+.mp-ok{color:#7fe3a0}
+@media (prefers-reduced-motion:reduce){.mp-btn,.mp-lamp{transition:none}}
 `;
 
-const KEYMAP = new Map([['.', '.'], [',', '.'], ['-', '-'], ['_', '-'], [' ', ' ']]);
-let seq = 0;
-
-function injectCss() {
-  if (document.getElementById(CSS_ID)) return;
-  const s = document.createElement('style');
-  s.id = CSS_ID;
-  s.textContent = CSS;
-  document.head.append(s);
-}
-
-// Phản chiếu đúng thời gian của audio.morse để xung nhìn khớp tiếng.
-function schedule(code, unit) {
-  const segs = [];
-  let t = 0;
-  for (const ch of code) {
-    if (ch === '.') { segs.push([t, unit]); t += unit * 2; }
-    else if (ch === '-') { segs.push([t, unit * 3]); t += unit * 4; }
-    else if (ch === ' ') t += unit * 3;
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
   }
-  return { segs, total: t };
-}
+  e.append(...kids);
+  return e;
+};
+const glyph = (s) => s.replace(/\./g, '·').replace(/-/g, '−');
 
 export function createMorsePuzzle({ target, hz = 620, unit = 0.08, hintText = '', onSolve } = {}) {
-  injectCss();
-  const goal = normalizeMorse(encodeMorse(target));
-  const plan = schedule(goal, unit);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const uid = ++seq;
+  const expected = normalizeMorse(encodeMorse(target));
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let rec = '', solved = false, visualOnly = false, raf = 0, t0 = 0, segs = [], total = 0, lampOn = false;
 
-  let input = '', solved = false, playing = false, visualOnly = false;
-  let raf = 0, t0 = 0, lastMsg = '', col = null;
+  const btn = (cls, label, aria, fn) => h('button', { type: 'button', class: `mp-btn ${cls}`, 'aria-label': aria || label, onclick: fn }, label);
 
-  const el = document.createElement('div');
-  el.className = 'g3m';
-  el.innerHTML = `
-<p class="g3m-hint"><span></span><small></small></p>
-<div class="g3m-bar">
-  <button type="button" class="btn primary g3m-play">${icons.sound}<span>Nghe</span></button>
-  <button type="button" class="btn ghost g3m-eye" aria-pressed="false">Chỉ nhìn</button>
-  <button type="button" class="btn ghost g3m-tab" aria-expanded="false" aria-controls="g3m-chart-${uid}">Bảng tra</button>
-</div>
-<canvas class="g3m-scope" aria-hidden="true"></canvas>
-<div class="g3m-chart" id="g3m-chart-${uid}" hidden></div>
-<div class="g3m-rec" tabindex="0" role="textbox" aria-readonly="true" aria-label="Bản ghi Morse của bạn"></div>
-<div class="g3m-keys">
-  <button type="button" class="g3m-key" data-sym="." aria-label="Chấm"><i class="d"></i><span>Chấm</span></button>
-  <button type="button" class="g3m-key" data-sym="-" aria-label="Gạch"><i class="l"></i><span>Gạch</span></button>
-  <button type="button" class="g3m-key" data-sym=" " aria-label="Cách chữ"><i class="s"></i><span>Cách chữ</span></button>
-</div>
-<div class="g3m-edit">
-  <button type="button" class="btn ghost" data-act="back">Lùi</button>
-  <button type="button" class="btn ghost" data-act="clear">Xóa hết</button>
-</div>
-<p class="g3m-text">Bản dịch tạm:<b></b></p>
-<p class="g3m-status" aria-live="polite"></p>`;
+  const canvas = h('canvas', { class: 'mp-canvas', width: '600', height: '60', role: 'img', 'aria-label': 'Dải xung tín hiệu Morse' });
+  const g = canvas.getContext('2d');
+  const lamp = h('div', { class: 'mp-lamp', 'aria-hidden': 'true' });
+  const recEl = h('div', { class: 'mp-rec', 'aria-label': 'Chuỗi Morse đã ghi' });
+  const decEl = h('div', { class: 'mp-dec', role: 'status', 'aria-live': 'polite', 'aria-label': 'Bản giải mã tạm thời' });
+  const status = h('div', { class: 'mp-status', role: 'status', 'aria-live': 'polite' });
 
-  const q = (s) => el.querySelector(s);
-  const playBtn = q('.g3m-play'), playLabel = q('.g3m-play span');
-  const eyeBtn = q('.g3m-eye'), tabBtn = q('.g3m-tab'), chart = q('.g3m-chart');
-  const cv = q('.g3m-scope'), rec = q('.g3m-rec'), txt = q('.g3m-text b'), st = q('.g3m-status');
-  const locks = el.querySelectorAll('.g3m-key, .g3m-edit .btn');
+  const table = h('ul', { class: 'mp-table', id: `mp-table-${Math.random().toString(36).slice(2, 8)}`, hidden: '' },
+    ...Object.entries(MORSE).map(([k, v]) => h('li', {}, `${k} ${glyph(v)}`)));
 
-  q('.g3m-hint span').textContent = hintText;
-  q('.g3m-hint small').textContent = goal.includes('/')
-    ? 'Cách chữ: bấm một lần. Sang từ mới: bấm Cách chữ hai lần. Phím: . - và Space.'
-    : 'Phím tắt: . - và Space.';
-  chart.innerHTML = Object.entries(MORSE).map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`).join('');
+  const setLamp = (on) => { if (on !== lampOn) { lampOn = on; lamp.classList.toggle('mp-on', on); } };
 
-  function setStatus(msg, kind = '') {
-    st.textContent = msg;
-    st.className = `g3m-status ${kind}`;
+  function buildSegs(code) {
+    // Cùng nhịp với audio.morse: chấm 1 đơn vị + nghỉ 1; gạch 3 + nghỉ 1; khoảng trắng 3.
+    const out = []; let t = 0;
+    for (const ch of code) {
+      if (ch === '.') { out.push([t, unit]); t += unit * 2; }
+      else if (ch === '-') { out.push([t, unit * 3]); t += unit * 4; }
+      else if (ch === ' ') t += unit * 3;
+    }
+    return { out, total: t };
   }
 
-  function update() {
-    const n = normalizeMorse(input);
-    rec.textContent = input;
-    txt.textContent = decodeMorse(input) || '—';
-    if (n === goal && goal) return solve();
-    if (n && !goal.startsWith(n)) {
-      if (lastMsg !== 'err') { lastMsg = 'err'; audio.fail(); }
-      setStatus('Chưa khớp. Dùng Lùi hoặc Xóa hết.', 'err');
-    } else if (lastMsg === 'err') { lastMsg = ''; setStatus(''); }
+  function draw(t) {
+    const W = canvas.width, H = canvas.height, cx = W * 0.25, pps = 120;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#26364a'; g.fillRect(0, H / 2 - 1, W, 2);
+    if (t < 0) { setLamp(false); return; }
+    let active = false;
+    for (const [s, d] of segs) {
+      const on = t >= s && t < s + d;
+      if (on) active = true;
+      if (reduced) continue;
+      const x = cx + (s - t) * pps, w = d * pps;
+      if (x + w < 0 || x > W) continue;
+      g.fillStyle = on ? '#ffd35a' : '#8a7a3a';
+      g.fillRect(x, 18, w, 24);
+    }
+    if (!reduced) { g.fillStyle = '#e8edf3'; g.fillRect(cx - 1, 6, 2, H - 12); }
+    setLamp(active);
   }
 
-  function solve() {
-    solved = true;
-    locks.forEach((b) => { b.disabled = true; });
-    const text = decodeMorse(goal);
-    setStatus(`Đã giải mã: ${text}`, 'ok');
-    audio.success();
-    if (typeof onSolve === 'function') onSolve(text);
+  function stop() {
+    cancelAnimationFrame(raf); raf = 0;
+    draw(-1);
+    listenBtn.disabled = false;
   }
 
-  function push(sym) {
-    if (solved) return;
-    if (sym === ' ') {
-      if (!input || input.endsWith(' / ')) return;
-      input = input.endsWith(' ') ? `${input.slice(0, -1)} / ` : `${input} `;
-    } else input += sym;
+  function frame() {
+    const t = (performance.now() - t0) / 1000;
+    draw(t);
+    raf = t < total + 0.6 ? requestAnimationFrame(frame) : (stop(), 0);
+  }
+
+  function play() {
     audio.click();
-    update();
+    cancelAnimationFrame(raf);
+    const code = encodeMorse(target);
+    ({ out: segs, total } = buildSegs(code));
+    if (audio.on && !visualOnly) audio.morse(code, hz, unit);
+    t0 = performance.now();
+    listenBtn.disabled = true;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function refresh() {
+    recEl.textContent = rec ? glyph(rec) : '(chưa ghi)';
+    decEl.textContent = rec ? decodeMorse(rec) : '';
+    if (!solved && rec && normalizeMorse(rec) === expected) {
+      solved = true;
+      setDisabled(true);
+      status.textContent = 'Tín hiệu khớp. Đã giải mã xong.';
+      status.classList.add('mp-ok');
+      audio.success();
+      if (typeof onSolve === 'function') onSolve();
+    }
+  }
+
+  function add(ch) {
+    if (solved) return;
+    audio.click();
+    rec += ch;
+    refresh();
+  }
+
+  function gap() {
+    if (solved || !rec) return;
+    audio.click();
+    if (rec.endsWith(' / ')) return;
+    rec = rec.endsWith(' ') ? `${rec.slice(0, -1)} / ` : `${rec} `;
+    refresh();
   }
 
   function back() {
-    if (solved || !input) return;
-    input = input.endsWith(' / ') ? input.slice(0, -3) : input.slice(0, -1);
-    update();
+    if (solved || !rec) return;
+    rec = rec.endsWith(' / ') ? rec.slice(0, -3) : rec.slice(0, -1);
+    refresh();
   }
 
-  // --- xung nhìn ---
-  function draw(e) {
-    const w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) return;
-    const dpr = window.devicePixelRatio || 1;
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    }
-    if (!col) {
-      const cs = getComputedStyle(el), v = (n, d) => cs.getPropertyValue(n).trim() || d;
-      col = { lamp: v('--lamp', '#ffd27a'), bar: v('--blue-soft', '#7fb2ff'), line: v('--line', '#1d3a6b'), cyan: v('--cyan', '#5ad1ff') };
-    }
-    const g = cv.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    const cy = h / 2, LEFT = 56, NOW = 72, PPS = 140;
-    let on = false;
+  function clear() {
+    if (solved) return;
+    audio.click();
+    rec = '';
+    refresh();
+  }
 
-    if (e >= 0) {
-      for (const [s, d] of plan.segs) if (e >= s && e <= s + d) on = true;
-      if (!reduce) {
-        g.save();
-        g.beginPath(); g.rect(LEFT, 0, w - LEFT, h); g.clip();
-        g.strokeStyle = col.line; g.lineWidth = 1;
-        g.beginPath(); g.moveTo(LEFT, cy); g.lineTo(w, cy); g.stroke();
-        for (const [s, d] of plan.segs) {
-          const x = NOW + (s - e) * PPS, bw = d * PPS;
-          if (x + bw < LEFT || x > w) continue;
-          g.fillStyle = e >= s && e <= s + d ? col.lamp : col.bar;
-          g.fillRect(x, cy - 9, bw, 18);
-        }
-        g.strokeStyle = col.cyan; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(NOW, 6); g.lineTo(NOW, h - 6); g.stroke();
-        g.restore();
-      }
-    } else {
-      g.strokeStyle = col.line; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(LEFT, cy); g.lineTo(w, cy); g.stroke();
-    }
+  const listenBtn = btn('mp-listen', 'Nghe', 'Nghe tín hiệu Morse', play);
+  const visBtn = btn('mp-visual', 'Chỉ nhìn', 'Chỉ nhìn, tắt âm thanh khi nghe', () => {
+    visualOnly = !visualOnly;
+    visBtn.setAttribute('aria-pressed', String(visualOnly));
+  });
+  visBtn.setAttribute('aria-pressed', 'false');
+  const dotBtn = btn('mp-big', 'Chấm ·', 'Chấm', () => add('.'));
+  const dashBtn = btn('mp-big', 'Gạch −', 'Gạch', () => add('-'));
+  const gapBtn = btn('mp-big', 'Cách chữ', 'Cách chữ, bấm hai lần để cách từ', gap);
+  const clearBtn = btn('mp-clear', 'Xoá', 'Xoá toàn bộ chuỗi đã ghi', clear);
+  const tblBtn = btn('mp-tbl', 'Bảng tra', 'Bật tắt bảng tra Morse', () => {
+    const open = table.hidden;
+    table.hidden = !open;
+    tblBtn.setAttribute('aria-expanded', String(open));
+  });
+  tblBtn.setAttribute('aria-expanded', 'false');
+  tblBtn.setAttribute('aria-controls', table.id);
 
-    // đèn báo
-    g.beginPath(); g.arc(28, cy, 12, 0, Math.PI * 2);
-    if (on) { g.shadowColor = col.lamp; g.shadowBlur = 18; g.fillStyle = col.lamp; g.fill(); g.shadowBlur = 0; }
-    else { g.strokeStyle = col.line; g.lineW
+  const inputs = [dotBtn, dashBtn, gapBtn, clearBtn];
+  const setDisabled = (v) => inputs.forEach((b) => { b.disabled = v; });
+
+  const onKey = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || solved) return;
+    const t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    if (!el.isConnected) return;
+    if (e.key === '.') add('.');
+    else if (e.key === '-') add('-');
+    else if (e.key === ' ') gap();
+    else if (e.key === 'Backspace') back();
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener('keydown', onKey);
+
+  const el = h('div', { class: 'mp-root', role: 'group', 'aria-label': 'Câu đố Morse' },
+    h('style', {}, CSS),
+    hintText ? h('p', { class: 'mp-hint' }, hintText) : '',
+    h('div', { class: 'mp-row' }, listenBtn, visBtn),
+    h('div', { class: 'mp-scope' }, canvas, lamp),
+    h('div', { class: 'mp-label' }, 'Ghi lại bằng nút hoặc phím . - Space (Space hai lần: cách từ, Backspace: lùi một ký tự)'),
+    h('div', { class: 'mp-row' }, dotBtn, dashBtn, gapBtn),
+    h('div', { class: 'mp-row' }, clearBtn, tblBtn),
+    h('div', { class: 'mp-label' }, 'Chuỗi đã ghi'), recEl,
+    h('div', { class: 'mp-label' }, 'Bản giải mã tạm thời'), decEl,
+    table, status);
+
+  draw(-1);
+  refresh();
+
+  return {
+    el,
+    reset() {
+      stop();
+      rec = ''; solved = false;
+      setDisabled(false);
+      status.textContent = ''; status.classList.remove('mp-ok');
+      refresh();
+    },
+    destroy() {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', onKey);
+      el.remove();
+    },
+  };
+}

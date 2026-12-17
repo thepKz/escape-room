@@ -3,7 +3,9 @@ import { resolve } from 'node:path';
 
 export default defineConfig({
   base: './',
+  esbuild: { target: 'es2022' },
   build: {
+    target: 'es2022',
     rollupOptions: {
       input: {
         index: resolve(import.meta.dirname, 'index.html'),

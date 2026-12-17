@@ -1,0 +1,5 @@
+Viết src/game2/locks.js cho Game 2 "Phòng Đèn": ba ổ khoá dùng bằng cảm ứng và chuột, ESM thuần, KHÔNG emoji, tiếng Việt có dấu. Import { icons } from '../shared/icons.js' nếu cần (icons.close, icons.check có sẵn). Mỗi hàm trả {el, reset(), shake()}; onSubmit(value) trả true/false do engine quyết; sai thì tự shake() (rung 300ms, bỏ khi prefers-reduced-motion). Nút >= 44px, hỗ trợ bàn phím, aria-label, class bắt đầu bằng 'lk-', không để đáp án trong DOM.
+- createNumberLock({digits=3, onSubmit}): hiển thị digits ô số, bàn phím số 0-9 + Xoá + Nhập; cũng nhận phím số, Backspace, Enter trên bàn phím; value là chuỗi.
+- createDialLock({rings:[{chars:'0123456789'}...], onSubmit}): mỗi vòng có nút lên/xuống (và vuốt dọc), ký tự hiện tại ở giữa, nút Mở; value là mảng ký tự.
+- createSwitchLock({count, labels, onSubmit}): count công tắc bấm theo thứ tự, mỗi lần bấm ghi thứ tự, hiện thứ tự đã bấm bằng số, nút Làm lại và Nhập; value là mảng chỉ số bấm.
+ĐỊNH DẠNG: một tệp `=== FILE: src/game2/locks.js ===` rồi nội dung đầy đủ, kết bằng `=== END ===`.

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 
 def play(browser, mobile):
-    viewport = dict(width=390, height=844) if mobile else dict(width=1440, height=900)
+    viewport = dict(width=390, height=844) if mobile else dict(width=1366, height=768)
     page = browser.new_page(viewport=viewport, is_mobile=mobile, has_touch=mobile, service_workers='block')
     page.set_default_timeout(8500)
     page.set_default_navigation_timeout(30000)
@@ -24,6 +24,8 @@ def play(browser, mobile):
             item.click()
 
     def snap(name):
+        density = page.evaluate('window.__density()')
+        assert density['chars'] <= 220 and density['controls'] <= 14, (name, density)
         if len(sys.argv) > 2:
             page.screenshot(path=Path(sys.argv[2]) / f'g2-{viewport["width"]}-{name}.png')
         assert page.evaluate('''() => [...document.querySelectorAll('dialog,.g2-bar,.g2-top')]
@@ -43,6 +45,7 @@ def play(browser, mobile):
     def open_spot(name):
         click(f'.g2-spot[data-id="{name}"]')
         while page.locator('.g2-zoom').count():
+            snap(f'{name}-zoom')
             click('.join' if page.locator('.join').count() else '.slot:enabled >> nth=0')
 
     def solve(name, *actions):
@@ -53,7 +56,7 @@ def play(browser, mobile):
         assert not page.locator('[data-lock]').count(), name
         if page.locator('.join').count():
             click('.join')
-            click('.slot:enabled')
+            assert not page.locator('.g2-zoom').count()
 
     try:
         page.goto(sys.argv[1])
@@ -62,17 +65,28 @@ def play(browser, mobile):
         page.wait_for_selector('.g2-spot')
         page.evaluate('document.fonts.ready')
         snap('start')
+        assert page.locator('.g2-inv').get_attribute('role') == 'group'
         if mobile:
             click('.zoom-scene')
             assert page.locator('.g2-viewport').evaluate('view => view.scrollWidth > view.clientWidth')
             click('.zoom-scene')
+        click('[aria-label="Tạm dừng"]')
         click('.g2-snd')
+        click('.pause .primary')
         open_spot('H1')
+        click('[aria-label="Cách chơi"]')
+        assert 'Ống giọt' in page.locator('.g2-zoom').inner_text()
+        page.keyboard.press('Escape')
+        assert page.locator('.g2-lockdlg :focus').get_attribute('aria-label') == 'Cách chơi'
         act('submit', 'up0')
         page.keyboard.press('h')
-        for _ in range(3):
+        page.locator('.hint .primary').evaluate('button => { button.click(); button.click(); }')
+        assert page.locator('.hint li').count() == 1
+        for _ in range(2):
+            page.wait_for_timeout(310)
             click('.hint .primary')
         assert page.locator('.hint li').count() == 3
+        assert page.locator('.hint :focus').inner_text() == 'Quay lại'
         page.keyboard.press('Escape')
         page.keyboard.press('Shift+h')
         click('[data-pref="quiet"]')
@@ -88,6 +102,11 @@ def play(browser, mobile):
         solve('H1', 'up0', 'up0', 'up1', *(['up2'] * 5))
         open_spot('H2')
         solve('H2', '7')
+        if not mobile:
+            for item in ['than-but', 'dau-but']:
+                click('.g2-tools button:first-child')
+                click(f'.bag-list [data-item="{item}"]')
+            assert page.locator('.g2-inv :focus').get_attribute('data-item') == 'but'
         advance(10)
         open_spot('H3')
         page.locator('input[type=range]').press('ArrowRight')
@@ -102,10 +121,12 @@ def play(browser, mobile):
             solve('H4', 'B', 'C')
         open_spot('len-thang-xoan')
         open_spot('S1')
-        solve('S1', 'lime', 'oil', '17')
+        act('lime', 'oil')
+        click('[data-step="17"]')
+        solve('S1')
         advance(21)
         open_spot('S2')
-        solve('S2', 'echo2C', 'C', 'T', 'V', 'T')
+        solve('S2', 'mark', 'echo2C', 'mark', 'C', 'T', 'V', 'T')
         moment('M07')
         open_spot('S3')
         solve('S3', 'flip')
@@ -116,6 +137,7 @@ def play(browser, mobile):
         moment('M08')
         advance(45)
         open_spot('bat-up')
+        snap('bat-up')
         for order in [3, 2, 4, 1]:
             click(f'.tray button:nth-child({order})')
         moment('M09')
@@ -153,12 +175,13 @@ def play(browser, mobile):
         act('submit')
         assert 'về 0' in page.locator('.miss').inner_text()
         solve('D3', '0:0', '1:0', '1:1', '2:0', '2:1', '2:2')
+        snap('chon-ket')
         click('.exit .g2-mbody button >> nth=' + str(int(mobile)))
         page.reload()
         ending = 'khan-xo' if mobile else 'got-khuyet'
         page.wait_for_selector(f'[data-ending="{ending}"]')
         snap('ending')
-        click('summary')
+        click('summary:has-text("Báo cáo")')
         assert page.locator('tbody tr').count() == 14
         click('.g2-win .g2-mbody button')
         click('.confirm .primary')

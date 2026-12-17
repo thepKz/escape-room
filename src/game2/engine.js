@@ -4,14 +4,32 @@ export const STATE_VERSION = 1;
 const SAVE_KEY = 'game2:state';
 const PROGRESS_KEY = 'game2:progress';
 
+function validSave(data, state) {
+  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const counts = value => Number.isSafeInteger(value) && value >= 0;
+  const known = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
+  return record(state) && state.v === STATE_VERSION && known(data.scenes, state.scene)
+    && Array.isArray(state.inventory) && state.inventory.every(id => known(data.items, id))
+    && new Set(state.inventory).size === state.inventory.length
+    && [state.flags, state.counters, state.hints, state.seen].every(record)
+    && Object.values(state.flags).every(flag => typeof flag === 'boolean')
+    && Object.values(state.counters).every(counts)
+    && Object.entries(state.hints).every(([id, count]) => counts(count) && data.goals.some(goal => goal.id === id && count <= goal.hints.length))
+    && Object.entries(state.seen).every(([id, seen]) => known(data.scenes, id) && typeof seen === 'boolean')
+    && (!state.flags.won || !data.endings || Object.keys(data.endings).some(id => state.flags[`ending:${id}`]));
+}
+
 export class Game2Engine {
   constructor(data, { storage } = {}) {
     this.data = data;
     this.io = storage ?? { load, save };
-    const s = this.io.load(SAVE_KEY, null);
-    this._s = s && s.v === STATE_VERSION && data.scenes[s.scene]
-      ? { ...this._fresh(), ...s }
-      : this._fresh();
+    const saved = this.io.load(SAVE_KEY, null);
+    if (validSave(data, saved)) this._s = saved;
+    else {
+      this._s = this._fresh();
+      this._persist();
+      this.io.save('game2:drafts', {});
+    }
   }
 
   _fresh() {

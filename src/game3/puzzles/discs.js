@@ -1,4 +1,4 @@
-import { key, ringDrag, slider, stepper, times, valid } from '../controls.js';
+import { esc, key, ringDrag, slider, stepper, times, valid } from '../controls.js';
 import { overlap, wrap } from './rules.js';
 
 export function discs({ input, results }) {
@@ -20,11 +20,12 @@ export function discs({ input, results }) {
   return {
     initial: { brass: 0, mica: 0, layer: 'brass', split: false },
     valid: state => Object.hasOwn(names, state.layer) && typeof state.split === 'boolean' && Object.keys(names).every(layer => valid(state[layer], 0, size - 1)),
-    reference: `<div class="paper"><b>Ổ ${litPort} = ${required[0]} · Liên ${results.T4.slip}</b><p>Sáng: ${required.join(' và ')}. Tối: ${dark.join(' và ')}. Ba cung phải có 1, 2, 3 chớp, mỗi số một lần.</p></div>`,
+    clue: `Sáng ${required.join(', ')} · Tối ${dark.join(', ')}`,
+    reference: `<div class="paper"><b>Ổ ${esc(litPort)} = ${esc(required[0])} · Liên ${esc(results.T4.slip)}</b><p>Sáng: ${esc(required.join(' và '))}. Tối: ${esc(dark.join(' và '))}. Ba cung phải có 1, 2, 3 chớp, mỗi số một lần.</p></div>`,
     render(state) {
       const { brass, mica, layer, split } = state;
       const holes = overlap(input, brass, mica);
-      const wheel = slider('turn', names[layer], state[layer], 0, size - 1, dial(holes, split), 'class="disc-plate"');
+      const wheel = slider('turn', names[layer], state[layer], 0, size - 1, dial(holes, split), 'disc-plate');
       return `<div class="discs-unit"><div class="row">
         ${Object.entries(names).map(([id, name]) => key(`layer:${id}`, `${name} ${state[id]}`, id === layer)).join('')}
         ${key('split', 'Tách lớp', split)}</div>
@@ -33,7 +34,7 @@ export function discs({ input, results }) {
           const position = index * sectorSize + step;
           return `<span class="${holes.lit.includes(position) ? 'lit' : ''}">${position}</span>`;
         })}<b>${count} chớp</b></div>`).join('')}</div>
-        <output class="reading">${split ? `Đồng ngoài: ${holes.metal.join(' ')}<br>Mica trong: ${holes.film.join(' ')}` : `Ô sáng: ${holes.lit.join(', ')}`}</output>
+        <output class="reading">${split ? `Đồng ${holes.metal.join(' ')}<br>Mica ${holes.film.join(' ')}` : `Ô sáng: ${holes.lit.join(', ')}`}</output>
       </div>`;
     },
     drag: gesture => ringDrag(gesture, size),
@@ -42,7 +43,8 @@ export function discs({ input, results }) {
       if (action === 'turn') state[state.layer] = wrap(state[state.layer] + Number(argument), size);
       if (action === 'split') state.split = !state.split;
     },
-    status: () => 'Chọn đĩa rồi xoay. Lỗ trùng nhau mới sáng. Đếm từ ô 0 theo chiều kim.',
+    status: () => 'Chọn đĩa rồi xoay. Đồng ở ngoài, mica ở trong. Lỗ trùng nhau mới sáng. Đếm từ ô 0 theo chiều kim.',
+    summary: ({ split }) => split ? '' : '1 · 2 · 3 chớp',
     read: ({ brass, mica }) => ({ brass, mica }),
   };
 }

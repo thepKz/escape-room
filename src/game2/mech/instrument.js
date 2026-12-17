@@ -53,7 +53,7 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
     const { signal } = controller;
     let state = validDraft(draft, initial) ? draft : structuredClone(initial);
     el.innerHTML = `<div class="apparatus"></div><p class="miss" role="status"></p>
-      <div class="attempt">${key('reset', 'Đặt lại')}${key('submit', submit, 'class="primary"')}</div>`;
+      <div class="attempt">${key('submit', submit, 'class="primary"')}</div>`;
     const body = el.querySelector('.apparatus');
     const failure = el.querySelector('.miss');
     const tryButton = el.querySelector('[data-act="submit"]');
@@ -70,7 +70,10 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
       }
       const focus = body.contains(document.activeElement) && document.activeElement.dataset.act;
       body.innerHTML = view(state);
-      if (focus) body.querySelector(`[data-act="${focus}"]`)?.focus({ preventScroll: true });
+      if (focus) {
+        const same = body.querySelector(`[data-act="${focus}"]:enabled`);
+        (same || body.querySelector('button:enabled, input') || tryButton).focus({ preventScroll: true });
+      }
     }
     function apply(action, target, swipe, live = false) {
       if (action === 'submit') {
@@ -86,8 +89,8 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
       paint(live);
     }
     el.addEventListener('click', (event) => {
-      const button = event.target.closest('button[data-act]');
-      if (button) apply(button.dataset.act);
+      const control = event.target.closest('button[data-act], [data-step]');
+      if (control) apply(control.dataset.act ?? control.dataset.step);
     }, { signal });
     el.addEventListener('input', ({ target }) => {
       if (target.dataset.act) apply(target.dataset.act, target.value === '' ? null : target.valueAsNumber, null, true);
@@ -100,7 +103,7 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
       state = structuredClone(initial);
       paint();
     }
-    return { el, destroy: () => controller.abort() };
+    return { el, reset: () => apply('reset'), destroy: () => controller.abort() };
   }
   return Object.assign(mount, { initial, move, view, encode });
 }

@@ -7,6 +7,16 @@ import { load } from '../src/shared/storage.js';
 const fresh = () => restore(data, null);
 const resume = game => restore(data, JSON.parse(JSON.stringify(game.state)));
 
+test('Khôi phục chuỗi ngược nhiều tầng, bỏ trùng và giữ điều kiện khóa', () => {
+  const reverse = data.puzzles.map(({ id }) => id).reverse();
+  const saved = { ...fresh().state, solved: [...reverse, 'T8', 'x'], current: 'decision' };
+  const restored = restore(data, saved);
+  assert.ok(restored.ready());
+  assert.equal(restored.state.current, 'decision');
+  assert.equal(restored.state.solved.length, 9);
+  assert.deepEqual(restore(data, { ...saved, solved: reverse.slice(0, -1) }).state.solved, []);
+});
+
 function solve(game, id) {
   assert.ok(game.visit(id));
   const { answer } = game.index.get(id);

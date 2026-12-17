@@ -1,7 +1,7 @@
 import { audio } from '../shared/audio.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save } from '../shared/storage.js';
-import scareData from '../../data/shared/scares.json';
+import scareData from '../../data/shared/scares.json' with { type: 'json' };
 import { createScares, createScareStage } from './scares.js';
 import { createScene } from './scene.js';
 import { playClock } from './clock.js';
@@ -25,13 +25,15 @@ export class GameUI {
     this.controller = new AbortController();
     this.clock = playClock();
     this.started = false;
-    this.drafts = load('game2:drafts', {}) || {};
+    const drafts = load('game2:drafts', {});
+    this.drafts = drafts && typeof drafts === 'object' && !Array.isArray(drafts) ? drafts : {};
     this.reduced = reducedMotion;
     this.scares = createScares({ data: scareData, playMinutes: () => this.clock.seconds / 60,
       reduced: reducedMotion, onScare: (moment, options) => this.scareStage.play(moment, options) });
   }
 
   start() {
+    if (this.interval != null || this.controller.signal.aborted) return;
     const { signal } = this.controller;
     this.root.className = 'g2';
     this.build();
@@ -98,15 +100,12 @@ export class GameUI {
 
   build() {
     const top = element('header', 'g2-top');
-    const home = link('', './index.html');
-    home.setAttribute('aria-label', 'Về trang chính');
-    home.innerHTML = icon.home;
     this.progress = element('span', 'g2-progress');
     this.tide = element('div', 'tide');
     this.tide.innerHTML = `${icon.wave}<span></span><div aria-hidden="true"></div>`;
     this.sound = button('Âm thanh', () => this.toggleSound(), '', 'icon');
     this.sound.classList.add('g2-snd');
-    top.append(home, element('h1', '', 'Phòng Đèn'), this.progress, this.tide, this.sound,
+    top.append(element('h1', '', 'Phòng Đèn'), this.progress, this.tide,
       button('Tạm dừng', () => this.pause(), icon.pause, 'icon'));
     this.scene = createScene(this);
     const caption = element('div', 'g2-caption');
@@ -123,6 +122,7 @@ export class GameUI {
     this.bag = button('Túi đồ', () => this.openInventory(), icon.bag);
     tools.append(this.bag, button('Tìm vật', () => this.find(), icon.lens), button('Gợi ý', () => this.hint(), icon.bulb));
     this.inventory = element('div', 'g2-inv');
+    this.inventory.setAttribute('role', 'group');
     this.inventory.setAttribute('aria-label', 'Vật đang mang');
     const bar = element('footer', 'g2-bar');
     bar.append(journal, tools, this.inventory);
@@ -146,7 +146,8 @@ export class GameUI {
 
   updateWeather() {
     const phases = this.data.pressure.phases;
-    const index = phases.findLastIndex((phase) => phase.minute <= this.clock.stormMinutes);
+    const minutes = this.clock.stormMinutes;
+    const index = phases.reduce((last, phase, position) => phase.minute <= minutes ? position : last, 0);
     const { stage } = this.scene;
     if (stage.dataset.storm === String(index) && this.tide.hidden === this.clock.timeless) return;
     const phase = phases[index];
@@ -196,11 +197,15 @@ export class GameUI {
     this.message.scrollTop = 0;
   }
 
-  renderInventory() {
+  renderInventory(preferred) {
     const { inventory } = this.engine.state;
-    const focused = document.activeElement?.dataset.item;
+    const focused = this.inventory.contains(document.activeElement);
     this.inventory.hidden = !inventory.length;
-    this.inventory.replaceChildren(...inventory.map((id) => {
+    this.bag.setAttribute('aria-label', `Túi đồ, ${inventory.length} vật`);
+    this.bag.lastChild.textContent = inventory.length ? `Túi đồ · ${inventory.length}` : 'Túi đồ';
+    const id = this.selected || preferred || inventory.at(-1);
+    this.inventory.replaceChildren();
+    if (id) {
       const item = this.data.items[id];
       const node = button(item.name, () => this.select(id), '', 'g2-item');
       node.prepend(itemImage(id));
@@ -208,9 +213,9 @@ export class GameUI {
       node.dataset.item = node.dataset.drop = id;
       node.dataset.drag = '';
       node.setAttribute('aria-pressed', String(this.selected === id));
-      return node;
-    }));
-    if (focused) this.inventory.querySelector(`[data-item="${focused}"]`)?.focus({ preventScroll: true });
+      this.inventory.append(node);
+    }
+    if (focused || preferred) (this.inventory.firstElementChild || this.bag).focus({ preventScroll: true });
   }
 
   select(id) {
@@ -225,8 +230,8 @@ export class GameUI {
   combine(first, second) {
     const effects = this.engine.dispatch({ type: 'combine', a: first, b: second });
     this.selected = null;
-    this.renderInventory();
     const result = effects.find((effect) => effect.kind === 'giveItem');
+    this.renderInventory(result?.item);
     if (!result) {
       this.tell('Hai vật này không khớp. Cả hai vẫn trong túi.');
       audio.fail();
@@ -235,10 +240,11 @@ export class GameUI {
     const item = this.data.items[result.item];
     this.tell(`Đã ghép: ${item.name}. ${item.desc}`);
     audio.success();
+    return result.item;
   }
 
   openInventory() {
-    const { body, dismiss } = panel(this, 'Túi đồ', 'bag');
+    const { body, dismiss, signal } = panel(this, 'Túi đồ', 'bag');
     const { inventory, flags } = this.engine.state;
     body.append(element('p', '', inventory.length ? 'Chọn một vật rồi chạm đích hoặc vật thứ hai để ghép.' : 'Túi trống. Thử mở tủ hoặc xem máng dầu.'));
     const mounted = this.data.combine.flatMap(({ a, b, result }) => {
@@ -247,15 +253,24 @@ export class GameUI {
       return inventory.includes(result) || used ? [a, b] : [];
     });
     const list = element('div', 'bag-list');
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', 'Vật đang mang');
     for (const id of inventory) {
       const { name, desc } = this.data.items[id];
       const node = button(name, () => { dismiss(); this.select(id); });
+      node.dataset.item = node.dataset.drop = id;
+      node.dataset.drag = '';
       node.prepend(itemImage(id));
       node.lastChild.append(element('small', '', desc));
       node.setAttribute('aria-pressed', String(this.selected === id));
       list.append(node);
     }
     body.append(list);
+    bindDrag(list, (source, over) => {
+      if (!over || source === over) return;
+      dismiss();
+      this.combine(source.dataset.item, over.dataset.item);
+    }, signal);
     if (mounted.length) body.append(element('p', '', `Đã lắp: ${mounted.map((id) => this.data.items[id].name).join(', ')}.`));
   }
 
@@ -293,7 +308,7 @@ export class GameUI {
     }
     if (has('openLock')) { openLock(this, id); return; }
     if (has('takeItem')) { this.solved(id, text); return; }
-    if (item && !spot.useWith[item]) { this.tell(text); audio.fail(); return; }
+    if (item && !spot.useWith?.[item]) { this.tell(text); audio.fail(); return; }
     if (id === 'bat-up') { offering(this, text); return; }
     if (id === 'D3' && flags['lock:D3']) { chooseExit(this, text); return; }
     if (goal) {
@@ -327,9 +342,15 @@ export class GameUI {
     for (const goal of goals) focus.add(new Option(goal.text, goal.id, false, goal === current));
     body.append(focus);
     const list = element('ol');
+    let lastOpen = -Infinity;
+    const back = button('Quay lại', dismiss);
     const next = button('Mở gợi ý', () => {
+      const now = performance.now();
+      if (now - lastOpen < 300) return;
+      lastOpen = now;
       this.engine.dispatch({ type: 'hint', goal: focus.value });
       update();
+      if (next.hidden) back.focus();
     }, icon.bulb, 'primary');
     const location = element('p');
     const update = () => {
@@ -338,18 +359,19 @@ export class GameUI {
       const shown = this.engine.state.hints[goal.id] || 0;
       location.textContent = `${this.data.scenes[spot.scene].name} · ${spot.label}`;
       list.replaceChildren(...goal.hints.slice(0, shown).map((text) => element('li', '', text)));
-      next.hidden = shown === 3;
-      next.lastChild.textContent = `Mở gợi ý ${shown + 1}/3`;
+      next.hidden = shown >= goal.hints.length;
+      next.lastChild.textContent = `Mở gợi ý ${shown + 1}/${goal.hints.length}`;
       next.setAttribute('aria-label', next.lastChild.textContent);
     };
     focus.onchange = update;
-    body.append(location, list, next, button('Quay lại', dismiss));
+    body.append(location, list, next, back);
     update();
   }
 
   pause() {
     if (this.current?.classList.contains('pause')) return;
-    const { body, dismiss } = panel(this, 'Tạm dừng', 'pause', { pause: true });
+    const { body, dismiss, head } = panel(this, 'Tạm dừng', 'pause', { pause: true });
+    head.append(this.sound);
     const toggle = (label, enabled, change) => {
       const node = button(label, () => {
         enabled = node.getAttribute('aria-pressed') !== 'true';
@@ -360,7 +382,9 @@ export class GameUI {
       body.append(node);
       return node;
     };
-    body.append(element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
+    const guide = element('details');
+    guide.append(element('summary', '', 'Cách chơi'), element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
+    body.append(guide);
     toggle('Chế độ yên tĩnh', this.scares.quiet, enabled => this.scares.setQuiet(enabled)).dataset.quietToggle = '';
     toggle('Không thời gian', this.clock.timeless, (enabled) => { this.clock.setTimeless(enabled); this.updateWeather(); });
     body.append(element('small', '', 'Bão không làm bạn thua. Tắt thời gian để ngừng bão dâng.'),

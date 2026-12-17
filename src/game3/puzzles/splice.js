@@ -1,4 +1,4 @@
-import { key, valid } from '../controls.js';
+import { esc, options, valid } from '../controls.js';
 import { pieceAt } from './rules.js';
 
 export function splice({ input, results, track }) {
@@ -17,48 +17,51 @@ export function splice({ input, results, track }) {
     valid: ({ order, selected, slow }) => (selected === null || range(selected)) && typeof slow === 'boolean' &&
       Array.isArray(order) && order.length === pieces.length && order.every(token => typeof token === 'string' && pieceAt(input, token)) &&
       new Set(order.map(token => token[0])).size === pieces.length && order.includes(forward + '+'),
-    reference: `<div class="paper"><b>Gá ${startPort} = ${start} · Gá ${endPort} = ${end}</b><p>Chạm hai mẩu để đổi chỗ. Soi gương: đảo cả mép và tiếng. Mũi tên ${forward} chỉ chạy xuôi.</p></div>`,
+    clue: `Đầu ${start} · Cuối ${end}`,
+    reference: `<div class="paper"><b>Gá ${esc(startPort)} = ${esc(start)} · Gá ${esc(endPort)} = ${esc(end)}</b><p>Chạm hai mẩu để đổi chỗ. Soi gương: đảo cả mép và tiếng. Mũi tên ${esc(forward)} chỉ chạy xuôi.</p></div>
+      <p>Chọn mẩu rồi chọn Đảo. Chọn Nghe để phát một mẩu, đoạn nối tiếp hoặc cả dải.</p>`,
     render({ order, selected, slow }) {
       const rows = order.map((token, index) => {
-        const { id, edges, words } = pieceAt(input, token);
-        const caption = `<b>${token.replace('-', '−')}</b><span>${edges[0]}</span>${words.join(' ')}<span>${edges[1]}</span>`;
-        return `<div class="piece" data-piece="${index}">
-          ${key(`piece:${index}`, caption, index === selected, '', `data-drag="${index}" data-drop="${index}"`)}
-          ${id === forward ? '<strong>Xuôi</strong>' : key(`flip:${index}`, 'Đảo', token.endsWith('-'), `Đảo mẩu ${id}`)}
-          ${key(`listen:${index}`, 'Nghe', undefined, `Nghe mẩu ${id}`, `data-drag="ear${index}" data-drop="ear${index}"`)}
-        </div>`;
+        const { edges, words } = pieceAt(input, token);
+        return `<button class="piece" data-key="piece:${index}" data-piece="${index}" data-drag="${index}" data-drop="${index}" aria-pressed="${selected === index}">
+          <b>${esc(token.replace('-', '−'))}</b><span>${esc(edges[0])}</span>${esc(words.join(' '))}<span>${esc(edges[1])}</span></button>`;
       }).join('');
+      const ranges = order.flatMap((token, first) => order.slice(first).map((last, index) =>
+        [`${first}:${first + index}`, index ? `${token} đến ${last}` : `Mẩu ${token}`]));
+      const canFlip = selected !== null && !order[selected].startsWith(forward);
       return `<div class="recorder"><div class="reels" aria-hidden="true"><i></i><i></i></div>
-        <div class="row">Đầu ${start} ${key('slow', 'Nửa tốc độ', slow)}${key('all', 'Cả dải')} Cuối ${end}</div>${rows}
-        <output class="reading">${order.flatMap(token => pieceAt(input, token).words).join(' ')}</output></div>`;
+        ${rows}<div class="row">
+          <button data-key="flip" ${canFlip ? '' : 'disabled'}>Đảo ${selected === null ? '' : esc(order[selected][0])}</button>
+          <select data-field="listen" aria-label="Nghe băng"><option value="">Nghe · ${slow ? '0,5' : '1'}×</option>
+            <option value="slow">${slow ? 'Tốc độ thường' : 'Nửa tốc độ'}</option><option value="all">Cả dải</option>${options(ranges)}</select>
+        </div></div>`;
     },
     act(state, action, argument, target, box) {
       const index = Number(argument);
       const { selected, order } = state;
-      if (action === 'slow') state.slow = !state.slow;
-      if (action === 'drop') {
-        if (argument.startsWith('ear')) {
-          const from = Number(argument.slice(3));
-          const to = Number(target.replace('ear', ''));
-          const first = Math.min(from, to);
-          track.speech(order.slice(first, Math.max(from, to) + 1), { rate: state.slow ? 0.5 : 1 });
-          return `Nghe từ mẩu ${order[first]} đến ${order[Math.max(from, to)]}.`;
-        }
-        swap(state, index, Number(target.replace('ear', '')));
-      }
+      if (action === 'drop') swap(state, index, Number(target));
       if (action === 'piece') {
         if (selected === null) state.selected = index;
         else swap(state, index, selected);
       }
-      if (action === 'flip') order[index] = order[index][0] + (order[index][1] === '+' ? '-' : '+');
-      if (action === 'all' || action === 'listen') {
-        track.speech(action === 'all' ? order : [order[index]], { rate: state.slow ? 0.5 : 1, tick: offset => {
+      if (action === 'flip' && selected !== null && !order[selected].startsWith(forward)) {
+        order[selected] = order[selected][0] + (order[selected][1] === '+' ? '-' : '+');
+        state.selected = null;
+      }
+      if (action === 'listen') {
+        if (target === 'slow') { state.slow = !state.slow; return; }
+        const [first, last] = target === 'all' ? [0, order.length - 1] : target.split(':').map(Number);
+        track.speech(order.slice(first, last + 1), { rate: state.slow ? 0.5 : 1, tick: offset => {
           box.querySelector('.playing')?.classList.remove('playing');
-          if (offset !== null) box.querySelector(`[data-piece="${action === 'all' ? offset : index}"]`)?.classList.add('playing');
+          if (offset !== null) box.querySelector(`[data-piece="${first + offset}"]`)?.classList.add('playing');
         } });
       }
     },
-    status: ({ order, selected }) => selected === null ? `Nối từ ${start} đến ${end}. Hai mép chạm nhau phải cùng số.` : `Đang giữ ${order[selected]}. Chọn mẩu đổi chỗ.`,
+    status: ({ order, selected }) => {
+      const instruction = selected === null ? `Nối từ ${start} đến ${end}. Hai mép chạm nhau phải cùng số.` : `Đang giữ ${order[selected]}. Chọn mẩu đổi chỗ.`;
+      return `${instruction} Bản chép: ${order.flatMap(token => pieceAt(input, token).words).join(' ')}`;
+    },
+    summary: ({ order, selected }) => selected === null ? 'Đổi hai mẩu' : `Giữ ${order[selected]}`,
     read: ({ order }) => ({ order }),
   };
 }

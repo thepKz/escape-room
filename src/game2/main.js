@@ -1,4 +1,5 @@
 import '../shared/theme.css';
+import '../shared/density.js';
 import './game2.css';
 import './mech/instruments.css';
 import { Game2Engine } from './engine.js';

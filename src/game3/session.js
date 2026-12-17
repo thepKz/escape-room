@@ -21,7 +21,16 @@ export function restore(data, saved = load(KEY, null)) {
   const validEnding = id => ready() && decision.endings.some(end => end.id === id);
 
   if (Array.isArray(source.solved)) {
-    for (const id of source.solved) if (open(id) && !done(id)) state.solved.push(id);
+    const pending = new Set(source.solved);
+    let previous;
+    do {
+      previous = pending.size;
+      for (const id of pending) {
+        if (!open(id)) continue;
+        state.solved.push(id);
+        pending.delete(id);
+      }
+    } while (pending.size && pending.size < previous);
   }
   for (const { id, hints } of data.puzzles) {
     if (!open(id)) continue;

@@ -116,12 +116,12 @@
 .scope .combs circle { fill: var(--ice); }
 .scope .flagged circle { fill: var(--lamp); }
 .scope .flagged text { fill: var(--slot); font-size: 16px; }
-[data-plot] rect { cursor: crosshair; }
-[data-plot]:focus-visible .cursor, .scope rect:hover, .scope rect.drag-over { fill: #b5eaff30; }
+[data-pick] { cursor: crosshair; }
+[data-plot]:focus-visible .cursor, .scope rect.drag-over { fill: #b5eaff30; }
 .strip .pencil { font-size: 1.45rem; min-height: 2em; }
 .strip { gap: 16px; }
 .strip .pulses { padding: 0; height: 70px; }
-.strip .pulses i { height: 100%; }
+.strip .pulses i { height: 100%; pointer-events: none; }
 .strip .pulses i.here { outline: 2px solid var(--lamp); }
 @media (max-width: 899px) {
   .radio-head { padding: 0 6px 8px; font-size: .75rem; gap: 4px; }

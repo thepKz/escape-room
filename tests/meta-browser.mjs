@@ -51,6 +51,18 @@ async function play(width, height) {
     console.log(result.viewport, name, `${result.chars}/${result.controls}`, result.smallTargets);
     if (result.chars > 220 || result.controls > 14 || result.smallTargets) errors.push({ name, ...result });
   };
+  async function read(selector, name) {
+    await click(selector);
+    const pages = await select('dialog[open] article').count();
+    assert.ok(pages > 0);
+    for (let index = 0; index < pages; index++) {
+      if (index) await click('dialog[open] [data-turn="1"]');
+      assert.equal(await select('dialog[open] article:visible').count(), 1);
+      await density(`${name}-${index + 1}`);
+    }
+    await click('dialog[open] [data-close]');
+    assert.ok(await select(selector).evaluate(node => node === document.activeElement));
+  }
   const shot = async name => {
     await page.evaluate(() => document.fonts.ready);
     const max = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth, ...Array.from(document.querySelectorAll('#desk *'), element => element.getBoundingClientRect().right)));
@@ -76,8 +88,11 @@ async function play(width, height) {
   assert.equal(await select('.drawer .symbol svg').count(), 3);
   assert.equal(await select('.game').count(), 5);
   assert.equal(await select('.thread').count(), 0);
+  await read('.connections', 'cách nối');
+  await read('button.drawer:first-of-type', 'khóa');
   await shot('start');
   await click('.sf-btn');
+  await density('an toàn');
   await click('dialog[open] button[data-pref=quiet]');
   await click('dialog[open] .sf-primary');
   await select('#quiet[aria-pressed=true]').waitFor();
@@ -93,7 +108,20 @@ async function play(width, height) {
   await click('#entry button');
   assert.equal(await select('#notes p').textContent(), privateText);
   await select('#file').setInputFiles({ name: 'nhap.json', mimeType: 'application/json', buffer: Buffer.from(journalJSON([{ game: 4, text: 'Một ghi chú' }])) });
-  await select('#notes article:nth-child(2)').waitFor();
+  await select('#notes article:nth-child(2)').waitFor({ state: 'attached' });
+  await density('nhật ký đã nhập');
+  await read('.notes-open', 'ghi chép');
+  const longNote = 'Ghi chép dài. '.repeat(140);
+  await select('textarea').fill(longNote);
+  await click('#entry button');
+  await select('#notes article:nth-child(3)').waitFor({ state: 'attached' });
+  await click('.notes-open');
+  await density('ghi chép dài');
+  const parts = await select('#notes p').allTextContents();
+  assert.equal(parts.slice(0, -2).join(''), longNote.trim());
+  page.once('dialog', dialog => dialog.accept());
+  await click('#notes article:visible button');
+  await select('#notes article:nth-child(3)').waitFor({ state: 'detached' });
   await shot('journal');
   const [download] = await Promise.all([page.waitForEvent('download'), click('#export')]);
   assert.equal(JSON.parse(await readFile(await download.path(), 'utf8')).notes.length, 2);
@@ -106,20 +134,24 @@ async function play(width, height) {
   await click('.back');
   await select('.connections').waitFor();
   await density('bang');
-  await click('.connections > summary');
-  await select('.thread').first().waitFor();
-  await click('.thread:first-of-type summary');
+  await read('.thread', 'mối nối');
+  await click('.thread');
+  await click('dialog[open] [data-turn="1"]');
+  await click('[data-page="3"]');
+  assert.equal(await select('.reader[open] nav span').textContent(), `4 / ${await select('[data-page]').count()}`);
+  assert.equal(await select('[data-page]:visible').count(), 6);
+  await click('.reader[open] [data-close]');
   await shot('board');
   await click('[href="#A"]');
   await select('#puzzle').waitFor();
   await density('A');
-  await click('.information summary');
-  assert.equal(await select('.information a').count(), 2);
-  await click('.information summary');
+  await read('#puzzle .bench .information', 'đồng hồ');
+  assert.equal(await select('.bench .reader a').count(), 2);
   await select('[name=fast]').fill('4');
   await select('[name=minute]').fill('58');
   await click('#puzzle button[type=submit]');
   await select('#error:not(:empty)').waitFor();
+  await density('A-sai');
   await select('#shift').fill('11');
   assert.equal(await select('#plain').textContent(), 'MO NGAN BANG');
   await shot('A');
@@ -128,10 +160,23 @@ async function play(width, height) {
   await click('[href="#B"]');
   await select('.chart').waitFor();
   await density('B');
+  await read('.bench .information', 'giấy can');
+  assert.equal(await select('[role=gridcell]').count(), 64);
+  assert.ok(await select('[role=gridcell]').evaluateAll(nodes => nodes.every(node => {
+    const { width, height } = node.getBoundingClientRect();
+    return width >= 44 && height >= 44;
+  })));
+  await select('.chart').press('End');
+  await select('.chart').press('ArrowDown');
+  assert.equal(await select('.chart').getAttribute('aria-activedescendant'), 'cell-H2');
+  await select('.chart').press('Home');
+  await select('.chart').press('ArrowLeft');
+  assert.equal(await select('[aria-selected=true]').getAttribute('data-cell'), 'A2');
   await select('[name=column]').selectOption('F');
   await select('[name=row]').selectOption('7');
   assert.equal(await select('.marked').getAttribute('data-cell'), 'F7');
   await click('[data-cell=E6]');
+  await density('B-E6');
   assert.equal(await select('[name=column]').inputValue(), 'E');
   assert.equal(await select('[name=row]').inputValue(), '6');
   await shot('B');
@@ -140,14 +185,18 @@ async function play(width, height) {
   await click('[href="#C"]');
   await select('#ledger').waitFor();
   await density('C');
-  await click('#hint');
-  await click('#hint');
+  await read('.bench .information', 'sổ');
+  await read('#hint', 'gợi ý');
   const rows = [['Ổ khoá hầm', 5], ['Chìa tháp', 4], ['Máy ảnh', 2], ['Thước triều', 3], ['Ống thiếc', 6], ['Bát', 1]];
   for (const [index, [object, stamp]] of rows.entries()) {
-    await select('[name=person]').selectOption(people[index]);
+    assert.equal(await select('[name=person]').inputValue(), people[index]);
     await select(`select[aria-label="Vật của ${people[index]}"]`).selectOption(object);
     await select(`select[aria-label="Giờ của ${people[index]}"]`).selectOption(String(stamp));
   }
+  await select('[name=person]').selectOption('Minh');
+  assert.equal(await select('select[aria-label="Vật của Minh"]:visible').inputValue(), rows[1][0]);
+  await click('#puzzle button[type=submit]');
+  await density('C-thiếu');
   await select('[name=duplicate]').selectOption('Minh');
   await density('C-filled');
   await shot('C');
@@ -155,14 +204,17 @@ async function play(width, height) {
   await click('[href="#ket"]');
   await select('.letterpress').waitFor();
   await density('ket');
+  await read('.letterpress .information', 'biên bản');
   assert.ok(await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundImage.includes('meta-dawn.webp')));
   await shot('ending');
   await click(`[data-choice=${touch ? 'send' : 'keep'}]`);
   await select('#share-text').waitFor({ state: 'attached' });
   await page.reload();
-  const shared = await select('#share-text').textContent();
+  const shared = await select('#share-text pre').textContent();
   await select('#png:enabled').waitFor();
   await density('bao-cao');
+  await read('.preview', 'thẻ');
+  await read('.bench .information', 'hậu truyện');
   assert.doesNotMatch(shared, /Riêng tư|23:58|Minh|E6|bến|sổ trực/);
   await shot('report');
   await click('#copy');
@@ -203,6 +255,7 @@ async function twoTabs() {
   await second.goto(url);
   await first.fill('[name=fast]', '4');
   await first.click('#hint');
+  await first.keyboard.press('Escape');
   await second.evaluate(() => localStorage.setItem('matthat-lam:meta:session', JSON.stringify({
     version: 1, solved: 0, hints: ['B'], seconds: 90,
   })));
@@ -242,26 +295,32 @@ async function twoTabs() {
   await first.fill('#entry textarea', 'Bản nháp');
   await releaseAfter(2);
   for (const page of tabs) {
-    await page.waitForSelector('#notes article:nth-child(2)');
+    await page.waitForSelector('#notes article:nth-child(2)', { state: 'attached' });
     assert.deepEqual((await page.locator('#notes p').allTextContents()).sort(), ['Thẻ 0', 'Thẻ 1']);
   }
   await holdLock();
   for (const [index, page] of tabs.entries()) {
     page.once('dialog', dialog => dialog.accept());
-    await page.locator('#notes article').filter({ hasText: `Thẻ ${index}` }).locator('button').click();
+    await page.click('.notes-open');
+    const note = page.locator('#notes article').filter({ hasText: `Thẻ ${index}` });
+    if (!await note.isVisible()) await page.click('#notes [data-turn="1"]');
+    await note.locator('button').click();
   }
   await second.setInputFiles('#file', { name: 'nhap.json', mimeType: 'application/json',
     buffer: Buffer.from(journalJSON([{ game: 3, text: 'Nhập thêm' }])) });
   await releaseAfter(3);
   for (const page of tabs) {
-    await page.getByText('Nhập thêm').waitFor();
+    await page.waitForFunction(() => {
+      const notes = document.querySelectorAll('#notes p');
+      return notes.length === 1 && notes[0].textContent === 'Nhập thêm';
+    });
     assert.deepEqual(await page.locator('#notes p').allTextContents(), ['Nhập thêm']);
   }
   await second.evaluate(() => localStorage.removeItem('matthat-lam:meta:journal'));
   await first.getByText('Chưa có ghi chép.').waitFor();
   await second.fill('#entry textarea', 'Sau khi xoá');
   await second.click('#entry button');
-  await first.getByText('Sau khi xoá').waitFor();
+  await first.getByText('Sau khi xoá').waitFor({ state: 'attached' });
   await second.evaluate(() => localStorage.clear());
   await first.getByText('Chưa có ghi chép.').waitFor();
   assert.equal(await first.inputValue('#entry textarea'), 'Bản nháp');

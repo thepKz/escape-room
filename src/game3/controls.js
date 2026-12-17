@@ -27,6 +27,27 @@ export function slider(name, title, value, min, max, graphic, className = '') {
   return `<div tabindex="0" role="slider" data-step="${esc(name)}" aria-label="${esc(title)}" aria-valuenow="${esc(value)}" aria-valuemin="${esc(min)}" aria-valuemax="${esc(max)}" class="${esc(className)}">${graphic}</div>`;
 }
 
+function pick(scale, clientX) {
+  const peaks = scale.dataset.pick === 'peak';
+  let distance = Infinity;
+  let nearest;
+  for (const mark of scale.querySelectorAll(peaks ? '[data-drop]' : '[data-run]')) {
+    const { left, right } = mark.getBoundingClientRect();
+    const delta = peaks ? Math.abs(clientX - (left + right) / 2) : Math.max(left - clientX, clientX - right, 0);
+    if (delta < distance) {
+      distance = delta;
+      nearest = mark;
+    }
+  }
+  return nearest;
+}
+
+function dropTarget({ clientX, clientY }) {
+  const element = document.elementFromPoint(clientX, clientY);
+  const scale = element?.closest('[data-pick]');
+  return scale ? pick(scale, clientX) : element?.closest('[data-drop]');
+}
+
 export function mount(box, device, { draft, change, report, track }) {
   const state = draft && device.valid(draft) ? draft : device.initial;
   const controller = new AbortController();
@@ -64,6 +85,11 @@ export function mount(box, device, { draft, change, report, track }) {
 
   listen('click', event => {
     if (ignoreClick && event.detail) return;
+    const scale = event.target.closest('[data-pick]');
+    if (scale) {
+      const mark = pick(scale, event.clientX);
+      return run(mark.dataset.key ?? `run:${mark.dataset.run}`);
+    }
     const button = event.target.closest('[data-key]');
     if (button) run(button.dataset.key);
     else if (event.target.dataset.field && device.point) {
@@ -107,7 +133,7 @@ export function mount(box, device, { draft, change, report, track }) {
     if (!source || source.hasAttribute('data-plot') || event.button !== 0 || !event.isPrimary) return;
     source.setPointerCapture(event.pointerId);
     gesture = {
-      id: event.pointerId, source: source.dataset.drag || source.dataset.step,
+      id: event.pointerId, source: source.dataset.pick === 'run' ? pick(source, event.clientX).dataset.run : source.dataset.drag || source.dataset.step,
       left: event.clientX, top: event.clientY, rect: source.getBoundingClientRect(), steps: 0,
     };
   });
@@ -126,16 +152,16 @@ export function mount(box, device, { draft, change, report, track }) {
         gesture.steps = steps;
       }
     }
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-drop]');
+    const target = dropTarget(event);
     box.querySelector('.drag-over')?.classList.remove('drag-over');
     if (target && box.contains(target)) target.classList.add('drag-over');
   });
   listen('pointerup', event => {
     if (event.pointerId !== gesture?.id) return;
     if (ignoreClick) {
-      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-drop]');
+      const target = dropTarget(event);
       box.querySelector('.drag-over')?.classList.remove('drag-over');
-      if (target && box.contains(target)) run('drop:' + gesture.source, target.dataset.drop);
+      if (target && box.contains(target)) run('drop:' + gesture.source, target.dataset.drop ?? target.dataset.run);
     }
     gesture = null;
   });

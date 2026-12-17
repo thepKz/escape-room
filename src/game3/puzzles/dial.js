@@ -32,14 +32,13 @@ export function tuner({ input, track }) {
     const [frequency, teethCount] = peaks[cursor];
     return `<div data-plot data-step="cursor" tabindex="0" role="slider" aria-label="Ghim bờ ${side ? 'phải' : 'trái'} bằng Enter hoặc phím cách"
       aria-valuemin="1" aria-valuemax="${peaks.length}" aria-valuenow="${cursor + 1}" aria-valuetext="${esc(frequency)}, ${esc(teethCount)} răng">
-    <svg viewBox="0 0 640 142" class="scope" aria-hidden="true">
+    <svg viewBox="0 0 640 142" class="scope" data-pick="peak" aria-hidden="true">
       <g class="gridlines">${times(13, index => `<path d="M${20 + index * 50} 9v83"/>`)}<path d="M20 24h600M20 48h600M20 72h600"/></g>
       <polyline points="${wave}"/><g class="combs">${comb}</g><g class="ticks">${ticks}</g>
       <g class="needle" transform="translate(${needle},0)"><path d="M0 0V109"/><path d="M-7 1H7L0 14Z"/></g>
       ${peaks.map(([value], index) => {
-        const left = index ? 20 + ((value + peaks[index - 1][0]) / 2 - low) * 10 : 0;
-        const right = index < peaks.length - 1 ? 20 + ((value + peaks[index + 1][0]) / 2 - low) * 10 : 640;
-        return `<rect data-key="peak:${esc(value)}" data-drop="${esc(value)}" class="${index === cursor ? 'cursor' : ''}" x="${left}" width="${right - left}" height="142" fill="transparent"><title>${esc(value)} · ${esc(peaks[index][1])} răng</title></rect>`;
+        const center = 20 + (value - low) * 10;
+        return `<rect data-key="peak:${esc(value)}" data-drop="${esc(value)}" class="${index === cursor ? 'cursor' : ''}" x="${center - 54}" width="108" height="142" fill="transparent"/>`;
       }).join('')}
     </svg></div>`;
   }

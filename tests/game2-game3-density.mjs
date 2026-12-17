@@ -16,6 +16,7 @@ function* rooms() {
   const engine = new Game2Engine(story, { storage: { load() {}, save() {} } });
   for (const [id, lock] of Object.entries(story.locks)) {
     const { scene, tools, fit } = story.hotspots[id];
+    if (engine.state.scene !== scene) yield [`len-${scene}`, engine.state];
     engine.dispatch({ type: 'goto', scene });
     const use = item => {
       const recipe = story.combine.find(entry => entry.result === item);
@@ -38,14 +39,14 @@ async function measure(viewport) {
   page.setDefaultTimeout(6000);
   page.setDefaultNavigationTimeout(30000);
   await page.addInitScript(() => {
-    localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice: true, sound: false }));
+    localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice: true, sound: false, quiet: new URLSearchParams(location.search).has('quiet') }));
     for (const game of [2, 3]) localStorage.setItem(`matthat-lam:game${game}:onboarding`, '"completed"');
   });
   const url = game => `${server.resolvedUrls.local[0]}game${game}.html?debug=density`;
   await page.goto(url(2));
-  async function load(game, state) {
+  async function load(game, state, quiet = false) {
     await page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [`matthat-lam:game${game}:state`, state]);
-    await page.goto(url(game));
+    await page.goto(url(game) + (quiet ? '&quiet' : ''));
     await page.waitForSelector(game === 2 ? '.g2-stage' : 'main h1');
   }
   async function check(name) {
@@ -62,12 +63,32 @@ async function measure(viewport) {
   try {
     const seen = new Set();
     for (const [id, state] of rooms()) {
-      await load(2, state);
+      if (id === 'H3') await page.clock.install();
+      await load(2, state, ['H3', 'N3'].includes(id));
+      if (id.startsWith('len-')) {
+        const door = page.locator(`.g2-spot[data-id="${id}"]`);
+        if (mobile) await door.tap();
+        else await door.press('Enter');
+        assert.equal(await page.locator('.g2-stage').getAttribute('data-scene'), id.slice(4));
+        assert.ok(await page.locator('.g2-journal h2').evaluate(node => node === document.activeElement), id);
+        await check(id);
+        continue;
+      }
       if (!seen.has(state.scene)) await check(state.scene);
       seen.add(state.scene);
       await page.locator(`.g2-spot[data-id="${id}"]`).click();
+      if (id === 'H3') await page.clock.fastForward(10 * 60000);
       await page.waitForSelector(`[data-lock="${id}"]`);
       await check(id);
+      if (id === 'H3' || id === 'N3') {
+        if (id === 'H3') await page.locator('input[type=range]').first().fill('2');
+        else for (const symbol of story.locks.N3.answer) await page.click(`[data-act="${symbol}"]`);
+        await page.click('[data-act=submit]');
+        await page.waitForSelector('[data-lock]', { state: 'detached' });
+        if (id === 'H3') await page.waitForSelector('.g2-stage.gentle[data-moment=M06]');
+        await check(`${id}-đã-giải`);
+        assert.ok(await page.evaluate(() => document.activeElement !== document.body), id);
+      }
       if (id === 'S2') {
         await page.click('[data-act="mark"]');
         await check('S2-danh-dau');

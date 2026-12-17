@@ -21,6 +21,15 @@ async function tour(mobile, route, finish) {
   const choose = (name, value) => page.selectOption(`[data-field="${name}"]`, String(value));
   const setRange = (name, value) => page.locator(`[data-field="${name}"]`).fill(String(value));
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:game3:state')));
+  async function checkTargets(selector, count) {
+    const sizes = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+      const { width, height } = node.getBoundingClientRect();
+      return [width, height];
+    }));
+    assert.equal(sizes.length, count);
+    assert.ok(sizes.flat().every(length => length >= 44), `${selector}: ${sizes}`);
+    console.log(width, selector, sizes[0]);
+  }
   const reload = async () => {
     const saved = await state();
     await page.reload();
@@ -87,10 +96,15 @@ async function tour(mobile, route, finish) {
       await page.keyboard.press('Escape');
       if (id === 'T1') {
         assert.equal(await page.locator('button[data-key^="peak:"]').count(), 0);
+        await checkTargets('rect[data-key^="peak:"]', puzzle.input.peaks.length);
         const plot = page.locator('[data-plot]');
         await plot.press('ArrowRight');
         await plot.press('Enter');
         assert.equal((await state()).drafts.T1.edges[0], puzzle.input.peaks[1][0]);
+        const first = await page.locator('[data-key="peak:610"]').boundingBox();
+        const point = mobile ? page.touchscreen : page.mouse;
+        await point[mobile ? 'tap' : 'click'](first.x + first.width * .68, first.y + first.height / 2);
+        assert.equal((await state()).drafts.T1.edges[1], 610);
         await key('side:0');
         if (!mobile) {
           const knob = page.locator('[data-step="dial"]');
@@ -109,6 +123,21 @@ async function tour(mobile, route, finish) {
         await choose('channel', answer.actual);
       }
       if (id === 'T2') {
+        await checkTargets('.pulses[data-pick]', 1);
+        assert.equal(await page.locator('.pulses [data-key], .pulses [data-drag]').count(), 0);
+        const wave = page.locator('.pulses');
+        const at = async index => {
+          const bounds = await wave.boundingBox();
+          const bar = await wave.locator(`[data-run="${index}"]`).boundingBox();
+          return { x: bar.x - bounds.x + bar.width / 2, y: bounds.height / 2 };
+        };
+        for (const index of [1, 2, 3, 17, 18, 36]) {
+          await wave[mobile ? 'tap' : 'click']({ position: await at(index) });
+          assert.equal((await state()).drafts.T2.cursor, index);
+        }
+        await wave.dragTo(wave, { sourcePosition: await at(17), targetPosition: await at(2) });
+        assert.deepEqual((await state()).drafts.T2.loop, [2, 17]);
+        await key('play');
         await key('play');
         await page.evaluate(() => {
           Object.defineProperty(document, 'hidden', { configurable: true, value: true });
@@ -211,9 +240,14 @@ async function tour(mobile, route, finish) {
     await inspect('decision');
     await hit(`[data-choice="${finish}"]`);
     await page.keyboard.press('Escape');
+    assert.ok(await page.locator(`[data-choice="${finish}"]`).evaluate(node => document.activeElement === node));
     assert.equal((await state()).ending, null);
     for (const chosen of [finish, finish === 'air' ? 'seal' : 'air']) {
       await hit(`[data-choice="${chosen}"]`);
+      assert.equal(await page.isVisible('main'), false);
+      const reading = await page.evaluate(() => window.__density());
+      console.log(width, chosen, `${reading.chars}/${reading.controls}`);
+      assert.ok(reading.chars <= 220 && reading.controls <= 14);
       await hit('#confirm');
       await reload();
       await inspect(chosen);

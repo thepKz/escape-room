@@ -230,6 +230,6 @@ export function createSwitchLock({ count = 3, labels = [], onSubmit } = {}) {
   return { el, reset, shake };
 }
 
-export const el = h;
+export const el = (tag, cls, text) => { const e = h(tag, cls); if (text != null) e.textContent = text; return e; };
 export const ic = new Proxy({ ...icons, home: icons.back, replay: icons.fit, snd: icons.sound }, { get: (t, k) => t[k] ?? '' });
 export { btn };

@@ -22,6 +22,7 @@ export class GameUI {
     this.renderScene();
     this.refresh();
     this.setSnd();
+    this.startStorm();
   }
 
   destroy() {
@@ -294,7 +295,7 @@ export class GameUI {
     const lock = this.d.locks?.[id];
     const make = lock && LOCKS[lock.kind];
     if (!make) return;
-    const { answer, onOpen, kind, label, ...opts } = lock;
+    const { answer, onOpen, kind, label, prompt, mechanism, ...opts } = lock;
     const { d, body } = this.mkDlg('g2-lockdlg', label || 'Ổ khoá');
     if (make === createNumberLock) opts.digits = answer != null ? String(answer).length : 3;
     const h = make({
@@ -306,6 +307,7 @@ export class GameUI {
         return ok;
       },
     });
+    if (prompt) body.prepend(el('p', 'g2-lockprompt', prompt));
     body.append(h.el);
     this.openDlg(d);
   }
@@ -320,14 +322,38 @@ export class GameUI {
     this.openDlg(d);
   }
 
+  endingText() {
+    const ends = this.d.endings || {};
+    const k = Object.keys(ends).find((x) => this.e.state.flags['ending:' + x]);
+    return k ? ends[k].text : '';
+  }
+
+  // Áp lực bão mềm: đồng hồ chơi (chỉ tính khi tab hiện), đổi pha thì hiện dòng báo, không bao giờ thua cứng.
+  startStorm() {
+    const ph = this.d.pressure?.phases || [];
+    if (!ph.length) return;
+    const KEY = 'game2:playsec';
+    let sec = Number(localStorage.getItem(KEY) || 0), cur = -1;
+    const tick = () => {
+      if (document.hidden) return;
+      sec += 1; localStorage.setItem(KEY, String(sec));
+      const m = sec / 60;
+      let i = ph.findLastIndex((p) => p.minute <= m);
+      if (i !== cur && i >= 0) { cur = i; this.stage.dataset.storm = String(i); if (sec > 5) this.showSay(ph[i].cue, ph[i].name); }
+    };
+    this.stormTimer = setInterval(tick, 1000);
+    tick();
+  }
+
   openWin() {
     const { d, body, head } = this.mkDlg('g2-win', 'Thoát khỏi Phòng Đèn');
     head.querySelector('.g2-mclose').remove();
     d.addEventListener('cancel', (ev) => ev.preventDefault());
     body.append(
-      el('p', 'g2-wintext', 'Bão đã tan. Ngọn đèn lại sáng trên biển.'),
+      el('p', 'g2-wintext', this.endingText() || 'Bão đã tan. Ngọn đèn lại sáng trên biển.'),
       btn('btn primary g2-replay', 'Chơi lại', `${ic.replay}<span>Chơi lại</span>`, () => {
         this.e.reset();
+        localStorage.removeItem('game2:playsec');
         this.sel = null;
         this.hideSay();
         d.close();

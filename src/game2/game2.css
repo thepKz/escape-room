@@ -297,3 +297,8 @@
   .g2-wrap { display: flex; align-items: center; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; padding: 8px 0; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
   .g2-stage { flex: none; height: calc(100cqh - 4px); width: calc((100cqh - 4px) * 1.5); max-height: 100cqh; border-radius: 0; }
 }
+
+.g2-lockprompt { margin: 0 0 12px; max-width: 46ch; color: var(--ink-dim); font: 15px/1.55 var(--font-serif); }
+.g2-stage[data-storm="3"], .g2-stage[data-storm="4"] { filter: brightness(.88) saturate(.95); }
+.g2-stage[data-storm="5"] { filter: brightness(.8) saturate(.85); }
+.g2-stage[data-storm="6"] { filter: brightness(.7); }

@@ -151,7 +151,7 @@ export function derive(level, data) {
 export function analyzeGraph(levels) {
   const play = levels.filter((l) => l.answer);
   const ids = new Set(play.map((l) => l.id));
-  const needs = level => level.needs || [];
+  const needs = level => (level.needs || []).filter(id => ids.has(id));
   const done = new Set();
   const order = [];
   let moved = true;
@@ -190,6 +190,7 @@ export class Game4Engine {
     if (!analyzeGraph(data.levels).ok) throw new Error('Đồ thị màn có vòng: có màn khoá vĩnh viễn.');
     this.#s = this.#fresh();
     this.#restore(this.#store.load(KEY_STATE, null));
+    this.#store.save(KEY_PROGRESS, this.progress());
   }
 
   get state() {

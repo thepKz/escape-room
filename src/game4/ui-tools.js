@@ -16,6 +16,20 @@ export const MARK_MAX = { shadowRuler: 2, angleRuler: 3, counter: 99 };
 
 export const levelTools = level => level.tools.filter(tool => TOOL_META[tool]);
 
+export const prompts = {
+  M1:'Xếp theo thứ tự chụp.', M2:'Đổi giờ trên dấu in sang giờ tháp.',
+  M3:'Cửa sổ kho sáng ở khung nào?', M4:'Giữ tối ≥ 70%, cháy sáng ≤ 15%.',
+  M5:'Căn ba mốc rồi tìm vệt lệch.', M6:'So vòm chân và mép gót giày.',
+  M7:'Yên muốn rửa chung hai ảnh nào?', M8:'Gót nào in sau?',
+  M9:'Đo góc giữa hai vạch kề.', M10:'So bóng hai vật ở hai khung.',
+  M11:'Soi F12 đến F16 dưới đèn đỏ.', M12:'Ghim bốn chứng cứ rồi ký.',
+};
+
+export function gameLinks(links = []) {
+  return links.filter(link => [1,2,3,4,5].includes(link.game))
+    .map(link => `<a class="g4-link" href="game${link.game}.html">${esc(link.label)}</a>`).join('');
+}
+
 const vec = (a, b) => [(b[0] - a[0]) * 1.5, -(b[1] - a[1])];
 const deg = (v) => (Math.atan2(v[1], v[0]) * 180) / Math.PI;
 

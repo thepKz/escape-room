@@ -38,11 +38,11 @@ export function createMap(svg,chart,state,changed) {
     draw();
   }
 
-  function zoom(factor,focus = [size.width/2,size.height/2]) {
+  function zoom(factor,focus = [size.width/2,size.height/2],destination = focus) {
     const keep = world(focus);
-    const previous = span;
     span = clamp(span*factor,180,3000);
-    center = center.map((value,axis) => keep[axis]+(value-keep[axis])*span/previous);
+    const nextScale = Math.min(size.width,size.height)/span;
+    center = [keep[0]-(destination[0]-size.width/2)/nextScale,keep[1]+(destination[1]-size.height/2)/nextScale];
     draw();
   }
 
@@ -56,7 +56,7 @@ export function createMap(svg,chart,state,changed) {
     const [west,north] = world([0,0]);
     const [east,south] = world([size.width,size.height]);
     const spacing = chart.scale_m_per_cell;
-    const interval = scale*spacing < 45 ? 500 : 100;
+    const interval = scale*spacing < 40 ? 1000 : scale*spacing < 140 ? 500 : 200;
     for(let tick=Math.ceil(west/spacing)*spacing;tick<=east;tick+=spacing) {
       lines.push(line([tick,north],[tick,south],tick===0?'axis':'gridline'));
       if(tick%interval===0) lines.push(`<text x="${screen([tick,0])[0]+3}" y="15">${tick}</text>`);
@@ -80,9 +80,9 @@ export function createMap(svg,chart,state,changed) {
       const rock = id.startsWith('R');
       if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
       const [dx,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
-      const label = scale>.69 && markNames[id] ? `${id} · ${markNames[id]}` : id;
+      const label = id;
       const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
-      return `<g transform="translate(${left} ${top})" data-mark="${id}">${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
+      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
     });
     return `<g class="markers">${labels.join('')}</g>`;
   }
@@ -136,8 +136,23 @@ export function createMap(svg,chart,state,changed) {
   }
 
   function place(coords,handle = -1) {
-    const nearest = Object.values(state.marks).find(mark => distance(mark,coords)*scale < 14);
+    const key = nearestMark(state.marks, coords, scale);
+    const nearest = state.marks[key];
     const target = nearest ?? coords.map(Math.round);
+    if (key && ['plot','fix','route'].includes(state.tool)) {
+      if (state.tool==='plot') state.settings.origin=key;
+      if (state.tool==='fix') {
+        state.settings[state.nextLight]=key;
+        state.nextLight=state.nextLight==='markA'?'markB':'markA';
+        state.rays=[];
+      }
+      if (state.tool==='route' && key.startsWith('R')) {
+        state.settings.rock=key;
+        state.closest=null;
+      }
+      draw();
+      return key;
+    }
     if (state.tool==='sight') state.ship = target;
     else if (state.tool==='ruler' || state.tool==='dividers') {
       if (handle<0) {
@@ -151,9 +166,13 @@ export function createMap(svg,chart,state,changed) {
 
   const pointers = new Map();
   const spread = () => distance(...pointers.values());
-  let down, handle, lastSpread, dragging;
+  const midpoint = () => {
+    const [first,second] = pointers.values();
+    return first.map((value,index) => (value + second[index])/2);
+  };
+  let down, handle, dragging;
   svg.addEventListener('pointerdown',event => {
-    if (event.button!==0) return;
+    if (event.button!==0 || pointers.size >= 2) return;
     size = svg.getBoundingClientRect();
     svg.setPointerCapture(event.pointerId);
     const coords = local(event);
@@ -161,17 +180,19 @@ export function createMap(svg,chart,state,changed) {
     down = coords; dragging = false;
     handle = ['ruler','dividers'].includes(state.tool) ? state.pair.findIndex(mark => distance(screen(mark),coords)<18) : -1;
     if (state.tool==='sight' && distance(screen(state.ship),coords)<22) handle = 0;
-    if (pointers.size===2) { lastSpread=spread(); dragging=true; }
+    if (pointers.size===2) { handle=-1; dragging=true; }
   });
   svg.addEventListener('pointermove',event => {
     if (!pointers.has(event.pointerId)) return;
     const next=local(event);
-    pointers.set(event.pointerId,next);
     if (pointers.size===2) {
+      const lastSpread=spread(), focus=midpoint();
+      pointers.set(event.pointerId,next);
       const current=spread();
-      if (current && lastSpread) zoom(lastSpread/current);
-      lastSpread=current; return;
+      if (current && lastSpread) zoom(lastSpread/current,focus,midpoint());
+      return;
     }
+    pointers.set(event.pointerId,next);
     if (!down || !dragging && distance(next,down)<4) return;
     dragging=true;
     if (handle>=0) { place(world(next),handle); changed(false); }
@@ -180,17 +201,31 @@ export function createMap(svg,chart,state,changed) {
   });
   function finish(event) {
     if (!pointers.delete(event.pointerId)) return;
-    if (down && !dragging && event.type==='pointerup') place(world(local(event)));
-    if (down && (!dragging || handle>=0)) changed(true);
+    if (pointers.size) { down=pointers.values().next().value; dragging=true; handle=-1; return; }
+    if (event.type==='pointerup' && down && (!dragging || handle>=0)) {
+      const mark = dragging ? null : place(world(local(event)));
+      changed(true,mark);
+    }
     down=null;
   }
   svg.addEventListener('pointerup',finish);
   svg.addEventListener('pointercancel',finish);
+  svg.addEventListener('lostpointercapture',finish);
   svg.addEventListener('wheel',event => {
     event.preventDefault(); size=svg.getBoundingClientRect(); zoom(event.deltaY>0?1.2:1/1.2,local(event));
   },{passive:false});
-  new ResizeObserver(draw).observe(svg);
-  return {draw,home,zoom,pan,place};
+  const observer = new ResizeObserver(draw);
+  observer.observe(svg);
+  return {draw,home,zoom,pan,place,destroy:() => observer.disconnect()};
+}
+
+export function nearestMark(marks,coords,scale) {
+  let best, limit = 14;
+  for (const [id,mark] of Object.entries(marks)) {
+    const delta = distance(mark,coords)*scale;
+    if (delta < limit) { best=id; limit=delta; }
+  }
+  return best;
 }
 
 export function sightOffset(state) {

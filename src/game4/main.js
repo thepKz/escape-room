@@ -1,4 +1,5 @@
 import '../shared/theme.css';
+import '../shared/density.js';
 import './game4.css';
 import data from '../../data/game4/frames.json';
 import { Game4Engine } from './logic.js';
@@ -52,4 +53,4 @@ restart.addEventListener('click', () => {
 });
 
 slot.append(back, restart);
-dockSafety(slot);
+dockSafety(document.querySelector('.g4-top'));

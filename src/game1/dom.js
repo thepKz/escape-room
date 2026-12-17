@@ -1,6 +1,10 @@
 import { icons } from '../shared/icons.js';
 
 const paths = {
+  photo: 'M3 5h18v14H3zM3 16l6-6 6 6 3-3 3 3M16 9h1',
+  strip: 'M2 5h20v14H2zM2 13h4l3-5 4 9 3-6 2 2h4',
+  chart: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6 3V6',
+  voice: 'M3 4h18v13h-8l-6 4v-4H3zM7 9h10m-10 4h6',
   settings: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4zM13 14v6h4v-6z',
   book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
   layers: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',

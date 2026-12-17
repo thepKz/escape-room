@@ -1,5 +1,5 @@
 import * as geo from './geo.js';
-import { chartMarks, markNames, sightOffset } from './map.js';
+import { chartMarks, sightOffset } from './map.js';
 
 export const tools = {
   ruler:['Thước song song','R'], dividers:['Compa','D'], compass:['La bàn','C'],
@@ -18,59 +18,87 @@ const list = rows => `<div class="records">${rows.map(([key,value])=>`<span>${ke
 const validTime = time => /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
 const depthTable = data => list(data.charts[0].hazards.teeth.map(tooth=>[tooth.id,`${signed(tooth.depth)} m`]));
 
+const glyphs = {
+  ruler:'M3 15 15 3l6 6-12 12zM6 12l3 3m0-6 2 2m1-5 3 3',
+  dividers:'M12 2v3m-2 1L4 22M14 6l6 16M5 13q7 5 14 0M10 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  compass:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 17l3-7 7-3-3 7z',
+  sight:'M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v7m0 8v7M1 12h7m8 0h7',
+  fix:'M2 3l20 18M22 3 2 21M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0',
+  plot:'M3 19 7 9l8 5 5-11m-7 2 7-2 1 7',
+  route:'M2 18 9 5l12 8M9 5v14m-3-3 3 3 3-3',
+  clock:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 3',
+  tide:'M2 10q5-5 10 0t10 0M2 16q5-5 10 0t10 0M7 3v5',
+};
+const symbol = id => `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${glyphs[id]}"/></svg>`;
+
+export function toolbar(current) {
+  const groups = { 'Đo':['ruler','dividers','compass'], 'Định vị':['sight','plot','fix','route'], 'Thời gian':['clock','tide'] };
+  return Object.entries(groups).map(([label,items]) => {
+    const active = items.includes(current);
+    return `<details class="tool-group ${active?'active':''}"><summary>${symbol(active ? current : items[0])}${label}</summary>
+      <div>${items.map(id => button('tool',`${symbol(id)} ${tools[id][0]}`,`data-id="${id}" title="${tools[id].join(' · ')}" aria-keyshortcuts="${tools[id][1]}" aria-pressed="${current===id}"`)).join('')}</div></details>`;
+  }).join('');
+}
+
+export function guidance(state,data) {
+  const {tool,level} = state;
+  const text = {
+    ruler:'Chạm hai mốc trên hải đồ. Kéo đầu đo để chỉnh.', dividers:'Chạm hai điểm rồi kéo đầu đo để chỉnh.',
+    compass:'Hướng thật = la bàn + lệch tàu + 2° Đông. Nội suy rồi làm tròn lệch.',
+    tide:'Triều 1–2–3–3–2–1. Nội suy giữa hai mốc :20.',
+    clock:'Đổi giờ giữa mặt đỏ và tháp. Nhập hai giờ để tính khoảng cách thời gian.',
+    sight:'Kéo tàu màu vàng hoặc đặt theo hướng thật từ T. Hai đốm trùng khi cùng phương vị.',
+    plot:'Quãng đường = nút × phút × 30,87. Nối tiếp từ điểm vừa đặt hoặc chạm mốc mới.',
+    fix:'Bậc Tây: 3–1–2. Phao: chớp đơn. Kho: sáng liên tục. Chạm lần lượt hai mốc A và B. Nhập hai hướng thật từ tàu đến mốc.',
+    route:'Chạm một răng đá trên hải đồ rồi đo khoảng cách tới đoạn tàu.',
+  };
+  let table='';
+  if (tool==='compass') table=list(data.deviation_card.map(([direction,delta])=>[`${direction}°`,signed(delta)]));
+  if (tool==='tide') table=list(data.tide.marks.map(([stamp,value])=>[stamp,fixed(value)]))+([7,11].includes(level.n)?depthTable(data):'');
+  if (tool==='sight' && level.n===6) table=`<p>Mặt cắt 285°: cách tháp / sâu (m)</p>${list(data.charts[0].profiles[285].rows)}`;
+  return `<h3>${tools[tool].join(' · ')}</h3><p>${text[tool]}</p>${table}`;
+}
+
 export function instrument(state,data) {
   const {tool, settings, level} = state;
-  const available = Object.keys(state.marks).map(id=>[id,`${id} · ${markNames[id] || (id[0]==='R'?'Răng đá':'Tàu')}`]);
   let controls;
   switch (tool) {
     case 'ruler': case 'dividers':
-      controls = `<p>Chạm hai điểm hoặc chọn mốc. Kéo đầu đo để chỉnh.</p>
-        <div class="row">${menu('from','Từ',available,settings.from)}${menu('to','Đến',available,settings.to)}${button('join','Nối mốc')}</div>
-        ${tool==='ruler'?`<div class="row">${button('left','−1°')}${button('right','+1°')}${button('reverse','Đảo chiều')}</div>`:''}`;
+      controls = tool==='ruler'?`<div class="row">${button('left','−1°')}${button('right','+1°')}${button('reverse','Đảo chiều')}</div>`:'';
       break;
     case 'compass':
-      controls = `<div class="row">${input('compass','Hướng la bàn (°)',settings.compass)}${button('minus','−1°')}${button('plus','+1°')}</div>
-        <p>Hướng thật = la bàn + lệch tàu + 2° Đông. Nội suy rồi làm tròn lệch.</p>
-        ${list(data.deviation_card.map(([direction,delta])=>[`${direction}°`,signed(delta)]))}`;
+      controls = `<div class="row">${input('compass','La bàn (°)',settings.compass)}${button('minus','−1°')}${button('plus','+1°')}</div>`;
       break;
     case 'tide':
-      controls = `<p>Triều 1–2–3–3–2–1. Nội suy giữa hai mốc :20.</p>
-        <div class="row">${input('minute','Giờ tháp',settings.minute,'placeholder="HH:MM"')}${input('surge','Dâng (m)',settings.surge)}</div>
-        <label>18:20 đến 00:20<input type="range" min="0" max="360" step="1" data-control="tideSlider" value="${geo.spanSec('18:20',settings.minute)/60}"></label>
-        ${list(data.tide.marks.map(([stamp,value])=>[stamp,fixed(value)]))}
-        ${level.n===11 || level.n===7?depthTable(data):''}`;
+      controls = `<div class="row">${input('minute','Giờ tháp',settings.minute,'placeholder="HH:MM"')}${input('surge','Dâng (m)',settings.surge)}</div>
+        <label>18:20 đến 00:20<input type="range" min="0" max="360" step="1" data-control="tideSlider" value="${geo.spanSec('18:20',settings.minute)/60}"></label>`;
       break;
     case 'clock':
       controls = `<div class="row">${input('time','Giờ đọc',settings.time,'placeholder="HH:MM:SS"')}${menu('face','Mặt đồng hồ',[['red','Đỏ'],['tower','Tháp']],settings.face)}</div>
         <div class="row">${input('start','Từ',settings.start,'placeholder="HH:MM"')}${input('end','Đến',settings.end,'placeholder="HH:MM:SS"')}</div>
-        <label>Giờ trên mặt đã chọn<input type="range" data-control="clockSlider" min="0" max="3600" value="${geo.spanSec('23:20',settings.time)}"></label>`;
+        <label>Giờ đang đọc<input type="range" data-control="clockSlider" min="0" max="3600" value="${geo.spanSec('23:20',settings.time)}"></label>`;
       break;
     case 'sight':
-      controls = `<p>Kéo tàu màu vàng hoặc đặt theo hướng thật từ T. Hai đốm trùng khi cùng phương vị.</p>
-        <div class="row">${input('heading','Hướng (°)',settings.heading)}${input('range','Tầm (m)',settings.range)}${button('sail','Đặt tàu')}</div>
-        <div class="row">${button('buoy',`Phao ${state.old?'B0':'B1'} · đổi`)}${button('nearer','−10 m')}${button('farther','+10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>
-        ${level.n===6?`<p>Mặt cắt 285°: cách tháp / sâu (m)</p>${list(data.charts[0].profiles[285].rows)}`:''}`;
+      controls = `<div class="row">${input('heading','Hướng (°)',settings.heading)}${input('range','Tầm (m)',settings.range)}${button('sail','Đặt tàu')}</div>
+        <div class="row">${button('buoy',`Phao ${state.old?'B0':'B1'} · đổi`)}${button('nearer','−10 m')}${button('farther','+10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
       break;
     case 'plot':
-      controls = `<p>Quãng đường = nút × phút × 30,87. Nối tiếp từ điểm vừa đặt hoặc chọn mốc mới.</p>
-        <div class="row">${menu('origin','Đi từ',state.leg.length?[['last','Điểm vừa đặt'],...available]:available,settings.origin)}${input('heading','Hướng thật (°)',settings.heading)}</div>
+      controls = `<div class="row"><strong>Từ ${settings.origin==='last'?'điểm vừa đặt':settings.origin}</strong>${input('heading','Hướng thật (°)',settings.heading)}</div>
         <div class="row">${input('speed','Nút',settings.speed)}${input('minutes','Phút',settings.minutes)}${button('leg','Đi tiếp')}</div>
         <div class="row">${button('clearLeg','Xoá nét')}${state.pin && level.n===9 ? button('skiff','Đo từ S'):''}</div>`;
       break;
     case 'fix':
-      controls = `<p>Bậc Tây: 3–1–2. Phao: chớp đơn. Kho: sáng liên tục. Nhập hai hướng thật từ tàu đến mốc.</p>
-        ${['A','B'].map(letter=>`<div class="row">${menu('mark'+letter,`Đèn ${letter}`,available,settings['mark'+letter])}${input('angle'+letter,'Hướng (°)',settings['angle'+letter])}</div>`).join('')}
+      controls = `<div class="row">${['A','B'].map(letter=>input('angle'+letter,`${letter} · ${settings['mark'+letter]} (°)`,settings['angle'+letter])).join('')}</div>
         ${button('intersection','Dựng giao điểm')}`;
       break;
     case 'route': {
       const names = chartMarks.filter(id=>state.marks[id]);
       const segments = names.slice(1).map((end,index)=>[String(index),`${names[index]} đến ${end}`]);
-      const rocks = data.charts[0].hazards.teeth.map(tooth=>[tooth.id,tooth.id]);
-      controls = segments.length ? `<div class="row">${menu('segment','Đoạn tàu',segments,settings.segment)}${menu('rock','Đá',rocks,settings.rock)}${button('closest','Đo')}</div>` : '<p>Chưa đủ hai điểm tàu đã xác nhận.</p>';
+      controls = segments.length ? `<div class="row">${menu('segment','Đoạn tàu',segments,settings.segment)}${button('closest',`Đo tới ${settings.rock}`)}</div>` : '<p>Chưa đủ hai điểm tàu đã xác nhận.</p>';
       break;
     }
   }
-  return `${controls}<output id="reading" aria-live="polite">${reading(state,data)}</output>`;
+  return `${controls ? `<details id="adjust"><summary>${tools[tool][0]}</summary>${controls}</details>` : `<strong>${tools[tool][0]}</strong>`}<output id="reading" aria-live="polite">${reading(state,data)}</output>`;
 }
 
 export function reading(state,data) {
@@ -78,7 +106,7 @@ export function reading(state,data) {
   if (state.error) return esc(state.error);
   switch (tool) {
     case 'ruler': case 'dividers':
-      if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chưa nối mốc.';
+      if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chạm hai mốc.';
       return `${geo.distance(...pair).toFixed(1)} m · ${course.toFixed(1)}° thật · ${((course+358)%360).toFixed(1)}° từ`;
     case 'compass': {
       const degrees = number(settings.compass);
@@ -91,7 +119,7 @@ export function reading(state,data) {
       const red = settings.face==='red';
       const other = geo.fmtTime(geo.parseTime(settings.time)+(red?-1:1)*data.constants.red_ahead_s);
       const gap = geo.spanSec(settings.start,settings.end);
-      return `${red?'Tháp':'Đỏ'} ${other} · Chênh ${gap} giây (${fixed(gap/60)} phút)`;
+      return `${red?'Tháp':'Đỏ'} ${other} · ${gap} s · ${fixed(gap/60)} phút`;
     }
     case 'tide': {
       if (!validTime(settings.minute) || geo.spanSec('18:20',settings.minute)>21600 || !Number.isFinite(number(settings.surge))) return 'Kiểm tra giờ và số đo nước dâng.';
@@ -119,10 +147,6 @@ export function execute(action,state,chartMap) {
   const within = (key,max) => String(settings[key]).trim() && read(key)>=0 && read(key)<=max;
   const invalid = () => {state.error='Kiểm tra hướng, khoảng cách và thời gian.';};
   switch (action) {
-    case 'join':
-      if (settings.from===settings.to) {state.error='Chọn hai mốc khác nhau.';break;}
-      state.pair=[marks[settings.from],marks[settings.to]];
-      state.course=geo.bearing(...state.pair); break;
     case 'left': case 'right': case 'reverse': {
       if (pair.length!==2) {state.error='Nối hai điểm trước khi xoay.';break;}
       const delta = action==='reverse'?180:action==='left'?-1:1;

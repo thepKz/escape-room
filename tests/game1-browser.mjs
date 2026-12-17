@@ -27,7 +27,34 @@ async function play(width, height, hints) {
       }
     });
     if (hints) await page.clock.install();
+    if (hints===1) await page.addInitScript(()=>{
+      const match=window.matchMedia.bind(window);
+      window.matchMedia=query=>{
+        const media=match(query);
+        if (query!=='(max-width: 760px)') return media;
+        return { matches:media.matches, addListener(callback) {
+          window.legacyBreakpoint=true;
+          media.addListener(callback);
+        }};
+      };
+    });
     await page.addInitScript(() => {
+      const start = window.setInterval;
+      const stop = window.clearInterval;
+      const timers = new Set();
+      window.setInterval = (callback,delay,...args) => {
+        const timer=start(callback,delay,...args);
+        if (delay===1000 && callback.name==='tick') timers.add(timer);
+        return timer;
+      };
+      window.clearInterval = timer => { timers.delete(timer); stop(timer); };
+      window.activeClock = () => timers.size;
+      const original = Storage.prototype.setItem;
+      window.deskWrites=0;
+      Storage.prototype.setItem = function(key,value) {
+        if (key==='matthat-lam:game1:state') window.deskWrites++;
+        original.call(this,key,value);
+      };
       localStorage.setItem('matthat-lam:game1:onboarding', '"skipped"');
       if (!localStorage.getItem('matthat-lam:prefs')) localStorage.setItem('matthat-lam:prefs', '{"seenNotice":true}');
     });
@@ -65,11 +92,45 @@ async function play(width, height, hints) {
   await open();
   try {
     await snapshot(0);
+    if (hints===1) assert.equal(await page.evaluate(()=>window.legacyBreakpoint),true);
     if (touch) {
       await nav('settings');
       await press(page.getByText('Chế độ yên tĩnh:', { exact: false }).first());
       assert.ok((await saved()).quiet);
     } else if (!hints) {
+      await nav('desk');
+      assert.equal(await page.evaluate(()=>window.activeClock()),1);
+      await press('#arrange');
+      const paper = find('.doc[data-id="D08"]');
+      const box=await paper.boundingBox();
+      await page.mouse.move(box.x+40,box.y+42);
+      await page.mouse.down(); await page.mouse.move(box.x+53,box.y+50);
+      assert.ok(await find('.dragging').count());
+      const result = await page.evaluate(() => {
+        const viewport=document.querySelector('#viewport');
+        const world=document.querySelector('#world');
+        const transform=world.style.transform;
+        for (const type of ['pointerdown','pointermove','pointerup']) {
+          viewport.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:77,clientX:type==='pointerdown'?10:100,clientY:96}));
+        }
+        document.querySelector('.dragging').dispatchEvent(new PointerEvent('lostpointercapture',{bubbles:true,pointerId:1}));
+        return transform===world.style.transform && !document.querySelector('.dragging');
+      });
+      assert.ok(result);
+      await page.mouse.up();
+      await press('#arrange');
+      const writes=await page.evaluate(()=>{
+        const read=()=>JSON.parse(localStorage.getItem('matthat-lam:game1:state')).desk.scale;
+        const old=read(); window.deskWrites=0;
+        document.querySelector('#zIn').click();
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+        window.dispatchEvent(new Event('pagehide'));
+        return [read()>old,window.deskWrites];
+      });
+      assert.deepEqual(writes,[true,1]);
+      await press('#zOut');
       await press('.doc[data-id="D08"]');
       assert.equal(await find('[data-paper]').getAttribute('data-paper'), 'D08');
     }
@@ -85,6 +146,7 @@ async function play(width, height, hints) {
           for (const action of point.actions) {
             await press(`[data-point="${id}"] [data-act="${action}"]`);
             if (await find('#message').isVisible()) {
+              assert.equal(await page.evaluate(() => document.activeElement.id), 'message-title');
               chills.push(await find('#message-title').innerText());
               if (touch) assert.equal(await find('#message').getAttribute('class'), '');
               await press('#message .primary');
@@ -103,12 +165,15 @@ async function play(width, height, hints) {
     assert.deepEqual(chills.sort(), dossier.chills.map(item => item.title).sort());
     assert.equal((await saved()).opened.length, 38);
     await page.keyboard.press('Control+k');
+    await find('#find').fill('dinh den');
+    assert.ok(await find('[data-jump^="D08."]').count());
     await find('#find').fill('phao trang');
     await press('[data-jump="D10.b"]');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.point), 'D10.b');
     for (const [index, focus] of dossier.focuses.entries()) {
       await press('#btnGoals');
       for (const name of focus.overlays) {
+        await press('#panel .body > details:first-of-type > summary');
         await press(`[data-layer="${name}"]`);
         const values = settings[name];
         if (name === 'clocks') {
@@ -136,6 +201,7 @@ async function play(width, height, hints) {
       }
       for (let level = 0; level < hints; level++) {
         await page.clock.runFor(121000 + level * 30000);
+        await press('#panel .body > details:last-of-type > summary');
         await press('#hint');
         await press('#message .primary');
       }
@@ -147,6 +213,7 @@ async function play(width, height, hints) {
         await press('#connect');
       }
       await press('#btnGoals');
+      await press('#panel .body > details:nth-of-type(2) > summary');
       for (const [name, value] of Object.entries(route[index].answer)) {
         if (name === 'time') await find('input[name=time]').fill(value);
         else await find(`select[name=${name}]`).selectOption(String(value));
@@ -161,6 +228,8 @@ async function play(width, height, hints) {
       if (index < 4) await press('#message .primary');
     }
     const score = [100, 95, 85, 70][hints];
+    assert.equal(await page.evaluate(()=>window.activeClock()),0);
+    assert.ok(await find('#strings text').evaluateAll(labels=>labels.length===20 && labels.every(label=>['bác','khớp','trước'].includes(label.textContent))));
     assert.ok((await find('.finale').innerText()).includes(`${score}/100`));
     assert.equal(await find('.finale p').textContent(), dossier.ending);
     await snapshot(4);

@@ -3,7 +3,7 @@ import { dossier, ledger } from './game.js';
 import { note, pinButton } from './ui-reader.js';
 import { positions } from './board.js';
 
-const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
 export function listing(ui) {
   const { state } = ui.store;

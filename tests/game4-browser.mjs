@@ -18,7 +18,38 @@ async function play(width,height,ending) {
   await page.goto(server.resolvedUrls.local[0]+'game4.html');
   await page.click('.sf-notice .sf-primary');
   await page.click('[data-skip]');
-  const click = (name,value = '') => page.locator(`${name==='lv'?'.g4-lv':''}[data-k="${name}:${value}"]`)[touch?'tap':'click']();
+  await page.locator('[data-reel]').waitFor();
+  const click = async (name,value = '') => {
+    if (name === 'lv') await page.click('.g4-picker summary');
+    const target = page.locator(`${name==='lv'?'.g4-lv':''}[data-k="${name}:${value}"]`);
+    if (await target.locator('xpath=ancestor::details[@data-answer and not(@open)]').count()) await page.click('[data-answer] summary');
+    await target[touch?'tap':'click']();
+  };
+  const reload = async () => { await page.reload(); await page.locator('.g4-view').waitFor(); };
+  const work = () => page.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:game4:ui:v1')));
+  assert.equal(await page.locator('.g4-fr').count(),6);
+  assert.equal(await page.locator('.g4-fr img[loading=lazy][decoding=async]').count(),6);
+  assert.equal(await page.locator('.g4-lv.lock[aria-disabled=true]').count(),await page.locator('.g4-lv.lock').count());
+  await page.locator('[data-reel]').press('End');
+  assert.equal(await page.locator('.g4-fr.cur').getAttribute('id'),'reel-F24');
+  await page.locator('[data-reel]').press('Home');
+  await page.locator('[data-act=hint]').press('ArrowRight');
+  await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})));
+  assert.equal(await page.locator('.g4-fr.cur').getAttribute('id'),'reel-F01');
+  const box = await page.locator('[data-reel]').boundingBox();
+  await page.mouse.move(box.x+170,box.y+24); await page.mouse.down();
+  await page.mouse.move(box.x+90,box.y+24); await page.mouse.up();
+  assert.equal(await page.locator('.g4-fr.cur').getAttribute('id'),'reel-F02');
+  await page.mouse.move(box.x+52,box.y+24); await page.mouse.down();
+  await page.mouse.move(box.x+69,box.y+24);
+  assert.equal(await page.evaluate(()=>{
+    const captured=[...document.querySelectorAll('[data-reel],.g4-fr')].find(node=>node.hasPointerCapture(1));
+    captured?.releasePointerCapture(1);
+    return !!captured;
+  }),true);
+  await page.mouse.move(box.x+165,box.y+24); await page.mouse.up();
+  assert.equal(await page.locator('.g4-reel').evaluate(node=>node.style.transform),'');
+  assert.equal(await page.locator('.g4-fr.cur').getAttribute('id'),'reel-F02');
   const shot = async id => {
     const issues = await page.evaluate(() => {
       const small = [...document.querySelectorAll('button')].filter(button => button.offsetWidth && (button.offsetWidth<44 || button.offsetHeight<44));
@@ -31,12 +62,15 @@ async function play(width,height,ending) {
     const solution = derive(level,data);
     if (level.id !== 'M1') await click('lv',level.id);
     if (level.id === 'M1') {
-      await click('hint'); await page.reload();
-      await page.locator('.g4-hints li').waitFor();
-      await click('pstamp','F10'); await shot(level.id);
+      await click('hint'); await reload();
+      await click('info'); assert.ok((await page.locator('[data-r=info]').innerText()).includes(level.hints[0])); await click('closeinfo');
+      await click('piece','F10'); await click('tool','stampReader'); await reload();
+      assert.deepEqual((await work()).draft.M1.order,['F10']);
+      await page.locator('.g4-stamp').waitFor(); await click('unpiece','F10'); await shot(level.id);
       for (const frame of solution) await click('piece',frame);
     } else if (level.bell) {
       for (let count=0;count<4;count++) await click('minute',-1);
+      await reload(); assert.equal(await page.locator('output').innerText(),'-4 phút');
       await click('clock');
     } else if (level.anchors || level.people) {
       await click('tool','overlay');
@@ -50,9 +84,23 @@ async function play(width,height,ending) {
       } else { await click('people',solution.people); await click('cpick',solution.pick); }
     } else if (level.answer.type === 'set' && !level.pins) {
       for(const frame of solution) await click('pick',frame);
-      if (level.id === 'M3') { await click('zin'); await page.locator('.g4-chill:not(:empty)').waitFor(); }
+      if (level.id === 'M3') {
+        await page.evaluate(() => {
+          window.paints = 0;
+          new MutationObserver(records => { window.paints += records.length; }).observe(document.querySelector('[data-r=view]'),{childList:true});
+        });
+        await click('zin'); await page.locator('.g4-chill:not(:empty)').waitFor();
+        assert.equal(await page.evaluate(() => window.paints),1);
+      }
     } else if (level.strips) {
-      await click('strip',16); await click('strip',solution);
+      await click('strip',16); await reload();
+      assert.ok((await work()).strips[16]);
+      await page.click('[data-answer] summary');
+      const selected = page.locator('[role=radio][tabindex="0"]');
+      assert.equal(await selected.count(),1); await selected.press('ArrowLeft');
+      assert.equal(await selected.getAttribute('data-v'),'12');
+      assert.equal(await selected.evaluate(node => document.activeElement === node),true);
+      await click('strip',solution);
     } else {
       if (level.streaks) {
         await click('tool','angleRuler');
@@ -66,6 +114,7 @@ async function play(width,height,ending) {
       if (level.id === 'M11') {
         await click('tool','redlight');
         for(const id of level.frames.slice(1)) await click('frame',id);
+        await reload(); assert.equal((await work()).seen.length,5);
       }
       if (level.pins) for(const pin of solution.pins) await click('pin',pin);
       await click('cpick',solution.pick ?? solution);
@@ -79,8 +128,10 @@ async function play(width,height,ending) {
   await shot('end');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game4')).fired.length),3);
   await click('endclose');
+  await page.click('.g4-menu summary');
   await page.getByText('Chơi lại',{exact:true}).click(); await page.getByText('Bấm lại để xoá tiến độ').click();
   assert.equal(await page.locator('.g4-lv.done').count(),0);
+  assert.equal(await work(),null);
   console.log(`${width}x${height}: 12/12, kết ${ending}, tải lại và đặt lại thành công`);
   await page.close();
 }

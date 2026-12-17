@@ -1,3 +1,4 @@
+import '../shared/density.js';
 import { audio } from '../shared/audio.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
@@ -21,11 +22,10 @@ const panel = document.querySelector('#panel');
 const app = document.querySelector('#app');
 const modal = document.querySelector('#message');
 const home = document.querySelector('#table');
-const sound = document.querySelector('#audio');
 const goals = document.querySelector('#btnGoals');
 const small = matchMedia('(max-width: 760px)');
 const history = [];
-let board, toastTimer;
+let board, toastTimer, ticker;
 
 function toast(copy) {
   const output = document.querySelector('#toast');
@@ -36,17 +36,17 @@ function toast(copy) {
 
 function message(heading, body, actions, kind = '') {
   modal.className = kind;
-  modal.replaceChildren(el('h2', { id: 'message-title' }, heading), ...body,
+  const label = el('h2', { id:'message-title', tabIndex:-1 }, heading);
+  modal.replaceChildren(label, ...body,
     row(actions.map(([copy, action, primary]) => button(copy, () => {
       modal.close();
       action?.();
     }, primary ? 'primary' : 'control'))));
   modal.showModal();
+  label.focus();
 }
 
 function syncSound() {
-  sound.setAttribute('aria-pressed', audio.on);
-  sound.replaceChildren(ico(audio.on ? 'sound' : 'mute'));
   app.classList.toggle('quiet', store.state.quiet);
 }
 
@@ -92,10 +92,11 @@ function chill(id) {
 function intro() {
   return [el('div', { className: 'landscape', 'aria-hidden': 'true' }),
     el('div', { className: 'dispatch' }, el('h2', { tabIndex: -1 }, dossier.openingQuestion),
-      text(dossier.opening),
-      row(button(['Mở ảnh cửa kho', ico('arrow')], () => openDoc(dossier.openingDocuments[0]), 'primary'),
+      text('Sáu người nhận ca. Năm người ký tên.'),
+      row(button(['Mở ảnh', ico('arrow')], () => openDoc(dossier.openingDocuments[0]), 'primary', { 'aria-label':'Mở ảnh cửa kho' }),
         button('Tự xem bàn', () => go('desk'), 'minor')),
-      text('Chạm vào giấy để đọc. Mỗi dòng mở được sẽ tự vào sổ.', 'dim'))];
+      el('details', {}, el('summary', {}, 'Đọc lời nhắn'), text(dossier.opening),
+        text('Chạm vào giấy để đọc. Mỗi dòng mở được sẽ tự vào sổ.', 'dim')))];
 }
 
 function settings() {
@@ -179,7 +180,9 @@ function draw(keep) {
   const page = state.intro ? view.page : 'intro';
   const active = { reader: 'list', overlay: 'layers', intro: 'desk' }[page] ?? page;
   app.dataset.page = page;
-  home.inert = small.matches && !['desk', 'intro'].includes(page);
+  if (ended(state) || !state.intro) { clearInterval(ticker); ticker = null; }
+  else ticker ??= setInterval(tick, 1000);
+  home.inert = page === 'focus' || (small.matches && !['desk', 'intro'].includes(page));
   document.querySelectorAll('button[data-page]').forEach(node => node.setAttribute('aria-pressed', node.dataset.page === active));
   document.querySelector('#goalCount').textContent = `${state.done}/${dossier.focuses.length}`;
   goals.classList.toggle('on', page === 'focus' || page === 'report');
@@ -196,7 +199,11 @@ function draw(keep) {
   const body = el('div', { className: 'body' }, pages[page](ui, view));
   panel.append(el('header', { className: 'panel-head' },
     button(ico('back'), back, 'icon', { 'aria-label': 'Trở lại' }), heading,
-    button(ico('close'), () => go('desk'), 'icon', { 'aria-label': 'Đóng bảng' })), body);
+    page !== 'focus' && button(ico('close'), () => go('desk'), 'icon', { 'aria-label': 'Đóng bảng' })), body);
+  if (page === 'focus') {
+    const image = ['wharf','boat-deck','generator','lamp-door','boot-print'][state.done];
+    app.style.setProperty('--scene', `url("${new URL(`img/g1-photo-${image}.webp`, document.baseURI)}")`);
+  }
   updateTimers(store.state);
   body.scrollTop = keep?.scroll ?? view.scroll ?? 0;
   const point = keep ? keep.point : view.point;
@@ -210,7 +217,6 @@ function draw(keep) {
 document.querySelectorAll('[data-icon]').forEach(node => node.append(ico(node.dataset.icon)));
 document.querySelectorAll('button[data-page]').forEach(node => { node.onclick = () => go(node.dataset.page); });
 goals.onclick = () => go('focus');
-sound.onclick = toggleSound;
 prefs.onChange(syncPreferences);
 document.addEventListener('safety:change', syncPreferences);
 document.addEventListener('pointerdown', resumeAudio);
@@ -221,7 +227,9 @@ board = createBoard({ store, openDoc, pair, toast });
 tipAfterSkip(1, '#dock [data-page="layers"]', 'Chọn hai tài liệu để đặt chồng, không cần kéo.', toast);
 tipAfterSkip(1, '#dock [data-page="thread"]', 'Chọn hai dòng đã đọc rồi chọn quan hệ giữa chúng.', toast);
 if (!store.saved) toast('Không lưu được. Tiến độ chỉ giữ trong thẻ này.');
-small.addEventListener('change', () => { refresh(); if (!store.state.intro) board.opening(); });
+function resize() { refresh(); if (!store.state.intro) board.opening(); }
+if (small.addEventListener) small.addEventListener('change', resize);
+else small.addListener(resize);
 document.addEventListener('keydown', event => {
   if (modal.open) return;
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -234,14 +242,15 @@ document.addEventListener('keydown', event => {
   if (event.key.toLowerCase() === 'm') return toggleSound();
   if (event.key.toLowerCase() === 'h') {
     go('focus');
-    document.querySelector('#hints')?.focus();
+    const area = document.querySelector('#hints');
+    if (area) { area.closest('details').open = true; area.focus(); }
   }
 });
-window.addEventListener('pagehide', store.persist);
-document.addEventListener('visibilitychange', () => { if (document.hidden) store.persist(); });
-setInterval(() => {
+window.addEventListener('pagehide', board.flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) board.flush(); });
+function tick() {
   const { state } = store;
   if (document.hidden || document.querySelector('dialog[open]') || !state.intro || ended(state) || state.view.page === 'settings') return;
   store.send('tick', { value: 1 });
   updateTimers(store.state);
-}, 1000);
+}

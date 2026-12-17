@@ -35,6 +35,7 @@ export function angleDiff(a, b) {
 export function pointInPolygon(p, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    if (distToSegment(p, poly[j], poly[i]) <= 1e-9) return true;
     const [xi, yi] = poly[i];
     const [xj, yj] = poly[j];
     if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
@@ -50,7 +51,8 @@ export function distToSegment(p, a, b) {
   return distance(p, [a[0] + t * dx, a[1] + t * dy]);
 }
 
-const segInt = (a, b, c, d) => cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0;
+const segInt = (a, b, c, d) => (cross(a, b, c) * cross(a, b, d) < 0 && cross(c, d, a) * cross(c, d, b) < 0)
+  || Math.min(distToSegment(a,c,d), distToSegment(b,c,d), distToSegment(c,a,b), distToSegment(d,a,b)) <= 1e-9;
 
 // hazards: [{id, p}] (răng, coi bán kính thr) hoặc [{id, poly}]. Trả mảng id bị cắt.
 export function segmentCrossesHazard(a, b, hazards, thr = 10) {

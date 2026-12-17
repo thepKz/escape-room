@@ -7,12 +7,18 @@ import { createScareManager } from '../shared/scare.js';
 import { playScareFx } from '../shared/scare-fx.js';
 import { timing } from '../../data/shared/scares.json';
 import data from '../../data/game5/charts.json';
+import offshore from '../../data/game5/offshore.json';
+import { Campaign } from '../game4/campaign.js';
+import { mountBench } from '../game4/bench.js';
+import { checkOffshore } from './offshore.js';
+import { plotter } from './plotter.js';
 import { Game5Engine, endingId } from './logic.js';
 import { createMap, visibleMarks, markNames } from './map.js';
 import { tools, toolbar, guidance, instrument, execute, reading, button, esc, number } from './instruments.js';
 import { bearing, distance, fmtTime, parseTime, spanSec } from './geo.js';
 
-const game = new Game5Engine(data);
+const campaign = new Campaign('game5', Game5Engine, data, offshore, checkOffshore);
+const game = campaign.first;
 const chart = data.charts[0];
 const root = document.querySelector('#app');
 const find = selector => root.querySelector(selector);
@@ -61,7 +67,7 @@ root.innerHTML = `
   </aside>
   <dialog id="instructions" aria-labelledby="infoTitle"></dialog>
   <dialog id="result" aria-labelledby="reportTitle"></dialog>
-  <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá tiến độ hải đồ?</h2><p>Cả số đo và các màn đã làm sẽ được đặt lại.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
+  <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá cả hai hải đồ?</h2><p>Mọi số đo và màn đã làm sẽ mất.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
 
 const chartMap = createMap(find('#chart'),chart,state,onPlace);
 function onPlace(commit,mark) {
@@ -329,13 +335,20 @@ function report() {
   const sum=counts=>Object.values(counts).reduce((total,count)=>total+count,0);
   const modal=find('#result');
   modal.innerHTML=`<h2 id="reportTitle">${esc(ending.title)}</h2>
+    <button type="button" class="primary" data-open-second>Hải đồ thứ hai · ${campaign.state.solved.length}/${offshore.levels.length}</button>
     <div class="final-chart"><img alt="" src="${asset('img/g5-end-chart.webp')}"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
-    <details><summary>Các mốc cuối</summary><p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
+    <details name="report-notes"><summary>Mốc cuối</summary><p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
     <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p></details>
     <div class="envelope"><img decoding="async" alt="" src="${asset(ending.image)}"><p>${esc(ending.line)}</p></div>
-    <p>12/12 màn · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
-    <details><summary>Đọc lại sổ hải trình</summary>${data.levels.map(level=>`<p><b>${esc(level.title)}.</b> ${esc(level.finding)}</p>`).join('')}</details>
-    ${button('close','Trở về hải đồ','class="primary"')}`;
+    <p>12/12 · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
+    <details name="report-notes"><summary>Sổ hải trình</summary>
+      <select aria-label="Xem lại màn">${data.levels.map(level=>`<option>${level.n}. ${esc(level.title)}</option>`).join('')}</select>
+      <p aria-live="polite">${esc(data.levels[0].finding)}</p></details>
+    ${button('close','Về bản I')}`;
+  const chapter = modal.querySelector('select');
+  chapter.addEventListener('change', () => {
+    chapter.nextElementSibling.textContent = data.levels[chapter.selectedIndex].finding;
+  });
   modal.showModal();
   const finalMap=createMap(modal.querySelector('svg'),chart,{...state,marks:visibleMarks(chart,6),level:data.levels.at(-1),pin:null,blink:null,closest:null,tool:'route'},()=>{});
   finalMap.home();
@@ -419,6 +432,7 @@ root.addEventListener('input',event=>{
 });
 find('#sheet').addEventListener('submit',submit);
 document.addEventListener('keydown',event=>{
+  if (root.inert) return;
   if(event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input,select,textarea') || find('dialog[open]')) return;
   const hot=Object.keys(tools).find(name=>tools[name][1]===event.key.toUpperCase());
   if (hot) changeTool(hot);
@@ -455,4 +469,5 @@ function syncPreferences() {
 prefs.onChange(syncPreferences);
 document.addEventListener('safety:change', syncPreferences);
 open(game.state.current??game.ids[0]);
-if (game.state.won) report();
+if (game.state.won && campaign.state.active === 'first') report();
+mountBench(campaign, { firstTitle:'Bản I', firstHeader:find('header'), evidence:plotter(data, offshore), report });

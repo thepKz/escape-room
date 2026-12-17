@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function playBench(ui, game, route) {
+export async function playBench(ui, game, route, inspect) {
   const { find, hit, choose, fill, reload, saved, result, page } = ui;
   const start = result.steps;
   const click = action => hit(`[data-bench="${action}"]`);
@@ -23,12 +23,14 @@ export async function playBench(ui, game, route) {
   await click('resume');
   for (const [index, record] of route.entries()) {
     if (index) await click('next');
+    if (inspect) await inspect(index);
     const entries = Object.entries(record);
     for (const [name,value] of entries) {
       await input(name, value);
       if (index === 3 && name === entries[1][0]) {
         const before = await state();
         await reload(`[data-entry="${name}"]`);
+        assert.ok(await find('.bench-bar .sf-btn').isVisible());
         await click('prev');
         await click('next');
         await click('back');
@@ -52,6 +54,7 @@ export async function playBench(ui, game, route) {
   await click('finish');
   assert.deepEqual(await saved(`${game}:progress`), { done:22,total:22 });
   await reload('[data-bench=review]');
+  assert.ok(await find('.bench-bar .sf-btn').isVisible());
   await click('back');
   assert.equal((await state()).active,'first');
   console.log(`${result.id} · phần hai ${result.steps - start} bước · 22/22`);

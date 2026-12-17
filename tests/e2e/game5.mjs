@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import data from '../../data/game5/charts.json' with { type:'json' };
 import { reconstruct } from '../../data/game5/scripts/pilot.mjs';
+import { route } from '../game5-offshore-route.mjs';
+import { playBench } from './game4-bench.mjs';
 
-export default async function play({ open, hit, find, fill, choose, reload, shot, saved }) {
+export default async function play(ui) {
+  const { open, hit, find, fill, choose, reload, shot, saved } = ui;
   const { values } = reconstruct(data);
   const control = (key, value) => fill(`[data-control="${key}"]`, value);
   const click = action => hit(`[data-act="${action}"]`);
   await open('#chart');
+  assert.equal(await find('[data-open-second]').count(), 0);
   for (const level of data.levels) {
     if (level.n > 1) await hit(`#sheet [data-id="${level.id}"]`);
     if ([6, 7, 8, 10].includes(level.n)) await hit('#adjust summary');
@@ -57,4 +61,23 @@ export default async function play({ open, hit, find, fill, choose, reload, shot
   const ending = (await saved('game3:state'))?.ending === 'seal' ? 'B' : 'A';
   assert.equal(await find('#reportTitle').innerText(), data.endings[ending].title);
   await shot('ket');
+  await hit('#result details:first-of-type summary');
+  await hit('#result details:last-of-type summary');
+  await choose('#result select', `12. ${data.levels.at(-1).title}`);
+  assert.equal(await find('#result [aria-live]').innerText(), data.levels.at(-1).finding);
+  await hit('#result details:last-of-type summary');
+  await playBench(ui, 'game5', route, async index => {
+    await hit('[data-bench=sheet]');
+    await hit('[data-bench=resume]');
+    assert.ok(await find('.watch-plot svg').isVisible());
+    if (index === 4 || index === 6) {
+      for (const via of ['A','B','C','D']) {
+        await choose('[data-entry=via]', via);
+        assert.ok(await find('.watch-plot .course').isVisible());
+        if (index === 6 && via === 'C') assert.match(await find('.watch-plot figcaption').innerText(), /99,50 m/);
+      }
+    }
+  });
+  assert.equal(await find('#reportTitle').innerText(), data.endings[ending].title);
+  assert.ok((await saved('game5:state')).won);
 }

@@ -38,6 +38,22 @@ test('Thay chứng cứ phải làm mất nghiệm, không tin đáp án lưu s�
   assert.equal(checkAnswer(source.levels[11], { pick:'B', pins:['M2','M5','M9','M9'] }), false);
 });
 
+test('M5: ba mốc đã cố định cho cùng phép dịch ngược từ F11 về F10', () => {
+  const source = structuredClone(data);
+  const level = source.levels.find(item => item.id === 'M5');
+  const frames = new Map(source.frames.map(frame => [frame.id, frame]));
+  const fixed = level.anchors.filter(point => point.fixed);
+  assert.deepEqual(fixed.map(point => point.id), level.answer.value.anchors);
+  assert.match(level.clueCard, /21:05.*thùng giấy.*chằng chặt/);
+  for (const point of fixed) {
+    const offset = point.F10.map((value, axis) => value - point.F11[axis]);
+    assert.ok(alignInfo(level, offset, frames).ok, point.id);
+  }
+  const box = fixed.find(point => point.id === 'thung_giay');
+  box.F11[1] += level.alignTolerance + .001;
+  assert.throws(() => validate(source), /M5: mốc thung_giay/);
+});
+
 test('Cả hai cặp phải trừ đúng độ lệch, đo trên ảnh 3:2', () => {
   const frames = new Map(data.frames.map(frame => [frame.id, frame]));
   for (const level of data.levels.filter(item => item.alignTolerance)) {

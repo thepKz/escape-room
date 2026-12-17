@@ -130,12 +130,12 @@
       "points": [
         {
           "id": "D06.a", "location": "Ô đếm liên · 01:38", "actions": ["read"],
-          "text": "Lúc 22:16 tôi đưa tận tay ông Viễn liên 06. Ông kẹp vào túi áo. [Ghi thêm: Tập tôi đặt vào khay hồi 21:22 là tập trắng. Lần này có chữ cô Sương.]",
+          "text": "Lúc 22:16 tôi đưa tận tay ông Viễn liên 06. Ông kẹp vào túi áo. [Ghi thêm: Tập tôi giao ông Viễn hồi 21:22 là tập trắng. Lần này có chữ cô Sương.]",
           "facts": {"ticket": "06", "time": "22:16", "recipient": "Bùi Viễn"}
         },
         {
           "id": "D06.b", "location": "Nếp thứ hai · 01:37", "actions": ["unfold"],
-          "text": "Tôi còn cầm hộ nút nói. Yên bảo: ‘Ba xuống Bậc Tây đi.’ [Mộc ghi tiếp: Hết tiếng “đi” tôi nhả nút. Trên giấy tôi gạch hai gạch vào dấu giọng cô ấy.]",
+          "text": "Tôi còn cầm hộ nút nói. Yên bảo: ‘Ba xuống Bậc Tây đi.’ [Mộc ghi tiếp: Hết tiếng “đi” tôi nhả nút. Trên dải máy đã có dấu Y hai gạch. Tôi chỉ ghi giờ nhả nút.]",
           "facts": {"speaker": "Tạ Thu Yên", "request": "Xuống Bậc Tây"}
         },
         {
@@ -465,7 +465,7 @@
   "chills": [
     {
       "id": "R1", "whenAll": ["D02.a", "D02.c"], "title": "Người ký thứ sáu",
-      "text": "Chữ Minh hiện ngay chỗ vừa để trống. Nghiêng giấy thêm chút nữa, nét lõm chạy qua đường kẻ. Vết tì của ngày hôm trước, không một giọt mực mới."
+      "text": "Chữ Minh hiện ngay chỗ vừa để trống. Nghiêng giấy thêm chút nữa, nét lõm chạy qua đường kẻ. Vết tì từ phiên trực ngày 13, không một giọt mực mới."
     },
     {
       "id": "R2", "whenAll": ["D07.a", "D08.b"], "title": "Một người vẫn đứng đọc",
@@ -476,5 +476,5 @@
       "text": "“Hồi bé, tôi gọi một tiếng thì ba gõ trả hai cái.” Sát bên là “con gọi – bậc”. Hai ô sau đó để trắng. Không có tiếng gõ trả lời."
     }
   ],
-  "ending": "Sửa “mất điện” thành “che đèn”. Sửa “không ai gọi” thành “con gọi”. Ở dòng Tạ Quang Minh, xin giữ nguyên hai chữ “mất tích”."
+  "ending": "Sửa “qua nửa đêm” thành “22:16”. Sửa “mất điện” thành “che đèn”. Yên đã gọi cha xuống bậc. Ở dòng Tạ Quang Minh, xin giữ nguyên hai chữ “mất tích”."
 }

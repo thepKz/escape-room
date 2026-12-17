@@ -72,7 +72,7 @@
           "pattern": [3,1,2],
           "on_s": 1,
           "gap_in_group_s": 1,
-          "gap_between_s": 4,
+          "gap_between_s": 3,
           "period_s": 21,
           "from": "23:48"
         },
@@ -351,7 +351,7 @@
       "expect": {"bearing_S_M":239.4,"tol_b":1,"dist_m":281,"tol_d":10,"speed_kn":1.82,"tol_kn":0.08,"needs_sprint":true},
       "needs": ["G5-02","G5-08"],
       "goal": "Từ F54 tàu đi C139° ở 3 nút trong 3 phút đến M. Thuyền nan rời S lúc 23:52, áp sát lúc 23:57. Chèo bền 1,5 nút, nước rút 2 nút tối đa 6 phút.",
-      "finding": "281 m trong 5 phút, phải chèo nước rút. Lúc 23:58 ba người kéo Minh lên Sáo Nâu.",
+      "finding": "281 m trong 5 phút, phải chèo nước rút. 23:58, ba người trên tàu kéo thêm một người lên.",
       "tool": "plot",
       "view": [-341,-12,660],
       "hints": ["C139 sang hướng thật; ba phút ở 3 nút.","Giờ rời 23:52, tàu áp sát 23:57.","281 m / 5 phút khoảng 56 m/phút."],
@@ -371,7 +371,7 @@
       "expect": {"span_min":14.93,"tol":0.02,"dist_m":922,"fix":"$fix.V","tol_m":20},
       "needs": ["G5-02","G5-09"],
       "goal": "Từ M lúc 23:58, tàu đi C199°, 2 nút. Định vị khi bộ thu phụ ghi tín hiệu lúc 00:12:56 ngày 15.",
-      "finding": "14 phút 56 giây. Tàu đã khuất sau Mũi Đá Nam.",
+      "finding": "14 phút 56 giây. Tàu đang chạy về phía Vũng Khuất.",
       "tool": "plot",
       "view": [-503,-388,1750],
       "hints": ["Qua nửa đêm: 23:58 đến 00:00 là 2 phút.","199 sang 200.","2 nút × 14.93 phút khoảng 922 m."],
@@ -459,7 +459,7 @@
     }
   ],
   "endings": {
-    "A": {"title":"Ghim vào biên bản","image":"img/g5-end-a.webp","line":"Việc giữ phiếu và động tác che đèn đã nêu trong biên bản."},
-    "B": {"title":"Niêm riêng","image":"img/g5-end-b.webp","line":"Dấu chọn thứ tư 00:13:02. Phần sau đã niêm."}
+    "A": {"title":"Ghim vào biên bản","image":"img/g5-end-a.webp","line":"Báo cáo phục dựng đã ghi việc giữ phiếu và che đèn."},
+    "B": {"title":"Niêm riêng","image":"img/g5-end-b.webp","line":"Lời riêng sau tiếng gõ đã được niêm."}
   }
 }

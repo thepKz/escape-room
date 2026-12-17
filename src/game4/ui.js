@@ -3,10 +3,9 @@ import { icons } from '../shared/icons.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { playScareFx } from '../shared/scare-fx.js';
-import { createScareManager } from '../shared/scare.js';
-import { timing } from '../../data/shared/scares.json';
+import { roomPacing } from './room-pacing.js';
 import { towerTime } from './logic.js';
-import { trace, inspection, probePoints, shadowReading } from './negative.js';
+import { filmBase, trace, inspection, probePoints, shadowReading } from './negative.js';
 import { prefs, reducedMotion as reducedMq } from '../shared/prefs.js';
 import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo, prompts, gameLinks } from './ui-tools.js';
 import { load, save, reset } from '../shared/storage.js';
@@ -38,11 +37,13 @@ export function createUI(root, engine, data, campaign) {
   };
   prefs.onChange(syncPreferences);
   document.addEventListener('safety:change', syncPreferences);
-  const moments = data.scares.map(scene => ({ game:'game4', id:scene.id, level:scene.rank, minPlayMin:0, trigger:{ event:scene.id } }));
-  const scares = createScareManager({ game:'game4', data:{ timing:{...timing,openingMin:4}, moments },
-    playMinutes: () => data.levels.reduce((total, level) => total + (st().done.includes(level.id) ? level.min : 0), 0),
+  const moments = data.scares.filter(scene => scene.id !== 'S3').map(scene => ({ game:'game4', id:scene.id, level:scene.rank, minPlayMin:0, trigger:{ event:scene.id } }));
+  const scares = roomPacing('game4', {
+    active: () => !root.hidden && !S.showEnding,
+    moments, objects:['S3'],
     onScare: (moment, settings) => {
-      if (!settings.quiet) { S.effect = moment.id; playScareFx(moment, settings); }
+      S.effect = moment.id;
+      if (moment.level === 'L2') playScareFx(moment, settings);
     },
   });
   enterLevel(L().id);
@@ -69,7 +70,7 @@ export function createUI(root, engine, data, campaign) {
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
     `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
-  const ph = (frame, label) => phImg(frame.print ?? frame.img, label);
+  const ph = (frame, label) => phImg(frame.print ?? filmBase(frame), label);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
   const kindOf = level => {
@@ -180,7 +181,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const start = clamp(index - 2, 0, data.frames.length - 6);
       const items = data.frames.slice(start, start + 6).map((f, position) => {
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
-        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${phImg(f.img, f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
+        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${phImg(filmBase(f), f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
       }).join('');
       return `<div class="g4-strip-h"><span>35 mm · ${index+1}/${data.frames.length}</span>
 <span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
@@ -301,10 +302,14 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         for (const item of group.children) item.tabIndex = item === active ? 0 : -1;
       }
     }
-    if (names.includes('view')) applyView();
+    if (names.includes('view')) {
+      applyView();
+      S.effect = '';
+    }
     const next = R('side').querySelector('.g4-panel > button.primary');
     app.classList.toggle('signed', !!next);
     app.classList.toggle('measuring', !!(S.mode || S.overlay || S.redlight));
+    app.classList.toggle('safelight', S.redlight && L().id === 'M11');
     if (next && ak === 'submit:' && !S.showEnding) next.focus();
     else if (ak) [...root.querySelectorAll('[data-k]')].find((x) => x.dataset.k === ak)?.focus({ preventScroll: true });
   }
@@ -362,8 +367,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         case 'hint': ((S.hints[e.level] ??= [])[e.n - 1] = e.text); break;
         case 'chill': {
           S.chill = e.text;
-          scares.setQuiet(e.quiet || S.quiet || reducedMq());
-          scares.emit(e.id);
+          if (!e.quiet && e.id !== 'S3') scares.emit(e.id);
           setTimeout(() => {
             if (S.chill !== e.text) return;
             S.effect = '';
@@ -400,6 +404,12 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     ({ type: 'tool', tool, frame, args: { scene:L().id, reducedMotion: S.quiet || reducedMq(), zoom: S.z, ...args } });
   const fire = (...args) => run(toolEvent(...args));
 
+  function inspectSilver() {
+    if (!S.redlight || S.cur !== 'F12' || L().id !== 'M11') return;
+    const view = root.querySelector('.g4-view');
+    scares.cue('S3', () => S.redlight && S.cur === 'F12' && view);
+  }
+
   // ---------- thao tác ----------
   function selectFrame(id) {
     if (!FRAMES.has(id)) return;
@@ -410,6 +420,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (S.negative && S.cur === 'F11') dispatch(toolEvent('negative'));
     }
     run({ type: 'openFrame', frame: id });
+    inspectSilver();
   }
   function stepFrame(d) {
     const i = data.frames.findIndex((f) => f.id === S.cur);
@@ -437,7 +448,11 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     if (t === 'negative' || t === 'redlight') {
       S[t] = !S[t];
       if (S.redlight && FRAMES.get(S.cur).pinhole) S.seen.add(S.cur);
-      if (S[t]) return void fire(t);
+      if (S[t]) {
+        fire(t);
+        if (t === 'redlight') inspectSilver();
+        return;
+      }
     } else if (t === 'overlay') {
       S.overlay = !S.overlay;
       if (S.overlay) {

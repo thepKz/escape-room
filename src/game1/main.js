@@ -1,6 +1,7 @@
 import '../shared/density.js';
 import { audio } from '../shared/audio.js';
-import { prefs, reducedMotion } from '../shared/prefs.js';
+import { prefs } from '../shared/prefs.js';
+import { cases } from './game.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
 import { onboarding, tipAfterSkip } from '../shared/onboarding.js';
 import { registerPwa } from '../shared/pwa.js';
@@ -11,6 +12,7 @@ import { focusPanel, report, thread, updateTimers } from './ui-focus.js';
 import { listing, notebook } from './ui-notebook.js';
 import { layerButton, layerNames, layers, overlay } from './ui-overlay.js';
 import { reader } from './ui-reader.js';
+import { roomPacing } from '../game4/room-pacing.js';
 
 registerPwa();
 await mountSafety();
@@ -26,6 +28,19 @@ const goals = document.querySelector('#btnGoals');
 const small = matchMedia('(max-width: 760px)');
 const history = [];
 let board, toastTimer, ticker;
+let sawWindow = store.state.opened.includes('D08.b');
+const room = roomPacing('game1', {
+  active: () => store.state.intro && !store.game.ended(store.state) && store.state.view.page !== 'settings',
+  objects: ['window', 'drawer'],
+  moments: Object.values(cases).flatMap(({ dossier }) => dossier.chills.map(({ id }) =>
+    ({ id, game:'game1', level:'L2', minPlayMin:0, trigger:{event:id} }))),
+});
+panel.addEventListener('toggle', event => {
+  const drawer = event.target;
+  if (app.dataset.page === 'list' && drawer.open && drawer.matches('.body > details')) {
+    room.cue('drawer', () => drawer.open && drawer.querySelector('summary'));
+  }
+}, true);
 
 function chooseCase() {
   const cards = store.list().map(({ id, title, done, total, unlocked }) => {
@@ -110,7 +125,7 @@ function syncPreferences() {
 function chill(id) {
   const { dossier } = store.game;
   const moment = dossier.chills.find(item => item.id === id);
-  const effects = !store.state.quiet && !reducedMotion();
+  const effects = room.emit(id);
   if (effects && audio.on) audio.tone(74, 1.8, 'sine', .075);
   message(moment.title, [text(moment.text)], [['Tiếp tục', null, true], ['Yên tĩnh', () => quiet(true)]], effects ? 'chill' : '');
 }
@@ -140,6 +155,7 @@ function settings() {
     button('Xoá tiến độ', () => message('Xoá tiến độ?', [text(`Xoá riêng ${dossier.title}. Không thể hoàn tác.`),
       store.active === 'lam-dao' && text('Bậc Tây vẫn được lưu nhưng sẽ khoá đến khi ký lại Lam Đảo.')],
       [['Giữ lại'], ['Xoá và chơi lại', () => {
+        room.reset(); sawWindow = false;
         store.clear(); history.length = 0; draw(); board.reset();
       }, true]]), 'control warning')];
 }
@@ -180,6 +196,11 @@ function go(page, fields = {}, replace = false) {
   }
   store.send('view', { value: { page, ...fields } });
   draw();
+  if (page === 'reader' && fields.doc === 'D08' && fields.face === 'front' && state.view.doc !== 'D08') {
+    const photo = panel.querySelector('[data-paper="D08"] .print-frame');
+    if (sawWindow) room.cue('window', () => photo);
+    sawWindow = true;
+  }
 }
 
 function back() {

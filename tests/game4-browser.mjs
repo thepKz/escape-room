@@ -136,7 +136,10 @@ async function play(width,height,ending) {
   assert.match(await picture.getAttribute('src'), ending === 'A' ? /g4-I26\.webp$/ : /g4-I27\.webp$/);
   assert.match(await page.locator('.g4-line').innerText(),/Chưa rõ vì sao/);
   await shot('end');
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game4')).fired.length),3);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:game4:state')).flags.scares),
+    {S1:true, S2:true, S3:true});
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('matthat-lam:scare:game4'))?.fired.length ?? 0),0,
+    'Không thay tám phút chơi thật bằng số màn đã vượt');
   await click('endclose');
   await page.click('.g4-menu summary');
   await page.getByText('Chơi lại',{exact:true}).click(); await page.getByText('Bấm lại để xoá tiến độ').click();

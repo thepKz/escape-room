@@ -42,7 +42,8 @@ export function lightTable(first, reel) {
     }
   }
   return (level, values) => {
-    const photo = `<img src="${asset(`img/g4-${level.image}.webp`)}" alt="">`;
+    const image = level.image === 'I14' ? 'I13' : level.image;
+    const photo = `<div class="bench-photo"><img src="${asset(`img/g4-${image}.webp`)}" alt=""></div>`;
     return `<figure class="g4-table">${level.base ? registration(level, values) : photo}<figcaption>${reading(level, values)}</figcaption></figure>`;
   };
 }

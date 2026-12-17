@@ -66,10 +66,30 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-registered svg { font: 5px var(--font-mono); }
 .g4-layer[data-effect="S1"] { animation: develop 2.2s ease-out; }
 .g4-layer[data-effect="S2"] { animation: eye 1.65s ease-out; }
-.g4-layer[data-effect="S3"] + .g4-pin { animation: pin 2s ease-out; }
+:root[data-quiet="0"][data-reduce-motion="0"] {
+  & .g4-view::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 52% 48%, transparent 62%, #0d080a9c);
+  }
+  & .g4-app.safelight {
+    background:radial-gradient(ellipse at 15% 0, #7d241a66, transparent 62%);
+  }
+  & .safelight .g4-view { border-color:#be694c; box-shadow:0 10px 45px #76160c55; }
+  & .safelight .g4-view[data-haunt="S3"]::before {
+    content:''; position:absolute; pointer-events:none; z-index:1;
+    right:5%; top:12%; width:2px; height:52%; opacity:0;
+    background:linear-gradient(transparent,#f9bf89 40%,#d67552 76%,transparent);
+    box-shadow:4px 7px 2px #e5815066; transform-origin:top;
+    animation:silver-trace 2.7s ease-out;
+  }
+}
+@keyframes silver-trace {
+  0% { transform:skewX(4deg) scaleY(.08); }
+  48% { transform:skewX(4deg) scaleY(1); opacity:.55; }
+  100% { transform:skewX(4deg); opacity:0; }
+}
 @keyframes develop { 0% { opacity: .25; } 34% { filter: brightness(2); } 80% { filter: brightness(.5); } }
 @keyframes eye { 25% { filter: invert(1) contrast(1.8); } }
-@keyframes pin { 45% { transform: scale(1.75); } }
 .g4-count { margin: 0; font-size: .75rem; color: var(--ink-dim); }
 
 /* khung lớn */

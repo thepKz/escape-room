@@ -147,7 +147,6 @@ test('gợi ý chỉ tiến 0..3', () => {
   // màn khoá: không tiến
   assert.equal(e.dispatch({ type: 'hint', level: 'M2' })[0].kind, 'say');
   assert.equal(e.state.hints.M2, undefined);
-  // màn stub: có gợi ý chung
   solve(e, ['M1']);
   const h2 = [0, 1, 2].map(() => e.dispatch({ type: 'hint', level: 'M2' })[0]);
   assert.ok(h2.every((h) => h.kind === 'hint' && typeof h.text === 'string' && h.text.length > 0));

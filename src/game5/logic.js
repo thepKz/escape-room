@@ -1,20 +1,9 @@
 // Lõi logic Game 5 "Hải Đồ Đêm Bão". Thuần, không DOM.
-//
-// GHI CHÚ DỮ LIỆU (charts.json chưa có, lấy từ docs/game5-design.md):
-// - Đồ thị mở khoá (PRE) và gợi ý màn 04-12 (HINTS_FALLBACK): chép từ tài liệu.
-// - Màn 04-12 chỉ có `expect` (status "design"): tên input do engine đặt, xem buildChecks.
-// - Dung sai không có trong dữ liệu dùng mặc định tài liệu: điểm đặt G5-06 15 m,
-//   dist_to_R5 10 m, dist_m G5-10 10 m, phương vị đèn G5-08 1 độ, chênh nước dâng 0.03.
-// - G5-06: offsetDeg không bắt buộc; chấm bằng khoảng cách tới F40 (<=15 m).
-// - G5-09: needs_sprint = tốc độ > 1.5 nút bền (tài liệu). Hằng số 1.5/2.0 không nằm trong JSON.
-// - Màn nào thiếu dữ liệu để dựng check bị bỏ qua: engine.skipped, không tính vào progress.total.
-// - Lưu: 'game5:state' (version) và 'game5:progress' {done,total}.
-
 import { load, save } from '../shared/storage.js';
 import * as G from './geo.js';
 
 const VERSION = 1;
-const EVENTS = ['openChart', 'plotLeg', 'measure', 'answer', 'hint', 'goto'];
+const EVENTS = ['openChart', 'plotLeg', 'measure', 'answer', 'hint', 'goto', 'light'];
 const MOMENT = { 'G5-07': 1, 'G5-10': 3 }; // khoảnh khắc rợn khi đặt đúng điểm
 
 export const PRE = {
@@ -27,18 +16,6 @@ export const PRE = {
   'G5-10': ['G5-02', 'G5-09'],
   'G5-11': ['G5-04', 'G5-05'],
   'G5-12': ['G5-03', 'G5-10', 'G5-11'],
-};
-
-const HINTS_FALLBACK = {
-  'G5-04': ['Chồng nhau là tàu nằm trên đường nối tháp và phao. Phao đã trôi: vẽ đường mới.', 'Thước nối T và B1, đi bộ sang hoa gió.', 'Răng gần đường nhất là thứ năm từ nam; compa B0-B1 khoảng 75 m.'],
-  'G5-05': ['Mốc giờ của bảng là :20, không phải giờ tròn.', 'Nội suy tuyến tính hai mốc kẹp giờ cần.', '21:44 nằm giữa 21:20 (2.00) và 22:20 (2.70): 2.00 + 0.70×24/60.'],
-  'G5-06': ['Chồng nhau: tàu trên đường 285, phía ngoài.', '28.6 tính từ mặt nước: trừ triều lúc 23:40 và nước dâng.', '24.95 nằm giữa 23 (1000 m) và 25 (1100 m).'],
-  'G5-07': ['Đổi 102 sang hướng thật (G5-02).', '1 nút = 30.87 m/phút.', 'Còn khoảng 173 m, 2 nút = 61.7 m/phút.'],
-  'G5-08': ['Đếm chớp: nhóm ba, một, hai.', 'La bàn cầm tay chỉ cộng biến sai. Vẽ phương vị ngược từ mỗi mốc.', 'Hai đường cắt nhau cách Bậc Tây khoảng 430 m về tây.'],
-  'G5-09': ['C139 sang hướng thật; ba phút ở 3 nút.', 'Giờ rời 23:52, tàu áp sát 23:57.', '281 m / 5 phút khoảng 56 m/phút.'],
-  'G5-10': ['Qua nửa đêm: 23:58 đến 00:00 là 2 phút.', '199 sang 200.', '2 nút × 14.93 phút khoảng 922 m.'],
-  'G5-11': ['Nước trên đá = độ sâu + triều + nước dâng.', 'Cần >= 3.1.', 'R4: -0.8 + 3.80 = 3.00 < 3.1.'],
-  'G5-12': ['Nối sáu điểm theo giờ.', 'Mỗi đoạn tính khoảng cách từ điểm đến đoạn.', 'Đoạn F54 đến M đi qua R1.'],
 };
 
 export function makeCtx(data) {
@@ -105,23 +82,35 @@ function buildChecks(L, x) {
 
 const normStr = (v) => {
   const t = String(v).trim();
-  return /^\d{1,2}:\d{2}(:\d{2})?$/.test(t) ? G.fmtTime(G.parseTime(t)) : t;
+  return isTime(t) ? G.fmtTime(G.parseTime(t)) : t;
 };
+
+const isTime = text => /^(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(text);
+export function checkAnswer(level, values, context) {
+  const checks = buildChecks(level, context);
+  return !!checks && checks.every(check => pass(check, values?.[check.input]));
+}
+
+export function endingId(legacy, session) {
+  const selected = legacy ?? session?.ending;
+  return selected === 'seal' || selected === 'B' ? 'B' : 'A';
+}
 
 function pass(c, v) {
   if (v === undefined || v === null) return false;
   switch (c.kind) {
-    case 'num': return Math.abs(Number(v) - c.expect) <= c.tol + 1e-9;
+    case 'num': return (Number.isFinite(v) || (typeof v === 'string' && /^-?\d+(?:\.\d+)?$/.test(v.trim()))) && Math.abs(Number(v) - c.expect) <= c.tol + 1e-9;
     case 'bool': return v === c.expect;
-    case 'str': return normStr(v) === normStr(c.expect);
+    case 'str': return typeof v === 'string' && normStr(v) === normStr(c.expect);
     case 'time': {
+      if (typeof v !== 'string' || !isTime(v)) return false;
       const a = G.parseTime(String(v));
       const e = G.parseTime(c.expect);
       return Math.min(G.spanSec(a, e), G.spanSec(e, a)) <= c.tol * 60;
     }
     case 'pt': {
       const q = Array.isArray(v) ? v : [v.x, v.y];
-      return G.distance(q, c.expect) <= c.tol;
+      return q.length === 2 && q.every(Number.isFinite) && G.distance(q, c.expect) <= c.tol;
     }
     default: return false;
   }
@@ -144,8 +133,20 @@ export class Game5Engine {
     this.s = fresh();
     const saved = storage.load('game5:state', null);
     if (saved && saved.version === VERSION) {
-      for (const k of Object.keys(fresh())) if (saved[k] !== undefined) this.s[k] = saved[k];
-      for (const k of Object.keys(this.s.done)) if (!this.L[k]) delete this.s.done[k];
+      for (const id of this.ids) {
+        if (!this.isUnlocked(id)) continue;
+        if (saved.done?.[id] === true) this.s.done[id] = true;
+        if (saved.opened?.[id] === true) this.s.opened[id] = true;
+        for (const key of ['hints','attempts']) {
+          const count = saved[key]?.[id];
+          if (Number.isSafeInteger(count) && count > 0) this.s[key][id] = Math.min(count,key === 'hints' ? 3 : 9999);
+        }
+        const fix = saved.plots?.[id]?.fix;
+        if (Array.isArray(fix) && this._pt(fix)) this.s.plots[id] = {fix};
+      }
+      for (const index of [1,2,3]) if (saved.chill?.[index] === true) this.s.chill[index] = true;
+      if (this.ids.includes(saved.current) && this.isUnlocked(saved.current)) this.s.current = saved.current;
+      this.s.won = this.ids.length > 0 && this.ids.every(id => this.s.done[id]);
     }
   }
 
@@ -161,7 +162,7 @@ export class Game5Engine {
   }
 
   isUnlocked(id) {
-    return !!this.L[id] && (PRE[id] || []).every((p) => !this.L[p] || this.s.done[p]);
+    return this.ids.includes(id) && this.L[id].L.needs.every(required => this.s.done[required]);
   }
 
   _persist() {
@@ -242,6 +243,12 @@ export class Game5Engine {
         }
         break;
       }
+      case 'light':
+        if (id === 'G5-08' && !s.chill[2] && ev.value === 'S') {
+          s.chill[2] = true;
+          fx.push({ kind:'chill', moment:2 });
+        }
+        break;
       case 'answer': {
         if (s.done[id]) { say('Màn này đã xong.'); break; }
         const vals = ev.values || {};
@@ -259,7 +266,7 @@ export class Game5Engine {
         break;
       }
       case 'hint': {
-        const hs = lv.L.hints || HINTS_FALLBACK[id];
+        const hs = lv.L.hints;
         if (!hs) { say('Màn này chưa có gợi ý.'); break; }
         const k = Math.min((s.hints[id] || 0) + 1, 3);
         s.hints[id] = k;

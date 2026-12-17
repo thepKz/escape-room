@@ -1,14 +1,5 @@
 // Lõi logic thuần Game 4 "Khung Hình Cuối". Không DOM. ESM.
 //
-// GHI CHÚ DỮ LIỆU (data/game4/frames.json, schema game4.frames/1):
-// - Chơi được = màn có `answer`. Hiện cả 12 màn đều có `answer` + `needs`, nên không màn nào bị bỏ qua.
-// - Màn status "full" (đủ dữ liệu chi tiết): M1, M4, M5, M6.
-// - Màn status "stub" (chỉ có khung, answer, needs; thiếu hints/traps/check/pieces):
-//   M2, M3, M7, M8, M9, M10, M11, M12.
-//   Các màn này vẫn kiểm đáp án và mở khoá đủ; gợi ý dùng văn bản chung thay cho `hints` còn thiếu.
-//   Khi tác giả bổ sung `hints[3]` vào dữ liệu, engine tự dùng, không cần sửa mã.
-// - Màn không có `answer` sẽ bị bỏ qua (coi như đã thoả khi tính `needs`), để không khoá vĩnh viễn màn khác.
-// ponytail: phép khớp tịnh tiến của M5 (±0.004) do lớp UI/công cụ `overlay` kiểm; lõi chỉ kiểm tập mốc + vệt khoanh.
 
 import { load, save, reset as resetKey } from '../shared/storage.js';
 
@@ -66,7 +57,7 @@ export function checkAnswer(level, value) {
     case 'set':
       if (Array.isArray(e)) return sameSet(value, e);
       if (e && typeof e === 'object') {
-        if (!value || typeof value !== 'object') return false;
+        if (!value || typeof value !== 'object' || Object.keys(value).length !== Object.keys(e).length) return false;
         return Object.keys(e).every((k) => (Array.isArray(e[k]) ? sameSet(value[k], e[k]) : value[k] === e[k]));
       }
       return false;
@@ -75,10 +66,27 @@ export function checkAnswer(level, value) {
   }
 }
 
-/** Suy lời giải duy nhất từ dữ liệu thô (để kiểm chéo). null nếu không suy được hoặc không duy nhất. */
+export function minutes(time) {
+  const [hour, minute] = time.split(':').map(Number);
+  return hour * 60 + minute;
+}
+
+export function towerTime(time, offset) {
+  const total = (minutes(time) - offset + 1440) % 1440;
+  return [Math.floor(total / 60), total % 60].map(part => String(part).padStart(2, '0')).join(':');
+}
+
+export function readShadow({ start, end, height }) {
+  const dx = (end[0] - start[0]) * 150;
+  const dy = (end[1] - start[1]) * 100;
+  return { ratio: Math.hypot(dx, dy) / height, angle: Math.atan2(dy, dx) * 180 / Math.PI };
+}
+
 export function derive(level, data) {
   const byId = new Map(data.frames.map((f) => [f.id, f]));
+  const shots = level.frames.map(id => byId.get(id));
   if (level.pieces) {
+    if (new Set(shots.map(shot => stampKey(shot.stamp))).size !== shots.length) return null;
     return [...level.frames].sort((a, b) => stampKey(byId.get(a).stamp) - stampKey(byId.get(b).stamp));
   }
   if (level.strips && level.pass) {
@@ -97,6 +105,45 @@ export function derive(level, data) {
     const ok = level.plates.filter((p) => p.foot === 'L' && p.chip === 'outer-rear');
     return ok.length === 1 ? ok[0].id : null;
   }
+  if (level.bell) {
+    const offset = minutes(byId.get(level.bell.frame).stamp.time) - minutes(level.bell.time);
+    return shots.map(shot => towerTime(shot.stamp.time, offset));
+  }
+  if (level.id === 'M3') return shots.filter(shot => shot.window && shot.lamp).map(shot => shot.id);
+  if (level.id === 'M7') return shots.filter(shot => shot.prints?.includes('round')).map(shot => shot.id);
+  if (level.outline) {
+    const cuts = level.outline.cuts.filter(([top, bottom]) => shots[0].prints.includes(bottom) &&
+      !shots[0].prints.includes(top) && shots[1].prints.includes(top) && shots[1].prints.includes(bottom));
+    return cuts.length === 1 ? { pick: `${cuts[0][0]}-newer`, people: 'unseen' } : null;
+  }
+  if (level.streaks) {
+    const { count, spacingDeg, intensity, end } = level.streaks;
+    const matches = level.options.filter(option => count === 6 && option.intensity === intensity &&
+      option.end === end && option.spacing === spacingDeg);
+    return matches.length === 1 ? matches[0].id : null;
+  }
+  if (level.shadows) {
+    const [before, after] = level.frames.map(id => level.shadows[id]);
+    const same = before.length === 2 && before.every((line, index) => {
+      const first = readShadow(line);
+      const last = readShadow(after[index]);
+      return line.label === after[index].label && Math.abs(last.ratio / first.ratio - 1) <= level.limit.ratio &&
+        Math.abs(last.angle - first.angle) <= level.limit.angle;
+    });
+    return same ? 'unchanged' : null;
+  }
+  if (level.id === 'M11') {
+    const fixed = shots.length === 5 && shots.every(shot => shot.pinhole?.length === 2 &&
+      shot.pinhole.every((coord, index) => Math.abs(coord - shots[0].pinhole[index]) <= level.tolerance));
+    return fixed && new Set(shots.map(shot => JSON.stringify(shot.dust))).size === 5 ? 'film-defect' : null;
+  }
+  if (level.pins) {
+    const pins = level.pins.filter(pin => level.required.includes(pin.topic)).map(pin => pin.id);
+    const result = id => derive(data.levels.find(item => item.id === id), data);
+    if (result('M2')?.[3] !== '23:47' || result('M5')?.mark !== 'd_thap' ||
+        result('M9') !== 'A' || result('M10') !== 'unchanged') return null;
+    return { pick: 'B', pins };
+  }
   return null;
 }
 
@@ -104,7 +151,7 @@ export function derive(level, data) {
 export function analyzeGraph(levels) {
   const play = levels.filter((l) => l.answer);
   const ids = new Set(play.map((l) => l.id));
-  const needs = (l) => (l.needs || []).filter((n) => ids.has(n));
+  const needs = level => level.needs || [];
   const done = new Set();
   const order = [];
   let moved = true;
@@ -118,7 +165,7 @@ export function analyzeGraph(levels) {
       }
     }
   }
-  return { ok: done.size === play.length, order, locked: play.filter((l) => !done.has(l.id)).map((l) => l.id) };
+  return { ok: done.size === play.length && play.length === ids.size, order, locked: play.filter((l) => !done.has(l.id)).map((l) => l.id) };
 }
 
 const clone = (v) => JSON.parse(JSON.stringify(v ?? null));
@@ -200,12 +247,16 @@ export class Game4Engine {
         }
         for (const sc of this.#d.scares || []) {
           const def = SCARES[sc.id];
-          if (!def || s.flags.scares[sc.id] || !this.#isUnlocked(sc.level)) continue;
+          if (!def || s.flags.scares[sc.id] || !this.#isUnlocked(sc.level) || (args.scene && args.scene !== sc.level)) continue;
           if (def.when(ev.tool, f, args)) {
             s.flags.scares[sc.id] = true;
             fx.push({ kind: 'chill', id: sc.id, level: sc.level, quiet: args.reducedMotion === true, text: def.text });
           }
         }
+        break;
+      }
+      case 'ending': {
+        if (s.flags.won && this.#d.endings.some(ending => ending.id === ev.id)) s.ending = ev.id;
         break;
       }
       case 'answer': {
@@ -323,6 +374,7 @@ export class Game4Engine {
     for (const sc of this.#d.scares || []) if (raw.flags?.scares?.[sc.id] === true) s.flags.scares[sc.id] = true;
     this.#recalc();
     s.flags.won = this.progress().done === this.progress().total;
+    if (s.flags.won && this.#d.endings.some(ending => ending.id === raw.ending)) s.ending = raw.ending;
     if (this.#byId.has(raw.current) && this.#isUnlocked(raw.current)) s.current = raw.current;
     else s.current = this.#levels.find((l) => this.#isUnlocked(l.id) && !this.#isDone(l.id))?.id ?? s.current;
   }

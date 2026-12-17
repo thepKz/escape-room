@@ -4,185 +4,465 @@
     "game": "game4",
     "title": "Khung Hình Cuối",
     "stampOffsetMin": 4,
-    "roll": { "frames": 24, "aspect": "3:2", "print": "10x15" },
+    "roll": {"frames":24,"aspect":"3:2","print":"10x15"},
     "coordSpace": "normalized 0..1, origin top-left, on the frame image",
-    "coordStatus": "provisional until images generated; tune then rerun tests",
-    "answerForm": "plain",
-    "hashNote": "answerHash may be generated at build by scripts/hash-answers.mjs; never hand-written"
+    "coordStatus": "Lớp đo 3:2, trước khi tịnh tiến",
+    "answerForm": "plain"
   },
-  "tools": ["strip", "zoom", "negative", "redlight", "testStrip", "overlay", "shadowRuler", "angleRuler", "counter", "stampReader"],
+  "tools": ["strip","zoom","negative","redlight","testStrip","overlay","shadowRuler","angleRuler","counter","stampReader","clock","people"],
   "frames": [
-    { "id": "F01", "edge": "1", "stamp": { "date": "14.11.99", "time": "20:38" }, "towerTime": "20:34", "kind": "key", "img": "I01", "tags": ["kho-lit", "tower-lit"] },
-    { "id": "F02", "edge": "2", "stamp": null, "towerTime": null, "kind": "bg", "img": "I06", "tags": ["stamp-smeared"] },
-    { "id": "F03", "edge": "3", "stamp": null, "towerTime": null, "kind": "bg", "img": "I07", "tags": ["stamp-smeared"] },
-    { "id": "F04", "edge": "4", "stamp": { "date": "14.11.99", "time": "20:59" }, "towerTime": "20:55", "kind": "key", "img": "I02", "tags": ["step", "heel-soft", "chain-cloth"] },
-    { "id": "F05", "edge": "5", "stamp": null, "towerTime": null, "kind": "bg", "img": "I08", "tags": ["stamp-smeared"] },
-    { "id": "F06", "edge": "6", "stamp": null, "towerTime": null, "kind": "bg", "img": "I09", "tags": ["stamp-smeared"] },
-    { "id": "F07", "edge": "7", "stamp": null, "towerTime": null, "kind": "bg", "img": "I10", "tags": ["stamp-smeared", "wheel-marks"] },
-    { "id": "F08", "edge": "8", "stamp": null, "towerTime": null, "kind": "bg", "img": "I11", "tags": ["stamp-smeared"] },
-    { "id": "F09", "edge": "9", "stamp": null, "towerTime": null, "kind": "bg", "img": "I12", "tags": ["stamp-smeared"] },
-    { "id": "F10", "edge": "10", "stamp": { "date": "14.11.99", "time": "23:34" }, "towerTime": "23:30", "kind": "key", "img": "I03", "tags": ["kho-lit", "tower-lit", "bell-blur", "rain"] },
-    { "id": "F11", "edge": "11", "stamp": { "date": "14.11.99", "time": "23:51" }, "towerTime": "23:47", "kind": "key", "img": "I04", "tags": ["kho-lit", "tower-dark", "bell-still", "rain"], "transform": { "dx": 0.012, "dy": -0.008 } },
-    { "id": "F12", "edge": "12", "stamp": null, "towerTime": null, "kind": "blank", "img": "I13", "pinhole": [0.62, 0.38] },
-    { "id": "F13", "edge": "13", "stamp": null, "towerTime": null, "kind": "blank", "img": "I14", "pinhole": [0.62, 0.38] },
-    { "id": "F14", "edge": "14", "stamp": null, "towerTime": null, "kind": "blank", "img": "I15", "pinhole": [0.62, 0.38] },
-    { "id": "F15", "edge": "15", "stamp": null, "towerTime": null, "kind": "blank", "img": "I16", "pinhole": [0.62, 0.38] },
-    { "id": "F16", "edge": "16", "stamp": null, "towerTime": null, "kind": "blank", "img": "I17", "pinhole": [0.62, 0.38] },
-    { "id": "F17", "edge": "17", "stamp": { "date": "15.11.99", "time": "00:40" }, "towerTime": "00:36", "kind": "key", "img": "I05", "tags": ["step", "heel-soft", "heel-sharp"] },
-    { "id": "F18", "edge": "18", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F19", "edge": "19", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F20", "edge": "20", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F21", "edge": "21", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F22", "edge": "22", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F23", "edge": "23", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" },
-    { "id": "F24", "edge": "24", "stamp": null, "towerTime": null, "kind": "leader", "img": "I18" }
+    {
+      "id": "F01",
+      "edge": "1",
+      "stamp": {"date":"14.11.99","time":"20:38"},
+      "towerTime": "20:34",
+      "kind": "key",
+      "img": "I01",
+      "tags": ["kho-lit","tower-lit"],
+      "window": [0.256,0.433],
+      "lamp": [0.543,0.39],
+      "tower": [0.76,0.09]
+    },
+    {"id":"F02","edge":"2","stamp":null,"towerTime":null,"kind":"bg","img":"I06","tags":["stamp-smeared"]},
+    {"id":"F03","edge":"3","stamp":null,"towerTime":null,"kind":"bg","img":"I07","tags":["stamp-smeared"]},
+    {
+      "id": "F04",
+      "edge": "4",
+      "stamp": {"date":"14.11.99","time":"20:59"},
+      "towerTime": "20:55",
+      "kind": "key",
+      "img": "I02",
+      "tags": ["step","heel-soft","chain-cloth"],
+      "prints": ["round"],
+      "glare": [0.65,0.58]
+    },
+    {"id":"F05","edge":"5","stamp":null,"towerTime":null,"kind":"bg","img":"I08","tags":["stamp-smeared"]},
+    {"id":"F06","edge":"6","stamp":null,"towerTime":null,"kind":"bg","img":"I09","tags":["stamp-smeared"]},
+    {
+      "id": "F07",
+      "edge": "7",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "bg",
+      "img": "I10",
+      "tags": ["stamp-smeared","wheel-marks"],
+      "prints": ["wheel","wheel"]
+    },
+    {"id":"F08","edge":"8","stamp":null,"towerTime":null,"kind":"bg","img":"I11","tags":["stamp-smeared"]},
+    {"id":"F09","edge":"9","stamp":null,"towerTime":null,"kind":"bg","img":"I12","tags":["stamp-smeared"]},
+    {
+      "id": "F10",
+      "edge": "10",
+      "stamp": {"date":"14.11.99","time":"23:34"},
+      "towerTime": "23:30",
+      "kind": "key",
+      "img": "I03",
+      "tags": ["kho-lit","tower-lit","bell-blur","rain"],
+      "window": [0.256,0.433],
+      "lamp": [0.543,0.39],
+      "tower": [0.76,0.09],
+      "base": "I01"
+    },
+    {
+      "id": "F11",
+      "edge": "11",
+      "stamp": {"date":"14.11.99","time":"23:51"},
+      "towerTime": "23:47",
+      "kind": "key",
+      "img": "I04",
+      "tags": ["kho-lit","tower-dark","bell-still","rain"],
+      "transform": {"dx":0.012,"dy":-0.008},
+      "window": [0.256,0.433],
+      "lamp": [0.543,0.39],
+      "tower": [0.76,0.09],
+      "base": "I01"
+    },
+    {
+      "id": "F12",
+      "edge": "12",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "blank",
+      "img": "I13",
+      "pinhole": [0.62,0.38],
+      "dust": [[0.12,0.31],[0.78,0.19]]
+    },
+    {
+      "id": "F13",
+      "edge": "13",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "blank",
+      "img": "I14",
+      "pinhole": [0.62,0.38],
+      "dust": [[0.2,0.31],[0.78,0.33]]
+    },
+    {
+      "id": "F14",
+      "edge": "14",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "blank",
+      "img": "I15",
+      "pinhole": [0.62,0.38],
+      "dust": [[0.28,0.31],[0.78,0.47000000000000003]]
+    },
+    {
+      "id": "F15",
+      "edge": "15",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "blank",
+      "img": "I16",
+      "pinhole": [0.62,0.38],
+      "dust": [[0.36,0.31],[0.78,0.6100000000000001]]
+    },
+    {
+      "id": "F16",
+      "edge": "16",
+      "stamp": null,
+      "towerTime": null,
+      "kind": "blank",
+      "img": "I17",
+      "pinhole": [0.62,0.38],
+      "dust": [[0.44,0.31],[0.78,0.75]]
+    },
+    {
+      "id": "F17",
+      "edge": "17",
+      "stamp": {"date":"15.11.99","time":"00:40"},
+      "towerTime": "00:36",
+      "kind": "key",
+      "img": "I05",
+      "tags": ["step","heel-soft","heel-sharp"],
+      "prints": ["round","sharp"],
+      "glare": [0.185,0.38],
+      "transform": {"dx":-0.018,"dy":0.014}
+    },
+    {"id":"F18","edge":"18","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F19","edge":"19","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F20","edge":"20","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F21","edge":"21","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F22","edge":"22","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F23","edge":"23","stamp":null,"towerTime":null,"kind":"leader","img":"I18"},
+    {"id":"F24","edge":"24","stamp":null,"towerTime":null,"kind":"leader","img":"I18"}
   ],
   "levels": [
     {
-      "id": "M1", "title": "Sắp cuộn", "status": "full", "needs": [], "d": "D2", "min": 4,
-      "tools": ["strip", "stampReader"],
-      "frames": ["F01", "F04", "F10", "F11", "F17"],
+      "id": "M1",
+      "title": "Sắp cuộn",
+      "status": "full",
+      "needs": [],
+      "d": "D2",
+      "min": 4,
+      "tools": ["strip","stampReader"],
+      "frames": ["F01","F04","F10","F11","F17"],
       "pieces": [
-        { "id": "PA", "frame": "F17", "edgeShown": "17", "upsideDown": false },
-        { "id": "PB", "frame": "F10", "edgeShown": "01", "upsideDown": true },
-        { "id": "PC", "frame": "F01", "edgeShown": "1", "upsideDown": false },
-        { "id": "PD", "frame": "F11", "edgeShown": "11", "upsideDown": false },
-        { "id": "PE", "frame": "F04", "edgeShown": "4", "upsideDown": false }
+        {"id":"PA","frame":"F17","edgeShown":"17","upsideDown":false},
+        {"id":"PB","frame":"F10","edgeShown":"01","upsideDown":true},
+        {"id":"PC","frame":"F01","edgeShown":"1","upsideDown":false},
+        {"id":"PD","frame":"F11","edgeShown":"11","upsideDown":false},
+        {"id":"PE","frame":"F04","edgeShown":"4","upsideDown":false}
       ],
-      "answer": { "type": "order", "value": ["F01", "F04", "F10", "F11", "F17"] },
-      "check": ["array equals answer", "stamp date then time strictly increasing along answer"],
+      "answer": {"type":"order","value":["F01","F04","F10","F11","F17"]},
+      "check": ["array equals answer","stamp date then time strictly increasing along answer"],
       "hints": [
         "Số cạnh phim chạy theo mũi tên ở mép phim.",
         "Một mảnh nằm ngược: đọc là 01 nhưng mũi tên quay ngược.",
         "Mảnh dấu in 23:34 đứng thứ ba; xoay lại thì đọc là 10."
       ],
-      "traps": ["đọc 01 thành 1", "xếp dấu 00:40 lên đầu vì quên ngày 15"]
+      "traps": ["đọc 01 thành 1","xếp dấu 00:40 lên đầu vì quên ngày 15"],
+      "task": "Chạm từng mảnh theo thứ tự chụp. Chạm lại trong khay để lấy ra.",
+      "finding": "Dấu 00:40 thuộc ngày 15. Mảnh ngược nằm giữa cuộn."
     },
     {
-      "id": "M2", "title": "Giờ tháp", "status": "stub", "needs": ["M1"], "d": "D1", "min": 3,
-      "frames": ["F01", "F04", "F10", "F11", "F17"],
+      "id": "M2",
+      "title": "Giờ tháp",
+      "status": "full",
+      "needs": ["M1"],
+      "d": "D1",
+      "min": 3,
+      "frames": ["F01","F04","F10","F11","F17"],
       "clueCard": "Trống hầm: chuông thử vang 23:30 (giờ tháp).",
-      "answer": { "type": "value", "value": ["20:34", "20:55", "23:30", "23:47", "00:36"] }
+      "answer": {"type":"value","value":["20:34","20:55","23:30","23:47","00:36"]},
+      "tools": ["stampReader","clock"],
+      "task": "Đọc dấu trên năm khung rồi ghi giờ tháp. F10 chụp lúc chuông rung.",
+      "bell": {"frame":"F10","time":"23:30"},
+      "hints": [
+        "So giờ trên F10 với giờ chuông thử.",
+        "Máy ảnh chạy nhanh. Lùi cùng một số phút cho cả cuộn.",
+        "Trừ 4 phút. Dấu 00:40 vẫn thuộc sáng ngày 15."
+      ],
+      "traps": ["Cộng phút thay vì trừ.","Nhầm đêm 14 với sáng 15."],
+      "finding": "Máy ảnh nhanh 4 phút. Hai ảnh cửa kho cách nhau 17 phút.",
+      "links": [{"game":1,"label":"Hồ Sơ, tờ 08: đôi ảnh cửa kho"},{"game":3,"label":"Tín Hiệu Cuối: mặt đỏ của Yên"}]
     },
     {
-      "id": "M3", "title": "Âm bản", "status": "stub", "needs": ["M1"], "d": "D2", "min": 4,
-      "frames": ["F01", "F04", "F10", "F11", "F17"],
-      "answer": { "type": "set", "value": ["F01", "F10", "F11"] }
+      "id": "M3",
+      "title": "Âm bản",
+      "status": "full",
+      "needs": ["M1"],
+      "d": "D2",
+      "min": 4,
+      "frames": ["F01","F04","F10","F11","F17"],
+      "answer": {"type":"set","value":["F01","F10","F11"]},
+      "tools": ["negative","zoom"],
+      "task": "Chọn mọi khung có cửa sổ kho sáng. Soi ô kính ở độ phóng 3×.",
+      "hints": ["Âm bản biến vùng sáng thành tối.","Tìm thanh chia bốn ô của cửa sổ.","Hai mảng tối ở bậc vôi không có chữ thập."],
+      "traps": ["Vũng nước phản sáng giống cửa sổ."],
+      "scare": "S2",
+      "finding": "Cửa sổ bốn ô vẫn sáng ở cả hai ảnh cuối chụp kho."
     },
     {
-      "id": "M4", "title": "Dải thử", "status": "full", "needs": ["M3"], "d": "D3", "min": 5,
-      "tools": ["testStrip", "negative"],
+      "id": "M4",
+      "title": "Dải thử",
+      "status": "full",
+      "needs": ["M3"],
+      "d": "D3",
+      "min": 5,
+      "tools": ["testStrip","negative"],
       "frames": ["F11"],
       "strips": [
-        { "sec": 4, "shadow": 0.20, "clip": 0.01 },
-        { "sec": 8, "shadow": 0.45, "clip": 0.03 },
-        { "sec": 12, "shadow": 0.82, "clip": 0.07 },
-        { "sec": 16, "shadow": 0.90, "clip": 0.38 },
-        { "sec": 20, "shadow": 0.92, "clip": 0.71 }
+        {"sec":4,"shadow":0.2,"clip":0.01},
+        {"sec":8,"shadow":0.45,"clip":0.03},
+        {"sec":12,"shadow":0.82,"clip":0.07},
+        {"sec":16,"shadow":0.9,"clip":0.38},
+        {"sec":20,"shadow":0.92,"clip":0.71}
       ],
-      "pass": { "shadowMin": 0.70, "clipMax": 0.15 },
-      "answer": { "type": "choice", "value": 12 },
-      "check": ["exactly one strip satisfies pass", "player picks the sec value"],
-      "hints": [
-        "Vùng tối phải còn đọc được chi tiết.",
-        "Vùng sáng không được trắng bệch.",
-        "Dải ở giữa."
-      ],
+      "pass": {"shadowMin":0.7,"clipMax":0.15},
+      "answer": {"type":"choice","value":12},
+      "check": ["exactly one strip satisfies pass","player picks the sec value"],
+      "hints": ["Vùng tối phải còn đọc được chi tiết.","Vùng sáng không được trắng bệch.","Dải ở giữa."],
       "traps": ["dải 16 trông rõ ở vùng tối nhưng cháy vạch sáng"],
-      "scare": "S1"
+      "scare": "S1",
+      "task": "Chọn thời gian in F11. Giữ ít nhất 70% chi tiết tối và để cháy sáng nhiều nhất 15%.",
+      "finding": "Phơi 12 giây giữ được cả vùng dưới mái hiên lẫn viền đỉnh tháp."
     },
     {
-      "id": "M5", "title": "Chồng F10 và F11", "status": "full", "needs": ["M2", "M4"], "d": "D4", "min": 8,
-      "tools": ["overlay", "zoom"],
-      "frames": ["F10", "F11"],
+      "id": "M5",
+      "title": "Chồng F10 và F11",
+      "status": "full",
+      "needs": ["M2","M4"],
+      "d": "D4",
+      "min": 8,
+      "tools": ["overlay","zoom"],
+      "frames": ["F10","F11"],
       "alignTolerance": 0.004,
       "alignMode": "translate",
       "anchors": [
-        { "id": "cot_cua", "label": "cột cửa", "fixed": true, "F10": [0.30, 0.55], "F11": [0.312, 0.542] },
-        { "id": "thung_giay", "label": "thùng giấy", "fixed": true, "F10": [0.22, 0.78], "F11": [0.232, 0.772] },
-        { "id": "bong_kho", "label": "bóng đèn kho", "fixed": true, "F10": [0.38, 0.42], "F11": [0.392, 0.412] },
-        { "id": "ghe", "label": "ghế", "fixed": false, "F10": [0.62, 0.72], "F11": [0.632, 0.712], "reject": "Ghế người dời được, không nhận làm mốc." },
-        { "id": "ao_dau", "label": "áo dầu vắt lưng ghế", "fixed": false, "F10": [0.64, 0.60], "F11": [0.652, 0.592], "reject": "Áo dầu người dời được, không nhận làm mốc." }
+        {"id":"cot_cua","label":"cột cửa","fixed":true,"F10":[0.52,0.61],"F11":[0.532,0.602]},
+        {"id":"thung_giay","label":"thùng giấy","fixed":true,"F10":[0.762,0.813],"F11":[0.774,0.805]},
+        {"id":"bong_kho","label":"bóng đèn kho","fixed":true,"F10":[0.543,0.39],"F11":[0.555,0.382]},
+        {"id":"ghe","label":"ghế","fixed":false,"F10":[0.365,0.755],"F11":[0.377,0.747],"reject":"Ghế người dời được, không nhận làm mốc."},
+        {
+          "id": "ao_dau",
+          "label": "áo dầu vắt lưng ghế",
+          "fixed": false,
+          "F10": [0.37,0.674],
+          "F11": [0.382,0.666],
+          "reject": "Áo dầu người dời được, không nhận làm mốc."
+        }
       ],
       "diffs": [
-        { "id": "d_thap", "label": "đỉnh tháp sáng thành đen", "at": [0.80, 0.12], "r": 0.05, "real": true },
-        { "id": "d_chuong", "label": "quả chuông nhoè rồi đứng yên", "at": [0.50, 0.28], "r": 0.04, "real": false, "explain": "Chuông thử 23:30 (M2)." },
-        { "id": "d_mua1", "label": "vệt mưa", "at": [0.15, 0.20], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." },
-        { "id": "d_mua2", "label": "vệt mưa", "at": [0.55, 0.10], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." },
-        { "id": "d_mua3", "label": "vệt mưa", "at": [0.72, 0.45], "r": 0.05, "real": false, "angleDeg": 12, "explain": "Mưa chéo 12°, đổi mỗi khung." }
+        {"id":"d_thap","label":"đỉnh tháp sáng thành đen","at":[0.76,0.09],"r":0.05,"real":true},
+        {"id":"d_chuong","label":"quả chuông nhoè rồi đứng yên","at":[0.46,0.326],"r":0.04,"real":false,"explain":"Chuông thử 23:30 (M2)."},
+        {"id":"d_mua1","label":"vệt mưa","at":[0.15,0.2],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
+        {"id":"d_mua2","label":"vệt mưa","at":[0.55,0.1],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
+        {"id":"d_mua3","label":"vệt mưa","at":[0.89,0.45],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."}
       ],
-      "answer": { "type": "set", "value": { "anchors": ["cot_cua", "thung_giay", "bong_kho"], "mark": "d_thap" } },
-      "check": [
-        "anchors set equals answer.anchors",
-        "translation within alignTolerance of (0.012, -0.008)",
-        "exactly one diff has real=true"
-      ],
-      "hints": [
-        "Mốc là vật người không dời được.",
-        "Khớp xong, loại vệt giải thích được bằng chuông và mưa.",
-        "Còn một vệt ở đỉnh tháp."
-      ],
-      "traps": ["lấy ghế, áo dầu làm mốc", "khoanh chuông vì đổi nhiều"]
+      "answer": {"type":"set","value":{"anchors":["cot_cua","thung_giay","bong_kho"],"mark":"d_thap"}},
+      "check": ["anchors set equals answer.anchors","translation within alignTolerance of (0.012, -0.008)","exactly one diff has real=true"],
+      "hints": ["Mốc là vật người không dời được.","Khớp xong, loại vệt giải thích được bằng chuông và mưa.","Còn một vệt ở đỉnh tháp."],
+      "traps": ["lấy ghế, áo dầu làm mốc","khoanh chuông vì đổi nhiều"],
+      "task": "Chồng hai ảnh, kéo tới khi ba mốc đứng yên trùng nhau. Chọn ba mốc và khoanh vệt không do mưa hay chuông.",
+      "finding": "Chỉ đỉnh tháp đổi sáng thành tối mà không giải thích được bằng mưa hay chuông."
     },
     {
-      "id": "M6", "title": "Dấu giày", "status": "full", "needs": ["M1"], "d": "D3", "min": 6,
-      "tools": ["zoom", "stampReader"],
-      "frames": ["F04", "F17"],
+      "id": "M6",
+      "title": "Dấu giày",
+      "status": "full",
+      "needs": ["M1"],
+      "d": "D3",
+      "min": 6,
+      "tools": ["zoom","stampReader"],
+      "frames": ["F04","F17"],
       "clueCard": "Tờ 14, đối đế Minh: gót TRÁI sứt, sứt ở mép ngoài phía sau.",
       "plates": [
-        { "id": "P1", "img": "I19", "foot": "R", "chip": null },
-        { "id": "P2", "img": "I20", "foot": "R", "chip": "outer-rear" },
-        { "id": "P3", "img": "I21", "foot": "L", "chip": "outer-rear" },
-        { "id": "P4", "img": "I22", "foot": "L", "chip": "inner-rear" }
+        {"id":"P1","img":"I19","foot":"R","chip":null},
+        {"id":"P2","img":"I20","foot":"R","chip":"outer-rear"},
+        {"id":"P3","img":"I21","foot":"L","chip":"outer-rear"},
+        {"id":"P4","img":"I22","foot":"L","chip":"inner-rear"}
       ],
-      "answer": { "type": "choice", "value": "P3" },
-      "check": ["foot == L", "chip == outer-rear", "exactly one plate satisfies both"],
-      "hints": [
-        "Xác định trái hay phải bằng vòm gan bàn chân.",
-        "Hai trong bốn dấu là gương của nhau.",
-        "Sứt ở mép phía ngoài, sau gót."
+      "answer": {"type":"choice","value":"P3"},
+      "check": ["foot == L","chip == outer-rear","exactly one plate satisfies both"],
+      "hints": ["Xác định trái hay phải bằng vòm gan bàn chân.","Hai trong bốn dấu là gương của nhau.","Sứt ở mép phía ngoài, sau gót."],
+      "traps": ["P2 đúng chỗ sứt nhưng sai chân","P4 đúng chân nhưng sai chỗ sứt"],
+      "task": "Đối vòm bàn chân và chỗ khuyết trên bốn bản dập. Mũi giày hướng lên.",
+      "finding": "Bản dập P3 có khuyết ngoài sau ở gót trái.",
+      "links": [{"game":1,"label":"Hồ Sơ, tờ 14: bản đối đế"}]
+    },
+    {
+      "id": "M7",
+      "title": "Hai số ảnh",
+      "status": "full",
+      "needs": ["M6"],
+      "d": "D1",
+      "min": 3,
+      "frames": ["F02","F03","F04","F05","F06","F07","F08","F09","F17"],
+      "answer": {"type":"set","value":["F04","F17"]},
+      "tools": ["zoom","stampReader"],
+      "task": "Chọn hai số ảnh Yên muốn rửa chung lúc 00:38.",
+      "hints": ["Xem kỹ nền dưới đồ vật.","Vết bánh xe không có vòm bàn chân.","Chọn cả hai ảnh bậc vôi có thước gỗ."],
+      "traps": ["F07 có hai vệt tròn của bánh xe."],
+      "finding": "F04 và F17 chụp cùng bậc vôi. Trong F04, mắt xích đã quấn khăn."
+    },
+    {
+      "id": "M8",
+      "title": "Hai lần in",
+      "status": "full",
+      "needs": ["M7"],
+      "d": "D3",
+      "min": 5,
+      "frames": ["F04","F17"],
+      "answer": {"type":"set","value":{"pick":"sharp-newer","people":"unseen"}},
+      "tools": ["overlay","zoom","people"],
+      "task": "Chồng bản can hai bậc theo thước và đinh. Gót nào in sau? Có đếm được người đi qua không?",
+      "alignTolerance": 0.004,
+      "outline": {"round":[0.36,0.54],"sharp":[0.47,0.55],"cuts":[["sharp","round"]],"scale":[0.19,0.84],"stud":[0.74,0.66]},
+      "options": [
+        {"id":"round-newer","label":"A · Mép tròn in sau"},
+        {"id":"sharp-newer","label":"B · Mép sắc in sau"},
+        {"id":"unknown","label":"Không rõ thứ tự"}
       ],
-      "traps": ["P2 đúng chỗ sứt nhưng sai chân", "P4 đúng chân nhưng sai chỗ sứt"]
+      "people": [{"id":"one","label":"Một người"},{"id":"two","label":"Hai người"},{"id":"unseen","label":"Không rõ số người"}],
+      "hints": ["Nét nào đã có ở F04?","Đường viền cắt ngang một đường khác phải có sau.","B cắt A. Hai lần in không cho biết số người."],
+      "traps": ["Đếm hai vết thành hai người."],
+      "finding": "Mép sắc cắt qua mép tròn. Có hai lần in cùng một gót, không thể đếm người từ đó."
     },
     {
-      "id": "M7", "title": "Hai số ảnh", "status": "stub", "needs": ["M6"], "d": "D1", "min": 3,
-      "frames": ["F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F17"],
-      "answer": { "type": "set", "value": ["F04", "F17"] }
-    },
-    {
-      "id": "M8", "title": "Hai lần in", "status": "stub", "needs": ["M7"], "d": "D3", "min": 5,
-      "frames": ["F04", "F17"],
-      "answer": { "type": "choice", "value": "sharp-newer" }
-    },
-    {
-      "id": "M9", "title": "Vạch chùm sáng", "status": "stub", "needs": ["M4"], "d": "D3", "min": 6,
+      "id": "M9",
+      "title": "Vạch chùm sáng",
+      "status": "full",
+      "needs": ["M4"],
+      "d": "D3",
+      "min": 6,
       "frames": ["F11"],
-      "streaks": { "count": 6, "spacingDeg": 15, "intensity": "constant", "end": "abrupt" },
-      "answer": { "type": "choice", "value": "A" }
+      "streaks": {"count":6,"spacingDeg":15,"intensity":"constant","end":"abrupt"},
+      "answer": {"type":"choice","value":"A"},
+      "tools": ["angleRuler","counter","zoom"],
+      "task": "Đếm vạch và đo hai tia kề từ tâm lăng kính. Đọc cách chùm sáng kết thúc.",
+      "clueCard": "Sổ máy: mất điện thì trục quay chậm, vạch thưa và mờ dần.",
+      "center": [0.76,0.09],
+      "options": [
+        {"id":"A","label":"6 vạch đều 15°, đứt gọn","spacing":15,"end":"abrupt","intensity":"constant"},
+        {"id":"B","label":"6 vạch đều 15°, mờ dần","spacing":15,"end":"fade","intensity":"falling"},
+        {"id":"C","label":"6 vạch thưa dần, mờ dần","spacing":null,"end":"fade","intensity":"falling"},
+        {"id":"D","label":"6 vạch đều 20°, đứt gọn","spacing":20,"end":"abrupt","intensity":"constant"}
+      ],
+      "hints": ["Bắt đầu từ chấm tròn trên đỉnh tháp.","Cạn điện thì vạch thưa và mờ dần.","Sáu vạch cách 15°, vạch cuối còn sáng như vạch đầu."],
+      "traps": ["Lấy đỉnh mái làm tâm."],
+      "finding": "Vạch quay đều rồi đứt gọn, không có đoạn trục quay chậm.",
+      "links": [{"game":1,"label":"Hồ Sơ, tờ 11: dải dòng qua vết kéo"}]
     },
     {
-      "id": "M10", "title": "Thước bóng", "status": "stub", "needs": ["M5"], "d": "D3", "min": 5,
-      "frames": ["F10", "F11"],
-      "answer": { "type": "choice", "value": "unchanged" }
+      "id": "M10",
+      "title": "Thước bóng",
+      "status": "full",
+      "needs": ["M5"],
+      "d": "D3",
+      "min": 5,
+      "frames": ["F10","F11"],
+      "answer": {"type":"choice","value":"unchanged"},
+      "tools": ["shadowRuler","zoom"],
+      "task": "Đo từ chân đến đầu bóng của từng vật ở hai khung. So tỉ lệ dài/cao và góc.",
+      "clueCard": "Kho và đèn cao chung nguồn. Sai số cho phép: 5% chiều dài tương đối, 3° hướng.",
+      "shadows": {
+        "F10": [
+          {"label":"Cột","start":[0.52,0.82],"end":[0.27,0.94],"height":41},
+          {"label":"Thùng","start":[0.76,0.85],"end":[0.86,0.9],"height":12}
+        ],
+        "F11": [
+          {"label":"Cột","start":[0.52,0.82],"end":[0.266,0.94],"height":41},
+          {"label":"Thùng","start":[0.76,0.85],"end":[0.862,0.9],"height":12}
+        ]
+      },
+      "limit": {"ratio":0.05,"angle":3},
+      "options": [
+        {"id":"restart","label":"Tắt rồi bật lại"},
+        {"id":"faint","label":"Yếu đi"},
+        {"id":"unchanged","label":"Không đổi trong hai lần chụp"},
+        {"id":"source","label":"Đổi nguồn sáng"}
+      ],
+      "hints": ["Dùng thước trên lớp can dưới cửa kho.","Chỉ so cùng một vật ở hai khung.","Cả góc lẫn tỉ lệ của hai bóng đều trong sai số."],
+      "traps": ["Bóng đèn tay ở F04 không cùng nguồn sáng."],
+      "finding": "Cả hai bóng trong kho không đổi ngoài sai số ở hai lần chụp.",
+      "links": [{"game":2,"label":"Phòng Đèn: nguồn chung dưới hầm"}]
     },
     {
-      "id": "M11", "title": "Hạt bạc", "status": "stub", "needs": ["M4"], "d": "D2", "min": 4,
-      "frames": ["F12", "F13", "F14", "F15", "F16"],
+      "id": "M11",
+      "title": "Hạt bạc",
+      "status": "full",
+      "needs": ["M4"],
+      "d": "D2",
+      "min": 4,
+      "frames": ["F12","F13","F14","F15","F16"],
       "scare": "S3",
-      "answer": { "type": "choice", "value": "film-defect" }
+      "answer": {"type":"choice","value":"film-defect"},
+      "tools": ["redlight","counter","zoom"],
+      "task": "Bật đèn đỏ, soi cùng một vị trí trên cả năm khung trắng. Chấm sáng là gì?",
+      "tolerance": 0.01,
+      "options": [
+        {"id":"sea","label":"Đèn xa ngoài biển"},
+        {"id":"subject","label":"Vật được chụp"},
+        {"id":"film-defect","label":"Lỗ kim trên phim"},
+        {"id":"water","label":"Giọt nước"}
+      ],
+      "hints": ["So hết F12 đến F16.","Bụi chuyển chỗ, chấm sáng có chuyển không?","Một lỗ kim ở đúng 62% ngang và 38% dọc trên cả năm khung."],
+      "traps": ["Nhầm chấm cố định với đèn tàu."],
+      "finding": "Chấm không rời vị trí trên năm khung trắng. Đây là lỗi phim."
     },
     {
-      "id": "M12", "title": "Phiếu rửa", "status": "stub", "needs": ["M2", "M5", "M8", "M9", "M10", "M11"], "d": "D2", "min": 4,
-      "answer": { "type": "choice", "value": "B" }
+      "id": "M12",
+      "title": "Phiếu rửa",
+      "status": "full",
+      "needs": ["M2","M5","M8","M9","M10","M11"],
+      "d": "D2",
+      "min": 4,
+      "answer": {"type":"set","value":{"pick":"B","pins":["M2","M5","M9","M10"]}},
+      "frames": ["F10","F11"],
+      "tools": ["stampReader"],
+      "task": "Ghim bốn chứng cứ về giờ, vị trí và hai nguồn sáng. Chỉ ký điều ảnh chứng minh.",
+      "pins": [
+        {"id":"M8","label":"Dấu gót","topic":"step"},
+        {"id":"M2","label":"Giờ chuông","topic":"time"},
+        {"id":"M10","label":"Bóng kho","topic":"store"},
+        {"id":"M11","label":"Lỗ kim","topic":"film"},
+        {"id":"M5","label":"Vệt lệch","topic":"place"},
+        {"id":"M9","label":"Chùm quay","topic":"beam"}
+      ],
+      "required": ["time","place","beam","store"],
+      "options": [
+        {"id":"A","label":"Cả đảo mất điện."},
+        {"id":"B","label":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."},
+        {"id":"C","label":"Có người che đèn vì chữ ký khống."},
+        {"id":"D","label":"Bóng cao hỏng, kho dùng máy dự phòng."}
+      ],
+      "hints": [
+        "Dấu gót và lỗ kim không nói về điện.",
+        "Đối chiếu ảnh đã chỉnh giờ, vệt lệch, chùm quay và bóng kho.",
+        "Đừng ghi động cơ. Chọn câu để ngỏ lý do che."
+      ],
+      "traps": ["Suy động cơ từ một khung hình."],
+      "finding": "Ảnh dừng ở bậc vôi. Dòng ghi tên người che còn trống."
     }
   ],
   "scares": [
-    { "id": "S1", "level": "M4", "trigger": "first drag of test strip to >= 16 s on F11", "quiet": "no audio, no motion, caption only" },
-    { "id": "S2", "level": "M3", "trigger": "first negative toggle on F11 with zoom >= 2x on tower tip", "quiet": "no shake, no audio, static eye, caption only" },
-    { "id": "S3", "level": "M11", "trigger": "first red-light toggle on F12", "quiet": "no pulse, dot does not flicker, caption only" }
+    {"id":"S1","level":"M4","trigger":"first drag of test strip to >= 16 s on F11","rank":"L2"},
+    {"id":"S2","level":"M3","trigger":"first negative toggle on F11 with zoom >= 2x on tower tip","rank":"L1"},
+    {"id":"S3","level":"M11","trigger":"first red-light toggle on F12","rank":"L1"}
   ],
   "endings": [
-    { "id": "A", "label": "Dán vào biên bản", "line": "Đèn cao che, không mất điện. Chưa rõ vì sao." },
-    { "id": "B", "label": "Niêm vào túi khô", "line": "Đèn cao che, không mất điện. Chưa rõ vì sao." }
+    {"id":"A","label":"Dán vào biên bản","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."},
+    {"id":"B","label":"Niêm vào túi khô","line":"Đèn cao che, không mất điện. Chưa rõ vì sao."}
   ]
 }

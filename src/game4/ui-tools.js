@@ -14,52 +14,8 @@ export const TOOL_META = {
 
 export const MARK_MAX = { shadowRuler: 2, angleRuler: 3, counter: 99 };
 
-// Màn "stub" thiếu `tools` trong dữ liệu: dùng bảng này. Dữ liệu có `tools` thì thắng.
-const FALLBACK = {
-  M2: ['stampReader'],
-  M3: ['negative', 'zoom'],
-  M7: ['zoom'],
-  M8: ['overlay', 'zoom'],
-  M9: ['angleRuler', 'counter', 'zoom'],
-  M10: ['shadowRuler', 'zoom'],
-  M11: ['redlight', 'counter', 'zoom'],
-};
-export const levelTools = (lv) => (lv.tools || FALLBACK[lv.id] || []).filter((t) => TOOL_META[t]);
+export const levelTools = level => level.tools.filter(tool => TOOL_META[tool]);
 
-// Nhãn lựa chọn cho màn chọn một mà dữ liệu chưa có nhãn.
-export const OPTS = {
-  M8: [
-    { v: 'sharp-newer', l: 'Dấu sắc in sau' },
-    { v: 'round-newer', l: 'Dấu tròn in sau' },
-    { v: 'unknown', l: 'Không phân biệt được' },
-  ],
-  M9: [
-    { v: 'A', l: 'A. Cách đều 15 độ, đứt đột ngột' },
-    { v: 'B', l: 'B. Đều 15 độ, mờ dần rồi tắt' },
-    { v: 'C', l: 'C. Thưa dần, mờ dần' },
-    { v: 'D', l: 'D. Đều 20 độ, đứt đột ngột' },
-  ],
-  M10: [
-    { v: 'off-on', l: 'Tắt rồi bật lại' },
-    { v: 'weaker', l: 'Yếu đi' },
-    { v: 'unchanged', l: 'Không đổi' },
-    { v: 'other-source', l: 'Nguồn khác' },
-  ],
-  M11: [
-    { v: 'far-lamp', l: 'Đèn xa ngoài biển' },
-    { v: 'subject', l: 'Vật được chụp' },
-    { v: 'film-defect', l: 'Lỗi phim' },
-    { v: 'droplet', l: 'Giọt nước' },
-  ],
-  M12: [
-    { v: 'A', l: 'A. Cả đảo mất điện đúng lúc đèn tắt.' },
-    { v: 'B', l: 'B. Đèn cao tắt do bị che, không do mất điện; chưa rõ lý do che.' },
-    { v: 'C', l: 'C. Đèn cao bị che vì có người ký khống.' },
-    { v: 'D', l: 'D. Bóng cao hỏng, kho sáng nhờ máy dự phòng.' },
-  ],
-};
-
-// Toạ độ chuẩn hoá: x theo bề rộng (1.5 đơn vị), y theo chiều cao (1 đơn vị).
 const vec = (a, b) => [(b[0] - a[0]) * 1.5, -(b[1] - a[1])];
 const deg = (v) => (Math.atan2(v[1], v[0]) * 180) / Math.PI;
 

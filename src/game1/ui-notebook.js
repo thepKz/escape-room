@@ -7,19 +7,20 @@ const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300
 
 export function listing(ui) {
   const { state } = ui.store;
-  const entries = [];
+  const groups = new Map();
   for (const doc of dossier.documents) {
     const done = doc.points.filter(point => state.opened.includes(point.id)).length;
     const person = watch.get(doc.id);
     const { group } = positions.get(doc.id);
-    entries.push(button([
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(button([
       person ? portrait(person) : el('b', {}, doc.id),
-      el('span', {}, el('strong', {}, person?.name ?? doc.title),
-        el('small', {}, person ? `${doc.id} · ${person.archive ? 'Vắng mặt' : doc.type}` : group)),
-      el('span', { className: done ? 'dim' : 'new' }, done ? `${done}/${doc.points.length}` : 'Chưa đọc'),
-    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id, 'aria-description': `${doc.title} · ${doc.author}` }));
+      el('strong', {}, person ? `${doc.id} · ${person.name}` : doc.title),
+      el('span', { className: done ? 'dim' : 'new' }, `${done}/${doc.points.length}`),
+    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id, 'aria-description': `${doc.title} · ${doc.author} · ${doc.type}` }));
   }
-  return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })), entries];
+  return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })),
+    [...groups].map(([group, entries]) => fold(`${group} · ${entries.length}`, entries))];
 }
 
 function crew(ui) {

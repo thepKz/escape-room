@@ -5,6 +5,7 @@ import { registerPwa } from '../shared/pwa.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
 import { onboarding } from '../shared/onboarding.js';
 
+document.head.append(Object.assign(document.createElement('link'), { rel:'icon', href:'./icons/icon-192.png' }));
 registerPwa();
 
 await mountSafety();

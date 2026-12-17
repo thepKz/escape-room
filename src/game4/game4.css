@@ -294,6 +294,20 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-tray .g4-lbl { white-space:nowrap; }
 .g4-tray .g4-chip { padding-inline:7px; }
 .g4-app :is(.g4-readout, .g4-chill, .g4-hints, .g4-log):empty { display:none; }
+
+.g4-app:has(.g4-end[open]) > :not(dialog) { visibility:hidden; }
+.g4-app:has(.g4-picker[open]) :is(.g4-menu, .g4-side, .g4-strip-h) { visibility:hidden; }
+.g4-app.signed :is(.g4-side > .g4-ctl, .g4-task, .g4-side > .g4-lbl, .g4-readout),
+.g4-app.measuring :is(.g4-task, .g4-strip-h, .g4-log),
+.g4-app:has(.g4-chill:not(:empty)) :is(.g4-task, .g4-log) { display:none; }
+.g4-app.measuring:not(.signed) .g4-menu { visibility:hidden; }
+.g4-app.measuring:not(.signed) .g4-nav { visibility:hidden; }
+.g4-app:has([data-answer][open]) :is(.g4-menu, .g4-nav, .g4-strip-h) { visibility:hidden; }
+.g4-app:has([data-answer][open]) :is(.g4-brief, .g4-readout, .g4-side > .g4-ctl, .g4-side > .g4-lbl,
+  .g4-tools > :not(.g4-zg), .g4-badge, .g4-stamp, .g4-brand, [data-act=hint]) { display:none; }
+.g4-app:has([data-answer][open]):not(:has([data-act=pick])) .g4-zg { display:none; }
+.g4-app:has([data-answer][open]) .g4-act { grid-template-columns:1fr; }
+.g4-app:has([data-answer][open]) :is(.g4-edge, .sf-btn span) { display:none; }
 @media (min-width:900px) and (orientation:landscape) {
   .g4-app .g4-view { width:min(100%, max(200px,calc((100dvh - 294px) * 1.5))); }
   .g4-strip .g4-reelwrap { max-width:780px; margin:auto; }

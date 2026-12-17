@@ -145,6 +145,7 @@ async function play(width, height, hints) {
       await press(`[data-witness="${person.doc}"]`);
       assert.equal(await find('[data-paper]').getAttribute('data-paper'), person.doc);
       assert.ok((await find('.paper .portrait').getAttribute('src')).endsWith(`${person.archive ?? person.portrait}.webp`));
+      await press('.paper > details > summary');
       assert.ok((await find('.paper .byline').innerText()).startsWith(person.name));
       await nav('book');
       await press('summary:has(.roll-call)');
@@ -152,6 +153,7 @@ async function play(width, height, hints) {
     const chills = [];
     for (const position of board.documents) {
       await nav('list');
+      await press(`details:has([data-doc="${position.id}"]) > summary`);
       await press(`[data-doc="${position.id}"]`);
       if (position.id === 'D02') await snapshot(1);
       for (const face of position.faces) {

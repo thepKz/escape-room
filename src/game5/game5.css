@@ -112,6 +112,10 @@ svg text { fill: #dfedfe; stroke: none; }
 @media (pointer: coarse) { .tool-group kbd { display: none; } }
 #adjust > summary { display:list-item; padding:12px 0; }
 #adjust[open] { margin-bottom:16px; }
+#app:has(dialog[open]) > :not(dialog) { visibility:hidden; }
+#app:has(#adjust[open]) :is(#sheet, #brief > div, .map-top, [data-act=restart]) { display:none; }
+#adjust[open] summary::after { content:' · Gập để điền phiếu'; }
+#app:has(#adjust[open]) header h1, #app > header .sf-btn span { display:none; }
 #instrument { margin-top:6px; }
 #reading { font:600 1.1rem/1.5 var(--font-ui); overflow-wrap:anywhere; }
 #instructions h3 { margin-top:18px; }

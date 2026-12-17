@@ -52,7 +52,7 @@ function sole(values, tune) {
   const stamp = '<path d="M29 -58Q0 -88 -29 -58L-28 10Q-10 15 -28 26L-25 55Q0 69 25 55Z M0 -30V-52m-8 9 8-9 8 9"/><circle cx="-9" cy="18" r="4"/><circle cx="9" cy="33" r="4"/>';
   return [diagram(320, 175, `<g transform="translate(160 85) rotate(180)">${stamp}</g>
     <g class="ink" transform="translate(160 85) rotate(${Number(values.rotation ?? 0)}) scale(${values.mirror ? -1 : 1} 1)">${stamp}</g>`),
-  text('Nét xanh: ảnh mới. Nét son: bản dập. Đối hướng mũi, khuyết gót và hai đinh.', 'dim'),
+  text('Xanh: ảnh mới. Son: bản dập.', 'dim'),
   label('Xoay mũi', select('rotation', [0, 90, 180, 270].map(angle => [angle, `${angle}°`]), values.rotation ?? 0,
     value => tune({ rotation: Number(value) }), null)), mirrorField(values, tune)];
 }
@@ -125,13 +125,13 @@ function clockStrip(ui, name, values, tune) {
     tune({ trial: trialTime }, false);
     convert(trialTime);
   });
-  return [text(dossier.clocks.rule, 'dim'), text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.', 'dim'), clockTable,
+  return [clockTable,
     name === 'clocks' && !state.opened.includes('D12.b') && button('Xem thêm rãnh trên dải đỏ', () => ui.openDoc('D12', 'D12.b')),
     el('div', { className: 'adjust' },
       button(ico('minus'), () => shift(state.shift - 1), 'control', { disabled: state.shift === low, 'aria-label': 'Lùi một phút' }),
       el('strong', {}, `Đỏ ${state.shift < 0 ? '−' : '+'} ${Math.abs(state.shift)} phút`),
       button(ico('plus'), () => shift(state.shift + 1), 'control', { disabled: state.shift === high, 'aria-label': 'Tiến một phút' })),
-    ruler, fold('Đổi thử giờ khác', label('Giờ đỏ', trial), conversion),
+    fold('Đổi thử giờ khác', ruler, label('Giờ đỏ', trial), conversion),
     name !== 'clocks' && label(name === 'photo' ? 'Giờ tháp của ảnh sau' : 'Dòng nhận cùng phút', timeInput('time', values.time, time => tune({ time }, false)))];
 }
 
@@ -145,7 +145,10 @@ export function overlay(ui, { name }) {
     return button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở · ${point.location}`)],
       () => ui.openDoc(doc.id, id), 'jump', { 'data-source': id });
   });
-  const body = [text(spec.instruction), ready ? fold('Đọc lại hai lớp giấy', sources) : [text('Cần mở những vị trí sau trước khi kiểm:'), sources]];
+  const clock = ['clocks', 'photo', 'call'].includes(name);
+  const body = ready ? [fold('Cách căn và nguồn', text(spec.instruction), clock && [text(dossier.clocks.rule),
+    text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.')], sources)] :
+    [text(spec.instruction), text('Cần mở những vị trí sau trước khi kiểm:'), sources];
   if (!ready || ended(state)) return body;
   const defaults = { carbon: { mirror: false }, sole: { mirror: false, rotation: 0 } };
   const values = { ...defaults[name], ...alignment(state, name) };
@@ -162,6 +165,6 @@ export function overlay(ui, { name }) {
   const render = { carbon, chart, sole }[name];
   body.push(el('div', { className: 'apparatus' }, render ? render(values, tune) : clockStrip(ui, name, values, tune)),
     state.proofs[name] && text('Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
-    row(button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }), button('Các phép chồng', () => ui.go('layers'))));
+    button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }));
   return body;
 }

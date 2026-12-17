@@ -18,6 +18,12 @@
   caret-color: var(--cyan);
 }
 .g2 :is(h1,h2,p) { margin: 0; }
+.g2 details:not([open]) > :not(summary) { display: none; }
+.g2 [hidden], .g2.in-panel .g2-spots, .g2.in-panel .zoom-scene { display: none; }
+.g2.in-panel > :is(.g2-top, .g2-bar), .g2.in-panel .g2-caption { visibility: hidden; }
+.g2:has(.g2-caption:not([hidden])) .g2-inv { display: none; }
+.g2 .g2-inv { justify-content: end; }
+.g2 .bag-list [data-drag] { touch-action: pan-y; }
 .g2 :is(h1,h2) { font: 500 1.4rem/1.28 var(--font-serif); text-wrap: balance; }
 .g2 ::selection { background: #1d537a; color: white; }
 .g2 :where(button, .link) {
@@ -48,9 +54,8 @@
 .g2 .landing { outline: 2px solid var(--lamp); outline-offset: -2px; }
 .g2-top { display: flex; gap: 6px; align-items: center; padding: max(8px, env(safe-area-inset-top)) var(--gutter) 8px; border-bottom: 1px solid #233a50; }
 .g2-top h1 { white-space: nowrap; }
-.g2-top .link { margin-left: -10px; }
 .g2-progress { font-variant-numeric: tabular-nums; font-size: .84rem; margin-left: 12px; padding-left: 16px; color: var(--dim); border-left: 1px solid var(--rim); }
-.g2-top .g2-snd { margin-left: auto; }
+.g2-top .icon { margin-left: auto; }
 .tide { display: grid; position: absolute; left: 50%; transform: translateX(-50%); grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; color: var(--dim); font-size: .84rem; }
 .tide svg { grid-row: 1 / 3; color: var(--cyan); }
 .tide > div { height: 3px; width: 110px; margin-top: 5px; background: linear-gradient(to right, #72cdeb var(--tide), #253953 var(--tide)); mask: repeating-linear-gradient(to right, black 0 11%, transparent 11% 14.2857%); }
@@ -123,7 +128,7 @@
 .g2-mbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px 22px 22px; }
 .g2-mbody p { line-height: 1.65; }
 .g2-mbody small { color: var(--dim); }
-.g2-mbody .photo-action { border: none; color: var(--dim); background: transparent; justify-self: center; }
+.g2-lockprompt { color: var(--amber); font-weight: 600; }
 .g2-mbody .detail { position: relative; aspect-ratio: 2.7; overflow: hidden; border-radius: 6px; }
 .detail img { position: absolute; }
 .detail.full { aspect-ratio: auto; }
@@ -145,7 +150,7 @@
 .hint li::marker { color: var(--amber); }
 .g2-win .prose { font: 1.13rem/1.7 var(--font-serif); }
 .totals { color: var(--amber); font-variant-numeric: tabular-nums; }
-.g2-win summary { cursor: pointer; padding-block: 12px; }
+.g2 summary { cursor: pointer; min-height: 44px; padding-block: 12px; color: var(--cyan); }
 .g2-win table { width: 100%; margin: 10px auto 20px; font-variant-numeric: tabular-nums; border-collapse: collapse; font-size: .86rem; text-align: right; }
 .g2-win :is(td,th) { border-bottom: 1px solid var(--rim); padding: 7px 4px; }
 .g2-win :is(td,th):first-child { text-align: left; }

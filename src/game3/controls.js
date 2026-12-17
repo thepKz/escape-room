@@ -1,22 +1,30 @@
 import { audio } from '../shared/audio.js';
 import { judge } from './puzzles/rules.js';
 
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = value => String(value).replace(/[&<>"']/g, char => entities[char]);
+
 export const signed = number => number > 0 ? `+${number}` : String(number).replace('-', '−');
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export const times = (count, render) => Array.from({ length: count }, (_, index) => render(index)).join('');
 export const valid = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
-export function key(command, content, selected, label = '', extra = '') {
-  const pressed = selected === undefined ? '' : `aria-pressed="${selected}"`;
-  return `<button data-key="${command}" ${pressed} ${label ? `aria-label="${label}"` : ''} ${extra}>${content}</button>`;
+export function key(command, content, selected, label = '', attrs = {}) {
+  const pressed = selected === undefined ? '' : `aria-pressed="${!!selected}"`;
+  const extra = Object.entries(attrs).map(([name, value]) => `${name}="${esc(value)}"`).join(' ');
+  return `<button data-key="${esc(command)}" ${pressed} ${label ? `aria-label="${esc(label)}"` : ''} ${extra}>${esc(content)}</button>`;
+}
+
+export function options(values, current) {
+  return values.map(([value, label]) => `<option value="${esc(value)}" ${value === current ? 'selected' : ''}>${esc(label)}</option>`).join('');
 }
 
 export function stepper(name, title, center) {
   return `<div class="stepper">${key(`${name}:-1`, '−', undefined, `Giảm ${title}`)}${center}${key(`${name}:1`, '+', undefined, `Tăng ${title}`)}</div>`;
 }
 
-export function slider(name, title, value, min, max, content, extra = '') {
-  return `<div tabindex="0" role="slider" data-step="${name}" aria-label="${title}" aria-valuenow="${value}" aria-valuemin="${min}" aria-valuemax="${max}" ${extra}>${content}</div>`;
+export function slider(name, title, value, min, max, graphic, className = '') {
+  return `<div tabindex="0" role="slider" data-step="${esc(name)}" aria-label="${esc(title)}" aria-valuenow="${esc(value)}" aria-valuemin="${esc(min)}" aria-valuemax="${esc(max)}" class="${esc(className)}">${graphic}</div>`;
 }
 
 export function mount(box, device, { draft, change, report, track }) {
@@ -33,10 +41,16 @@ export function mount(box, device, { draft, change, report, track }) {
     if (focus) {
       for (const attr of ['step', 'key', 'field']) {
         if (!focus[attr]) continue;
-        box.querySelector(`[data-${attr}="${CSS.escape(focus[attr])}"]`)?.focus({ preventScroll: true });
+        const replacement = box.querySelector(`[data-${attr}="${CSS.escape(focus[attr])}"]:not(:disabled)`);
+        (replacement || box.querySelector('button:enabled, input, select'))?.focus({ preventScroll: true });
         break;
       }
     }
+  }
+
+  function announce(message) {
+    const status = device.status(state);
+    report(message || device.summary?.(state) || '', false, status);
   }
 
   function run(command, value, redraw = true) {
@@ -44,7 +58,7 @@ export function mount(box, device, { draft, change, report, track }) {
     const [action, argument] = command.split(':');
     const message = device.act(state, action, argument, value, box);
     if (redraw) draw();
-    report(message || device.status(state));
+    announce(message);
     change(state);
   }
 
@@ -54,17 +68,26 @@ export function mount(box, device, { draft, change, report, track }) {
     if (button) run(button.dataset.key);
     else if (event.target.dataset.field && device.point) {
       device.point(state, event.target, box);
-      report(device.status(state));
+      announce();
       change(state);
     }
   });
   listen('input', event => {
     const field = event.target.dataset.field;
-    if (field) run(field, event.target.value, false);
+    if (field && !event.target.matches('select, [type="range"]')) run(field, event.target.value, false);
+  });
+  listen('change', event => {
+    const field = event.target.dataset.field;
+    if (field && event.target.matches('select, [type="range"]')) run(field, event.target.value);
   });
   listen('focusin', event => device.focus?.(state, event.target.dataset.field));
   listen('keydown', event => {
     const name = event.target.dataset.step;
+    if (name && device.confirm?.(state, name) && ['Enter', ' '].includes(event.key)) {
+      event.preventDefault();
+      run(device.confirm(state, name));
+      return;
+    }
     const delta = { ArrowUp: 1, ArrowRight: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
     if (name && delta) {
       event.preventDefault();
@@ -81,7 +104,8 @@ export function mount(box, device, { draft, change, report, track }) {
   listen('pointerdown', event => {
     ignoreClick = false;
     const source = event.target.closest('[data-drag],[data-step]');
-    if (!source || event.button !== 0 || !event.isPrimary) return;
+    if (!source || source.hasAttribute('data-plot') || event.button !== 0 || !event.isPrimary) return;
+    source.setPointerCapture(event.pointerId);
     gesture = {
       id: event.pointerId, source: source.dataset.drag || source.dataset.step,
       left: event.clientX, top: event.clientY, rect: source.getBoundingClientRect(), steps: 0,
@@ -93,8 +117,8 @@ export function mount(box, device, { draft, change, report, track }) {
     const across = event.clientX - left;
     const down = event.clientY - top;
     if (!ignoreClick && Math.hypot(across, down) < 6) return;
+    if (!ignoreClick) box.setPointerCapture(gesture.id);
     ignoreClick = true;
-    box.setPointerCapture(gesture.id);
     if (device.drag) {
       const [command, steps] = device.drag({ source, across, down, rect, left, top, box }) || [];
       if (command && steps !== gesture.steps) {
@@ -118,10 +142,11 @@ export function mount(box, device, { draft, change, report, track }) {
   listen('pointercancel', () => { gesture = null; box.querySelector('.drag-over')?.classList.remove('drag-over'); });
   const read = () => device.read(state);
   draw();
-  report(device.status(state));
+  announce();
   return {
     read,
     check: (puzzle, results) => judge(puzzle, read(), results),
+    stop() { track.stop(); device.stop?.(box); },
     destroy() { controller.abort(); track.stop(); },
   };
 }
@@ -130,5 +155,6 @@ export function ringDrag({ source, rect, left, top, across, down }, size) {
   const horizontal = left - rect.left - rect.width / 2;
   const vertical = top - rect.top - rect.height / 2;
   const turn = Math.atan2(vertical + down, horizontal + across) - Math.atan2(vertical, horizontal);
-  return [source, Math.round(turn * size / (2 * Math.PI))];
+  const angle = Math.atan2(Math.sin(turn), Math.cos(turn));
+  return [source, Math.round(angle * size / (2 * Math.PI)) || 0];
 }

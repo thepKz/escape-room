@@ -13,10 +13,12 @@ export default instrument({
     return { ...state, slots: place(state.slots, action, target) };
   },
   view({ slots, gaps }) {
-    return `<div class="rack stamps">${Object.entries(seals).map(([name, [item, hour]]) =>
-      key(name, `${art(`dau-${item}`)}${name}<br>${hour}`, `data-drag ${slots.includes(name) ? 'disabled' : ''}`)).join('')}</div>
-      <small>Chạm theo thứ tự từ gáy ra hoặc kéo từng dấu. Chạm lại để nhấc.</small>
-      <div class="ledger"><div class="rack">${slots.map((name, index) => socket(index, name || '…', `Vị trí ${index + 1} ${name}`)).join('')}</div>
+    return `<div class="rack stamps">${Object.entries(seals).map(([name, [item, hour]]) => {
+      const stamp = `${art(`dau-${item}`)}${name}<br>${hour}`;
+      return slots.includes(name) ? `<span>${stamp}</span>` : key(name, stamp, 'data-drag');
+    }).join('')}</div>
+      <small>Chạm hoặc kéo dấu. Chạm lại để nhấc.</small>
+      <div class="ledger"><div class="rack">${slots.map((name, index) => name ? socket(index, name, `Vị trí ${index + 1} ${name}`) : `<span data-drop="${index}">…</span>`).join('')}</div>
       <div class="rack gaps">${gaps.map((value, index) => `<label><input type="number" data-act="gap${index}" inputmode="numeric" min="0" max="99" value="${value ?? ''}" aria-label="Khoảng phút ${index + 1}">phút</label>`).join('')}</div></div>`;
   },
   encode: ({ slots, gaps }) => slots.every(Boolean) && gaps.every((gap) => Number.isInteger(gap) && gap >= 0 && gap < 100)

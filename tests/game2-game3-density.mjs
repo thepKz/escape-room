@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { createServer } from 'vite';
+import { Game2Engine } from '../src/game2/engine.js';
+import story from '../data/game2/game2.js';
+import data from '../data/game3/puzzles.json' with { type: 'json' };
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const server = await createServer({ server: { host: '127.0.0.1' } });
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
+const failures = [];
+
+function* rooms() {
+  const engine = new Game2Engine(story, { storage: { load() {}, save() {} } });
+  for (const [id, lock] of Object.entries(story.locks)) {
+    const { scene, tools, fit } = story.hotspots[id];
+    engine.dispatch({ type: 'goto', scene });
+    const use = item => {
+      const recipe = story.combine.find(entry => entry.result === item);
+      if (recipe && !engine.state.inventory.includes(item)) engine.dispatch({ type: 'combine', ...recipe });
+      assert(engine.canUse(item, id), `${id}: ${item}`);
+      engine.dispatch({ type: 'use', hotspot: id, item });
+    };
+    tools.forEach(use);
+    yield [id, engine.state];
+    engine.dispatch({ type: 'tap', hotspot: id });
+    engine.dispatch({ type: 'submitLock', lock: id, value: lock.answer });
+    if (fit) use(fit);
+  }
+}
+
+async function measure(viewport) {
+  const mobile = viewport.width === 390;
+  const page = await browser.newPage({ viewport, hasTouch: mobile, isMobile: mobile, serviceWorkers: 'block' });
+  page.on('pageerror', error => failures.push(error.message));
+  page.setDefaultTimeout(6000);
+  await page.addInitScript(() => {
+    localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice: true, sound: false }));
+    for (const game of [2, 3]) localStorage.setItem(`matthat-lam:game${game}:onboarding`, '"completed"');
+  });
+  const url = game => `${server.resolvedUrls.local[0]}game${game}.html?debug=density`;
+  await page.goto(url(2));
+  async function load(game, state) {
+    await page.evaluate(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [`matthat-lam:game${game}:state`, state]);
+    await page.goto(url(game));
+    await page.waitForSelector(game === 2 ? '.g2-stage' : 'main h1');
+  }
+  async function check(name) {
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return { ...window.__density(), overflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    const { chars, controls, smallTargets, overflow } = result;
+    console.log(result.viewport, name, `${chars}/${controls}`, smallTargets, overflow ? 'tràn' : '');
+    if (chars > 220 || controls > 14 || overflow || smallTargets) failures.push(`${result.viewport} ${name}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${viewport.width}-${name}.png` });
+  }
+  try {
+    const seen = new Set();
+    for (const [id, state] of rooms()) {
+      await load(2, state);
+      if (!seen.has(state.scene)) await check(state.scene);
+      seen.add(state.scene);
+      await page.locator(`.g2-spot[data-id="${id}"]`).click();
+      await page.waitForSelector(`[data-lock="${id}"]`);
+      await check(id);
+      if (id === 'S2') {
+        await page.click('[data-act="mark"]');
+        await check('S2-danh-dau');
+      }
+    }
+    const solved = [];
+    for (const { id } of data.puzzles) {
+      await load(3, { version: `cat-lam:1:${data.version}`, current: id, solved, seenIntro: solved.length > 0 });
+      await page.waitForSelector('main.station');
+      assert.equal(await page.locator('main h1 small').textContent(), id);
+      await check(id);
+      if (id === 'T7') {
+        await page.click('[data-key="split"]');
+        await check('T7-tach');
+      }
+      solved.push(id);
+    }
+    for (const current of ['decision', 'ending']) {
+      await load(3, { version: `cat-lam:1:${data.version}`, current, solved, seenEndings: ['air'], ending: 'air' });
+      await check(current);
+    }
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  await server.listen();
+  await Promise.all([measure({ width: 390, height: 844 }), measure({ width: 1366, height: 768 })]);
+  assert.deepEqual(failures, []);
+} finally {
+  await browser.close();
+  await server.close();
+}

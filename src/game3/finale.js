@@ -1,5 +1,6 @@
 import { audio } from '../shared/audio.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
+import { esc } from './controls.js';
 
 export function finale(shell, ended) {
   const { main, data, game, track } = shell;
@@ -8,7 +9,7 @@ export function finale(shell, ended) {
   const knock = 'Một tiếng gõ, rồi rất khẽ:';
   const [head, tail] = game.index.get(after).reveal.split(knock);
   const label = id => endings.find(item => item.id === id).label;
-  const report = `<div class="paper"><b>Bản công vụ · phát cho cả bến</b><p>${publicReport}</p></div>`;
+  const report = `<details><summary>Bản công vụ</summary><div class="paper"><b>Phát cho cả bến</b><p>${esc(publicReport)}</p></div></details>`;
   const listen = tokens => track.speech(tokens, {
     tick: index => main.querySelectorAll('[data-part]').forEach(node => node.classList.toggle('playing', node.dataset.part === tokens[index])),
     finish: () => {
@@ -24,30 +25,30 @@ export function finale(shell, ended) {
     const chosen = endings.find(item => item.id === ending);
     const broadcast = ending === 'air' ? ['report', 'before', 'knock', 'after'] : ['report', 'before', 'knock'];
     main.innerHTML = `<article>
-      <h1>${chosen.label}</h1>
-      <blockquote>${chosen.text}</blockquote>${report}
-      <p data-part="before">${head}</p><strong data-part="knock">Một tiếng gõ.</strong>
-      ${ending === 'air' ? `<p data-part="after">${tail}</p>` : '<p>Hết bản phát. Phần sau tiếng gõ đã niêm cho Yên.</p>'}
+      <h1>${esc(chosen.label)}</h1>
+      <details><summary>Sau buổi phát</summary><blockquote>${esc(chosen.text)}</blockquote></details>${report}
+      <details><summary>Lời trên băng</summary><p data-part="before">${esc(head)}</p><strong data-part="knock">Một tiếng gõ.</strong>
+      ${ending === 'air' ? `<p data-part="after">${esc(tail)}</p>` : '<p>Hết bản phát. Phần sau tiếng gõ đã niêm cho Yên.</p>'}</details>
       <div class="actions">
-        <button id="listen">Nghe lại bản phát</button>
-        <button data-action="visit" data-id="decision" class="primary">Về bản sao trước khi phát</button>
+        <button id="listen">Nghe lại</button>
+        <button data-action="visit" data-id="decision" class="primary">Về bản sao</button>
       </div>
-      <p>Kết đầu: ${label(firstEnding)} · Đã xem ${seenEndings.length}/${endings.length}</p>
-      <button data-action="restart">Chơi lại từ đầu</button>
+      <p>Kết đầu: ${esc(label(firstEnding))} · Đã xem ${seenEndings.length}/${endings.length}</p>
+      <button data-action="restart">Chơi lại</button>
     </article>`;
     main.querySelector('#listen').onclick = () => listen(broadcast);
-    listen(broadcast);
+    if (navigator.userActivation?.isActive) listen(broadcast);
     return;
   }
   shell.room('desk-v2.webp');
   main.innerHTML = `<article>
-    <h1>${prompt}</h1>
+    <h1>${esc(prompt)}</h1>
     <div class="splice-point">
-      <button data-part="before"><b>Nghe trước tiếng gõ</b>${head}</button>
+      <button data-part="before"><b>Nghe đoạn đầu</b></button>
       <strong data-part="knock">${knock}</strong>
-      <button data-part="after"><b>Nghe đoạn riêng</b>${tail}</button>
-    </div>${report}
-    <div class="actions choices">${endings.map(item => `<button data-choice="${item.id}">${item.label}</button>`).join('')}</div>
+      <button data-part="after"><b>Nghe đoạn riêng</b></button>
+    </div><details><summary>Lời trên băng</summary><p>${esc(head)}</p><strong>${knock}</strong><p>${esc(tail)}</p></details>${report}
+    <div class="actions choices">${endings.map(item => `<button data-choice="${esc(item.id)}" aria-label="${esc(item.label)}">${item.id === 'seal' ? 'Niêm cho Yên' : esc(item.label)}</button>`).join('')}</div>
   </article>`;
   const buttons = main.querySelectorAll('[data-part]');
   buttons[0].onclick = () => listen(['before', 'knock']);
@@ -66,5 +67,5 @@ export function finale(shell, ended) {
       };
     };
   });
-  listen(['before', 'knock', 'after']);
+  if (navigator.userActivation?.isActive) listen(['before', 'knock', 'after']);
 }

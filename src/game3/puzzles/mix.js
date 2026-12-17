@@ -1,4 +1,4 @@
-import { clamp, key, signed, slider, times, valid } from '../controls.js';
+import { esc, key, signed, valid } from '../controls.js';
 import { totals } from './rules.js';
 
 export function mixer({ input, results }) {
@@ -6,20 +6,18 @@ export function mixer({ input, results }) {
   const names = Object.keys(tracks);
   const { noise } = results.T8;
   const levels = Object.fromEntries(names.map(name => [name, 0]));
-  const count = high - low + 1;
   const row = values => values.map(signed).join('  ');
   function fader(name, state) {
     const value = state.levels[name];
-    const scale = times(count, index => key(`set:${name}${index}`, signed(index + low), value === index + low, `Cần ${name} mức ${signed(index + low)}`));
-    const lever = slider(name, `Cần ${name}`, value, low, high, `<i style="--level:${(value - low) / (high - low) * 100}%"></i>`, 'class="lever" aria-orientation="vertical"');
-    return `<div class="fader">${key(`track:${name}`, name, state.name === name)}
-      ${key(`${name}:-1`, '−', undefined, `Giảm ${name}`)}<div class="rail">${lever}<div>${scale}</div></div>
-      ${key(`${name}:1`, '+', undefined, `Tăng ${name}`)}<span>${row(tracks[name])}</span></div>`;
+    return `<label class="fader"><b>${esc(name)}</b><span>${esc(row(tracks[name]))}</span>
+      <input type="range" data-field="level:${esc(name)}" aria-label="Cần ${esc(name)}" min="${esc(low)}" max="${esc(high)}" value="${value}">
+      <output>${signed(value)}</output></label>`;
   }
   return {
     initial: { name: names[0], levels: { ...levels } },
     valid: state => names.includes(state.name) && state.levels && names.every(name => valid(state.levels[name], low, high)),
-    reference: `<div class="paper"><b>Nền · ${row(noise)}</b><p>Mỗi nấc cộng một hàng. Nấc âm trừ hàng ấy.</p>${names.map(name => `${name} : ${row(tracks[name])}`).join('<br>')}</div>`,
+    clue: `Nền · ${row(noise)}`,
+    reference: `<div class="paper"><b>Nền · ${esc(row(noise))}</b><p>Mỗi nấc cộng một hàng. Nấc âm trừ hàng ấy.</p>${names.map(name => `${esc(name)} : ${esc(row(tracks[name]))}`).join('<br>')}</div>`,
     render(state) {
       const sums = totals(tracks, state.levels, noise);
       return `<div class="mixing"><div class="meters ${sums.every((value, index) => value === target[index]) ? 'zero' : ''}">
@@ -27,18 +25,14 @@ export function mixer({ input, results }) {
         </div><div class="faders">${names.map(name => fader(name, state)).join('')}</div>
         <div class="row">${key('reset', 'Thử lại')}</div></div>`;
     },
-    drag: ({ source, down, rect }) => [source, Math.round(-down * count / rect.height)],
-    act(state, action, argument) {
-      if (action === 'track') state.name = argument;
-      else if (action === 'reset') state.levels = { ...levels };
-      else if (action === 'set') {
-        state.name = argument[0];
-        state.levels[state.name] = low + Number(argument[1]);
-      } else {
-        state.name = action;
-        state.levels[action] = clamp(state.levels[action] + Number(argument), low, high);
+    act(state, action, argument, value) {
+      if (action === 'reset') state.levels = { ...levels };
+      if (action === 'level') {
+        state.name = argument;
+        state.levels[argument] = Number(value);
       }
     },
+    summary: state => `${totals(tracks, state.levels, noise).filter(value => value === 0).length}/4 về 0`,
     status: state => totals(tracks, state.levels, noise).every((value, index) => value === target[index]) ? 'Bốn vạch đã về 0. Trên giấy còn một vệt dòng ngang.' : `Một nấc ${state.name} đổi bốn vạch: ${row(tracks[state.name])}.`,
     read: state => state.levels,
   };

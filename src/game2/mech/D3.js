@@ -28,7 +28,7 @@ export default instrument({
   },
   view: (state) => `<div class="trial">${state.map(frame).join('')}</div>`,
   encode: (state) => state.map(([power, closed, low]) => `${+power}${closed ? 'K' : 'M'}${+low}`).join(''),
-  submit: 'Chạy thử ba ảnh',
+  submit: 'Chạy thử',
   miss: (state) => state.some(([power]) => !power)
     ? 'Kim hầm vừa về 0. Vệt giấy có chỗ nào xuống 0 không?'
     : 'Ảnh từ tàu chưa khớp. Xem lại thời điểm màn hạ và lúc bắt đầu nhịp thấp.',

@@ -29,11 +29,33 @@ function detailImage(ui, id, target) {
   return frame;
 }
 
+function note(label, text) {
+  const details = element('details');
+  details.append(element('summary', '', label), element('p', 'prose', text));
+  return details;
+}
+
+const cues = {
+  H1: 'Chỉ phần dâng · Neo – cá – giọt',
+  H2: 'Khấc 6 · Vành chặn 1 khấc',
+  H3: 'Lỗ 1, 4, 9, 11 · Hai dấu nối',
+  H4: 'Tổng 8 · Chênh 2 · Trái nhẹ',
+  S1: 'Vôi 2 + 5 · Dầu 5 + 6',
+  S2: 'Tiếng dội · Sau 2 ô',
+  S3: 'Ba rãnh · Mỗi rãnh 4',
+  N1: 'Góc rách trên phải · Lỗ 1, 4',
+  N2: 'Chuông 23:30 · Màn 23:47',
+  N3: 'Phao cũ → Phao mới',
+  N4: 'Sớm nhất bên trái',
+  D1: 'Kho sáng · Bậc sáng',
+  D2: 'Đầu vòng · Ô 6',
+  D3: 'Kim 8 · Màn 23:47',
+};
+
 export function openLock(ui, id) {
   const spot = ui.data.hotspots[id];
-  const { body, dialog, signal, dismiss } = panel(ui, spot.label, 'g2-lockdlg', { goal: id });
+  const { body, head, dialog, signal, dismiss } = panel(ui, spot.label, 'g2-lockdlg', { goal: id });
   dialog.dataset.lock = id;
-  const prompt = element('p', 'g2-lockprompt', ui.data.locks[id].prompt);
   const instrument = mechanisms[id]({
     draft: ui.drafts[id],
     sound: (action) => objectSound(id, action),
@@ -53,12 +75,16 @@ export function openLock(ui, id) {
     },
   });
   signal.addEventListener('abort', instrument.destroy, { once: true });
-  body.append(prompt, instrument.el);
-  instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
-  if (spot.detail) body.append(button('Xem cận cảnh', () => {
+  body.append(element('p', 'g2-lockprompt', cues[id]), instrument.el);
+  const info = button('Cách chơi', () => {
     const detail = panel(ui, spot.label, 'g2-zoom', { pause: true });
-    detail.body.append(detailImage(ui, id, spot.detail));
-  }, icon.lens, 'photo-action'));
+    detail.body.append(element('p', '', ui.data.locks[id].prompt));
+    if (spot.detail) detail.body.append(detailImage(ui, id, spot.detail));
+    detail.body.append(button('Đặt lại', () => { detail.dismiss(); instrument.reset(); }));
+  }, icon.info, 'icon');
+  info.setAttribute('aria-haspopup', 'dialog');
+  head.firstChild.after(info);
+  instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
 }
 
 export function openZoom(ui, id, text, target) {
@@ -68,7 +94,7 @@ export function openZoom(ui, id, text, target) {
   const { body, dismiss, signal } = panel(ui, spot.label, 'g2-zoom', { goal: done ? null : id });
   const photo = detailImage(ui, id, target);
   photo.dataset.drop = id;
-  body.append(photo, element('p', '', text));
+  body.append(photo, text.length > 100 || spot.tools.length > 2 ? note('Dấu vết', text) : element('p', '', text));
   if (done) return;
   bindDrag(body, (source, over) => { if (over === photo) source.click(); }, signal);
   const tools = flags[`lock:${id}`] && spot.fit ? [spot.fit] : spot.tools;
@@ -89,8 +115,8 @@ export function openZoom(ui, id, text, target) {
     if (assemble) {
       const join = button(`Ghép ${ui.data.items[recipe.a].name.toLowerCase()} và ${ui.data.items[recipe.b].name.toLowerCase()}`, () => {
         dismiss();
-        ui.combine(recipe.a, recipe.b);
-        ui.onSpot(id);
+        const result = ui.combine(recipe.a, recipe.b);
+        if (result) ui.onSpot(id, result);
       }, '', 'join primary');
       join.prepend(itemImage(recipe.a), itemImage(recipe.b));
       join.dataset.drag = '';
@@ -107,7 +133,7 @@ export function offering(ui, text) {
   const tray = element('div', 'tray');
   const status = element('p');
   status.setAttribute('role', 'status');
-  body.append(element('p', '', text), element('p', '', 'Trên mâm khắc: “Nước, cháo, gạo muối, hương.” Bày lễ không đổi tiến độ.'), tray, status);
+  body.append(note('Bên bát úp', text), element('p', '', 'Trên mâm khắc: “Nước, cháo, gạo muối, hương.” Bày lễ không đổi tiến độ.'), tray, status);
   for (const [name, photo] of Object.entries(choices)) {
     const choice = button(name, () => {
       order.push(name);
@@ -137,7 +163,7 @@ export function chooseExit(ui, text) {
     if (time === '23:48') frame.append(element('b', '', '3 · 1 · 2'));
     replay.append(frame);
   }
-  body.append(replay, element('p', '', text));
+  body.append(replay, note('Dấu trên cửa', text));
   for (const [id, ending] of Object.entries(ui.data.endings)) {
     body.append(button(ending.label, () => { dismiss(); ui.onSpot(id); }));
   }
@@ -176,7 +202,7 @@ export function showEnding(ui) {
       button('Giữ ván', check.dismiss), button('Bắt đầu lại', () => ui.reset(), '', 'primary'));
     check.body.querySelector('button').focus();
   });
-  body.append(image('/img/g2-bac-tay.jpg', 'Bậc Tây nhìn ra biển', 'ending-photo'), element('p', 'prose', ending.text),
+  body.append(image('/img/g2-bac-tay.jpg', 'Bậc Tây nhìn ra biển', 'ending-photo'), note('Chuyện cuối tháp', ending.text),
     element('p', 'totals', `${ui.engine.progress().done} chốt · ${Math.floor(seconds / 60)} phút ${seconds % 60} giây · ${wrong} lần sai · ${totalHints} gợi ý`),
     report(ui), link('Tiếp đến Tín Hiệu Cuối', './game3.html'), replay, link('Về trang chính', './index.html'));
   body.querySelector('summary').focus({ preventScroll: true });

@@ -18,6 +18,8 @@ async function tour(mobile, route, finish) {
   const hit = selector => mobile ? page.tap(selector) : page.click(selector);
   const key = command => hit(`[data-key="${command}"]`);
   const action = name => hit(`[data-action="${name}"]`);
+  const choose = (name, value) => page.selectOption(`[data-field="${name}"]`, String(value));
+  const setRange = (name, value) => page.locator(`[data-field="${name}"]`).fill(String(value));
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('matthat-lam:game3:state')));
   const reload = async () => {
     const saved = await state();
@@ -47,13 +49,22 @@ async function tour(mobile, route, finish) {
     }
   }
   try {
-    await page.goto(`${server.resolvedUrls.local[0]}game3.html`);
+    await page.addInitScript(() => {
+      window.audioStarts = 0;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.audioStarts++;
+        return start.apply(this, args);
+      };
+    });
+    await page.goto(`${server.resolvedUrls.local[0]}game3.html?debug=density`);
     await page.click('.sf-notice .sf-primary');
     await page.click('[data-skip]');
     await page.waitForSelector('.scope');
     if (!mobile) await action('sound');
-    await hit('nav [data-id="T8"]');
+    await action('map');
     assert.ok(await page.isVisible('dialog .marked'));
+    assert.ok(await page.locator('.map').innerText().then(text => text.includes('T8')));
     await page.keyboard.press('Escape');
     for (const number of route) {
       const id = `T${number}`;
@@ -62,6 +73,10 @@ async function tour(mobile, route, finish) {
       if (number !== '1') await hit(`main [data-id="${id}"]`);
       assert.equal((await state()).current, id);
       await inspect(id);
+      await action('info');
+      const details = await page.locator('#app dialog').innerText();
+      assert.ok(details.includes(puzzle.prompt) && details.includes(puzzle.rules));
+      await page.keyboard.press('Escape');
       assert.ok(!(await page.locator('body').textContent()).includes(puzzle.reveal));
       await action('submit');
       assert.ok(await page.isVisible('#feedback.error'));
@@ -71,69 +86,92 @@ async function tour(mobile, route, finish) {
       assert.deepEqual(await page.locator('dialog .hints li').allTextContents(), puzzle.hints);
       await page.keyboard.press('Escape');
       if (id === 'T1') {
+        assert.equal(await page.locator('button[data-key^="peak:"]').count(), 0);
+        const plot = page.locator('[data-plot]');
+        await plot.press('ArrowRight');
+        await plot.press('Enter');
+        assert.equal((await state()).drafts.T1.edges[0], puzzle.input.peaks[1][0]);
+        await key('side:0');
         if (!mobile) {
+          const knob = page.locator('[data-step="dial"]');
+          assert.equal(await knob.evaluate(node => getComputedStyle(node).touchAction), 'none');
+          await knob.evaluate(node => document.addEventListener('pointerdown', event => {
+            window.captured = node.hasPointerCapture(event.pointerId);
+          }, { once: true }));
+          await knob.click();
+          assert.equal(await page.evaluate(() => window.captured), true);
           await page.dragAndDrop('[data-key="side:0"]', '[data-key="peak:610"]');
           assert.equal((await state()).drafts.T1.edges[0], 610);
           await key('side:0');
         }
         for (const edge of answer.edges) await key(`peak:${edge}`);
         await steps('dial', answer.dial - puzzle.input.reference.dial);
-        await key(`channel:${answer.actual}`);
+        await choose('channel', answer.actual);
       }
       if (id === 'T2') {
         await key('play');
-        await key(`side:${answer.polarity}`);
-        let cursor = 0;
+        await page.evaluate(() => {
+          Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+          document.dispatchEvent(new Event('visibilitychange'));
+          delete document.hidden;
+        });
+        assert.equal(await page.locator('[data-key="play"]').textContent(), 'Phát');
+        await key('side');
         for (const [index, length] of puzzle.input.runs.entries()) {
           const gap = puzzle.input.gaps[length / puzzle.input.unit];
           if (index % 2 && gap) {
-            while (cursor < index) { await key('next:1'); cursor++; }
-            await key(`cut:${gap}`);
+            await setRange('cursor', index);
+            await choose('cut', gap);
           }
         }
-        for (const char of answer.groups.join('')) await key(`type:${char}`);
+        for (const char of answer.groups.join('')) await choose('type', char);
         await key('play');
       }
       if (id === 'T3') {
         if (!mobile) {
-          await page.dragAndDrop('[data-key="port:A"]', '[data-key="port:2"]');
+          await page.dragAndDrop('[data-key="port:A"]', '[data-drop="2"]');
           await key('port:B');
           await key('port:2');
           assert.match(await page.locator('#feedback').textContent(), /A2/);
+          await key('port:B');
           await key('remove:A');
         }
         for (const [source, target] of Object.entries(answer)) {
-          await key(`port:${target}`);
           await key(`port:${source}`);
+          await key(`port:${target}`);
         }
       }
       if (id === 'T4') {
-        await key(`slip:${answer.slip}`);
+        await choose('slip', answer.slip);
         await steps('turn', answer.steps[0]);
-        await key('side:1');
+        await key('side');
         await steps('turn', answer.steps[1]);
         for (const char of answer.plain.replace(/[^A-Z]/g, '')) await key('print');
       }
       if (id === 'T5') {
         await action('log');
         await hit('dialog [data-action="pin"][data-id="T3"]');
-        assert.ok(await page.isVisible('#pin button'));
-        await hit('#pin button');
+        assert.match(await page.locator('#pin').innerText(), /T3/);
+        await action('log');
+        await hit('dialog [data-action="pin"][data-id="T3"]');
         for (const index of [3, 0, 2, 3]) await key(`piece:${index}`);
-        for (const [index, token] of answer.order.entries()) if (token.endsWith('-')) await key(`flip:${index}`);
+        for (const [index, token] of answer.order.entries()) if (token.endsWith('-')) {
+          await key(`piece:${index}`);
+          await key('flip');
+        }
         if (mobile) {
           await page.setViewportSize({ width: 844, height: 390 });
           await inspect('T5-landscape');
           await page.setViewportSize(viewport);
         }
         await reload();
-        await key('slow');
-        await key('all');
+        await choose('listen', 'slow');
+        await choose('listen', 'all');
         if (!mobile) await page.waitForSelector('.piece.playing');
       }
       if (id === 'T6') {
         await steps('offset', answer.offset);
-        for (const event of ['silence', 'call', 'curtain']) await key(`stamp:${event}`);
+        await key('stamp');
         await page.selectOption('[data-field="gap"]', String(answer.gap));
       }
       if (id === 'T7') {
@@ -146,27 +184,30 @@ async function tour(mobile, route, finish) {
         const times = [...new Set(puzzle.input.frames.map(frame => frame.red))].sort();
         for (const [index, frameId] of answer.frames.entries()) {
           const frame = puzzle.input.frames.find(item => item.id === frameId);
-          await key(`time:${times.indexOf(frame.red)}`);
+          await choose('time', frame.red);
           await key(`frame:${index === 0 ? 'L' : frameId}`);
           if (index === 1) await reload();
         }
         await action('submit');
         assert.match(await page.locator('#feedback').textContent(), /lỗ cuối/);
         await key('slot:0');
-        await key('time:1');
+        await choose('time', times[1]);
         await key(`frame:${answer.frames[0]}`);
       }
       if (id === 'T9') {
         for (const [name, level] of Object.entries(answer)) {
-          if (mobile) await key(`set:${name}${level - puzzle.input.range[0]}`);
-          else await steps(name, level);
+          await setRange(`level:${name}`, level);
         }
       }
+      const reading = await page.evaluate(() => window.__density());
+      if (reading.chars > 220 || reading.controls > 14) errors.push([id, reading]);
       await action('submit');
       assert.ok((await state()).solved.includes(id), await page.locator('main').innerText());
       if (['T4', 'T8'].includes(id)) await reload();
     }
     assert.equal((await state()).current, 'decision');
+    await reload();
+    assert.equal(await page.evaluate(() => window.audioStarts), 0);
     await inspect('decision');
     await hit(`[data-choice="${finish}"]`);
     await page.keyboard.press('Escape');
@@ -176,6 +217,8 @@ async function tour(mobile, route, finish) {
       await hit('#confirm');
       await reload();
       await inspect(chosen);
+      assert.equal(await page.evaluate(() => window.audioStarts), 0);
+      for (const summary of await page.locator('main summary').all()) await summary.click();
       const text = await page.locator('body').innerText();
       assert.ok(text.includes(data.decision.publicReport));
       assert.equal(text.includes('Ba nói dối con.'), chosen === 'air');

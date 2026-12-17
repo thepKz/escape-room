@@ -7,6 +7,7 @@ export const icon = {
   pause: path('M8 4v16M16 4v16'),
   home: path('M2 11l10-8 10 8M5 9v11h5v-6h4v6h5V9'),
   bag: path('M4 7h16l1 13H3L4 7ZM9 7V5a3 3 0 0 1 6 0v2M4 12h16m-9 0v2h2v-2'),
+  info: path('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v6m0-10v1'),
   wave: path('M2 9q2.5-3 5 0t5 0 5 0 5 0M2 15q2.5-3 5 0t5 0 5 0 5 0'),
   up: path('M5 11l7-7 7 7m-7-7v16'),
   down: path('M5 13l7 7 7-7m-7 7V4'),
@@ -49,6 +50,8 @@ export function link(text, href) {
 }
 
 export function panel(ui, title, kind, { goal, pause = false, fixed = false } = {}) {
+  const previous = ui.current;
+  const opener = document.activeElement;
   const dialog = element('dialog', `g2-modal ${kind}`);
   dialog.setAttribute('aria-label', title);
   if (goal) dialog.dataset.goal = goal;
@@ -58,8 +61,11 @@ export function panel(ui, title, kind, { goal, pause = false, fixed = false } = 
   const controller = new AbortController();
   function dismiss() {
     controller.abort();
+    if (previous) previous.hidden = false;
+    else ui.root.classList.remove('in-panel');
     dialog.close();
     dialog.remove();
+    if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     ui.syncClock();
   }
   head.append(element('h2', '', title));
@@ -76,6 +82,8 @@ export function panel(ui, title, kind, { goal, pause = false, fixed = false } = 
   dialog.dismiss = dismiss;
   ui.root.append(dialog);
   dialog.showModal();
+  ui.root.classList.add('in-panel');
+  if (previous) previous.hidden = true;
   ui.syncClock();
   return { dialog, head, body, dismiss, signal: controller.signal };
 }

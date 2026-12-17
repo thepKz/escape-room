@@ -1,0 +1,136 @@
+{
+  "durationSec": 60,
+  "firstRunOnly": true,
+  "defaultInput": "touch",
+  "offerButtonsAfterSec": 8,
+  "skip": { "label": "Bỏ qua", "alwaysVisible": true, "tipOnFirstUse": true },
+  "games": [
+    {
+      "game": 1, "screen": "S05", "nextScreen": "S08",
+      "steps": [
+        {
+          "trigger": "S05:ready", "durationSec": 8,
+          "text": "Chạm tờ giấy tập để mở.",
+          "mouseText": "Nhấp vào tờ giấy tập để mở.",
+          "highlightSelector": "[data-practice='paper']",
+          "successEvent": "paper:opened"
+        },
+        {
+          "trigger": "paper:opened", "durationSec": 12,
+          "text": "Tách hai ngón để phóng to góc giấy.",
+          "mouseText": "Giữ Ctrl và cuộn lên để phóng to góc giấy.",
+          "buttonText": "Bấm nút + để phóng to.",
+          "highlightSelector": "[data-practice='paper-corner']",
+          "successEvent": "paper:zoomed"
+        },
+        {
+          "trigger": "paper:zoomed", "durationSec": 12,
+          "text": "Chọn kính lúp rồi kéo qua dòng chữ mờ.",
+          "mouseText": "Chọn kính lúp rồi rê qua dòng chữ mờ.",
+          "buttonText": "Chọn kính lúp rồi chọn dòng chữ mờ.",
+          "highlightSelector": "[data-practice='lens']",
+          "successEvent": "ink:focused"
+        },
+        {
+          "trigger": "ink:focused", "durationSec": 12,
+          "text": "Bật UV, trượt chậm dọc nếp gấp.",
+          "mouseText": "Bật UV, rê chuột chậm dọc nếp gấp.",
+          "buttonText": "Chọn UV tức thì để soi nếp gấp.",
+          "highlightSelector": "[data-practice='uv']",
+          "successEvent": "ink:revealed"
+        },
+        {
+          "trigger": "ink:revealed", "durationSec": 12,
+          "text": "Chạm ghim A rồi ghim B để nối chỉ.",
+          "mouseText": "Nhấp ghim A rồi ghim B để nối chỉ.",
+          "highlightSelector": "[data-practice='pins']",
+          "successEvent": "pins:linked"
+        },
+        {
+          "trigger": "pins:linked", "durationSec": 4,
+          "text": "Bắt đầu hồ sơ",
+          "highlightSelector": "[data-practice='start']",
+          "successEvent": "case:started"
+        }
+      ]
+    },
+    {
+      "game": 2, "screen": "S06", "nextScreen": "S14",
+      "steps": [
+        {
+          "trigger": "S06:ready", "durationSec": 10,
+          "text": "Chạm vệt sáng trên cửa để nhìn gần.",
+          "mouseText": "Nhấp vào vệt sáng trên cửa để nhìn gần.",
+          "highlightSelector": "[data-practice='door']",
+          "successEvent": "door:inspected"
+        },
+        {
+          "trigger": "door:inspected", "durationSec": 15,
+          "text": "Chạm chìa khoá để cất vào túi.",
+          "mouseText": "Nhấp vào chìa khoá để cất vào túi.",
+          "highlightSelector": "[data-practice='key']",
+          "successEvent": "key:collected"
+        },
+        {
+          "trigger": "key:collected", "durationSec": 15,
+          "text": "Chạm chìa trong túi rồi chạm ổ khoá.",
+          "mouseText": "Kéo chìa từ túi vào ổ khoá.",
+          "buttonText": "Chọn chìa trong túi rồi chọn ổ khoá.",
+          "highlightSelector": "[data-practice='pocket-key']",
+          "successEvent": "door:unlocked"
+        },
+        {
+          "trigger": "door:unlocked", "durationSec": 12,
+          "text": "Vuốt ngang để nhìn quanh phòng.",
+          "mouseText": "Giữ chuột và kéo ngang để nhìn quanh phòng.",
+          "buttonText": "Bấm mũi tên để đổi hướng nhìn.",
+          "highlightSelector": "[data-practice='room']",
+          "successEvent": "room:turned"
+        },
+        {
+          "trigger": "room:turned", "durationSec": 8,
+          "text": "Khi cần gợi ý, tìm đèn dầu ba bấc.",
+          "highlightSelector": "[data-practice='hint-lamp']",
+          "successEvent": "wicks:shown"
+        }
+      ]
+    },
+    {
+      "game": 3, "screen": "S07", "nextScreen": "S17",
+      "steps": [
+        {
+          "trigger": "S07:ready", "durationSec": 15,
+          "text": "Xoay núm cho kim chạm vạch sáng.",
+          "mouseText": "Kéo núm xoay cho kim chạm vạch sáng.",
+          "buttonText": "Bấm + hoặc − để đưa kim tới vạch sáng.",
+          "highlightSelector": "[data-practice='dial']",
+          "successEvent": "dial:aligned"
+        },
+        {
+          "trigger": "dial:aligned", "durationSec": 20,
+          "text": "Theo đèn, chạm nhanh rồi nhấn giữ phím Morse.",
+          "mouseText": "Theo đèn, nhấp nhanh rồi giữ chuột trên phím Morse.",
+          "buttonText": "Bấm Chấm rồi Gạch theo đèn.",
+          "highlightSelector": "[data-practice='morse']",
+          "successEvent": "morse:dot-dash"
+        },
+        {
+          "trigger": "morse:dot-dash", "durationSec": 15,
+          "text": "Xoay bánh xe mã một nấc.",
+          "mouseText": "Kéo bánh xe mã qua một nấc.",
+          "buttonText": "Bấm + để dịch bảng mã một nấc.",
+          "highlightSelector": "[data-practice='wheel']",
+          "successEvent": "wheel:advanced"
+        },
+        {
+          "trigger": "wheel:advanced", "durationSec": 10,
+          "text": "Chạm Bản chép để xem lại tín hiệu.",
+          "mouseText": "Nhấp Bản chép để xem lại tín hiệu.",
+          "openWhenMuted": true,
+          "highlightSelector": "[data-practice='transcript']",
+          "successEvent": "transcript:opened"
+        }
+      ]
+    }
+  ]
+}

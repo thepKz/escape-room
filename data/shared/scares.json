@@ -1,0 +1,136 @@
+{
+  "timing": {
+    "clock": "playClock",
+    "openingMin": 8,
+    "betweenL1Min": 4,
+    "betweenL2PlusMin": 6,
+    "beforeL3Min": 10,
+    "afterL3Min": 8,
+    "l1BeforeL3Sec": 90,
+    "releaseBeforeL3Ms": 400,
+    "maxBusySec": 90,
+    "onceOnly": true
+  },
+  "moments": [
+    {
+      "id": "M01", "game": 1, "level": "L1", "minPlayMin": 14, "ambiguous": false,
+      "trigger": { "event": "document:reopened", "docId": "D01", "page": "14/11", "visitedOtherDocument": true, "minAwaySec": 300 },
+      "visual": "Dưới dòng 23:40, mực bóng dần trong 3 giây: ‘Có người gõ vách. Ba tiếng.’ Không đánh dấu chỗ mới viết.",
+      "audio": "Giữ tiếng phòng. Mép giấy cạ rất khẽ [tiếng giấy sột soạt].",
+      "quiet": "Giữ dòng chữ, bỏ tiếng cạ giấy.",
+      "reading": "Có người chép thêm sau ca. So chỗ ngắt nét với lời khai thứ ba."
+    },
+    {
+      "id": "M02", "game": 1, "level": "L1", "minPlayMin": 27, "ambiguous": false,
+      "trigger": { "event": "photo:magnified", "imageId": "g1-photo-boat-deck", "minZoom": 3 },
+      "visual": "Ảnh chuyến thay ca cũ ghi bốn người. Sau cột buồm còn một bóng thứ năm quay lưng. Không khoanh bóng; con trỏ lướt qua chậm đi 20%.",
+      "audio": "Không thêm âm thanh.",
+      "quiet": "Giữ nguyên ảnh, không ghìm con trỏ.",
+      "reading": "Hoá đơn nhiên liệu có phần người đi thế ca. Đây không phải chuyến ba người của Sáo Nâu đêm bão."
+    },
+    {
+      "id": "M03", "game": 1, "level": "L2", "minPlayMin": 41, "ambiguous": true,
+      "trigger": { "event": "uv:on", "docId": "D09", "region": "bottomMargin" },
+      "visual": "Mép điện báo nổi chín lần ‘đừng thưa’ dưới đèn tím. Mỗi lần chữ nhỏ đi 8%. Tắt UV thì mất.",
+      "audio": "Một tiếng hú trầm, dài 1,2 giây [gió hú khe cửa].",
+      "quiet": "Chỉ hiện nét chữ khi soi, bỏ tiếng gió.",
+      "reading": "[M] Nét giống tay người gác. Mực có thể bắt sáng, nhưng vì sao ông dặn đừng thưa ngay trên phiếu này?"
+    },
+    {
+      "id": "M04", "game": 1, "level": "L2", "minPlayMin": 58, "ambiguous": false,
+      "trigger": { "event": "testimony:playing", "tape": 3, "positionSec": 136 },
+      "visual": "Băng lời khai số ba có đoạn phẳng 0,8 giây rồi ba xung nhỏ. Bản chép tay ghi ‘không rõ’.",
+      "audio": "‘Lúc đó ai ở trên đèn thì tôi không biết.’ Im 2 giây. [Ba tiếng gõ gỗ] cách nhau 0,9 giây. Người khai hụt một hơi rồi kể tiếp.",
+      "quiet": "Hạ tiếng gõ 12 dB, hiện [ba tiếng gõ].",
+      "reading": "Giờ thu khớp lúc có người gõ cửa phòng lấy lời khai. Nhịp lại giống dòng ghi muộn trong sổ."
+    },
+    {
+      "id": "M05", "game": 1, "level": "L2", "minPlayMin": 76, "ambiguous": false,
+      "trigger": { "event": "timeline:pinned", "time": "23:47", "first": true },
+      "visual": "Kim giây đồng hồ góc bàn đứng 8 giây rồi chạy tiếp từ chỗ cũ. Đèn bàn hạ 6% trong 2 giây.",
+      "audio": "[Tiếng tích tắc ngừng] đúng 8 giây rồi trở lại.",
+      "quiet": "Kim và tiếng tích tắc chỉ ngừng 3 giây, đèn không đổi.",
+      "reading": "Chỉ đồng hồ trang trí đứng lại. Không sửa giờ chứng cứ hay đồng hồ chơi."
+    },
+    {
+      "id": "M06", "game": 2, "level": "L1", "minPlayMin": 9, "ambiguous": false,
+      "trigger": { "event": "generator:started", "room": "basement", "unit": "auxiliary", "first": true },
+      "visual": "Quạt đã dừng. Lửa đèn dầu vẫn nghiêng 12 độ về cửa sắt. Bước đến gần, lửa đứng thẳng.",
+      "audio": "Máy im 4 giây, [nước nhỏ giọt] cách 1,7 giây. Máy lại nổ.",
+      "quiet": "Rút tiếng máy ngắt còn 1,5 giây, giữ tiếng nước.",
+      "reading": "Gió luồn qua khe thông phía sau cửa. Đứng trước khe thì chắn gió."
+    },
+    {
+      "id": "M07", "game": 2, "level": "L2", "minPlayMin": 20, "ambiguous": false,
+      "trigger": { "event": "stairs:ascended", "step": 60, "total": 117 },
+      "visual": "Viền thang xoắn tối thêm 8%. Không có người thứ hai.",
+      "audio": "[Bước chân nặng hơn] theo sau mỗi bước 0,35 giây. Dừng chân thì im. Đứng quá 4 giây, nghe thêm hai bước.",
+      "quiet": "Chỉ giữ tiếng vọng thường của thang, bỏ bước thừa.",
+      "reading": "Lỗ thoát âm dẫn tiếng vòng quanh trục thang, trả về lệch nhịp."
+    },
+    {
+      "id": "M08", "game": 2, "level": "L2", "minPlayMin": 33, "ambiguous": true,
+      "trigger": { "event": "item:taken", "room": "logbook", "item": "mechanicalKey", "from": "shelf" },
+      "visual": "Võng đay đưa một nhịp mỗi 3 giây. Chạm hoặc nhìn thẳng 2 giây, võng dừng dần trong 1,5 giây. Quay đi, võng lại đưa.",
+      "audio": "[Dây đay kẽo kẹt] theo nhịp võng, thưa dần lúc võng dừng.",
+      "quiet": "Võng chỉ đưa khẽ, không kẽo kẹt.",
+      "reading": "[M] Có gió dưới sàn. Bịt kín khe rồi quay đi, võng vẫn đưa thêm hai nhịp."
+    },
+    {
+      "id": "M09", "game": 2, "level": "L1", "minPlayMin": 44, "ambiguous": false,
+      "trigger": { "event": "offering:arranged", "room": "logbook", "order": ["nước", "cháo", "gạo muối", "hương"] },
+      "visual": "Trên bàn thờ Ông có bốn nén hương cháy. Chén vừa đổ cạn đầy trở lại trong 10 giây.",
+      "audio": "[Nước chảy khẽ] 1,5 giây, không nhạc.",
+      "quiet": "Giữ chén và bốn nén hương, bỏ tiếng nước.",
+      "reading": "Trần nhà rỉ nước ngay trên miệng chén. Một chân hương đã cháy gần hết trước khi mình thắp ba nén."
+    },
+    {
+      "id": "M10", "game": 2, "level": "L3", "minPlayMin": 50, "ambiguous": false,
+      "trigger": { "event": "lamp:sweep", "lensInstalled": true, "firstRun": true, "sweep": 3, "periodSec": 10 },
+      "visual": "Ánh đèn quét trúng bóng người quay lưng sát kính ban công trong 0,6 giây. Vòng thứ tư chỉ còn vệt hơi ngang mặt, tan sau 5 giây.",
+      "audio": "Ngắt tiếng động cơ 0,3 giây rồi [một hơi thở dốc] dài 0,4 giây, đỉnh −12 dBFS, tăng trong 120 ms.",
+      "quiet": "Bóng hiện dần 2 giây, đứng 3 giây rồi chỉ còn hơi nước. Không ngắt nền, không tiếng thở.",
+      "reading": "Thử đứng lại trước kính. Bóng mình chập vào chiếc áo mưa treo ngoài ban công."
+    },
+    {
+      "id": "M11", "game": 2, "level": "L2", "minPlayMin": 62, "ambiguous": false,
+      "trigger": { "event": "storm:surge", "stormMin": 62, "rooms": ["lamp", "stairs"] },
+      "visual": "Đèn buồng chớp chậm một lần trong 0,8 giây. Có thể thưa qua ống loa hoặc để yên.",
+      "audio": "[Loa nội bộ] ‘Có ai trên đó không… Minh ơi.’ Ba lượt gọi, cách nhau 7 giây, mỗi lượt một giọng. Thưa lại thì sau 5 giây nghe ‘Không phải ông.’",
+      "quiet": "Chỉ hiện một lượt gọi bằng chữ, không nhiễu, không phát giọng.",
+      "reading": "Ống loa còn nối với đài bên kia tháp. Không bắt buộc trả lời."
+    },
+    {
+      "id": "M12", "game": 3, "level": "L2", "minPlayMin": 12, "ambiguous": false,
+      "trigger": { "event": "tape:reversed", "direction": "reverse" },
+      "visual": "Sóng băng chạy từ phải sang trái. Đèn REC từ đỏ sang xanh lam.",
+      "audio": "Tiếng ù méo hoá thành [giọng nữ ru bốn câu lục bát]. Nhiễu lấn câu cuối. Một người đàn ông nói nhỏ: ‘Ông ơi, cho tôi xin phép.’",
+      "quiet": "Giữ lời ru và lời xin phép, bỏ nhiễu chen ngang.",
+      "reading": "Lớp băng cũ còn giọng người nhà của Minh. Lời xin phép được thu đè lên tiếng ru."
+    },
+    {
+      "id": "M13", "game": 3, "level": "L3", "minPlayMin": 28, "ambiguous": true,
+      "trigger": { "event": "morse:entered", "lastLetter": true },
+      "visual": "Đèn phím chép lại chuỗi vừa gõ, trễ 2 giây. Tắt hết. Rồi ba chấm ngắn chưa ai gõ sáng lên.",
+      "audio": "Sau chữ cuối, im hẳn 4 giây. [Ba tiếng Morse ngắn] đạt đỉnh −12 dBFS, tăng trong 100 ms. Nhiễu rút trong 1,5 giây.",
+      "quiet": "Chỉ lặng 1 giây, hạ tín hiệu 18 dB, không cắt nền đột ngột. Hiện [tín hiệu vọng lại].",
+      "reading": "[M] Dây hồi tiếp giải thích phần chép lại. Ba tiếng cuối giống tiếng gõ vách, nhưng ai gõ trước?"
+    },
+    {
+      "id": "M14", "game": 3, "level": "L2", "sourceLevel": "L1→L2", "minPlayMin": 41, "ambiguous": false,
+      "trigger": { "event": "radio:filtered", "frequencyKHz": 4620 },
+      "visual": "Máy bắt được bản tin 4,62 MHz. Giờ trên mặt máy đứng ở 23:47.",
+      "audio": "‘Đài Hải văn Lam Châu, ngày 15 tháng 11 năm 1999. Bão đã qua Lam Đảo. Tìm thấy một người ngồi trên…’ [Nhiễu 3 giây] rồi lại từ đầu.",
+      "quiet": "Không cắt giữa câu. Đọc và hiện phụ đề trọn câu: ‘Tìm thấy một người ngồi trên boong tàu cá.’",
+      "reading": "Đài phát lại bản thu. Cho đọc cùng bản chép đầy đủ ở cả hai chế độ, chưa nêu tên người trên tàu."
+    },
+    {
+      "id": "M15", "game": 3, "level": "L2", "sourceLevel": "L4", "minPlayMin": 58, "ambiguous": false,
+      "trigger": { "event": "ending:chosen", "after": "T9" },
+      "visual": "Bàn đài mờ trong 3 giây. Quầng lam quét mặt biển một vòng 10 giây rồi tắt. Tối 2 giây. Hiện ‘23:47’, tên Tạ Quang Minh và lời nhắn theo kết đã chọn.",
+      "audio": "Rút nền trong 0,5 giây. [Im lặng 7 giây] rồi sóng xa, ba nhịp chiêng trống nghinh Ông nhạt dần. Không giật âm.",
+      "quiet": "Giữ hình, sóng và ba nhịp xa. Rút khoảng lặng còn 4 giây.",
+      "reading": "Đoạn kết lắng xuống. Giữ nguyên người nhận phần riêng của băng."
+    }
+  ]
+}

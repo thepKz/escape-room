@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { asset } from '../shared/assets.js';
 import { createNumberLock, createDialLock, createSwitchLock, ic, el, btn } from './locks.js';
 
 const LOCKS = { number: createNumberLock, digits: createNumberLock, dial: createDialLock, switches: createSwitchLock };
@@ -146,6 +147,10 @@ export class GameUI {
     b.dataset.id = id;
     b.setAttribute('aria-pressed', String(this.sel === id));
     b.innerHTML = ic.item;
+    const pic = new Image();
+    pic.alt = ''; pic.className = 'g2-item-pic'; pic.decoding = 'async';
+    pic.onload = () => { b.querySelector('svg')?.remove(); b.prepend(pic); };
+    pic.src = asset('img/item-' + id + '.webp');
     b.append(el('span', 'g2-item-name', it.name));
     let fired = false;
     const stop = () => clearTimeout(this.t.long);
@@ -308,7 +313,7 @@ export class GameUI {
   openZoom(target) {
     const { d, body } = this.mkDlg('g2-zoom', 'Cận cảnh');
     const img = el('img', 'g2-zoom-img');
-    img.src = `/img/${target}.jpg`;
+    img.src = asset(`img/${target}.jpg`);
     img.alt = 'Cận cảnh';
     img.addEventListener('click', () => d.close());
     body.append(img);

@@ -1,0 +1,36 @@
+{
+  "note": "Do Claude đo trên ảnh g2s-* đã chọn (17/12). Ghi đè rect và ảnh của data/game2/game2.js; rect theo % khung ảnh 3:2.",
+  "scenes": {
+    "ham-may": "/img/g2s-ham-may-d.webp",
+    "thang-xoan": "/img/g2s-thang-xoan-a.webp",
+    "phong-nhat-ky": "/img/g2s-phong-nhat-ky-a.webp",
+    "buong-den": "/img/g2s-buong-den-a.webp"
+  },
+  "rects": {
+    "H1": { "x": 79, "y": 9, "w": 20, "h": 85 },
+    "H4": { "x": 52, "y": 2, "w": 22, "h": 33 },
+    "H3": { "x": 3, "y": 25, "w": 44, "h": 30 },
+    "kim": { "x": 4, "y": 55, "w": 14, "h": 24 },
+    "H2": { "x": 13, "y": 55, "w": 34, "h": 42 },
+    "len-thang-xoan": { "x": 51, "y": 38, "w": 25, "h": 56 },
+    "S2": { "x": 23, "y": 10, "w": 16, "h": 40 },
+    "S3": { "x": 60, "y": 19, "w": 12, "h": 17 },
+    "S1": { "x": 37, "y": 56, "w": 10, "h": 14 },
+    "ve-ham-may": { "x": 2, "y": 57, "w": 33, "h": 38 },
+    "len-phong-nhat-ky": { "x": 78, "y": 2, "w": 16, "h": 38 },
+    "lan-can": { "x": 75, "y": 42, "w": 25, "h": 56 },
+    "N1": { "x": 3, "y": 14, "w": 24, "h": 31 },
+    "N2": { "x": 35, "y": 3, "w": 31, "h": 28 },
+    "N3": { "x": 16, "y": 62, "w": 54, "h": 37 },
+    "N4": { "x": 65, "y": 37, "w": 29, "h": 23 },
+    "bat-up": { "x": 67, "y": 66, "w": 31, "h": 10 },
+    "ve-thang-xoan": { "x": 1, "y": 49, "w": 16, "h": 50 },
+    "len-buong-den": { "x": 72, "y": 0, "w": 28, "h": 36 },
+    "D1": { "x": 5, "y": 2, "w": 23, "h": 30 },
+    "D2": { "x": 72, "y": 52, "w": 27, "h": 37 },
+    "D3": { "x": 22, "y": 54, "w": 43, "h": 36 },
+    "ve-phong-nhat-ky": { "x": 1, "y": 55, "w": 16, "h": 37 },
+    "got-khuyet": { "x": 45, "y": 5, "w": 17, "h": 48 },
+    "khan-xo": { "x": 64, "y": 5, "w": 35, "h": 42 }
+  }
+}

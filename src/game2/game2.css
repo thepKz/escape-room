@@ -289,3 +289,5 @@
 .lk-redo, .lk-actions button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); cursor: pointer; }
 .lk-shake { animation: lk-shake .3s; }
 @keyframes lk-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+.g2-item-pic { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 3px #000a); pointer-events: none; }

@@ -1,30 +1,61 @@
 import { icons } from '../shared/icons.js';
 
-export const h = (t, p = {}, ...k) => {
-  const e = document.createElement(t);
-  for (const [a, v] of Object.entries(p)) {
-    if (a.startsWith('aria-') || a.startsWith('data-') || a === 'role') e.setAttribute(a, v);
-    else e[a] = v;
-  }
-  e.append(...k.flat(2).filter((x) => x != null && x !== false));
-  return e;
+const paths = {
+  settings: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4v6h4V4zM13 14v6h4v-6z',
+  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
+  layers: 'm2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  desk: 'M3 4h18v14H3zM8 21h8M12 18v3M7 8h3v6H7zM14 8h3m-3 5h3',
+  plus: 'M5 12h14M12 5v14', minus: 'M5 12h14',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  pin: 'M8 3h8l-1 7 4 4H5l4-4zM12 14v7',
 };
 
-export const ico = (n) => { const i = h('i'); i.innerHTML = icons[n] ?? ''; return i; };
+export function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [attr, value] of Object.entries(props)) {
+    if (attr.startsWith('aria-') || attr.startsWith('data-') || attr === 'role') node.setAttribute(attr, value);
+    else node[attr] = value;
+  }
+  node.append(...children.flat(Infinity).filter(child => child != null && child !== false));
+  return node;
+}
 
-// actions: [[nhãn, fn, chính?]]. fn trả false thì không đóng.
-export function dialog(root, { title, body = [], actions = [], closable = true, cls = '' }) {
-  let box;
-  const close = () => { if (root.firstChild === box) { root.hidden = true; root.replaceChildren(); } };
-  const x = h('button', { type: 'button', className: 'x', 'aria-label': 'Đóng', onclick: close, 'data-close': '' }, ico('close'));
-  box = h('div', { className: `card ${cls}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabIndex: -1 },
-    h('div', { className: 'card-h' }, h('h2', { textContent: title }), closable ? x : null),
-    h('div', { className: 'card-b' }, body),
-    actions.length ? h('div', { className: 'card-a' }, actions.map(([t, fn, pri]) =>
-      h('button', { type: 'button', className: 'btn' + (pri ? ' pri' : ''), textContent: t, onclick: () => { if (fn?.() !== false) close(); } }))) : null);
-  root.replaceChildren(box);
-  root.hidden = false;
-  root.onclick = (e) => { if (e.target === root && closable) close(); };
-  box.focus();
-  return { close };
+export function ico(name) {
+  const icon = el('i', { 'aria-hidden': 'true' });
+  icon.innerHTML = icons[name] ?? `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
+  return icon;
+}
+
+export const button = (label, onclick, className = 'control', props = {}) =>
+  el('button', { type: 'button', className, onclick, ...props }, label);
+export const row = (...items) => el('div', { className: 'row' }, items);
+export const text = (copy, className = '') => el('p', { className }, copy);
+export const title = copy => el('h3', {}, copy);
+export const fold = (label, ...body) => el('details', {}, el('summary', {}, label), body);
+export const label = (name, control) => el('label', { className: 'field' }, name, control);
+export function select(name, entries, value, onchange, placeholder = 'Chọn…') {
+  const field = el('select', { name, onchange: () => onchange(field.value) },
+    placeholder && el('option', { value: '' }, placeholder), entries.map(entry => {
+      const [key, copy] = Array.isArray(entry) ? entry : [entry, entry];
+      return el('option', { value: String(key) }, copy);
+    }));
+  field.value = value ?? '';
+  return field;
+}
+
+export function timeInput(name, value, oninput) {
+  const input = el('input', { type: 'text', inputMode: 'numeric', placeholder: 'hh:mm', name,
+    value: value ?? '', maxLength: 5, autocomplete: 'off', oninput: () => {
+      if (/^\d{3,4}$/.test(input.value)) input.value = input.value.slice(0, 2) + ':' + input.value.slice(2);
+      oninput(input.value);
+    } });
+  return input;
+}
+
+export function diagram(width, height, contents) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = contents;
+  return svg;
 }

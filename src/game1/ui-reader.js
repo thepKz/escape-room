@@ -1,46 +1,93 @@
-import { h, ico } from './dom.js';
-import { renderDocument } from './doc-render.js';
+import { button, el, fold, ico, row, text } from './dom.js';
+import { faceImage, positions } from './board.js';
+import { documents, dossier, ended, nextAction, points } from './game.js';
 
-const TOOLS = {
-  read: ['Đọc', 'list'], flip: ['Lật', 'fit'], unfold: ['Mở nếp', 'fit'], uv: ['Đèn UV', 'uv'],
-  lens: ['Kính lúp', 'lens'], stamp: ['Ép dấu', 'check'], hands: ['Tách nét', 'hand'], tear: ['Tách góc', 'close'],
+const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
+const traces = {
+  tear: 'Góc giấy đã tách khỏi bìa.', uv: 'Lớp than hiện ngược dưới đèn. Mũi tên chỉ sang mặt bên kia.',
+  unfold: 'Đã mở nếp. Còn một lớp bên dưới.', flip: 'Mặt sau có vệt rất mảnh.',
 };
+const faceNames = { front: 'Mặt trước', back: 'Mặt sau', fold: 'Nếp gấp', page: 'Tờ kẹp' };
 
-export function createReader({ c, tools, root }) {
-  let paper = null, off = null;
-  function close() {
-    paper?.dispose?.(); off?.();
-    paper = off = null;
-    root.hidden = true; root.replaceChildren();
+export function note(ui, id) {
+  return el('textarea', { rows: 3, maxLength: 3000, 'aria-label': `Ghi chú ${id}`,
+    placeholder: 'Ghi lại điều còn nghi ngờ…', value: ui.store.state.notes[id] ?? '',
+    oninput: event => ui.store.send('note', { id, value: event.target.value }) });
+}
+
+export function pinButton(ui, id) {
+  const { pin } = ui.store.state;
+  if (ended(ui.store.state)) return null;
+  if (pin && pin !== id) return button([ico('thread'), `Nối với ${pin}`], () => ui.go('thread', { to: id }), 'minor');
+  return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim nối'], () => {
+    ui.store.send('pin', { id: pin ? '' : id });
+    ui.refresh();
+    ui.toast(pin ? 'Đã bỏ ghim.' : `Đã ghim ${id}. Chọn đầu kia trong sổ hoặc Nối chỉ.`);
+  }, 'minor', { 'aria-pressed': pin === id });
+}
+
+function region(ui, id) {
+  const { store } = ui, { state } = store;
+  const { point } = points.get(id);
+  const { actions } = point;
+  const action = nextAction(state, id);
+  const step = state.steps[id] ?? 0;
+  const last = actions[step - 1];
+  const marked = state.marks.includes(id);
+  const region = el('section', { className: `point ${last ?? ''}`, 'data-point': id, tabIndex: -1 },
+    el('h4', {}, el('b', {}, id), point.location));
+  if (action) {
+    if (ended(state)) {
+      region.append(text('Chưa mở trong lần điều tra này.'));
+      return region;
+    }
+    if (step) region.append(text(traces[last], 'trace'));
+    region.append(button([
+      ico(toolIcons[action] ?? 'hand'), dossier.actions[action],
+      actions.length > 1 && el('small', {}, `${step + 1}/${actions.length}`),
+    ], () => {
+      store.send('act', { id, action });
+      ui.refresh(id);
+      if (store.state.chills.length > state.chills.length) ui.chill(store.state.chills.at(-1));
+      else if (!nextAction(store.state, id)) ui.toast(`${id} đã vào sổ.`);
+    }, 'operate', { 'data-act': action, 'data-hit': id }));
+    return region;
   }
-  function open(id) {
-    close();
-    const doc = c.documents.find((d) => d.id === id);
-    if (!doc) return;
-    paper = renderDocument(doc, { tools });
-    const hint = h('p', { className: 'rhint', role: 'status' });
-    const btns = Object.keys(TOOLS).filter((t) => c.actions[t]).map((t) => {
-      const b = h('button', { type: 'button', className: 'rt', title: c.actions[t], onclick: () => tools.set(t) }, ico(TOOLS[t][1]), h('span', { textContent: TOOLS[t][0] }));
-      b.dataset.t = t;
-      return b;
-    });
-    const sync = () => {
-      btns.forEach((b) => { const on = b.dataset.t === tools.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      root.dataset.tool = tools.tool;
-      hint.textContent = c.actions[tools.tool] ?? '';
-    };
-    off = tools.on('change', sync);
-    root.replaceChildren(
-      h('header', {},
-        h('button', { type: 'button', className: 'x', 'aria-label': 'Đóng tài liệu', onclick: close, 'data-close': '' }, ico('close')),
-        h('h2', { textContent: `${doc.id} · ${doc.title}` })),
-      h('div', { className: 'rbody' }, paper),
-      hint,
-      h('nav', { className: 'rtools', 'aria-label': 'Công cụ tài liệu' }, btns));
-    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Đọc tài liệu');
-    root.hidden = false;
-    sync();
-    root.querySelector('.x').focus();
-  }
-  return { open, close };
+  const writing = actions.includes('hands') || id.startsWith('D01') ? 'hand' : 'typed';
+  region.append(text(point.text, `${writing}${marked ? ' marked' : ''}`));
+  if (!ended(state)) region.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch dòng', () => {
+    store.send('mark', { id });
+    ui.refresh(id);
+  }, 'minor', { 'aria-pressed': marked })));
+  return region;
+}
+
+export function reader(ui, view) {
+  const doc = documents.get(view.doc);
+  const { faces } = positions.get(doc.id);
+  const face = faces.find(item => item.id === view.face) ?? faces[0];
+  const related = Object.entries(dossier.overlays).filter(([, item]) => item.points.some(id => id.startsWith(doc.id)));
+  const photo = ['D08', 'D14'].includes(doc.id) && face.id !== 'back';
+  const art = faceImage(doc.id, face);
+  const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
+    el('header', {}, el('strong', {}, face.label), el('small', {}, doc.type)),
+    text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
+    (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: face.label }),
+    face.id === 'front' && text(doc.summary, 'hand'),
+    face.pointIds.map(id => region(ui, id)),
+    !face.pointIds.length && button('Xem mặt ghi hướng', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));
+  if (!photo && doc.id !== 'D13') sheet.style.setProperty('--image', `url("${art}")`);
+  const { state } = ui.store;
+  return [
+    el('div', { className: 'tabs' }, faces.map(item => {
+      const seen = item.pointIds.filter(id => state.opened.includes(id)).length;
+      const count = item.pointIds.length ? ` ${seen}/${item.pointIds.length}` : '';
+      return button(`${faceNames[item.id]}${count}`, () => ui.go('reader', { doc: doc.id, face: item.id }, true),
+        'control', { 'data-face': item.id, 'aria-pressed': face.id === item.id });
+    })),
+    sheet,
+    fold('Ghi chú trên tờ này', note(ui, doc.id)),
+    row(button('Xem trong sổ', () => ui.go('book', { query: doc.id })),
+      related.map(([name]) => ui.layerButton(name))),
+  ];
 }

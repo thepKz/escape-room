@@ -1,7 +1,17 @@
 import { indexPoints } from './case-loader.js';
 
-// Sự kiện: 'change' {tool} | 'reveal' {id,doc,point,facts} | 'deny' {id,reason,need?} | 'chill' {chill,trigger}
-// ponytail: chỉ actions[0] mở khoá; các action sau chỉ để báo 'order'. Thêm chuỗi nhiều bước khi nhà thiết kế yêu cầu.
+export function applyTool(point, action, step = 0) {
+  if (!point) return { ok: false, reason: 'unknown' };
+  const need = point.actions[step];
+  if (!need) return { ok: false, reason: 'open' };
+  if (need !== action) return { ok: false, reason: point.actions.includes(action) ? 'order' : 'tool', need };
+  const complete = step + 1 === point.actions.length;
+  return { ok: true, step: step + 1, complete, facts: complete ? point.facts ?? {} : null };
+}
+
+export const dueChills = (data, opened, fired) => data.chills.filter(chill =>
+  !fired.has(chill.id) && chill.whenAll.every(id => opened.has(id)));
+
 export class ToolState {
   constructor(c, { opened = [], tool = 'read' } = {}) {
     this.c = c;
@@ -9,6 +19,7 @@ export class ToolState {
     this.tools = Object.keys(c.actions);
     this.tool = tool;
     this.opened = new Set(opened);
+    this.steps = {};
     this.fired = new Set();
     this.h = {};
     for (const ch of this._due()) this.fired.add(ch.id); // khôi phục: không phát lại
@@ -21,23 +32,24 @@ export class ToolState {
   }
   isOpen(id) { return this.opened.has(id); }
   _due() {
-    return (this.c.chills ?? []).filter((ch) => !this.fired.has(ch.id) && (ch.whenAll ?? ch.trigger ?? []).every((id) => this.opened.has(id)));
+    return dueChills(this.c, this.opened, this.fired);
   }
   apply(id) {
     const e = this.idx.get(id);
     if (!e) return { ok: false, reason: 'unknown' };
     if (this.opened.has(id)) return { ok: false, reason: 'open' };
-    const [first, ...rest] = e.point.actions;
-    if (this.tool !== first) {
-      const r = rest.includes(this.tool) ? { reason: 'order', need: first } : { reason: 'tool' };
-      this.emit('deny', { id, ...r });
-      return { ok: false, ...r };
+    const result = applyTool(e.point, this.tool, this.steps[id]);
+    if (!result.ok) {
+      this.emit('deny', { id, ...result });
+      return result;
     }
+    this.steps[id] = result.step;
+    if (!result.complete) return result;
     this.opened.add(id);
     const facts = e.point.facts ?? {};
     this.emit('reveal', { id, doc: e.doc, point: e.point, facts });
     for (const chill of this._due()) { this.fired.add(chill.id); this.emit('chill', { chill, trigger: id }); }
-    return { ok: true, facts };
+    return result;
   }
   // Sổ bằng chứng: các point đã mở kèm facts.
   ledger() {

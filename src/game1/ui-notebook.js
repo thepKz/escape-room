@@ -1,66 +1,70 @@
-import { h } from './dom.js';
+import { button, el, fold, ico, row, text, title } from './dom.js';
+import { dossier, ledger } from './game.js';
+import { note, pinButton } from './ui-reader.js';
+import { positions } from './board.js';
 
-const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
-const fv = (v) => (Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${fv(x)}`).join('; ') : String(v));
+const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd');
 
-export function createNotebook({ c, tools, store, root, onOpenDoc, onOverlay, onThreads, toast }) {
-  const s = store.s, REL = c.scoring.relations, pick = new Set();
-  let q = '', pend = null;
-
-  const search = h('input', { type: 'search', placeholder: 'Tìm chữ trong toàn hồ sơ...', 'aria-label': 'Tìm trong sổ', oninput: () => { q = fold(search.value.trim()); renderList(); } });
-  const ov = h('button', { type: 'button', className: 'btn', textContent: 'Đặt chồng hai tài liệu đã chọn', disabled: true, onclick: () => onOverlay([...pick]) });
-  const bar = h('div', { className: 'nb-bar' }), list = h('div', { className: 'nb-list' }), thr = h('details', { className: 'nb-thr' });
-  root.append(search, ov, bar, list, thr);
-
-  const link = (id) => {
-    if (!pend) pend = { a: id }; else if (id !== pend.a) pend.b = id;
-    renderBar(); renderList();
-  };
-  function renderBar() {
-    bar.replaceChildren();
-    if (!pend) return;
-    const rel = h('select', { 'aria-label': 'Quan hệ' }, REL.map((r) => h('option', { value: r, textContent: r })));
-    bar.append(
-      h('span', { textContent: pend.b ? `${pend.a} — ${pend.b}` : `Điểm A: ${pend.a}. Chọn điểm B.` }),
-      pend.b ? [rel, h('button', { type: 'button', className: 'btn pri', textContent: 'Nối', onclick: () => {
-        const t = [pend.a, rel.value, pend.b];
-        if (!s.threads.some((x) => x.join('|') === t.join('|'))) { s.threads.push(t); store.persist(); onThreads(); toast('Đã nối sợi chỉ.'); }
-        pend = null; renderBar(); renderList(); renderThr();
-      } })] : null,
-      h('button', { type: 'button', className: 'btn', textContent: 'Huỷ', onclick: () => { pend = null; renderBar(); renderList(); } }));
+export function listing(ui) {
+  const { state } = ui.store;
+  const entries = [];
+  for (const doc of dossier.documents) {
+    const done = doc.points.filter(point => state.opened.includes(point.id)).length;
+    const group = positions.get(doc.id).group;
+    entries.push(button([
+      el('b', {}, doc.id),
+      el('span', {}, el('strong', {}, doc.title), el('small', {}, `${group} · ${doc.author}`)),
+      el('span', { className: done ? 'dim' : 'new' }, done ? `${done}/${doc.points.length}` : 'Chưa đọc'),
+    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id }));
   }
-  function renderThr() {
-    thr.replaceChildren(
-      h('summary', { textContent: `Sợi chỉ đã nối (${s.threads.length})` }),
-      ...s.threads.map((t, i) => h('p', { className: 'nb-t' }, `${t[0]} ${t[1]} ${t[2]} `,
-        h('button', { type: 'button', className: 'btn', textContent: 'Gỡ', onclick: () => { s.threads.splice(i, 1); store.persist(); onThreads(); renderThr(); } }))));
-  }
-  function renderList() {
-    const led = tools.ledger();
-    const groups = new Map();
-    for (const e of led) {
-      if (q && !fold(`${e.title} ${e.location} ${e.text} ${fv(e.facts)} ${e.doc}`).includes(q)) continue;
-      if (!groups.has(e.doc)) groups.set(e.doc, []);
-      groups.get(e.doc).push(e);
+  return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })),
+    text('Chọn một tờ, xem từng mặt rồi chạm vào vị trí cần đọc hoặc soi.', 'dim'), entries];
+}
+
+export function notebook(ui, view) {
+  const { state } = ui.store;
+  const results = el('div');
+  const entries = ledger(state).reverse();
+  const journal = note(ui, 'journal');
+  const savedNotes = fold('Nhật ký điều tra', journal,
+    dossier.documents.filter(doc => state.notes[doc.id]?.trim()).map(doc => [title(doc.title), note(ui, doc.id)]),
+    dossier.chills.filter(chill => state.chills.includes(chill.id)).map(chill => [title(chill.title), text(chill.text)]));
+  const input = el('input', { type: 'search', id: 'find', placeholder: 'Tên, câu chữ, giờ, ghi chú…',
+    'aria-label': 'Tìm toàn hồ sơ', value: view.query ?? '', oninput: filter });
+  function filter() {
+    const query = normalize(input.value.trim());
+    const matches = (...values) => !query || normalize(values.join(' ')).includes(query);
+    const found = [];
+    for (const { doc, point, id, facts } of entries) {
+      if (!matches(id, point.location, point.text, doc.title, doc.author, doc.summary, ...Object.values(facts))) continue;
+      const marked = state.marks.includes(id);
+      found.push(el('article', { className: 'fact' },
+        button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, point.location),
+          text(point.text, marked ? 'underlined' : '')], () => ui.openDoc(doc.id, id), 'jump', { 'data-jump': id }),
+        row(pinButton(ui, id), button('Về vị trí', () => ui.openDoc(doc.id, id), 'minor'))));
     }
-    const nodes = c.documents.filter((d) => groups.has(d.id)).map((d) => h('section', { className: 'nb-doc' },
-      h('header', {},
-        h('label', { className: 'chk' },
-          h('input', { type: 'checkbox', checked: pick.has(d.id), onchange: (ev) => {
-            if (ev.target.checked) { pick.add(d.id); if (pick.size > 2) pick.delete(pick.values().next().value); } else pick.delete(d.id);
-            renderList();
-          } }),
-          h('span', { textContent: `${d.id} · ${d.title}` })),
-        h('button', { type: 'button', className: 'btn', textContent: 'Mở', onclick: () => onOpenDoc(d.id) })),
-      groups.get(d.id).map((e) => h('div', { className: 'ent' + (pend && (pend.a === e.id || pend.b === e.id) ? ' sel' : '') },
-        h('b', { textContent: `${e.id} · ${e.location}` }),
-        h('p', { textContent: e.text }),
-        Object.keys(e.facts).length ? h('ul', { className: 'facts' }, Object.entries(e.facts).map(([k, v]) => h('li', { textContent: `${k}: ${fv(v)}` }))) : null,
-        h('button', { type: 'button', className: 'btn', textContent: 'Chỉ', 'aria-label': `Nối sợi chỉ từ ${e.id}`, onclick: () => link(e.id) })))));
-    list.replaceChildren(...(nodes.length ? nodes : [h('p', { className: 'empty', textContent: led.length ? 'Không thấy chữ này.' : 'Sổ còn trống. Mở tài liệu, chọn công cụ, chạm vào điểm.' })]));
-    ov.disabled = pick.size !== 2;
+    const other = [];
+    if (query) {
+      if (matches(journal.value)) other.push(button('Ghi chú trong nhật ký', () => {
+        savedNotes.open = true;
+        journal.focus();
+      }, 'jump'));
+      for (const doc of dossier.documents) {
+        if (matches(doc.id, doc.type, doc.title, doc.time, doc.author, doc.summary, state.notes[doc.id])) {
+          other.push(button(`${doc.id} · ${doc.title}`, () => ui.openDoc(doc.id), 'jump'));
+        }
+        for (const point of doc.points) {
+          if (state.opened.includes(point.id) || !matches(point.id, point.location, point.text)) continue;
+          other.push(button(`${point.id} · ${point.location} · Chưa mở`, () => ui.openDoc(doc.id, point.id), 'jump'));
+        }
+      }
+    }
+    results.replaceChildren(text(`${found.length} mục trong sổ${query ? ` · ${other.length} vị trí và tài liệu khác` : ''}`, 'dim'),
+      ...found, ...other);
+    if (!found.length && !other.length) results.append(text(query ? 'Không tìm thấy. Thử tên khác hoặc bỏ dấu.' :
+      'Khi mở một vị trí, chữ trên giấy sẽ tự vào sổ. Chạm vào mục đã lưu để về đúng dòng.'),
+    button('Xem hồ sơ', () => ui.go('list')));
   }
-  const refresh = () => { renderList(); renderBar(); renderThr(); };
-  refresh();
-  return { refresh };
+  filter();
+  return [input, savedNotes, results];
 }

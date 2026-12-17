@@ -14,7 +14,7 @@ for (const g of GAMES) {
   const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
   const a = document.createElement('a');
   a.className = 'game'; a.href = g.href;
-  a.innerHTML = `<img src="./assets/cover-${g.id}.jpg" alt="" loading="lazy">
+  a.innerHTML = `<img src="./img/cover-${g.id}.jpg" alt="" loading="lazy">
     <div class="body"><span class="no">${g.no} · ${g.kind}</span><h2>${g.title}</h2><p>${g.text}</p>
     <div class="meta"><span>${g.time}</span><div class="bar" role="progressbar" aria-label="Tiến độ ${g.title}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct ? pct + '%' : 'Chưa chơi'}</span></div></div>`;
   root.appendChild(a);

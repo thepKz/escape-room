@@ -183,4 +183,4 @@ $('btnGoals').onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden)
 $('btnList').onclick = () => { const first = CASE.docs.find((d) => !state.seen.includes(d.id)) || CASE.docs[0]; pz.focus({ x: first.x, y: first.y, w: first.w, h: first.h }, 60); toast(`Tài liệu ${first.id}: ${first.title}`); };
 
 drawStrings(); renderGoals(); persist();
-requestAnimationFrame(() => pz.fit(bounds()));
+requestAnimationFrame(() => { const d0 = CASE.docs[0]; if (viewport.clientWidth < 700) pz.focus({ x: d0.x, y: d0.y, w: d0.w, h: d0.h }, 14); else pz.fit(bounds()); });

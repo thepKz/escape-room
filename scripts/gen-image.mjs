@@ -11,7 +11,7 @@ const base = process.env.IMG_BASE || 'http://localhost:20128/v1';
 if (!key) { console.error('Thiếu IMG_KEY'); process.exit(1); }
 const STYLE = manifest.style;
 const want = process.argv.slice(2);
-const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : !existsSync(resolve(root, 'public/assets', i.out))));
+const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : !existsSync(resolve(root, 'public/img', i.out))));
 const CONC = Number(process.env.IMG_CONC || 2);
 
 async function one(job) {
@@ -22,7 +22,7 @@ async function one(job) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const j = await res.json();
       const buf = Buffer.from(j.data[0].b64_json, 'base64');
-      const out = resolve(root, 'public/assets', job.out);
+      const out = resolve(root, 'public/img', job.out);
       mkdirSync(dirname(out), { recursive: true });
       let img = sharp(buf);
       if (job.width) img = img.resize({ width: job.width });

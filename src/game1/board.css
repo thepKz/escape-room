@@ -7,7 +7,7 @@ html, body { height: 100%; overflow: hidden; }
 .ttl small { color: var(--cyan); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
 .ttl h1 { margin: 0; font-family: var(--font-serif); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage { position: relative; min-height: 0; display: flex; }
-.viewport { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background: var(--bg-0) url(./assets/desk-board.jpg) center/cover; user-select: none; -webkit-user-select: none; }
+.viewport { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab; background: var(--bg-0) url(/img/desk-board.jpg) center/cover; user-select: none; -webkit-user-select: none; }
 .viewport.panning { cursor: grabbing; }
 .viewport[data-tool="link"] { cursor: crosshair; }
 .viewport[data-tool="uv"] { cursor: none; }
@@ -15,7 +15,7 @@ html, body { height: 100%; overflow: hidden; }
 .strings { position: absolute; left: -4000px; top: -4000px; width: 8000px; height: 8000px; overflow: visible; pointer-events: none; z-index: 2; }
 .strings path { fill: none; stroke: #ff6b7a; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 2px 1px #0008); }
 .strings circle { fill: #ffd27a; stroke: #7a4b00; stroke-width: 1.5; }
-.doc { position: absolute; background: #e8dcc0 url(./assets/paper-aged.jpg) center/cover; color: #1b2433; box-shadow: 0 10px 26px #000a, 0 1px 0 #fff4 inset; border-radius: 2px; overflow: hidden; cursor: pointer; transition: box-shadow .15s; }
+.doc { position: absolute; background: #e8dcc0 url(/img/paper-aged.jpg) center/cover; color: #1b2433; box-shadow: 0 10px 26px #000a, 0 1px 0 #fff4 inset; border-radius: 2px; overflow: hidden; cursor: pointer; transition: box-shadow .15s; }
 .doc:hover { box-shadow: 0 14px 34px #000c, 0 0 0 3px #5ad1ff88; }
 .doc.sel { box-shadow: 0 0 0 4px var(--lamp), 0 14px 34px #000c; }
 .doc .tag { position: absolute; top: 0; left: 0; background: var(--blue); color: #fff; font: 700 11px var(--font-ui); padding: 3px 7px; z-index: 2; }
@@ -54,3 +54,11 @@ html, body { height: 100%; overflow: hidden; }
 .reader .doc { cursor: default; }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: #0b1d3aee; border: 1px solid var(--blue); padding: 10px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: .25s; z-index: 30; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
+
+@media (max-width: 520px) {
+  .hide-s { display: none; }
+  #zIn, #zOut { display: none; }
+  .tool { min-width: 48px; }
+  .dock { gap: 2px; justify-content: space-around; }
+  .ttl h1 { font-size: 16px; }
+}

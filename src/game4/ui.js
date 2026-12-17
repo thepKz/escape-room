@@ -224,11 +224,10 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const state = st();
       const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
       return `<div class="g4-endbox">
-<h2 id="g4-et">Phiếu rửa đã ký</h2><p>Gửi bản in F10 và F11 ở đâu?</p>
+<h2 id="g4-et">Phiếu rửa đã ký</h2>${e ? '' : '<p>Gửi bản in F10 và F11 ở đâu?</p>'}
 <div class="g4-endopts">${opts}</div>${scene}
-<p>Lê Mộc · Người rửa: ___________</p>
-<h3>Báo cáo phòng tối</h3><p>${state.done.length}/12 màn · ${state.score}/1200 điểm · ${sum(state.hints)} gợi ý · ${sum(state.wrong)} lần sai</p>
-<details><summary>Sổ đo và hồ sơ đối chiếu</summary>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
+<p>${state.done.length}/12 màn · ${state.score}/1200 điểm · ${sum(state.hints)} gợi ý · ${sum(state.wrong)} lần sai</p>
+<details><summary>Sổ đo và hồ sơ đối chiếu</summary><h3>Báo cáo phòng tối</h3><p>Lê Mộc · Người rửa: ___________</p>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
 <button class="btn ghost" ${k('endclose')}>Đóng</button></div>`;
     },
   };
@@ -258,7 +257,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       h += `<p class="g4-lbl">Chọn các khung đúng</p><div class="g4-opts">${lv.frames.map((f) => `<button class="g4-opt" ${k('pick', f)} aria-pressed="${d.sel.includes(f)}" aria-label="Chọn khung ${f}">${ph(FRAMES.get(f), f)}<b>${f}</b></button>`).join('')}</div>`;
     } else if (kind === 'overlay') {
       const a = alignInfo(lv, S.off, FRAMES);
-      h += `<p class="g4-lbl">Mốc cố định (vật người không dời được)</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
+      h += `<p class="g4-lbl">Mốc cố định</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
 <p class="g4-lbl">Vệt lệch thật</p><div class="g4-opts g4-list" role="radiogroup">${lv.diffs.map((x) => `<button class="g4-opt g4-txt" role="radio" aria-checked="${d.mark === x.id}" ${k('mark', x.id)}><b>${esc(x.label)}</b></button>`).join('')}</div>
 <p class="${a.ok ? 'g4-okline' : 'g4-warn'}">${a.ok ? 'Hai khung đã khớp.' : 'Hai khung chưa khớp: bật Chồng khung và chỉnh.'}</p>`;
     } else {
@@ -266,7 +265,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (lv.pins) h += `<div class="g4-opts">${lv.pins.map(pin => `<button class="g4-opt" ${k('pin',pin.id)} aria-pressed="${d.pins.includes(pin.id)}">${esc(pin.label)}</button>`).join('')}</div>`;
       if (lv.people) h += `<p class="g4-lbl">Đếm người</p><div class="g4-opts">${lv.people.map(item => `<button class="g4-opt" ${k('people',item.id)} aria-pressed="${d.people === item.id}">${esc(item.label)}</button>`).join('')}</div>`;
       if (lv.strips) h += `<label class="g4-sl">Phơi giấy<input type="range" min="4" max="20" step="4" ${k('expose')} value="${S.strip || 4}"></label>`;
-      if (lv.shadows) h += `<div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]} · ${esc(reading)}</div>`).join('')}</div>`;
+      if (lv.shadows) h += `<details><summary>Số đo bóng</summary><div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]} · ${esc(reading)}</div>`).join('')}</div></details>`;
       h += `<div class="g4-opts ${lv.plates ? 'g4-plates' : 'g4-list'}" role="radiogroup" aria-label="Lựa chọn">${choices(lv).map((o) => {
         const sel = lv.strips ? S.strip === o.v : d.pick === o.v;
         const rv = strips && S.strips[o.v];
@@ -302,7 +301,11 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       }
     }
     if (names.includes('view')) applyView();
-    if (ak) [...root.querySelectorAll('[data-k]')].find((x) => x.dataset.k === ak)?.focus({ preventScroll: true });
+    const next = R('side').querySelector('.g4-panel > button.primary');
+    app.classList.toggle('signed', !!next);
+    app.classList.toggle('measuring', !!(S.mode || S.overlay || S.redlight));
+    if (next && ak === 'submit:' && !S.showEnding) next.focus();
+    else if (ak) [...root.querySelectorAll('[data-k]')].find((x) => x.dataset.k === ak)?.focus({ preventScroll: true });
   }
   function refresh() {
     saveWork();

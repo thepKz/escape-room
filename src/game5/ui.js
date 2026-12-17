@@ -318,7 +318,7 @@ function submit(event) {
   feedback.textContent='';
   header(); renderSheet();
   if (game.state.won) report();
-  else find('#sheet button').scrollIntoView({block:'nearest'});
+  else find('#sheet button').focus();
 }
 
 function report() {
@@ -330,8 +330,8 @@ function report() {
   const modal=find('#result');
   modal.innerHTML=`<h2 id="reportTitle">${esc(ending.title)}</h2>
     <div class="final-chart"><img alt="" src="${asset('img/g5-end-chart.webp')}"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
-    <p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
-    <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p>
+    <details><summary>Các mốc cuối</summary><p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
+    <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p></details>
     <div class="envelope"><img decoding="async" alt="" src="${asset(ending.image)}"><p>${esc(ending.line)}</p></div>
     <p>12/12 màn · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
     <details><summary>Đọc lại sổ hải trình</summary>${data.levels.map(level=>`<p><b>${esc(level.title)}.</b> ${esc(level.finding)}</p>`).join('')}</details>
@@ -360,7 +360,11 @@ function action(name,id) {
     case 'closeInfo': find('#instructions').close();break;
     case 'tool': changeTool(id);break;
     case 'prev': find('#feedback').textContent='';stepTo(draft().step-1);break;
-    case 'go': open(id);break;
+    case 'go':
+      open(id);
+      find('#brief h2').tabIndex=-1;
+      find('#brief h2').focus({preventScroll:true});
+      break;
     case 'home': find('#voyage').open=false;chartMap.home();find('#chart').focus();break;
     case 'zoomIn': chartMap.zoom(.8);break;
     case 'zoomOut': chartMap.zoom(1.25);break;

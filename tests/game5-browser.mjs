@@ -101,6 +101,7 @@ async function play(width,height,ending) {
       await activate('#adjust summary');
       await click('reverse');await checkReading(/232.1/);await click('reverse');
       await tool('dividers'); await checkReading(/114.0/);await tool('ruler');
+      await activate('#adjust summary');
       await entry().fill('0'); await next(); await entry().fill('114'); await next();
       assert.ok((await page.locator('#feedback').innerText()).includes('Cần xem lại'));
       assert.equal(await focus(),'bearing_deg');
@@ -131,6 +132,7 @@ async function play(width,height,ending) {
       const metres=await page.locator('#reading').textContent();
       assert.equal(Math.round(Number(metres.match(/[\d.]+/)[0])),109);
     }
+    if (await page.locator('#adjust[open]').count()) await activate('#adjust summary');
     for(let index=0;index<Object.keys(level.fields).length;index++) {
       const field=entry();
       assert.equal(await field.count(),1);

@@ -187,7 +187,7 @@ export function execute(action,state,chartMap) {
       state.notes=`Đoạn ${geo.distance(origin,state.pin).toFixed(1)} m`;
       if (state.level.n===7) {
         const gap = geo.distance(state.pin,marks.R5);
-        state.notes+=` · R5 ${gap.toFixed(1)} m, ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} giây ở 2 nút`;
+        state.notes=`R5: ${gap.toFixed(1)} m · ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} s ở 2 nút`;
       }
       break;
     }

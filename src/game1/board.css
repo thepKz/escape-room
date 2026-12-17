@@ -108,6 +108,26 @@ p { margin: 0; line-height: 1.68; }
 .app[data-page=focus] .body { background:linear-gradient(var(--bg-1), transparent 60%), var(--bg-0); }
 .app[data-page=focus] .body > details > summary { font-weight:600; }
 .app[data-page=focus] .body > #submit { margin-top:auto; }
+.app:has(#message[open]) > :not(dialog) { visibility:hidden; }
+.app:is([data-page=list], [data-page=reader], [data-page=thread], [data-page=overlay], [data-page=report]),
+.app[data-page=focus]:has(.body > details[open]) {
+  & .top :is(.registry, a, .sf-btn span), & #dock button:not([data-page=list], [data-page=thread], [data-page=book]) { display:none; }
+  &:not([data-page=report]) .top [data-page=settings], &:not([data-page=reader]) #dock [data-page=book], & #dock .wide { display:none; }
+  & #dock { display:flex; justify-content:center; gap:clamp(4px, 4vw, 32px); }
+  & #dock button { min-width:min(26vw, 96px); }
+  & #table[inert] :is(.tag, strong, #strings text) { display:none; }
+}
+.app:is([data-page=reader], [data-page=overlay], [data-page=report]) .top h1 { display:none; }
+.app:is([data-page=reader], [data-page=overlay], [data-page=report]) .top { justify-content:space-between; }
+.app:is([data-page=overlay], [data-page=report]) #dock,
+.app[data-page=overlay] :is(#btnGoals,.panel-head button:last-child),
+.app[data-page=report] #btnGoals { display:none; }
+.app[data-page=list] .body:has(details[open]) > :not(details[open]),
+.app[data-page=focus] .body:has(> details[open]) > details:not([open]) { display:none; }
+.app[data-page=list] .entry { width:100%; }
+.paper summary, .paper summary::marker { color:inherit; }
+.paper details { border-color:currentColor; }
+.paper .point summary { font-weight:600; }
 
 #panel { position: relative; flex: none; display: flex; flex-direction: column; width: clamp(445px, 42vw, 650px);
   background: var(--bg-1); border-left: 1px solid var(--rule); min-width: 0; }

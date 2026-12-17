@@ -7,7 +7,8 @@ const traces = {
   tear: 'Góc giấy đã tách khỏi bìa.', uv: 'Lớp than hiện ngược dưới đèn. Mũi tên chỉ sang mặt bên kia.',
   unfold: 'Đã mở nếp. Còn một lớp bên dưới.', flip: 'Mặt sau có vệt rất mảnh.',
 };
-const faceNames = { front: 'Mặt trước', back: 'Mặt sau', fold: 'Nếp gấp', page: 'Tờ kẹp' };
+const faceNames = { front: 'Trước', back: 'Sau', fold: 'Nếp', page: 'Kẹp' };
+const verbs = { lens:'Soi kính', read:'Đọc', uv:'Soi UV', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };
 
 export function note(ui, id) {
   return el('textarea', { rows: 3, maxLength: 3000, 'aria-label': `Ghi chú ${id}`,
@@ -41,24 +42,25 @@ function region(ui, id) {
       region.append(text('Chưa mở trong lần điều tra này.'));
       return region;
     }
-    if (step) region.append(text(traces[last], 'trace'));
+    if (step && traces[last]) region.querySelector('h4').replaceChildren(el('b', {}, id), traces[last]);
     region.append(button([
-      ico(toolIcons[action] ?? 'hand'), dossier.actions[action],
+      ico(toolIcons[action] ?? 'hand'), verbs[action] ?? dossier.actions[action],
       actions.length > 1 && el('small', {}, `${step + 1}/${actions.length}`),
     ], () => {
       store.send('act', { id, action });
       ui.refresh(id);
       if (store.state.chills.length > state.chills.length) ui.chill(store.state.chills.at(-1));
       else if (!nextAction(store.state, id)) ui.toast(`${id} đã vào sổ.`);
-    }, 'operate', { 'data-act': action, 'data-hit': id }));
+    }, 'operate', { 'data-act': action, 'data-hit': id, title:dossier.actions[action] }));
     return region;
   }
   const writing = actions.includes('hands') || id.startsWith('D01') ? 'hand' : 'typed';
-  region.append(text(point.text, `${writing}${marked ? ' marked' : ''}`));
-  if (!ended(state)) region.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch dòng', () => {
+  const reading = fold(marked ? 'Đã gạch' : 'Đọc', text(point.text, `${writing}${marked ? ' marked' : ''}`));
+  if (!ended(state)) reading.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch dòng', () => {
     store.send('mark', { id });
     ui.refresh(id);
   }, 'minor', { 'aria-pressed': marked })));
+  region.append(reading);
   return region;
 }
 
@@ -71,12 +73,12 @@ export function reader(ui, view) {
   const art = faceImage(doc.id, face);
   const person = face.id === 'front' && watch.get(doc.id);
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
-    el('header', {}, person && portrait(person, true), el('strong', {}, face.label), el('small', {}, doc.type)),
-    text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
+    person && el('header', {}, portrait(person, true)),
+    fold('Xuất xứ', el('strong', {}, face.label), text(`${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`, 'byline'),
+      el('small', {}, doc.type), face.id === 'front' && text(doc.summary, 'hand')),
     (photo || (doc.id === 'D13' && face.id === 'front')) && el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' }),
     face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>
       el('img', { src: image(imageId), alt, decoding: 'async' }))),
-    face.id === 'front' && text(doc.summary, 'hand'),
     face.pointIds.map(id => region(ui, id)),
     !face.pointIds.length && button('Xem mặt ghi hướng', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));
   if (!photo && doc.id !== 'D13') sheet.style.setProperty('--image', `url("${art}")`);
@@ -89,8 +91,7 @@ export function reader(ui, view) {
         'control', { 'data-face': item.id, 'aria-pressed': face.id === item.id });
     })),
     sheet,
-    fold('Ghi chú trên tờ này', note(ui, doc.id)),
-    row(button('Xem trong sổ', () => ui.go('book', { query: doc.id })),
-      related.map(([name]) => ui.layerButton(name))),
+    fold('Ghi chú', note(ui, doc.id), row(button('Xem trong sổ', () => ui.go('book', { query: doc.id })),
+      related.map(([name]) => ui.layerButton(name)))),
   ];
 }

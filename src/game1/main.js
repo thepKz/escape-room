@@ -134,12 +134,13 @@ function signed(focus) {
   draw();
   if (ended(store.state)) return;
   const heading = `${focus.id} · Đã ký${store.saved ? ' và lưu' : ''}`;
-  message(heading, [text(focus.explanation)], [
+  message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
     ['Mở nhật ký', () => go('book')], ['Phiếu tiếp theo', null, true],
   ]);
 }
 
 function go(page, fields = {}, replace = false) {
+  document.querySelector('#toast').textContent = '';
   const { state } = store;
   if (!state.intro) store.send('start');
   if (ended(state) && ['focus', 'thread'].includes(page)) page = 'report';
@@ -182,7 +183,7 @@ function draw(keep) {
   app.dataset.page = page;
   if (ended(state) || !state.intro) { clearInterval(ticker); ticker = null; }
   else ticker ??= setInterval(tick, 1000);
-  home.inert = page === 'focus' || (small.matches && !['desk', 'intro'].includes(page));
+  home.inert = ['focus','list','reader','overlay','thread','report'].includes(page) || (small.matches && !['desk', 'intro'].includes(page));
   document.querySelectorAll('button[data-page]').forEach(node => node.setAttribute('aria-pressed', node.dataset.page === active));
   document.querySelector('#goalCount').textContent = `${state.done}/${dossier.focuses.length}`;
   goals.classList.toggle('on', page === 'focus' || page === 'report');
@@ -210,6 +211,7 @@ function draw(keep) {
   const region = [...panel.querySelectorAll('[data-point]')].find(node => node.dataset.point === point);
   const target = region ?? panel.querySelectorAll('button, input, select')[keep?.index] ??
     (view.search ? document.querySelector('#find') : null) ?? heading;
+  if (!keep && region?.querySelector('details')) region.querySelector('details').open = true;
   target.focus({ preventScroll: true });
   region?.scrollIntoView({ block: 'nearest' });
 }

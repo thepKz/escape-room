@@ -38,19 +38,20 @@ export function thread(ui, view) {
     if (error) return ui.toast(error);
     store.send('thread', { value });
     ui.go('thread', {}, true);
-    ui.toast(`Đã nối: ${edgeText(value)}.`);
+    ui.toast(edgeText(value));
   }
   compare();
-  return [title(`${focus.id} · ${focus.title}`), text(focus.question),
-    fold('Cách nối', text('Đọc từ đầu thứ nhất sang đầu thứ hai. Chỉ “xác nhận” được đảo hai đầu. Lời khai và bản chép cùng lời đó chỉ tính một nguồn.'),
+  const count = sheet(state).threads.length;
+  return [title(`${focus.id} · ${focus.title}`),
+    fold('Mục cần nối', text(focus.question), el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
+      text('Đọc từ đầu thứ nhất sang đầu thứ hai. Chỉ “xác nhận” được đảo hai đầu. Lời khai và bản chép cùng lời đó chỉ tính một nguồn.'),
       text('Nối một dây cho mỗi mục, không cần đúng thứ tự. Chỉ kiểm khi nộp.')),
-    el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
-    threadList(ui),
+    count > 0 && fold(`Đã nối ${count}/${dossier.scoring.threadsPerFocus}`, threadList(ui)),
     options.length < 2 ? [text('Mở ít nhất hai vị trí để kéo chỉ giữa các dòng.'), button('Mở hồ sơ', () => ui.go('list'))] :
       sheet(state).threads.length < dossier.scoring.threadsPerFocus && [
-        label('Đầu thứ nhất', from), label('Quan hệ', relation), label('Đầu thứ hai', to), preview,
+        label('Từ', from), label('Quan hệ', relation), label('Đến', to), fold('Đọc hai dòng', preview),
         button([ico('thread'), 'Nối hai điểm'], connect, 'primary', { id: 'connect' })],
-    button('Về phiếu trọng điểm', () => ui.go('focus'))];
+    button('Về phiếu', () => ui.go('focus'))];
 }
 
 function fields(ui, focus) {
@@ -123,13 +124,13 @@ export function focusPanel(ui) {
   }
   const short = ['Ai nhận phiếu báo trôi 06 đầu tiên?', 'Sáo Nâu im trước hay sau khi màn kín?',
     'Vì sao ngọn cao biến mất?', 'Ai gọi, từ đâu và lúc nào?', 'Vì sao người trực khép màn?'];
-  const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`, text(focus.question),
-    title('Đối chiếu'), row(focus.overlays.map(name => ui.layerButton(name))),
-    text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
-    el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
+  const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`,
+    row(focus.overlays.map(name => ui.layerButton(name))),
     button([ico('thread'), 'Nối chỉ'], () => ui.go('thread')),
-    dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation))));
-  const conclusion = fold('Kết luận', text(focus.question), fields(ui, focus),
+    fold('Xem yêu cầu', text(focus.question), text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
+      el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
+      dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation)))));
+  const conclusion = fold('Kết luận', fields(ui, focus),
     form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'));
   return [
     text(short[state.done], 'question'), wires, conclusion,
@@ -155,7 +156,7 @@ export function report(ui) {
   const lies = [['Bùi Viễn', 'D04.a', 0], ['Đỗ Kha', 'D05.a', 2], ['Tạ Thu Yên', 'D03.a', 3]];
   return [
     el('div', { className: 'finale' }, title(`${score}/${dossier.scoring.max} điểm · Hạng ${rank}`), text(dossier.ending, 'question')),
-    title('Kết quả từng trọng điểm'),
+    fold('Chi tiết', title('Kết quả từng trọng điểm'),
     dossier.focuses.map((focus, index) => {
       const form = state.sheets[index];
       const result = grade(state, index);
@@ -173,6 +174,6 @@ export function report(ui) {
     title('Thứ bỏ sót'),
     missed.length ? missed.map(id => fold(`${id} · ${points.get(id).doc.title}`, text(points.get(id).point.text))) : text('Bạn đã mở cả 38 vị trí.'),
     title('Câu chuyện thật'), text(dossier.focuses[1].explanation), text(dossier.focuses[4].explanation),
-    row(button('Xem lại bàn', () => ui.go('desk')), el('a', { className: 'control', href: './index.html' }, 'Về trang chủ')),
+    row(button('Xem lại bàn', () => ui.go('desk')), el('a', { className: 'control', href: './index.html' }, 'Về trang chủ'))),
   ];
 }

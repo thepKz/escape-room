@@ -1,300 +1,304 @@
-import { audio } from '../shared/audio.js';
 import { icons } from '../shared/icons.js';
-import { load, save } from '../shared/storage.js';
+import { audio } from '../shared/audio.js';
+import { restore } from './session.js';
+import { mount, signed } from './controls.js';
+import { player } from './audio-extra.js';
+import { finale } from './finale.js';
+import { tuner } from './puzzles/dial.js';
+import { morseStrip } from './puzzles/morse.js';
+import { circuit } from './puzzles/circuit.js';
+import { wheels } from './puzzles/cipher.js';
+import { splice } from './puzzles/splice.js';
+import { clocks } from './puzzles/clocks.js';
+import { discs } from './puzzles/discs.js';
+import { frames } from './puzzles/frames.js';
+import { mixer } from './puzzles/mix.js';
 
-const KEY = 'game3:state';
-const MAX_HINTS = 3;
-
-const el = (tag, cls, text) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
+const stations = {
+  tune:   [tuner, 'Thu sóng', 'may-thu', 'Bắt sóng'],
+  morse:  [morseStrip, 'Xung', 'dai-vo-tuyen', 'Chốt thẻ'],
+  patch:  [circuit, 'Dây', 'bang-noi-mach', 'Thử mạch'],
+  wheel:  [wheels, 'Bánh mã', 'so-tay-ma', 'Dập liên'],
+  tape:   [splice, 'Băng chính', 'may-ghi-am', 'Dán băng'],
+  clocks: [clocks, 'So giờ', 'so-tay-ma', 'Đóng dấu'],
+  discs:  [discs, 'Đĩa', 'cua-so-bao', 'Ghi nhịp'],
+  frames: [frames, 'Băng phụ', 'may-ghi-am', 'Ghép khung'],
+  mix:    [mixer, 'Trộn', 'dai-vo-tuyen', 'Nghe phần trắng'],
 };
 
+function stamp({ type, answer }) {
+  switch (type) {
+    case 'tune': return `Bờ ${answer.edges.join(' và ')} · Kim ${answer.dial} · ${answer.actual} kHz`;
+    case 'morse': return `Cực ${answer.polarity} · ${answer.groups.join(' / ')}`;
+    case 'patch': return Object.entries(answer).map(([from, to]) => from + to).join(' · ');
+    case 'wheel': return `Liên ${answer.slip} · ${answer.steps.join(' / ')} · ${answer.plain}`;
+    case 'tape': return `${answer.order.join(' ')} · ${answer.text}`;
+    case 'clocks': return `Đỏ ${signed(answer.offset)} phút · ${answer.silence} / ${answer.call} / ${answer.curtain} · Cách ${answer.gap} phút`;
+    case 'discs': return `Đồng ${answer.brass}, mica ${answer.mica} · Sáng ${answer.lit.join(', ')} · Nhịp ${answer.pulse.join(' / ')}`;
+    case 'frames': return `${answer.frames.join(' ')} · Nền ${answer.noise.map(signed).join(' / ')}`;
+    case 'mix': return `A ${signed(answer.A)} · B ${signed(answer.B)} · C ${signed(answer.C)}`;
+  }
+}
+
+const lock = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 018 0v2m-4 4v3"/></svg>';
+const signal = '<svg width="34" height="28" viewBox="0 0 34 28" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 13v2m5-6v10m5-15v20m5-14v8m5-16v24m5-19v14m5-9v4"/></svg>';
+
 export class Shell {
-  constructor(root, puzzles) {
+  constructor(root, data) {
     this.root = root;
-    this.puzzles = puzzles;
-    this.byId = new Map(puzzles.map((p) => [p.id, p]));
-    const s = load(KEY, {});
-    this.s = {
-      solved: (Array.isArray(s.solved) ? s.solved : []).filter((id) => this.byId.has(id)),
-      hints: s.hints && typeof s.hints === 'object' ? s.hints : {},
-      log: (Array.isArray(s.log) ? s.log : []).filter((x) => typeof x === 'string'),
-      current: this.byId.has(s.current) ? s.current : null,
+    this.data = data;
+    this.game = restore(data);
+    this.track = player();
+    root.innerHTML = `
+      <header>
+        <a href="index.html" aria-label="Trang chủ">${icons.back}<span>Trang chủ</span></a>
+        <strong>${signal}${data.title}</strong>
+        <button data-action="map" aria-label="Bản đồ trạm">${icons.list}<span></span></button>
+        <button data-action="log" aria-label="Nhật ký tín hiệu">${icons.note}<span>Nhật ký</span></button>
+        <button data-action="sound"></button>
+      </header>
+      <p id="volatile" role="status" hidden>Chỉ lưu trong lần mở này</p>
+      <main tabindex="-1"></main>
+      <nav aria-label="Dấu trạm"></nav>
+      <dialog aria-labelledby="sheet-title"></dialog>`;
+    this.main = root.querySelector('main');
+    this.dialog = root.querySelector('dialog');
+    root.addEventListener('click', event => this.action(event.target.closest('[data-action]')));
+    this.dialog.onclick = event => { if (event.target === this.dialog) this.dialog.close(); };
+    this.dialog.addEventListener('close', () => this.save());
+    const wake = () => {
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+      if (audio.on) this.sound(true);
     };
-    this.handle = null;
-    this.bgIdx = 0;
-    this.mq = matchMedia('(min-width: 900px)');
-    this.build();
-    this.persist();
-    this.updateProg();
-    this.renderLog();
-    this.updateSnd();
-    const cur = this.s.current && !this.isLocked(this.byId.get(this.s.current)) ? this.s.current : null;
-    const first = cur || (this.puzzles.find((p) => !this.isLocked(p) && !this.isDone(p.id)) || this.puzzles[0]).id;
-    this.select(first);
-    if (this.allDone()) this.showFinale();
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
+    this.soundLabel();
+    this.show();
   }
 
-  isDone(id) { return this.s.solved.includes(id); }
-  isLocked(p) { return !(p.requires || []).every((id) => this.isDone(id)); }
-  allDone() { return this.puzzles.every((p) => this.isDone(p.id)); }
-  persist() {
-    save(KEY, this.s);
-    save('game3:progress', { done: this.s.solved.length, total: this.puzzles.length });
+  soundLabel() {
+    const button = this.root.querySelector('[data-action="sound"]');
+    button.innerHTML = audio.on ? icons.sound : icons.mute;
+    button.setAttribute('aria-label', audio.on ? 'Tắt âm thanh' : 'Bật âm thanh');
+    button.setAttribute('aria-pressed', audio.on);
   }
 
-  build() {
-    this.root.innerHTML = `
-<div class="g3">
-  <div class="g3-bg" aria-hidden="true"><i></i><i></i></div>
-  <header class="g3-top" data-r="top">
-    <a class="btn ghost g3-home" href="index.html" aria-label="Về trang chủ">${icons.back}<span>Trang chủ</span></a>
-    <div class="g3-brand"><strong>Tín Hiệu Cuối</strong><span class="g3-prog" data-r="prog"></span></div>
-    <button class="btn ghost g3-snd" type="button" data-r="snd" aria-pressed="false"></button>
-  </header>
-  <div class="g3-main" data-r="main">
-    <section class="g3-stage" aria-labelledby="g3-title">
-      <div class="g3-head"><h1 id="g3-title" data-r="title"></h1><p data-r="brief"></p></div>
-      <div class="g3-frame" data-r="frame"></div>
-      <div class="g3-foot">
-        <div class="g3-bar">
-          <button class="btn" type="button" data-r="hintBtn"></button>
-          <button class="btn primary" type="button" data-r="next" hidden>Trạm tiếp theo</button>
-        </div>
-        <p class="g3-status" data-r="status" role="status" aria-live="polite"></p>
-        <ol class="g3-hints" data-r="hints" aria-live="polite"></ol>
-      </div>
-    </section>
-    <div class="g3-scrim" data-r="scrim" hidden></div>
-    <aside class="g3-drawer" data-r="drawer" aria-label="Các trạm và nhật ký">
-      <button class="g3-handle" type="button" data-r="handle" aria-expanded="false" aria-controls="g3-side">${icons.list}<span>Các trạm</span></button>
-      <div class="g3-side" id="g3-side" data-r="side">
-        <h2>Các trạm</h2>
-        <ul class="g3-nav" data-r="nav"></ul>
-        <h2>Nhật ký tín hiệu</h2>
-        <ol class="g3-log" data-r="log"></ol>
-      </div>
-    </aside>
-  </div>
-  <div class="g3-end" data-r="end" role="dialog" aria-modal="true" aria-labelledby="g3-end-t" hidden>
-    <div class="g3-end-in">
-      <h2 id="g3-end-t">Tín hiệu cuối đã phát đi</h2>
-      <p>Mọi trạm đã thông. Đất liền nghe thấy bạn.</p>
-      <ol class="g3-log" data-r="endLog"></ol>
-      <div class="g3-end-actions">
-        <button class="btn primary" type="button" data-r="replay">Chơi lại</button>
-        <a class="btn ghost" href="index.html">Trang chủ</a>
-      </div>
-    </div>
-  </div>
-</div>`;
-    this.r = {};
-    this.root.querySelectorAll('[data-r]').forEach((n) => { this.r[n.dataset.r] = n; });
-    this.r.bg = [...this.root.querySelectorAll('.g3-bg i')];
-
-    this.r.snd.addEventListener('click', async () => { await audio.setOn(!audio.on); this.updateSnd(); });
-    this.r.hintBtn.addEventListener('click', () => this.hint(this.s.current));
-    this.r.next.addEventListener('click', () => {
-      const n = this.puzzles.find((q) => !this.isDone(q.id) && !this.isLocked(q));
-      if (n) this.select(n.id);
-    });
-    this.r.replay.addEventListener('click', () => this.restart());
-    this.r.scrim.addEventListener('click', () => this.setDrawer(false));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.r.drawer.classList.contains('open')) { this.setDrawer(false); this.r.handle.focus(); }
-    });
-    this.mq.addEventListener('change', () => {
-      this.r.drawer.classList.remove('open');
-      this.r.drawer.style.transform = '';
-      this.setDrawer(false);
-    });
-    this.initDrawer();
-    this.setDrawer(false);
+  sound(on) {
+    if (!on) {
+      this.track.stop();
+      this.main.querySelectorAll('.playing').forEach(node => node.classList.remove('playing'));
+    }
+    audio.setOn(on);
+    if (on) this.ambience();
+    this.soundLabel();
   }
 
-  initDrawer() {
-    const { drawer: d, handle: h } = this.r;
-    let pid = null, y0 = 0, off0 = 0, cur = 0, closedY = 0, moved = false;
-    h.addEventListener('pointerdown', (e) => {
-      if (this.mq.matches) return;
-      pid = e.pointerId; h.setPointerCapture(pid);
-      y0 = e.clientY; moved = false;
-      closedY = d.offsetHeight - h.offsetHeight;
-      off0 = d.classList.contains('open') ? 0 : closedY;
-      cur = off0;
-    });
-    h.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== pid) return;
-      const dy = e.clientY - y0;
-      if (!moved && Math.abs(dy) > 6) { moved = true; d.classList.add('drag'); }
-      if (moved) { cur = Math.min(closedY, Math.max(0, off0 + dy)); d.style.transform = `translateY(${cur}px)`; }
-    });
-    const end = (e) => {
-      if (e.pointerId !== pid) return;
-      pid = null;
-      d.classList.remove('drag');
-      d.style.transform = '';
-      if (moved) this.setDrawer(cur < closedY / 2);
-      else this.setDrawer(!d.classList.contains('open'));
-    };
-    h.addEventListener('pointerup', end);
-    h.addEventListener('pointercancel', end);
-    h.addEventListener('click', (e) => { if (e.detail === 0) this.setDrawer(!d.classList.contains('open')); });
+  ambience() {
+    if (!audio.on) return;
+    const { current, ending } = this.game.state;
+    if (current === 'ending') audio.ambience(ending === 'air' ? 'storm' : 'quiet');
+    else if (current !== 'T1' || this.game.done('T1') || this.game.state.drafts.T1?.moved) audio.ambience('radio');
   }
 
-  setDrawer(open) {
-    if (this.mq.matches) open = false;
-    this.r.drawer.classList.toggle('open', open);
-    this.r.handle.setAttribute('aria-expanded', String(open));
-    this.r.scrim.hidden = !open;
-    this.r.side.inert = !this.mq.matches && !open;
-  }
-
-  updateSnd() {
-    const on = audio.on;
-    this.r.snd.innerHTML = `${on ? icons.sound : icons.mute}<span>${on ? 'Âm thanh bật' : 'Âm thanh tắt'}</span>`;
-    this.r.snd.setAttribute('aria-pressed', String(on));
-    this.r.snd.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh');
-  }
-
-  updateProg() {
-    this.r.prog.textContent = `Tín hiệu ${this.s.solved.length}/${this.puzzles.length}`;
-  }
-
-  setBg(src) {
-    this.bgIdx ^= 1;
-    const on = this.r.bg[this.bgIdx], off = this.r.bg[this.bgIdx ^ 1];
-    on.style.backgroundImage = src ? `url("${src}")` : '';
-    on.classList.add('on');
-    off.classList.remove('on');
-  }
-
-  unmount() {
-    try { this.handle && this.handle.destroy && this.handle.destroy(); } catch { /* câu đố tự dọn */ }
-    this.handle = null;
-    this.r.frame.replaceChildren();
+  save() {
+    this.root.querySelector('#volatile').hidden = this.game.persist();
   }
 
   select(id) {
-    const p = this.byId.get(id);
-    if (!p || this.isLocked(p)) return;
-    this.unmount();
-    this.s.current = id;
-    this.persist();
-    this.setBg(p.room);
-    this.r.title.textContent = p.title;
-    this.r.brief.textContent = p.brief || '';
-    this.renderNav();
-    this.renderHints();
-    this.renderSolvedBar();
-    this.setDrawer(false);
-    const ctx = { solve: (t) => this.solve(id, t), hint: () => this.hint(id), audio };
-    const h = p.mount(this.r.frame, ctx) || {};
-    if (h.el && !this.r.frame.contains(h.el)) this.r.frame.append(h.el);
-    this.handle = h;
-    this.r.frame.scrollTop = 0;
+    if (!this.game.visit(id)) return this.map(id);
+    this.dialog.close();
+    this.show();
+    this.main.focus({ preventScroll: true });
   }
 
-  renderNav() {
-    const ul = this.r.nav;
-    ul.replaceChildren();
-    for (const p of this.puzzles) {
-      const locked = this.isLocked(p), done = this.isDone(p.id);
-      const li = el('li');
-      const b = el('button', 'g3-st');
-      b.type = 'button';
-      b.disabled = locked;
-      if (done) b.classList.add('done');
-      if (locked) b.classList.add('locked');
-      if (p.id === this.s.current) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
-      const need = (p.requires || []).filter((r) => !this.isDone(r)).map((r) => (this.byId.get(r) || {}).title || r).join(', ');
-      b.append(el('span', 'g3-st-name', p.title));
-      b.append(el('span', 'g3-st-sub', locked ? `Khoá. Cần xong: ${need}` : done ? 'Đã thu tín hiệu' : 'Sẵn sàng'));
-      if (done) { const c = el('span', 'g3-st-ok'); c.innerHTML = icons.check; b.append(c); }
-      b.addEventListener('click', () => { audio.click(); this.select(p.id); });
-      li.append(b);
-      ul.append(li);
+  show(copy = false) {
+    this.instrument?.destroy();
+    this.instrument = null;
+    this.track.stop();
+    const { state, index, done, open } = this.game;
+    const { current, solved } = state;
+    const puzzle = index.get(current);
+    const progress = `${solved.length}/${index.size}`;
+    this.root.querySelector('[data-action="map"] span').textContent = `Trạm ${progress}`;
+    this.root.querySelector('nav').innerHTML = this.data.puzzles.map(({ id, type, title }) => `
+      <button data-action="visit" data-id="${id}" aria-current="${current === id ? 'step' : 'false'}"
+        aria-label="${id} · ${title}, ${done(id) ? 'đã chốt' : open(id) ? 'đang mở' : 'đang khóa, xem điều kiện'}" class="${done(id) ? 'stamped' : open(id) ? 'open' : 'locked'}">
+        <b>${id} ${done(id) ? icons.check : open(id) ? '' : lock}</b><span>${stations[type][1]}</span></button>`).join('');
+    const tape = this.root.querySelector('nav');
+    const active = tape.querySelector('[aria-current="step"]');
+    tape.scrollLeft = active ? active.offsetLeft - tape.offsetLeft + (active.offsetWidth - tape.clientWidth) / 2 : tape.scrollWidth;
+    this.main.className = '';
+    if (puzzle) {
+      this.room(`${stations[puzzle.type][2]}.jpg`);
+      if (done(current) && !copy) this.receipt(puzzle);
+      else this.play(puzzle, copy);
+    } else {
+      finale(this, current === 'ending');
     }
+    this.save();
+    this.ambience();
+    window.scrollTo(0, 0);
   }
 
-  fillLog(ol) {
-    ol.replaceChildren();
-    if (!this.s.log.length) { ol.append(el('li', 'empty', 'Chưa thu được tín hiệu nào.')); return; }
-    this.s.log.forEach((t, i) => {
-      const li = el('li');
-      li.append(el('span', 'g3-log-n', String(i + 1).padStart(2, '0')), el('span', null, t));
-      ol.append(li);
+  room(file) {
+    this.root.style.setProperty('--scene', `url('/img/g3-${file}')`);
+  }
+
+  play(puzzle, copy) {
+    const { id, type, prompt, rules, title, input } = puzzle;
+    const { state, results, done } = this.game;
+    const [create, , , label] = stations[type];
+    const intro = !state.seenIntro;
+    state.seenIntro = true;
+    const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
+    this.main.className = `station ${type}`;
+    this.main.innerHTML = `
+      <section class="mission"><h1><small>${id}</small>${title}</h1><p>${prompt}</p><div id="pin"></div></section>
+      <div class="bench"></div>
+      <aside>
+        <div class="reference"></div>
+        <details><summary>Quy ước trạm</summary><p>${rules}</p>${clue}</details>
+        ${intro ? `<blockquote>${this.data.intro}</blockquote>` : ''}
+      </aside>
+      <div class="submit">
+        <div role="status" id="feedback"></div>
+        <div class="actions">
+          ${copy ? `<button data-action="visit" data-id="${id}">Về bản gốc</button>` : `<button data-action="hint">${icons.bulb}<span></span></button>`}
+          <button class="primary" data-action="submit">${label}</button>
+        </div>
+      </div>`;
+    this.main.querySelector('details').open = matchMedia('(min-width: 900px)').matches;
+    this.updatePin();
+    this.updateHints();
+    const feedback = this.main.querySelector('#feedback');
+    const report = (message, error = false) => {
+      feedback.classList.toggle('error', error);
+      feedback.textContent = message;
+    };
+    const device = create({ input, results: results(), track: this.track });
+    this.main.querySelector('.reference').innerHTML = device.reference;
+    const active = mount(this.main.querySelector('.bench'), device, {
+      report, track: this.track, draft: state.drafts[id],
+      change: draft => {
+        if (!copy && this.instrument === active) {
+          state.drafts[id] = draft;
+          this.save();
+        }
+      },
     });
+    this.instrument = active;
+    this.submit = () => {
+      if (this.instrument !== active || state.current !== id) return;
+      const candidate = active.read();
+      const reason = copy ? active.check(puzzle, results()) : this.game.submit(id, candidate);
+      if (reason) {
+        if (audio.on) audio.fail();
+        report(reason, true);
+        feedback.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (audio.on) audio.success();
+      this.select(!copy && id === this.data.decision.after ? 'decision' : id);
+    };
   }
-  renderLog() { this.fillLog(this.r.log); }
 
-  hint(id) {
-    const p = this.byId.get(id);
-    if (!p) return '';
-    const list = (p.hints || []).slice(0, MAX_HINTS);
-    const used = Math.min(this.s.hints[id] | 0, list.length);
-    if (used < list.length) {
-      this.s.hints[id] = used + 1;
-      this.persist();
-      audio.tone(880, 0.08, 'sine', 0.1);
-      if (id === this.s.current) this.renderHints();
-      return list[used];
+  receipt(puzzle) {
+    const { available, ready, state } = this.game;
+    const next = available();
+    this.main.className = 'receipt';
+    this.main.innerHTML = `
+      <article>
+        <h1>${puzzle.title}</h1>
+        <p class="paper">${puzzle.id} · ${stamp(puzzle)}</p>
+        <blockquote>${puzzle.reveal}</blockquote>
+        <div class="actions">
+          ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map(({ id, type }, index) => `<button class="${index ? '' : 'primary'}" data-action="visit" data-id="${id}">${id} · ${stations[type][1]}</button>`).join('')}
+          <button data-action="copy">Thử trên bản sao</button>
+        </div>
+      </article>`;
+  }
+
+  sheet(title, body) {
+    if (this.main.classList.contains('finale')) this.track.stop();
+    this.dialog.innerHTML = `<section><div class="sheet-head"><h2 id="sheet-title">${title}</h2><button data-action="close" aria-label="Đóng">${icons.close}</button></div>${body}</section>`;
+    if (!this.dialog.open) this.dialog.showModal();
+    this.dialog.scrollTop = 0;
+    this.dialog.querySelector('[data-action="close"]').focus();
+  }
+
+  map(focus) {
+    const { state, index, open, done, ready } = this.game;
+    const rows = this.data.puzzles.map(({ id, title, requires }) => {
+      const missing = requires.filter(key => !done(key));
+      return `<li class="${id === (focus || state.current) ? 'marked' : ''}">
+        ${open(id) ? `<button data-action="visit" data-id="${id}">${id} · ${title}${done(id) ? icons.check : '<small>Mở</small>'}</button>` : `
+        <div>${lock} ${id} · ${title}</div><span>Cần ${missing.map(key => `<button data-action="${open(key) ? 'visit' : 'need'}" data-id="${key}">${key} · ${stations[index.get(key).type][1]}</button>`).join(' và ')}</span>`}</li>`;
+    }).join('');
+    this.sheet('Bản đồ trạm', `<ol class="map">${rows}</ol>
+      ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Bàn phát</button>` : ''}
+      <button data-action="restart">Chơi lại từ đầu</button>`);
+    if (focus) this.dialog.querySelector('.marked')?.scrollIntoView({ block: 'center' });
+  }
+
+  updatePin() {
+    const pinned = this.game.index.get(this.game.state.pinned);
+    const slot = this.main.querySelector('#pin');
+    if (slot) slot.innerHTML = pinned ? `<button data-action="pin">${pinned.id} · ${stamp(pinned)} ${icons.close}</button>` : '';
+  }
+
+  log() {
+    const { state, index } = this.game;
+    const entries = state.solved.map(id => {
+      const puzzle = index.get(id);
+      return `<section class="entry"><h3>${id} · ${puzzle.title}</h3><strong>${stamp(puzzle)}</strong><p>${puzzle.reveal}</p>
+        <button data-action="visit" data-id="${id}">Xem trạm</button>
+        ${this.instrument ? `<button data-action="pin" data-id="${id}">${state.pinned === id ? 'Bỏ ghim' : 'Ghim lên máy'}</button>` : ''}</section>`;
+    });
+    this.sheet('Nhật ký tín hiệu', `<blockquote>${this.data.intro}</blockquote>${entries.join('') || '<p>Chưa chốt tín hiệu nào.</p>'}`);
+  }
+
+  updateHints() {
+    const button = this.main.querySelector('[data-action="hint"] span');
+    if (button) button.textContent = `Gợi ý ${this.game.state.hints[this.game.state.current] || 0}/3`;
+  }
+
+  hints(advance) {
+    const { state, index } = this.game;
+    const { id, title, hints } = index.get(state.current);
+    if (advance || !state.hints[id]) this.game.hint(id);
+    this.save();
+    this.updateHints();
+    const count = state.hints[id];
+    this.sheet(`Gợi ý · ${id}`, `<h3>${title}</h3><ol class="hints">${hints.slice(0, count).map(text => `<li>${text}</li>`).join('')}</ol>
+      ${count < hints.length ? `<button data-action="more">Mở gợi ý ${count + 1}</button>` : ''}
+      <button class="primary" data-action="close">Về máy</button>`);
+  }
+
+  action(button) {
+    if (!button) return;
+    const { id, action } = button.dataset;
+    const { state } = this.game;
+    switch (action) {
+      case 'close': return this.dialog.close();
+      case 'map': return this.map();
+      case 'need': return this.map(id);
+      case 'visit': return this.select(id);
+      case 'copy': return this.show(true);
+      case 'log': return this.log();
+      case 'pin':
+        state.pinned = id && state.pinned !== id ? id : null;
+        this.updatePin();
+        this.dialog.close();
+        return this.save();
+      case 'sound': return this.sound(!audio.on);
+      case 'hint': return this.hints(false);
+      case 'more': return this.hints(true);
+      case 'submit': return this.submit();
+      case 'restart': return this.sheet('Chơi lại từ đầu?', '<p>Xóa nháp, tín hiệu và các kết đã xem của Tín Hiệu Cuối trên máy này?</p><button data-action="close">Giữ lại</button> <button data-action="erase">Xóa và chơi lại</button>');
+      case 'erase':
+        this.game = restore(this.data, null);
+        return this.select(this.game.state.current);
     }
-    return list[used - 1] || '';
-  }
-
-  renderHints() {
-    const p = this.byId.get(this.s.current);
-    if (!p) return;
-    const list = (p.hints || []).slice(0, MAX_HINTS);
-    const used = Math.min(this.s.hints[p.id] | 0, list.length);
-    const out = used >= list.length;
-    this.r.hintBtn.disabled = out;
-    this.r.hintBtn.innerHTML = `${icons.bulb}<span>${out ? 'Hết gợi ý' : 'Gợi ý'} (${used}/${list.length})</span>`;
-    this.r.hints.replaceChildren(...list.slice(0, used).map((t) => el('li', null, t)));
-  }
-
-  renderSolvedBar() {
-    const done = this.isDone(this.s.current);
-    const next = this.puzzles.find((q) => !this.isDone(q.id) && !this.isLocked(q));
-    this.r.status.textContent = done ? 'Đã thu tín hiệu. Đã ghi vào nhật ký.' : '';
-    this.r.next.hidden = !(done && next);
-  }
-
-  solve(id, text) {
-    const p = this.byId.get(id);
-    if (!p || this.isDone(id)) return;
-    this.s.solved.push(id);
-    this.s.log.push(typeof text === 'string' && text ? text : p.signal || `Tín hiệu thu được từ trạm ${p.title}.`);
-    this.persist();
-    audio.success();
-    this.updateProg();
-    this.renderNav();
-    this.renderLog();
-    if (this.s.current === id) this.renderSolvedBar();
-    if (this.allDone()) setTimeout(() => this.showFinale(), 1200);
-  }
-
-  setInert(on) { this.r.top.inert = on; this.r.main.inert = on; }
-
-  showFinale() {
-    this.fillLog(this.r.endLog);
-    this.r.end.hidden = false;
-    this.setInert(true);
-    this.r.replay.focus();
-  }
-
-  restart() {
-    this.unmount();
-    this.s = { solved: [], hints: {}, log: [], current: null };
-    this.persist();
-    this.r.end.hidden = true;
-    this.setInert(false);
-    this.updateProg();
-    this.renderLog();
-    this.select(this.puzzles.find((p) => !this.isLocked(p)).id);
   }
 }

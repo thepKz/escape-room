@@ -1,366 +1,392 @@
 import { audio } from '../shared/audio.js';
-import { asset } from '../shared/assets.js';
-import { createNumberLock, createDialLock, createSwitchLock, ic, el, btn } from './locks.js';
+import { load, save } from '../shared/storage.js';
+import scareData from '../../data/shared/scares.json';
+import { createScares, createScareStage } from './scares.js';
+import { createScene } from './scene.js';
+import { playClock } from './clock.js';
+import { bindDrag } from './drag.js';
+import { element, button, link, itemImage, icon, panel } from './controls.js';
+import { openLock, openZoom, offering, chooseExit, showEnding } from './workshop.js';
 
-const LOCKS = { number: createNumberLock, digits: createNumberLock, dial: createDialLock, switches: createSwitchLock };
-const SOUNDS = ['success', 'fail', 'click', 'foghorn', 'creak'];
+const rooms = {
+  'ham-may': 'Kha nói cả đảo mất điện. Sao biển tối mà kim vẫn chỉ tám?',
+  'thang-xoan': 'Một vệt phấn đi lên. Có tiếng chân ngay trên đầu.',
+  'phong-nhat-ky': 'Mùi giấy ướt. Sáu chiếc bát, một cái úp.',
+  'buong-den': 'Nhìn từ tàu, hai chấm trắng chỉ đường vào bến nào?',
+};
 
 export class GameUI {
   constructor(engine, data, root) {
-    this.e = engine;
-    this.d = data;
+    this.engine = engine;
+    this.data = data;
     this.root = root;
-    this.sel = null;
-    this.dlg = null;
-    this.t = {};
-    this.ac = new AbortController();
-    this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.timers = {};
+    this.controller = new AbortController();
+    this.clock = playClock();
+    this.started = false;
+    this.drafts = load('game2:drafts', {}) || {};
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    this.scares = createScares({ data: scareData, playMinutes: () => this.clock.seconds / 60,
+      reduced: () => this.reduced.matches, onScare: (moment, options) => this.scareStage.play(moment, options) });
   }
 
   start() {
+    const { signal } = this.controller;
+    this.root.className = 'g2';
     this.build();
-    this.renderScene();
-    this.refresh();
-    this.setSnd();
-    this.startStorm();
+    this.render();
+    this.updateWeather();
+    this.tell(rooms[this.engine.state.scene]);
+    const first = () => {
+      if (this.started) return;
+      this.started = true;
+      this.syncClock();
+    };
+    this.root.addEventListener('pointerdown', first, { signal, capture: true });
+    document.addEventListener('keydown', (event) => {
+      first();
+      if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || this.engine.state.flags.won) return;
+      const key = event.key.toLowerCase();
+      if (key === 'h' && event.shiftKey) this.unsafe();
+      else if (key === 'h' && !this.root.querySelector('[data-pause]')) this.hint(this.current?.dataset.goal);
+      else if (key === 'm' && !this.root.querySelector('.safe')) this.toggleSound();
+      else if (key === 'escape' && !this.current) {
+        event.preventDefault();
+        if (this.selected) this.select(this.selected);
+        else this.pause();
+      }
+    }, { signal });
+    document.addEventListener('visibilitychange', () => this.syncClock(), { signal });
+    window.addEventListener('pagehide', () => this.clock.run(false), { signal });
+    window.addEventListener('pageshow', () => this.syncClock(), { signal });
+    this.interval = setInterval(() => {
+      if (!this.clock.running) return;
+      this.clock.flush();
+      this.updateWeather();
+      this.scares.tick(this.engine.state, this.clock.stormMinutes, !!this.current);
+    }, 1000);
+    if (this.engine.state.flags.won) showEnding(this);
   }
 
   destroy() {
-    Object.values(this.t).forEach(clearTimeout);
-    if (this.dlg?.open) this.dlg.close();
-    this.ac.abort();
+    this.started = false;
+    this.controller.abort();
+    clearInterval(this.interval);
+    Object.values(this.timers).forEach(clearTimeout);
+    this.scareStage.clear();
+    this.clock.run(false);
+    while (this.current) this.current.dismiss();
     this.root.replaceChildren();
-    this.root.classList.remove('g2');
   }
 
-  after(name, fn, ms) {
-    clearTimeout(this.t[name]);
-    this.t[name] = setTimeout(fn, ms);
+  get current() { return this.root.querySelector('dialog[open]:last-of-type'); }
+
+  after(name, action, delay) {
+    clearTimeout(this.timers[name]);
+    this.timers[name] = setTimeout(action, delay);
   }
 
   build() {
-    const r = this.root;
-    r.classList.add('g2');
-    r.replaceChildren();
-
-    const top = el('header', 'g2-top');
-    const home = el('a', 'g2-btn g2-home');
-    home.href = './index.html';
+    const top = element('header', 'g2-top');
+    const home = link('', './index.html');
     home.setAttribute('aria-label', 'Về trang chính');
-    home.innerHTML = ic.home;
-    this.title = el('h1', 'g2-title');
-    this.prog = el('span', 'g2-prog');
-    this.snd = btn('g2-btn g2-snd', '', '', () => this.toggleSound());
-    top.append(home, this.title, this.prog, this.snd);
-
-    const wrap = el('main', 'g2-wrap');
-    this.stage = el('div', 'g2-stage');
-    this.view = el('div', 'g2-view');
-    this.img = el('img', 'g2-bg');
-    this.img.alt = '';
-    this.img.draggable = false;
-    this.spots = el('div', 'g2-spots');
-    this.view.append(this.img, this.spots);
-
-    this.say = el('div', 'g2-say');
-    this.say.setAttribute('role', 'status');
-    this.say.hidden = true;
-    this.sayHead = el('span', 'g2-say-head');
-    this.sayText = el('span', 'g2-say-text');
-    this.say.append(this.sayHead, this.sayText);
-    this.say.addEventListener('click', () => this.hideSay());
-
-    this.stage.append(this.view, this.say);
-    wrap.append(this.stage);
-
-    const bar = el('footer', 'g2-bar');
-    const row = el('div', 'g2-row');
-    this.hintBtn = btn('g2-btn g2-hint', 'Gợi ý', `${ic.bulb}<span>Gợi ý</span>`, () => this.hint());
-    this.selNote = el('span', 'g2-selnote');
-    this.selNote.setAttribute('role', 'status');
-    row.append(this.hintBtn, this.selNote);
-    this.inv = el('div', 'g2-inv');
-    this.inv.setAttribute('role', 'toolbar');
-    this.inv.setAttribute('aria-label', 'Túi đồ');
-    bar.append(row, this.inv);
-
-    r.append(top, wrap, bar);
-
-    // Nhấn giữ nền 600ms: làm nổi hotspot 2s
-    const stop = () => clearTimeout(this.t.press);
-    this.view.addEventListener('pointerdown', (ev) => {
-      if (ev.target.closest('button')) return;
-      this.after('press', () => {
-        this.stage.classList.add('reveal');
-        this.after('reveal', () => this.stage.classList.remove('reveal'), 2000);
-      }, 600);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => this.view.addEventListener(n, stop));
-    this.view.addEventListener('contextmenu', (ev) => ev.preventDefault());
-
-    r.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !this.say.hidden) this.hideSay(); }, { signal: this.ac.signal });
+    home.innerHTML = icon.home;
+    this.progress = element('span', 'g2-progress');
+    this.tide = element('div', 'tide');
+    this.tide.innerHTML = `${icon.wave}<span></span><div aria-hidden="true"></div>`;
+    this.sound = button('Âm thanh', () => this.toggleSound(), '', 'icon');
+    this.sound.classList.add('g2-snd');
+    top.append(home, element('h1', '', 'Phòng Đèn'), this.progress, this.tide, this.safetyButton(), this.sound,
+      button('Tạm dừng', () => this.pause(), icon.pause, 'icon'));
+    this.scene = createScene(this);
+    const caption = element('div', 'g2-caption');
+    caption.setAttribute('role', 'status');
+    caption.hidden = true;
+    this.scareStage = createScareStage(this.scene.stage, caption);
+    this.scene.stage.append(caption);
+    this.title = element('h2');
+    this.message = element('p');
+    this.message.setAttribute('role', 'status');
+    const journal = element('section', 'g2-journal');
+    journal.append(this.title, this.message);
+    const tools = element('nav', 'g2-tools');
+    this.bag = button('Túi đồ', () => this.openInventory(), icon.bag);
+    tools.append(this.bag, button('Tìm vật', () => this.find(), icon.lens), button('Gợi ý', () => this.hint(), icon.bulb));
+    this.inventory = element('div', 'g2-inv');
+    this.inventory.setAttribute('aria-label', 'Vật đang mang');
+    const bar = element('footer', 'g2-bar');
+    bar.append(journal, tools, this.inventory);
+    this.root.replaceChildren(top, this.scene.stage, bar);
+    bindDrag(this.root, (source, over) => {
+      const id = source.dataset.item;
+      if (!id || !over || this.current) return;
+      if (over.dataset.item) this.combine(id, over.dataset.item);
+      else this.onSpot(over.dataset.drop, id);
+    }, this.controller.signal, '.g2-inv [data-item]');
   }
 
-  renderScene() {
-    const id = this.e.state.scene;
-    const sc = this.d.scenes[id];
-    this.img.src = sc.image;
-    this.title.textContent = sc.name;
-    this.stage.dataset.scene = id;
-    const list = (sc.hotspots || [])
-      .map((hid) => [hid, this.d.hotspots[hid]])
-      .filter(([, h]) => h)
-      .sort((a, b) => Math.round(a[1].rect.y / 10) - Math.round(b[1].rect.y / 10) || a[1].rect.x - b[1].rect.x);
-    this.spots.replaceChildren(...list.map(([hid, h]) => {
-      const b = el('button', 'g2-spot');
-      b.type = 'button';
-      b.setAttribute('aria-label', h.label);
-      b.dataset.id = hid;
-      Object.assign(b.style, { left: `${h.rect.x}%`, top: `${h.rect.y}%`, width: `${h.rect.w}%`, height: `${h.rect.h}%` });
-      b.addEventListener('click', () => this.onSpot(hid));
-      return b;
+  safetyButton() { return button('Tôi thấy không ổn', () => this.unsafe(), icon.hand, 'safety'); }
+
+  syncClock() {
+    const active = this.started && !document.hidden && !this.root.querySelector('[data-pause]') && !this.engine.state.flags.won;
+    if (active === this.clock.running) return;
+    this.clock.run(active);
+    this.scene.stage.classList.toggle('resting', !active);
+    if (!active) this.scareStage.clear();
+    this.scene.ambience();
+  }
+
+  updateWeather() {
+    const phases = this.data.pressure.phases;
+    const index = phases.findLastIndex((phase) => phase.minute <= this.clock.stormMinutes);
+    const { stage } = this.scene;
+    if (stage.dataset.storm === String(index) && this.tide.hidden === this.clock.timeless) return;
+    const phase = phases[index];
+    if (stage.dataset.storm != null && !this.clock.timeless && !this.current) this.tell(phase.cue);
+    stage.dataset.storm = String(index);
+    stage.style.setProperty('--strength', [1, 2, 3, 4, 5, .5, 2][index]);
+    this.tide.hidden = this.clock.timeless;
+    this.tide.querySelector('span').textContent = phase.name;
+    this.tide.style.setProperty('--tide', `${100 * (index + 1) / phases.length}%`);
+    this.tide.title = phase.cue;
+    this.scene.ambience();
+  }
+
+  toggleSound() {
+    audio.setOn(!audio.on);
+    this.renderSound();
+    if (!audio.on) this.scareStage.clear();
+    else { this.scene.ambience(); audio.click(); }
+  }
+
+  renderSound() {
+    this.sound.innerHTML = audio.on ? icon.sound : icon.mute;
+    this.sound.title = audio.on ? 'Tắt âm thanh' : 'Bật âm thanh';
+    this.sound.setAttribute('aria-label', this.sound.title);
+    this.sound.setAttribute('aria-pressed', String(audio.on));
+    this.root.classList.toggle('quiet', this.scares.quiet);
+  }
+
+  render() {
+    const { scene } = this.engine.state;
+    const { done, total } = this.engine.progress();
+    this.title.textContent = this.data.scenes[scene].name;
+    this.progress.textContent = `${done}/${total}`;
+    this.progress.title = `Đã hoàn thành ${done} trong ${total} chốt`;
+    this.scene.render();
+    this.renderInventory();
+    this.renderSound();
+  }
+
+  spotIds() {
+    const { scene, flags } = this.engine.state;
+    return this.data.scenes[scene].hotspots.filter((id) => !this.data.endings[id] || flags['lock:D3']);
+  }
+
+  tell(text) {
+    this.message.textContent = text;
+    this.message.scrollTop = 0;
+  }
+
+  renderInventory() {
+    const { inventory } = this.engine.state;
+    const focused = document.activeElement?.dataset.item;
+    this.inventory.hidden = !inventory.length;
+    this.inventory.replaceChildren(...inventory.map((id) => {
+      const item = this.data.items[id];
+      const node = button(item.name, () => this.select(id), '', 'g2-item');
+      node.prepend(itemImage(id));
+      node.title = item.name;
+      node.dataset.item = node.dataset.drop = id;
+      node.dataset.drag = '';
+      node.setAttribute('aria-pressed', String(this.selected === id));
+      return node;
     }));
+    if (focused) this.inventory.querySelector(`[data-item="${focused}"]`)?.focus({ preventScroll: true });
   }
 
-  setScene(animate) {
-    clearTimeout(this.t.fade);
-    if (!animate || this.reduce) { this.renderScene(); this.view.classList.remove('out'); return; }
-    this.view.classList.add('out');
-    this.after('fade', () => { this.renderScene(); this.view.classList.remove('out'); }, 300);
+  select(id) {
+    if (this.selected && this.selected !== id) return this.combine(this.selected, id);
+    this.selected = this.selected ? null : id;
+    const item = this.data.items[id];
+    this.tell(this.selected ? `${item.name}. ${item.desc} Chạm đích hoặc vật để ghép.` : rooms[this.engine.state.scene]);
+    this.renderInventory();
+    audio.click();
   }
 
-  renderInv() {
-    const st = this.e.state;
-    if (this.sel && !st.inventory.includes(this.sel)) this.sel = null;
-    const focused = document.activeElement?.closest?.('.g2-item')?.dataset.id;
-    const nodes = st.inventory.map((id) => this.itemBtn(id));
-    if (!nodes.length) nodes.push(el('span', 'g2-empty', 'Túi trống'));
-    this.inv.replaceChildren(...nodes);
-    if (focused) this.inv.querySelector(`.g2-item[data-id="${CSS.escape(focused)}"]`)?.focus();
-    const it = this.sel && this.d.items[this.sel];
-    this.selNote.textContent = this.sel ? `Đã chọn ${it?.name ?? this.sel}. Chạm điểm hoặc vật khác.` : '';
-  }
-
-  itemBtn(id) {
-    const it = this.d.items[id] || { name: id, desc: '' };
-    const b = el('button', 'g2-item');
-    b.type = 'button';
-    b.dataset.id = id;
-    b.setAttribute('aria-pressed', String(this.sel === id));
-    b.innerHTML = ic.item;
-    const pic = new Image();
-    pic.alt = ''; pic.className = 'g2-item-pic'; pic.decoding = 'async';
-    pic.onload = () => { b.querySelector('svg')?.remove(); b.prepend(pic); };
-    pic.src = asset('img/item-' + id + '.webp');
-    b.append(el('span', 'g2-item-name', it.name));
-    let fired = false;
-    const stop = () => clearTimeout(this.t.long);
-    b.addEventListener('pointerdown', () => {
-      fired = false;
-      this.after('long', () => { fired = true; this.showSay(it.desc || '', it.name); }, 500);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => b.addEventListener(n, stop));
-    b.addEventListener('contextmenu', (ev) => ev.preventDefault());
-    b.addEventListener('click', () => {
-      if (fired) { fired = false; return; }
-      this.onItem(id);
-    });
-    return b;
-  }
-
-  onItem(id) {
-    if (!this.sel) this.sel = id;
-    else if (this.sel === id) this.sel = null;
-    else {
-      const a = this.sel;
-      this.sel = null;
-      this.act({ type: 'combine', a, b: id });
+  combine(first, second) {
+    const effects = this.engine.dispatch({ type: 'combine', a: first, b: second });
+    this.selected = null;
+    this.renderInventory();
+    const result = effects.find((effect) => effect.kind === 'giveItem');
+    if (!result) {
+      this.tell('Hai vật này không khớp. Cả hai vẫn trong túi.');
+      audio.fail();
       return;
     }
-    this.renderInv();
+    const item = this.data.items[result.item];
+    this.tell(`Đã ghép: ${item.name}. ${item.desc}`);
+    audio.success();
   }
 
-  onSpot(hotspot) {
-    if (this.sel) {
-      const item = this.sel;
-      this.sel = null;
-      this.act({ type: 'use', item, hotspot });
-    } else this.act({ type: 'tap', hotspot });
+  openInventory() {
+    const { body, dismiss } = panel(this, 'Túi đồ', 'bag');
+    const { inventory, flags } = this.engine.state;
+    body.append(element('p', '', inventory.length ? 'Chọn một vật rồi chạm đích hoặc vật thứ hai để ghép.' : 'Túi trống. Thử mở tủ hoặc xem máng dầu.'));
+    const mounted = this.data.combine.flatMap(({ a, b, result }) => {
+      const used = Object.entries(this.data.hotspots).some(([id, spot]) =>
+        (flags[`done:${id}`] && spot.fit === result) || (flags[`lock:${id}`] && spot.tools?.includes(result)));
+      return inventory.includes(result) || used ? [a, b] : [];
+    });
+    const list = element('div', 'bag-list');
+    for (const id of inventory) {
+      const { name, desc } = this.data.items[id];
+      const node = button(name, () => { dismiss(); this.select(id); });
+      node.prepend(itemImage(id));
+      node.lastChild.append(element('small', '', desc));
+      node.setAttribute('aria-pressed', String(this.selected === id));
+      list.append(node);
+    }
+    body.append(list);
+    if (mounted.length) body.append(element('p', '', `Đã lắp: ${mounted.map((id) => this.data.items[id].name).join(', ')}.`));
   }
 
-  hint() {
-    // ponytail: dùng engine._ok vì engine chưa có API công khai; thêm engine.nextGoal() khi cần.
-    const g = (this.d.goals || []).find((x) => !this.e._ok(x.done));
-    if (!g) { this.showSay('Đã xong mọi mục tiêu.'); return; }
-    this.act({ type: 'hint', goal: g.id });
-  }
-
-  act(event) {
-    const fx = this.e.dispatch(event);
-    this.handle(fx);
-    this.refresh();
-    return fx;
-  }
-
-  refresh() {
-    const p = this.e.progress();
-    this.prog.textContent = `${p.done}/${p.total}`;
-    this.prog.setAttribute('aria-label', `Mục tiêu ${p.done} trên ${p.total}`);
-    this.renderInv();
-  }
-
-  handle(fx) {
-    for (const f of fx) {
-      switch (f.kind) {
-        case 'giveItem': audio.tone(880, 0.1, 'triangle'); break;
-        case 'say': this.showSay(f.text); break;
-        case 'openLock': this.openLock(f.lock); break;
-        case 'zoom': this.openZoom(f.target); break;
-        case 'win': this.openWin(); break;
-        case 'gotoScene': this.setScene(true); break;
-        case 'sound': this.playSound(f.name); break;
-        case 'locked': this.rumble(); break;
-        case 'lockResult': if (f.ok) audio.success(); else audio.fail(); break;
-        case 'hint': {
-          const n = this.e.state.hints[f.goal] ?? 0;
-          this.showSay(f.text, `Gợi ý bậc ${f.level + 1} (đã dùng ${n}/3)`);
-          break;
-        }
-        default:
-      }
+  find() {
+    const { body, dismiss } = panel(this, 'Tìm vật', 'find');
+    const { flags } = this.engine.state;
+    for (const id of this.spotIds()) {
+      const spot = this.data.hotspots[id];
+      body.append(button(spot.label, () => { dismiss(); this.onSpot(id); }, flags[`done:${id}`] ? icon.check : icon.lens));
     }
   }
 
-  playSound(name) {
-    if (SOUNDS.includes(name)) audio[name]();
-    else audio.tone(name === 'valve' ? 220 : 520, 0.15, name === 'valve' ? 'square' : 'sine');
+  onSpot(id, item = this.selected) {
+    const spot = this.data.hotspots[id];
+    const goal = this.data.goals.find((entry) => entry.id === id);
+    const { flags } = this.engine.state;
+    this.selected = null;
+    this.renderInventory();
+    const event = { type: item ? 'use' : 'tap', item, hotspot: id };
+    const effects = this.engine.dispatch(event);
+    const has = (kind) => effects.some((effect) => effect.kind === kind);
+    const text = effects.find((effect) => effect.kind === 'say')?.text;
+    if (has('win')) { this.syncClock(); showEnding(this); return; }
+    if (has('locked')) {
+      const missing = spot.requires.filter(({ flag }) => !flags[flag]).map(({ flag }) => this.data.hotspots[flag.split(':')[1]].label);
+      this.tell(`Chưa mở được. Kiểm tra trước: ${missing.join(', ')}.`);
+      audio.tone(140, .12, 'triangle');
+      return;
+    }
+    if (has('gotoScene')) {
+      this.render();
+      this.tell(`${rooms[this.engine.state.scene]} Đã lưu.`);
+      audio.creak();
+      return;
+    }
+    if (has('openLock')) { openLock(this, id); return; }
+    if (has('takeItem')) { this.solved(id, text); return; }
+    if (item && !spot.useWith[item]) { this.tell(text); audio.fail(); return; }
+    if (id === 'bat-up') { offering(this, text); return; }
+    if (id === 'D3' && flags['lock:D3']) { chooseExit(this, text); return; }
+    if (goal) {
+      const target = effects.find((effect) => effect.kind === 'zoom')?.target || spot.detail;
+      openZoom(this, id, text, target);
+    } else this.tell(text);
+    audio.click();
   }
 
-  rumble() {
-    audio.tone(140, 0.12, 'square', 0.06);
-    this.stage.classList.remove('rumble');
-    void this.stage.offsetWidth;
-    this.stage.classList.add('rumble');
-    this.after('rumble', () => this.stage.classList.remove('rumble'), 400);
+  solved(id, text) {
+    const { flags, scene } = this.engine.state;
+    delete this.drafts[id];
+    save('game2:drafts', this.drafts);
+    this.render();
+    audio.success();
+    if (id === 'D3') { chooseExit(this, text); return; }
+    if (!flags[`done:${id}`]) { openZoom(this, id, text); return; }
+    const landing = ['S1', 'S2'].includes(id) && flags['done:S1'] && flags['done:S2'];
+    this.tell(landing ? `${text} Lên chiếu nghỉ ở bậc 60 của tháp, còn 57 bậc.` : text);
+    this.scares.afterSolve(scene, id, flags);
   }
 
-  showSay(text, head) {
-    this.sayHead.textContent = head || '';
-    this.sayHead.hidden = !head;
-    this.sayText.textContent = text;
-    this.say.hidden = false;
-    this.after('say', () => this.hideSay(), 5000);
-  }
-
-  hideSay() {
-    clearTimeout(this.t.say);
-    this.say.hidden = true;
-    this.sayHead.textContent = '';
-    this.sayText.textContent = '';
-  }
-
-  async toggleSound() {
-    await audio.setOn(!audio.on);
-    this.setSnd();
-    if (audio.on) audio.click();
-  }
-
-  setSnd() {
-    this.snd.innerHTML = audio.on ? ic.sound : ic.mute;
-    this.snd.setAttribute('aria-label', audio.on ? 'Tắt âm thanh' : 'Bật âm thanh');
-    this.snd.setAttribute('aria-pressed', String(audio.on));
-  }
-
-  // Hộp thoại
-  openDlg(d) {
-    if (this.dlg?.open) this.dlg.close();
-    this.dlg = d;
-    this.root.append(d);
-    d.addEventListener('close', () => { d.remove(); if (this.dlg === d) this.dlg = null; });
-    d.addEventListener('click', (ev) => { if (ev.target === d && !d.classList.contains('g2-win')) d.close(); });
-    d.showModal();
-  }
-
-  mkDlg(cls, title) {
-    const d = el('dialog', `g2-modal ${cls}`);
-    d.setAttribute('aria-label', title);
-    const head = el('div', 'g2-mhead');
-    head.append(el('h2', 'g2-mtitle', title), btn('g2-btn g2-mclose', 'Đóng', ic.close, () => d.close()));
-    const body = el('div', 'g2-mbody');
-    d.append(head, body);
-    return { d, body, head };
-  }
-
-  openLock(id) {
-    const lock = this.d.locks?.[id];
-    const make = lock && LOCKS[lock.kind];
-    if (!make) return;
-    const { answer, onOpen, kind, label, prompt, mechanism, ...opts } = lock;
-    const { d, body } = this.mkDlg('g2-lockdlg', label || 'Ổ khoá');
-    if (make === createNumberLock) opts.digits = answer != null ? String(answer).length : 3;
-    const h = make({
-      ...opts,
-      onSubmit: (value) => {
-        const fx = this.act({ type: 'submitLock', lock: id, value });
-        const ok = fx.some((f) => f.kind === 'lockResult' && f.ok);
-        if (ok && d.open) d.close();
-        return ok;
-      },
-    });
-    if (prompt) body.prepend(el('p', 'g2-lockprompt', prompt));
-    body.append(h.el);
-    this.openDlg(d);
-  }
-
-  openZoom(target) {
-    const { d, body } = this.mkDlg('g2-zoom', 'Cận cảnh');
-    const img = el('img', 'g2-zoom-img');
-    img.src = asset(`img/${target}.jpg`);
-    img.alt = 'Cận cảnh';
-    img.addEventListener('click', () => d.close());
-    body.append(img);
-    this.openDlg(d);
-  }
-
-  endingText() {
-    const ends = this.d.endings || {};
-    const k = Object.keys(ends).find((x) => this.e.state.flags['ending:' + x]);
-    return k ? ends[k].text : '';
-  }
-
-  // Áp lực bão mềm: đồng hồ chơi (chỉ tính khi tab hiện), đổi pha thì hiện dòng báo, không bao giờ thua cứng.
-  startStorm() {
-    const ph = this.d.pressure?.phases || [];
-    if (!ph.length) return;
-    const KEY = 'game2:playsec';
-    let sec = Number(localStorage.getItem(KEY) || 0), cur = -1;
-    const tick = () => {
-      if (document.hidden) return;
-      sec += 1; localStorage.setItem(KEY, String(sec));
-      const m = sec / 60;
-      let i = ph.findLastIndex((p) => p.minute <= m);
-      if (i !== cur && i >= 0) { cur = i; this.stage.dataset.storm = String(i); if (sec > 5) this.showSay(ph[i].cue, ph[i].name); }
+  hint(goalId) {
+    const { scene, flags } = this.engine.state;
+    const goals = this.data.goals.filter((goal) => !flags[`done:${goal.id}`] && goal.after.every((id) => flags[`done:${id}`]));
+    const current = goals.find(({ id }) => id === goalId) || goals.find(({ id }) => this.data.hotspots[id].scene === scene) || goals[0];
+    if (!current) return;
+    const { body, dismiss } = panel(this, 'Gợi ý', 'hint', { pause: true });
+    const focus = element('select');
+    focus.setAttribute('aria-label', 'Mục tiêu');
+    for (const goal of goals) focus.add(new Option(goal.text, goal.id, false, goal === current));
+    body.append(focus);
+    const list = element('ol');
+    const next = button('Mở gợi ý', () => {
+      this.engine.dispatch({ type: 'hint', goal: focus.value });
+      update();
+    }, icon.bulb, 'primary');
+    const location = element('p');
+    const update = () => {
+      const goal = goals.find(({ id }) => id === focus.value);
+      const spot = this.data.hotspots[goal.id];
+      const shown = this.engine.state.hints[goal.id] || 0;
+      location.textContent = `${this.data.scenes[spot.scene].name} · ${spot.label}`;
+      list.replaceChildren(...goal.hints.slice(0, shown).map((text) => element('li', '', text)));
+      next.hidden = shown === 3;
+      next.lastChild.textContent = `Mở gợi ý ${shown + 1}/3`;
+      next.setAttribute('aria-label', next.lastChild.textContent);
     };
-    this.stormTimer = setInterval(tick, 1000);
-    tick();
+    focus.onchange = update;
+    body.append(location, list, next, button('Quay lại', dismiss));
+    update();
   }
 
-  openWin() {
-    const { d, body, head } = this.mkDlg('g2-win', 'Thoát khỏi Phòng Đèn');
-    head.querySelector('.g2-mclose').remove();
-    d.addEventListener('cancel', (ev) => ev.preventDefault());
-    body.append(
-      el('p', 'g2-wintext', this.endingText() || 'Bão đã tan. Ngọn đèn lại sáng trên biển.'),
-      btn('btn primary g2-replay', 'Chơi lại', `${ic.replay}<span>Chơi lại</span>`, () => {
-        this.e.reset();
-        localStorage.removeItem('game2:playsec');
-        this.sel = null;
-        this.hideSay();
-        d.close();
-        this.setScene(false);
-        this.refresh();
-      }),
-    );
-    this.openDlg(d);
+  unsafe() {
+    if (this.current?.classList.contains('safe') || this.engine.state.flags.won) return;
+    if (audio.on) audio.setOn(false);
+    this.renderSound();
+    this.scareStage.clear();
+    const { body, dismiss } = panel(this, 'Tôi thấy không ổn', 'safe', { pause: true });
+    body.append(element('p', '', 'Đã dừng đồng hồ và tắt tiếng. Mọi vật vẫn ở nguyên chỗ.'),
+      button('Tiếp tục ở chế độ yên tĩnh', () => {
+        this.scares.setQuiet(true);
+        this.renderSound();
+        dismiss();
+        while (this.current?.hasAttribute('data-pause')) this.current.dismiss();
+      }, '', 'primary'),
+      button('Nghỉ một chút', () => { dismiss(); this.pause(); }));
+    body.querySelector('button').focus();
+  }
+
+  pause() {
+    if (this.current?.classList.contains('pause')) return;
+    const { body, dismiss } = panel(this, 'Tạm dừng', 'pause', { pause: true });
+    const toggle = (label, enabled, change) => {
+      const node = button(label, () => {
+        enabled = !enabled;
+        change(enabled);
+        node.setAttribute('aria-pressed', String(enabled));
+      });
+      node.setAttribute('aria-pressed', String(enabled));
+      body.append(node);
+    };
+    body.append(element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
+    toggle('Chế độ yên tĩnh', this.scares.quiet, (enabled) => { this.scares.setQuiet(enabled); this.renderSound(); });
+    toggle('Không thời gian', this.clock.timeless, (enabled) => { this.clock.setTimeless(enabled); this.updateWeather(); });
+    body.append(element('small', '', 'Bão không làm bạn thua. Tắt thời gian để ngừng bão dâng.'),
+      button('Tiếp tục', dismiss, '', 'primary'), link('Lưu và thoát', './index.html'));
+  }
+
+  reset() {
+    this.started = false;
+    while (this.current) this.current.dismiss();
+    this.engine.reset();
+    this.clock.reset();
+    this.scares.reset();
+    this.scareStage.clear();
+    this.selected = null;
+    this.drafts = {};
+    save('game2:drafts', {});
+    this.render();
+    this.updateWeather();
+    this.tell(rooms[this.engine.state.scene]);
   }
 }

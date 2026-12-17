@@ -98,20 +98,20 @@ const nodes = {
     text: 'Sao lại vệt dòng điện', mechanism: 'hình', lock: digits('0409'),
     tools: ['but'], consume: ['but'], zoom: 'tu-dien',
     missing: 'Giá trống có chỗ kẹp một cây bút nguyên vẹn. Chỉ thử trên phôi trắng.',
-    prompt: 'Hai dấu nối trên phôi ở răng 2 và 7. Đế có lỗ 1, 4, 9, 11. Trượt thẳng cả phôi, không quấn vòng. Nhập hai lỗ trùng dấu từ trái sang phải, mỗi lỗ hai chữ số.',
+    prompt: 'Hai dấu nối trên phôi ở răng 2 và 7. Đế có lỗ 1, 4, 9, 11. Trượt thẳng cả phôi để hai dấu cùng trùng lỗ, rồi hạ bút trên bản sao.',
     give: ['dai-dong'],
     reveal: 'Ngòi chạy trên bản sao: chuông 23:30, màn 23:47. Nét ở 8 không hề đứt. Giấy gốc còn nguyên.',
     hints: [
       'Đầu và thân bút dùng chung một cỡ ren.',
       'Trượt tờ giấy không làm hai dấu xa nhau hơn.',
-      'Tìm hai lỗ cách nhau đúng bằng khoảng giữa hai dấu. Thêm số không trước số lỗ có một chữ số.',
+      'Tìm hai lỗ cách nhau đúng bằng khoảng giữa hai dấu. Đưa dấu bên trái đến lỗ đầu của cặp ấy.',
     ],
   },
   H4: {
     scene: 'ham-may', label: 'Hai đĩa trên cửa sắt', rect: rect(43, 10, 21, 35), after: ['H3'],
     text: 'Cân tải để mở thang', mechanism: 'cơ khí', lock: dial('BC', 'ABCD', 'ABCD'),
     tools: ['dai-dong'], missing: 'Khe trên cân vừa một dải giấy ghi dòng điện.',
-    prompt: 'Nét bút chỉ 8. Hai đĩa phải có tổng bằng nét bút, chênh nhau đúng 2. Đặt hai quả khác nhau, nhẹ bên trái: A nặng 2, B nặng 3, C nặng 5, D nặng 6. Nhập chữ trái rồi phải.',
+    prompt: 'Nét bút chỉ 8. Hai đĩa phải có tổng bằng nét bút, chênh nhau đúng 2. Đặt hai quả khác nhau, nhẹ bên trái.',
     give: ['qua-go'],
     reveal: 'Chốt cửa rút vào. Một quả gõ lăn ra. Sau lưng, máy vẫn gõ đều.',
     hints: [
@@ -137,7 +137,7 @@ const nodes = {
     scene: 'thang-xoan', label: 'Chuông ống', rect: rect(6, 24, 22, 36), after: ['H4'],
     text: 'Gõ lại những tiếng gốc', mechanism: 'âm thanh', lock: dial('CTVT', 'CTV', 'CTV', 'CTV', 'CTV'),
     tools: ['qua-go'], consume: ['qua-go'], missing: 'Miệng chuông rỗng, chỉ còn sợi dây buộc quả gõ.',
-    prompt: 'Từ đầu bản thu: cao / trầm / cao / trầm + vừa / im / vừa / trầm / im / trầm. Mỗi tiếng gốc dội cùng cao độ đúng một lần sau hai ô. Không có dội của dội. Ghi các tiếng gốc theo thứ tự: C cao, T trầm, V vừa. Không tính tốc độ.',
+    prompt: 'Mỗi tiếng gốc dội cùng cao độ đúng một lần sau hai ô. Không có dội của dội. Bản thu đủ từ đầu. Không tính tốc độ.',
     give: ['nua-song', 'ban-dap'],
     reveal: 'Chuông vừa dứt thì đáy ống bật ra. Có sống chìa và một bản dập răng trống đèn.',
     hints: [
@@ -150,7 +150,7 @@ const nodes = {
     scene: 'thang-xoan', label: 'Ổ nổi ba rãnh', rect: rect(47, 9, 22, 29), after: ['S1', 'S2'],
     text: 'Ghép chìa và mở cửa phòng nhật ký', mechanism: 'cơ khí', lock: digits('312'),
     tools: ['nua-rang'], consume: ['nua-rang'], missing: 'Đặt nửa chìa có răng lên miệng ổ, chưa ép vào sống.',
-    prompt: 'Mũi tên sống hướng lên: 1, 3, 2. Thanh răng: 2, 1, 3. Có thể lật cả thanh trước khi ép. Ba tổng phải đều bằng 4. Nhập độ cao ba răng sau khi căn, từ trái sang phải.',
+    prompt: 'Mũi tên sống hướng lên: 1, 3, 2. Thanh răng: 2, 1, 3. Có thể lật cả thanh trước khi ép. Ba tổng phải đều bằng 4.',
     fit: { parts: ['rang-lat'], result: 'chia', instruction: 'Thanh răng đã khớp. Ghép với sống chìa rồi xoay chìa ba rãnh theo mũi tên.' },
     give: [], reveal: 'Ba tiếng khấc, rồi cửa nhả. Sau cánh cửa là mùi giấy ướt.',
     hints: [
@@ -163,7 +163,7 @@ const nodes = {
     scene: 'phong-nhat-ky', label: 'Hộc hoá đơn', rect: rect(5, 25, 23, 29), after: ['S3'],
     text: 'Tìm liên khớp với dấu kẹp', mechanism: 'hình', lock: digits('06'),
     tools: ['guong'], missing: 'Tờ than in ngược. Phải có mặt phản chiếu để soi cả chữ lẫn lỗ.',
-    prompt: 'Tờ than chữ ngược, góc rách trên phải, lỗ ở cột 1 và 4 trên lưới 1–8. Soi trái phải, mép trên vẫn ở trên. Liên 05: lỗ 1,4. Liên 06: 5,8. Liên 09: 4,8. Nhập đủ hai chữ số của liên khớp.',
+    prompt: 'Tờ than chữ ngược, góc rách trên phải, lỗ ở cột 1 và 4. Soi trái phải, mép trên vẫn ở trên. Chọn liên vừa cả hai lỗ kẹp.',
     give: ['can-phao', 'dau-nhan'],
     reveal: '“GIỮ TIN.” Dưới kẹp là tờ can phao và dấu nhận 22:16 của Viễn. Bìa hoá đơn còn ghi số lô xích.',
     hints: [
@@ -176,7 +176,7 @@ const nodes = {
     scene: 'phong-nhat-ky', label: 'Đồng hồ đôi', rect: rect(40, 9, 22, 27), after: ['S3'],
     text: 'Đưa hai thời điểm về giờ tháp', mechanism: 'số', lock: digits('23432347'),
     tools: ['dai-dong'], missing: 'Giấy đỏ chỉ thiếu một dải giờ tháp ở bên dưới. Dải nào có tiếng chuông?',
-    prompt: 'Đỏ: chuông 23:34, tàu im 23:47, màn 23:51. Dải dòng giờ tháp: chuông 23:30, màn 23:47. Hai máy đi cùng tốc độ. Nhập giờ tháp: tàu im trước, màn xuống sau, mỗi mặt bốn số giờ và phút, bỏ dấu hai chấm.',
+    prompt: 'Giấy đỏ: chuông 23:34, tàu im 23:47, màn 23:51. Dải dòng: chuông 23:30, màn 23:47. Hai máy đi cùng tốc độ. Chỉnh cả hai mặt về giờ tháp.',
     give: ['dau-im', 'dau-man'],
     reveal: 'Tàu im lúc 23:43. Màn xuống lúc 23:47. Hai dấu rơi vào lòng bàn tay, kèm tấm thẻ “Kim vẫn 8”.',
     hints: [
@@ -204,7 +204,7 @@ const nodes = {
     lock: dial('TNIM138704', 'IMNT', 'IMNT', 'IMNT', 'IMNT', ...Array(6).fill(numberWheel)),
     tools: ['dau-nhan', 'dau-im', 'dau-man', 'dau-troi'],
     missing: 'Bốn khuôn dấu quanh gáy sổ đều phải có mặt. Hãy đặt từng dấu lên bàn, chưa cần xếp thứ tự.',
-    prompt: 'Giờ tháp trên khuôn: I tàu im 23:43, M màn 23:47, N nhận 22:16, T trôi 22:03. Bốn vòng chữ: xếp từ sớm đến muộn, sớm nhất sát gáy. Sáu vòng số: ba khoảng phút liên tiếp, mỗi khoảng hai chữ số, thêm 0 ở đầu nếu cần.',
+    prompt: 'I là tàu im, M là màn, N là nhận, T là trôi. Đặt dấu sớm nhất sát gáy bên trái. Điền số phút giữa từng cặp dấu liền nhau.',
     give: ['tay-keo', 'chot-dau'],
     reveal: 'Ngăn sau bật ra, lộ tay kéo và chốt đầu chu kỳ. Nét Minh: “Đừng cho họ nhìn thấy hai chấm cùng một lúc.” Cửa buồng đèn đã mở.',
     hints: [
@@ -247,7 +247,7 @@ const nodes = {
     lock: dial('1M01K01K1', ...Array(3).fill(['01', 'MK', '01']).flat()),
     tools: ['cap-lay'], consume: ['cap-lay'],
     missing: 'Bàn chỉ nhận một cặp lẫy đã ghép. Qua cửa kính là Bậc Tây.', zoom: 'bac-tay',
-    prompt: 'Ba ảnh: trước màn / 23:47 / 23:48. Mỗi ảnh: nguồn (1 bật, 0 tắt), màn (M mở, K kín), đèn thấp (1 bật, 0 tắt). Kim luôn ở 8. Kéo màn đúng một lần lúc 23:47, không trả. Đèn thấp ban đầu tắt, chạy sau màn đúng một phút.',
+    prompt: 'Gạt cần cho từng ảnh nhìn từ tàu. Kim luôn ở 8. Kéo màn đúng một lần lúc 23:47, không trả. Đèn thấp ban đầu tắt, chạy sau màn đúng một phút.',
     give: [],
     reveal: 'Chạy thử từ tàu: hai chấm trắng. 23:47, một chấm mất. 23:48, Bậc Tây chớp đúng nhịp. Kim vẫn 8. Chìa đã cắm trong cửa thang ngoài. Xoay rồi nhìn xuống bậc hoặc dọc tay vịn.',
     hints: [
@@ -311,6 +311,7 @@ for (const [id, node] of Object.entries(nodes)) {
   }
   if (fit) useWith[fit.result] = [{ when: opened, then: [take(fit.result), ...finish] }];
   addSpot(id, scene, node.label, node.rect, requires, actions, useWith);
+  Object.assign(hotspots[id], { tools, fit: fit?.result, detail: node.zoom && image(node.zoom) });
 }
 
 function connect(from, to, gate, up, down) {

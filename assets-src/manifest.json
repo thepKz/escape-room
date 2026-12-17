@@ -1,10 +1,198 @@
 {
   "style": "Cinematic, deep navy and cyan color grade with small warm lamp highlights, moody 1999 coastal lighthouse mystery, photorealistic, no text, no letters, no watermark",
   "images": [
-    { "id": "cover-game1", "out": "cover-game1.jpg", "width": 1200, "prompt": "Top-down investigator desk at night covered with old case documents, photographs pinned with blue string, magnifying glass, UV flashlight, storm lantern" },
-    { "id": "cover-game2", "out": "cover-game2.jpg", "width": 1200, "prompt": "Interior of a lighthouse lantern room during a storm at night, giant Fresnel lens glowing, rain on glass, brass railings, mysterious" },
-    { "id": "cover-game3", "out": "cover-game3.jpg", "width": 1200, "prompt": "Vintage shortwave radio station desk, glowing dials, headphones, Morse key, oscilloscope with cyan waveform, lighthouse beam outside the window" },
-    { "id": "desk-board", "out": "desk-board.jpg", "width": 1600, "prompt": "Seamless dark navy blue felt investigation table surface texture, subtle dust and fibers, soft vignette, nothing on it" },
-    { "id": "paper-aged", "out": "paper-aged.jpg", "width": 1000, "prompt": "Flat scan of aged cream-yellow paper texture with faint stains and fold lines, empty, front view, even lighting, nothing written on it" }
-  ]
+    {
+      "id": "cover-game1",
+      "out": "cover-game1.jpg",
+      "width": 1200,
+      "prompt": "Top-down investigator desk at night covered with old case documents, photographs pinned with blue string, magnifying glass, UV flashlight, storm lantern"
+    },
+    {
+      "id": "cover-game2",
+      "out": "cover-game2.jpg",
+      "width": 1200,
+      "prompt": "Interior of a lighthouse lantern room during a storm at night, giant Fresnel lens glowing, rain on glass, brass railings, mysterious"
+    },
+    {
+      "id": "cover-game3",
+      "out": "cover-game3.jpg",
+      "width": 1200,
+      "prompt": "Vintage shortwave radio station desk, glowing dials, headphones, Morse key, oscilloscope with cyan waveform, lighthouse beam outside the window"
+    },
+    {
+      "id": "desk-board",
+      "out": "desk-board.jpg",
+      "width": 1600,
+      "prompt": "Seamless dark navy blue felt investigation table surface texture, subtle dust and fibers, soft vignette, nothing on it"
+    },
+    {
+      "id": "paper-aged",
+      "out": "paper-aged.jpg",
+      "width": 1000,
+      "prompt": "Flat scan of aged cream-yellow paper texture with faint stains and fold lines, empty, front view, even lighting, nothing written on it"
+    },
+    {
+      "id": "g2-ham-may",
+      "out": "g2-ham-may.jpg",
+      "width": 1600,
+      "prompt": "Wide interior of a lighthouse basement generator room in 1999 Vietnam, old diesel generator, brass pipes and valves, rusted iron door, ankle-deep seawater on the floor, a single hanging bulb, cold blue light"
+    },
+    {
+      "id": "g2-tu-dien",
+      "out": "g2-tu-dien.jpg",
+      "width": 1600,
+      "prompt": "Close view of an old Vietnamese electrical switchboard cabinet with knife switches, analog gauges, ceramic fuses, tangled wires, dim blue light"
+    },
+    {
+      "id": "g2-thang-xoan",
+      "out": "g2-thang-xoan.jpg",
+      "width": 1600,
+      "prompt": "Looking up the inside of a spiral iron staircase of a lighthouse tower, riveted steps, small round windows with storm light, vertigo perspective"
+    },
+    {
+      "id": "g2-phong-nhat-ky",
+      "out": "g2-phong-nhat-ky.jpg",
+      "width": 1600,
+      "prompt": "Lighthouse keeper small room at night: wooden desk with an open logbook, kerosene lamp, narrow cot, shelf of tools and tins, window with storm rain, blue tones"
+    },
+    {
+      "id": "g2-buong-den",
+      "out": "g2-buong-den.jpg",
+      "width": 1600,
+      "prompt": "Lantern room at the top of a lighthouse, huge Fresnel lens, iron storm shutter partly drawn, brass gears and a hand crank, rain-streaked glass, night"
+    },
+    {
+      "id": "g2-man-sat",
+      "out": "g2-man-sat.jpg",
+      "width": 1600,
+      "prompt": "Close view of a heavy iron roll-down storm shutter mechanism with chain, ratchet and brass gears at the base of a lighthouse lens, blue light"
+    },
+    {
+      "id": "g2-bac-tay",
+      "out": "g2-bac-tay.jpg",
+      "width": 1600,
+      "prompt": "Outdoor stone landing steps of a small island lighthouse in a storm at night, wet slippery stairs going down to dark sea, an iron post with a heavy chain, small wooden boat tied, rain"
+    },
+    {
+      "id": "g2-ban-hai-do",
+      "out": "g2-ban-hai-do.jpg",
+      "width": 1600,
+      "prompt": "Chart table in a lighthouse with a hand-drawn nautical map of an island and reef, brass dividers, pencil, magnifier, blue lamp light"
+    },
+    {
+      "id": "g2-ban-den-tin-hieu",
+      "out": "g2-ban-den-tin-hieu.jpg",
+      "width": 1600,
+      "prompt": "Control desk with a signal lamp switchboard, round bakelite switches, a brass Morse lamp, lever box, blue glow"
+    },
+    {
+      "id": "g3-dai-vo-tuyen",
+      "out": "g3-dai-vo-tuyen.jpg",
+      "width": 1600,
+      "prompt": "Interior of a small island radio station in 1999: shortwave receiver racks, big dials, microphone, headphones, Morse key, paper strip recorder, window showing a lighthouse beam in storm, blue lighting"
+    },
+    {
+      "id": "g3-may-thu",
+      "out": "g3-may-thu.jpg",
+      "width": 1600,
+      "prompt": "Close view of a vintage shortwave receiver front panel with large tuning dial, VU meter, knobs, glowing cyan scale, dust"
+    },
+    {
+      "id": "g3-may-ghi-am",
+      "out": "g3-may-ghi-am.jpg",
+      "width": 1600,
+      "prompt": "Reel-to-reel tape recorder on a desk, tape threaded across heads, small lamp, hand-labelled cardboard boxes, blue tone"
+    },
+    {
+      "id": "g3-bang-noi-mach",
+      "out": "g3-bang-noi-mach.jpg",
+      "width": 1600,
+      "prompt": "Telephone patch panel with jack cords and small indicator lamps, brass labels worn, dim light"
+    },
+    {
+      "id": "g3-so-tay-ma",
+      "out": "g3-so-tay-ma.jpg",
+      "width": 1600,
+      "prompt": "Weathered codebook and paper strips of Morse tape lying on a metal desk next to a pencil, close up, blue light"
+    },
+    {
+      "id": "g3-cua-so-bao",
+      "out": "g3-cua-so-bao.jpg",
+      "width": 1600,
+      "prompt": "View through a rain-covered window at a lighthouse beam sweeping over a stormy sea at night, atmospheric"
+    },
+    {
+      "id": "g1-anh-kho",
+      "out": "g1-anh-kho.jpg",
+      "width": 900,
+      "prompt": "Grainy 1999 snapshot photograph of a small island storehouse with one lit window at night, a tall dark lighthouse tower behind with its top unlit, storm sky, slight flash glare, photo print look"
+    },
+    {
+      "id": "g1-anh-vet-giay",
+      "out": "g1-anh-vet-giay.jpg",
+      "width": 900,
+      "prompt": "Grainy 1999 flash snapshot of a muddy boot print with a chipped heel on wet iron stairs outside, a ruler beside it for scale, photo print look"
+    },
+    {
+      "id": "g1-anh-tau-ca",
+      "out": "g1-anh-tau-ca.jpg",
+      "width": 900,
+      "prompt": "Grainy 1999 snapshot of a small wooden fishing boat at a small island pier in the evening, with a faint white mark on its hull, photo print look"
+    },
+    {
+      "id": "g1-anh-thap",
+      "out": "g1-anh-thap.jpg",
+      "width": 900,
+      "prompt": "Grainy 1999 snapshot of a lighthouse tower at night with the beam off and rain streaks, photo print look"
+    },
+    {
+      "id": "g1-giay-than",
+      "out": "g1-giay-than.jpg",
+      "width": 900,
+      "prompt": "Sheet of blue carbon copy paper with faint impressions of numbers and signatures, crumpled, flat front scan"
+    },
+    {
+      "id": "g1-mau-in",
+      "out": "g1-mau-in.jpg",
+      "width": 900,
+      "prompt": "Flat scan of an old Vietnamese government form paper with printed empty table lines and a faint stamp ring, nothing written, aged"
+    },
+    {
+      "id": "g1-bang-giay-dien",
+      "out": "g1-bang-giay-dien.jpg",
+      "width": 1400,
+      "prompt": "Flat scan of a long paper strip chart recorder tape with ink traces rising and falling, aged paper, blue ink"
+    },
+    {
+      "id": "ui-hai-dang-emblem",
+      "out": "ui-hai-dang-emblem.jpg",
+      "width": 700,
+      "prompt": "Minimal line-art emblem of a lighthouse with beam on a deep navy background, symmetrical, elegant, vector style"
+    },
+    {
+      "id": "ui-kim-loai-xanh",
+      "out": "ui-kim-loai-xanh.jpg",
+      "width": 800,
+      "prompt": "Seamless tileable dark blue brushed metal plate texture with rivets, subtle scratches"
+    },
+    {
+      "id": "ui-go-toi",
+      "out": "ui-go-toi.jpg",
+      "width": 800,
+      "prompt": "Seamless tileable very dark navy weathered wood plank texture"
+    },
+    {
+      "id": "end-ben-sang",
+      "out": "end-ben-sang.jpg",
+      "width": 1600,
+      "prompt": "Dawn after the storm at a small island pier, calm grey blue sea, a fishing boat returning in the distance, lighthouse in mist, hopeful melancholic"
+    },
+    {
+      "id": "end-giong-noi",
+      "out": "end-giong-noi.jpg",
+      "width": 1600,
+      "prompt": "Close view of a radio speaker and a single handwritten tape reel at dawn, soft cyan light, quiet emotional mood"
+    }
+  ],
+  "styleNeutral": "Natural neutral colour, photorealistic, subtle film grain, no text, no letters, no numbers, no watermark"
 }

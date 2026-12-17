@@ -1,0 +1,490 @@
+{
+ "images": [
+  {
+   "id": "g1-photo-dusk-sky",
+   "out": "g1-photo-dusk-sky.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Documentary photograph of a small rocky island with a white lighthouse at late afternoon, mackerel-scale clouds in yellow and slate blue, restless sea, approaching storm, 1999 compact film camera look, slight grain",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-boat-deck",
+   "out": "g1-photo-boat-deck.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Flash photograph of the deck of a small wooden Vietnamese fishing boat at night, four fishermen in rain jackets near the winch and a fifth indistinct figure half hidden behind the mast, wet planks, ropes, grainy snapshot",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-boat-bow",
+   "out": "g1-photo-boat-bow.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Close-up daylight photograph of the bow of a blue wooden fishing boat with a painted eye on each side, the left eye smeared and hastily repainted, salt crust, peeling paint",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-lamp-door",
+   "out": "g1-photo-lamp-door.webp",
+   "width": 1240,
+   "size": "1024x1536",
+   "prompt": "Flash photograph of a heavy iron door inside a lighthouse tower, an iron bar latch on the inner side, fresh orange rust streaks around the hinge, peeling green paint, narrow stairs behind",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-generator",
+   "out": "g1-photo-generator.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Interior of a small lighthouse generator room, old diesel generator, fuel gauge, a row of jerrycans, oil stains on concrete, one bare bulb, documentary flash photo, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-fuel-store",
+   "out": "g1-photo-fuel-store.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Storage room with four blue steel fuel drums in a row and two clean round marks on the concrete where other drums used to stand, shelf with tins, documentary flash photo, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-hook-a",
+   "out": "g1-photo-hook-a.webp",
+   "width": 1240,
+   "size": "1024x1536",
+   "prompt": "Wooden wall beside a doorway with an iron hook holding a yellow rubber rain cape, a kerosene lamp hanging on a nail nearby, flash photograph, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-mess-table",
+   "out": "g1-photo-mess-table.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Wooden canteen table in a lighthouse keepers' mess with seven enamel bowls and seven pairs of chopsticks set out, a kerosene lamp and a thermos, wide-angle flash photo, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-boot-print",
+   "out": "g1-photo-boot-print.webp",
+   "width": 1240,
+   "size": "1024x1024",
+   "prompt": "Close-up of a rubber boot sole print with a V-shaped chevron tread pressed into red basalt mud on a stone step, flash evidence photograph",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-form-telegram",
+   "out": "g1-tex-form-telegram.webp",
+   "width": 1024,
+   "size": "1536x1024",
+   "prompt": "Flat scan of a blank 1990s postal telegram form, pale green printed border, empty ruled boxes, no printed text, front view, even lighting",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-form-report",
+   "out": "g1-tex-form-report.webp",
+   "width": 1024,
+   "size": "1024x1536",
+   "prompt": "Flat scan of a blank typewritten official report form on thin yellowed paper with empty ruled lines and a blank circle area at the lower right for a stamp",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-ledger",
+   "out": "g1-tex-ledger.webp",
+   "width": 1024,
+   "size": "1536x1024",
+   "prompt": "Flat scan of an open ledger page, faded blue ruled columns, empty, aged cream paper, even lighting",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-logbook-cover",
+   "out": "g1-tex-logbook-cover.webp",
+   "width": 1024,
+   "size": "1024x1536",
+   "prompt": "Top view of a worn dark blue cloth-bound logbook cover with leather corners, scuffs and a faded spine, blank",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-notebook",
+   "out": "g1-tex-notebook.webp",
+   "width": 1024,
+   "size": "1024x1536",
+   "prompt": "Flat scan of an empty school notebook page with faded blue lines and a red margin line, pencil smudges",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-tex-folder",
+   "out": "g1-tex-folder.webp",
+   "width": 1024,
+   "size": "1024x1536",
+   "prompt": "Top view of a closed manila case folder with a string tie, worn edges, a faint coffee ring, blank",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-minh",
+   "out": "g1-portrait-minh.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a Vietnamese man in his early fifties, lean face, tired eyes, short grey-streaked hair, collared work shirt, plain background, slightly creased print",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-duc",
+   "out": "g1-portrait-duc.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a thin Vietnamese young man in his early twenties, nervous eyes, short hair, plain shirt, plain background, creased print",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-hanh",
+   "out": "g1-portrait-hanh.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a Vietnamese woman about forty-five, kind weary face, hair tied back, plain blouse, plain background",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-lam",
+   "out": "g1-portrait-lam.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a Vietnamese man about thirty-five in a plain dark uniform cap without insignia, stern tired expression, plain background",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-hai",
+   "out": "g1-portrait-hai.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a sturdy sun-darkened Vietnamese fisherman about forty-eight, guarded expression, plain background",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-thu",
+   "out": "g1-portrait-thu.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "Black-and-white 3x4 identity photo of a Vietnamese woman about thirty with short hair and round glasses in a work shirt, plain background",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-portrait-missing",
+   "out": "g1-portrait-missing.webp",
+   "width": 640,
+   "size": "1024x1536",
+   "prompt": "A blank 3x4 photo frame on a form with the photograph torn away, leaving glue residue and a pale rectangle, aged paper",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g1-map-island",
+   "out": "g1-map-island.webp",
+   "width": 1024,
+   "size": "1536x1024",
+   "prompt": "Hand-drawn pencil and ink sketch map of a small island with a lighthouse, a wharf, a beach and a footpath, aged paper, no letters, no numbers",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g2-ham-v1",
+   "out": "g2-ham-v1.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Basement generator room of an old lighthouse seen from the doorway, stone arches, a diesel generator and a tall steel cabinet on the right, an oil lamp on a crate, an iron door at the far end, deep shadow filling forty percent of the frame, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-ham-v2",
+   "out": "g2-ham-v2.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Basement wall covered with old pipes, six brass valves of different sizes and a round pressure gauge, a drain grate in the floor, damp stone, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-ham-v3",
+   "out": "g2-ham-v3.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Basement wall with a large open brass gear mechanism on a workbench, empty axle pegs of different sizes, a round clock dial above, tools on a pegboard, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-thang-v1",
+   "out": "g2-thang-v1.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Looking straight up inside a cast-iron spiral staircase of a lighthouse, concentric steps, small rain-streaked windows, centered composition, mostly dark",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-thang-v2",
+   "out": "g2-thang-v2.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Mid-level landing of a lighthouse spiral stair with a round porthole window, a blank brass wall plate, a padlocked wooden cupboard, rain on glass, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-thang-v3",
+   "out": "g2-thang-v3.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Top landing of a lighthouse stair with a heavy iron hatch door secured by three brass dial locks, rain on a small window, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-nk-v1",
+   "out": "g2-nk-v1.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "A lighthouse keeper's log room, wooden desk with a kerosene lamp, shelves of logbooks, a jute hammock strung between two posts, a small barred window with a storm outside, a small warm lamp pool in a cold blue room, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-nk-v2",
+   "out": "g2-nk-v2.webp",
+   "width": 1536,
+   "size": "1024x1536",
+   "prompt": "A small stone altar niche at the foot of a lighthouse with a bowl of porridge, a cup of water, a dish of salt and rice and four incense sticks burning, warm lamp light inside a cold blue night, no statues of faces",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-nk-v3",
+   "out": "g2-nk-v3.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Keeper's room wall with an old pendulum wall clock, a chart table with a rolled sea chart, a blank 1999 calendar page, no readable text",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-bd-v1",
+   "out": "g2-bd-v1.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Lantern room of a lighthouse seen from inside, a giant Fresnel lens with brass frame and curved glass, night storm outside the windows, forty percent dark negative space, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-bd-v2",
+   "out": "g2-bd-v2.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Lantern room floor with a ring of five adjustable mirrors on brass stands and a prism block on a pedestal, three small light-sensor cups on the wall, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g2-bd-v3",
+   "out": "g2-bd-v3.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "View out through lantern room glass onto the balcony in a storm, rain streaks, black sea below, a faint breath mark on the glass, no figure",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-desk-v1",
+   "out": "g3-desk-v1.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "A vintage shortwave radio operator's desk in a small island station at night, large receiver with glowing dials, a Morse key, headphones on a hook, a kerosene lamp, forty percent dark negative space, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-desk-v2",
+   "out": "g3-desk-v2.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Close view of a reel-to-reel and cassette tape recorder on the radio desk, tape spools, a rewind lever, cyan indicator glow, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-desk-v3",
+   "out": "g3-desk-v3.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Wall fuse panel and patch board in the radio room with coloured cables and glass fuses, brass terminals, dim lamp, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-desk-v4",
+   "out": "g3-desk-v4.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Radio room window looking out over a dark sea with a lighthouse beam sweeping across low clouds, rain on glass, the desk silhouette in front, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-chart-sea",
+   "out": "g3-chart-sea.webp",
+   "width": 1024,
+   "size": "1536x1024",
+   "prompt": "Blank nautical sea chart on aged paper with depth contour lines, coastline and a small island outline, grid lines, compass rose without lettering, no text, no numbers",
+   "neutral": true,
+   "pri": 0
+  },
+  {
+   "id": "g3-end-a",
+   "out": "g3-end-a.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Dawn over a calm sea, small fishing boats in the distance, a lighthouse with its lamp finally lit, pale gold and blue light, gentle and quiet mood, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-end-b",
+   "out": "g3-end-b.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "A lighthouse beam sweeping over black water under a starless sky, completely empty sea, cold blue, lonely and quiet mood, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g3-end-epilogue",
+   "out": "g3-end-epilogue.webp",
+   "width": 1240,
+   "size": "1024x1536",
+   "prompt": "An empty wooden chair beside a lantern room window at first light, a folded rain cape on its back, soft blue and a thin warm line of sunrise, no people",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "shared-hub-bg",
+   "out": "shared-hub-bg.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Night seascape with a lighthouse on a rocky island, the beam sweeping over rolling waves, deep blue, large dark negative space on the left for interface",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "shared-warning-bg",
+   "out": "shared-warning-bg.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "A very dark misty sea at night with a faint horizon, extremely low contrast, calm, empty",
+   "neutral": false,
+   "pri": 0
+  },
+  {
+   "id": "g1-photo-wharf",
+   "out": "g1-photo-wharf.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Small stone island wharf at first light with one wooden fishing boat moored, coiled ropes, plastic floats, wet stone steps, no people, 1999 snapshot",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "g1-photo-boots-rack",
+   "out": "g1-photo-boots-rack.webp",
+   "width": 1240,
+   "size": "1024x1536",
+   "prompt": "A pair of black rubber boots on a wooden rack, one boot with dried red mud caked on the sole and the other clean, side lighting, documentary photo",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "g1-photo-shore-night",
+   "out": "g1-photo-shore-night.webp",
+   "width": 1240,
+   "size": "1536x1024",
+   "prompt": "Night photograph from a lighthouse balcony looking down at a dark rocky beach with a faint bluish glow low over the sand, wet rocks, long exposure, no people",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "g1-tex-carbon",
+   "out": "g1-tex-carbon.webp",
+   "width": 1024,
+   "size": "1024x1024",
+   "prompt": "Flat scan of blank carbon copy paper with faint blue-violet smudged texture and a torn edge",
+   "neutral": true,
+   "pri": 1
+  },
+  {
+   "id": "g1-tex-envelope",
+   "out": "g1-tex-envelope.webp",
+   "width": 1024,
+   "size": "1536x1024",
+   "prompt": "Top view of an aged envelope with a blank round postmark ring and a faded string tie, blank",
+   "neutral": true,
+   "pri": 1
+  },
+  {
+   "id": "g2-ham-v1-flood",
+   "out": "g2-ham-v1-flood.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "The same basement generator room with shallow dark seawater covering the floor, lamp reflections on the water, damp walls, no people",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "g2-bd-v4",
+   "out": "g2-bd-v4.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Lamp motor and control panel beneath the lens, clockwork drive, brass levers, an old rotary switch, a rack of glass fuses, no people",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "shared-og-share",
+   "out": "shared-og-share.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "Moody wide shot of a stormy lighthouse island at night with the beam cutting through rain, cinematic deep blue, space at right for a title",
+   "neutral": false,
+   "pri": 1
+  },
+  {
+   "id": "shared-credits-bg",
+   "out": "shared-credits-bg.webp",
+   "width": 1536,
+   "size": "1536x1024",
+   "prompt": "A pale dawn over calm water with a distant lighthouse silhouette, soft blue and silver, gentle",
+   "neutral": false,
+   "pri": 1
+  }
+ ]
+}

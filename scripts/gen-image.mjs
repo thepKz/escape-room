@@ -6,6 +6,9 @@ import sharp from 'sharp';
 
 const root = resolve(import.meta.dirname, '..');
 const manifest = JSON.parse(readFileSync(resolve(root, 'assets-src/manifest.json'), 'utf8'));
+import { readdirSync } from 'node:fs';
+const dir = resolve(root, 'assets-src/manifest.d');
+if (existsSync(dir)) for (const f of readdirSync(dir)) if (f.endsWith('.json')) manifest.images.push(...JSON.parse(readFileSync(resolve(dir, f), 'utf8')).images);
 const key = process.env.IMG_KEY;
 const base = process.env.IMG_BASE || 'http://localhost:20128/v1';
 if (!key) { console.error('Thiếu IMG_KEY'); process.exit(1); }
@@ -15,7 +18,7 @@ const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : 
 const CONC = Number(process.env.IMG_CONC || 2);
 
 async function one(job) {
-  const body = { model: 'cx/gpt-6-sol-image', prompt: `${job.prompt}. ${STYLE}`, n: 1, size: job.size || 'auto', quality: 'auto', output_format: 'png' };
+  const body = { model: 'cx/gpt-6-sol-image', prompt: `${job.prompt}. ${job.neutral ? manifest.styleNeutral : STYLE}`, n: 1, size: job.size || 'auto', quality: 'auto', output_format: 'png' };
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(`${base}/images/generations`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });

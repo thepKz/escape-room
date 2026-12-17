@@ -1,3 +1,4 @@
+import '../shared/density.js';
 import { prefs } from '../shared/prefs.js';
 import { mountSafety } from '../shared/safety.js';
 import { icons } from '../shared/icons.js';
@@ -16,7 +17,6 @@ let session = restoreSession(load(sessionKey, null));
 let started = null;
 let revision = 0;
 
-document.querySelector('.home').insertAdjacentHTML('afterbegin', icons.back);
 document.querySelector('.journal').insertAdjacentHTML('afterbegin', icons.note);
 quiet.insertAdjacentHTML('afterbegin', moon);
 quiet.setAttribute('aria-pressed', String(prefs.get().quiet));
@@ -39,11 +39,12 @@ function stopTimer() {
 }
 
 function mountPuzzle(board, stage) {
-  desk.innerHTML = workbench(board, stage, session);
+  desk.innerHTML = workbench(board, stage);
   const form = desk.querySelector('#puzzle');
   if (!form) return;
   if (!document.hidden) started = performance.now();
   bindPuzzle(form, stage, () => {
+    if (session.hints.includes(stage.id)) return;
     session.hints.push(stage.id);
     persist();
   }, answer => {

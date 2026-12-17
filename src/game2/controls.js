@@ -34,7 +34,7 @@ export function button(label, click, graphic = '', className = '') {
 export function image(source, alt = '', className = '') {
   const node = element('img', className);
   node.decoding = 'async';
-  if (!['g2-bg', 'lamp'].includes(className)) node.loading = 'lazy';
+  if (!['g2-bg', 'lamp', 'exit-photo', 'ending-photo'].includes(className)) node.loading = 'lazy';
   node.src = asset(source);
   node.alt = alt;
   node.draggable = false;

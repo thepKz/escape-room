@@ -20,13 +20,20 @@
       <img class="hero-img" src="./img/shared-hub-bg.webp" alt="" fetchpriority="high">
       <div class="hero-shade"></div>
       <div class="hero-copy">
-        <p class="eyebrow">Lam Đảo · đêm bão 14/11/1999</p>
         <h1>Mật Thất Lam</h1>
-        <p class="lead">Đèn tắt lúc 23:47. Người gác đèn không còn trên tháp. Mỗi game là một cách nhìn lại cùng một đêm.</p>
-        <a class="cta" href="#games">Bắt đầu điều tra</a>
+        <p class="lead">Lam Đảo, 14/11/1999. Đèn tắt lúc 23:47.<br>Người gác đèn không còn trên tháp.</p>
+        <nav aria-label="Điều tra">
+          <a class="cta" href="#games">Bắt đầu điều tra</a>
+          <a class="dossier" href="./meta.html"><img src="./img/shared-logo-emblem.webp" alt="">Hồ sơ chung</a>
+        </nav>
       </div>
     </section>
     <section class="games" id="games" aria-label="Các trò chơi"></section>
+    <dialog aria-labelledby="game-title" id="guide">
+      <form method="dialog"><h2 id="game-title"></h2><button aria-label="Đóng"></button></form>
+      <p class="kind"></p><p class="description"></p>
+      <a class="cta">Vào chơi</a>
+    </dialog>
     <footer class="foot">
       <button class="linkbtn" id="reset">Xoá tiến độ đã lưu</button>
       <span>Lưu tự động trên thiết bị này.</span>

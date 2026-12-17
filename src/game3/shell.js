@@ -17,17 +17,28 @@ import { discs } from './puzzles/discs.js';
 import { frames } from './puzzles/frames.js';
 import { mixer } from './puzzles/mix.js';
 
-const stations = {
-  tune:   [tuner, 'Thu sóng', 'may-thu', 'Bắt sóng'],
-  morse:  [morseStrip, 'Xung', 'dai-vo-tuyen', 'Chốt thẻ'],
-  patch:  [circuit, 'Dây', 'bang-noi-mach', 'Thử mạch'],
-  wheel:  [wheels, 'Bánh mã', 'so-tay-ma', 'Dập liên'],
-  tape:   [splice, 'Băng chính', 'may-ghi-am', 'Dán băng'],
-  clocks: [clocks, 'So giờ', 'so-tay-ma', 'Đóng dấu'],
-  discs:  [discs, 'Đĩa', 'cua-so-bao', 'Ghi nhịp'],
-  frames: [frames, 'Băng phụ', 'may-ghi-am', 'Ghép khung'],
-  mix:    [mixer, 'Trộn', 'dai-vo-tuyen', 'Nghe phần trắng'],
+const knob = 'img/g3-item-knob.webp';
+const morseKey = 'img/g3-item-morse-key.webp';
+const tube = 'img/g3-item-tube.webp';
+const headset = 'img/g3-item-headset.webp';
+export const stations = {
+  tune:   { create: tuner, name: 'Thu sóng', scene: 'img/g3-may-thu.jpg', icon: knob, label: 'Bắt sóng' },
+  morse:  { create: morseStrip, name: 'Xung', scene: 'img/g3-desk-v1.webp', icon: morseKey, label: 'Chốt thẻ' },
+  patch:  { create: circuit, name: 'Dây', scene: 'img/g3-desk-v3.webp', icon: tube, label: 'Thử mạch' },
+  wheel:  { create: wheels, name: 'Bánh mã', scene: 'img/g3-so-tay-ma.jpg', icon: knob, label: 'Dập liên' },
+  tape:   { create: splice, name: 'Băng chính', scene: 'img/g3-may-ghi-am.jpg', icon: headset, label: 'Dán băng' },
+  clocks: { create: clocks, name: 'So giờ', scene: 'img/g3-desk-v4.webp', icon: knob, label: 'Đóng dấu' },
+  discs:  { create: discs, name: 'Đĩa', scene: 'img/g3-cua-so-bao.jpg', icon: knob, label: 'Ghi nhịp' },
+  frames: { create: frames, name: 'Băng phụ', scene: 'img/g3-desk-v2.webp', icon: headset, label: 'Ghép khung' },
+  mix:    { create: mixer, name: 'Trộn', scene: 'img/g3-bang-noi-mach.jpg', icon: headset, label: 'Nghe phần trắng' },
 };
+
+function stationButton({ id, type }, action, primary = false) {
+  const { name, icon } = stations[type];
+  const description = `${esc(id)} · ${name}`;
+  return `<button class="station-link${primary ? ' primary' : ''}" data-action="${action}" data-id="${esc(id)}" aria-label="${description}" title="${description}">
+    <img src="${asset(icon)}" alt="">${esc(id)}</button>`;
+}
 
 function stamp({ type, answer }) {
   switch (type) {
@@ -156,7 +167,7 @@ export class Shell {
     this.root.querySelector('[data-action="map"]').setAttribute('aria-label', `Bản đồ trạm, đã chốt ${progress}`);
     this.main.className = '';
     if (puzzle) {
-      this.room(`${stations[puzzle.type][2]}.jpg`);
+      this.room(stations[puzzle.type].scene);
       if (done(current) && !copy) this.receipt(puzzle);
       else this.play(puzzle, copy);
     } else {
@@ -168,13 +179,13 @@ export class Shell {
   }
 
   room(file) {
-    this.root.style.setProperty('--scene', `url('${asset(`img/g3-${file}`)}')`);
+    this.root.style.setProperty('--scene', `url('${asset(file)}')`);
   }
 
   play(puzzle, copy) {
     const { id, type, prompt, rules, title, input } = puzzle;
     const { state, results, done } = this.game;
-    const [create, , , label] = stations[type];
+    const { create, label, icon } = stations[type];
     state.seenIntro = true;
     const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
     const device = create({ input, results: results(), track: this.track });
@@ -185,7 +196,7 @@ export class Shell {
       ${type === 'tune' ? `<blockquote>${esc(this.data.intro)}</blockquote>` : ''}`);
     this.main.className = `station ${type}`;
     this.main.innerHTML = `
-      <div class="mission"><h1><small>${esc(id)}</small>${esc(title)}</h1>
+      <div class="mission"><img src="${asset(icon)}" alt=""><h1><small>${esc(id)}</small>${esc(title)}</h1>
         <button data-action="info" aria-label="Quy ước trạm" aria-haspopup="dialog" title="Quy ước trạm">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg>
         </button></div>
@@ -242,7 +253,7 @@ export class Shell {
         <p class="paper">${esc(puzzle.id)} · ${esc(stamp(puzzle))}</p>
         <details><summary>Lời trên băng</summary><blockquote>${esc(puzzle.reveal)}</blockquote></details>
         <div class="actions">
-          ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map(({ id, type }, index) => `<button class="${index ? '' : 'primary'}" data-action="visit" data-id="${esc(id)}">${esc(id)} · ${esc(stations[type][1])}</button>`).join('')}
+          ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map((station, index) => stationButton(station, 'visit', !index)).join('')}
           <button data-action="copy">Thử bản sao</button>
         </div>
       </article>`;
@@ -262,7 +273,7 @@ export class Shell {
       const missing = requires.filter(key => !done(key));
       return `<li class="${id === (focus || state.current) ? 'marked' : ''}">
         ${open(id) ? `<button data-action="visit" data-id="${esc(id)}" aria-current="${id === state.current ? 'step' : 'false'}">${esc(id)} · ${esc(title)}${done(id) ? icons.check : '<small>Mở</small>'}</button>` : `
-        <div>${lock} ${esc(id)} · ${esc(title)}</div><span>Cần ${missing.map(key => `<button data-action="${open(key) ? 'visit' : 'need'}" data-id="${esc(key)}">${esc(key)} · ${esc(stations[index.get(key).type][1])}</button>`).join(' và ')}</span>`}</li>`;
+        <div>${lock} ${esc(id)} · ${esc(title)}</div><span>Cần ${missing.map(key => stationButton(index.get(key), open(key) ? 'visit' : 'need')).join(' và ')}</span>`}</li>`;
     }).join('');
     this.sheet('Bản đồ trạm', `<a class="home" href="index.html">${icons.back}Trang chủ</a><ol class="map">${rows}</ol>
       ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Bàn phát</button>` : ''}

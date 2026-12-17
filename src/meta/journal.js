@@ -1,7 +1,7 @@
 import { gameNames } from '../shared/crossref.js';
 import { load, save } from '../shared/storage.js';
 import { importJournal, journalKey, journalJSON, maxFileBytes, maxLength } from './archive.js';
-import { back, title } from './board.js';
+import { back, title, information } from './board.js';
 
 const labels = ['Cả năm trò chơi', ...gameNames];
 let notes, localOnly = false;
@@ -23,7 +23,7 @@ export function journal(desk) {
           <label>Ghi chép<textarea name="text" rows="5" maxlength="${maxLength}" required></textarea></label>
           <button class="action" type="submit">Lưu ghi chép</button>
         </form>
-        <p>Nhật ký riêng có thể chứa lời giải. Tệp JSON chỉ gồm ghi chép, không thay đổi tiến độ. Khi nhập, ghi chép trùng sẽ được bỏ qua.</p>
+        ${information('Về tệp JSON', '<p>Nhật ký riêng có thể chứa lời giải. Tệp JSON chỉ gồm ghi chép, không thay đổi tiến độ. Khi nhập, ghi chép trùng sẽ được bỏ qua.</p>')}
         <div class="tools"><button id="export">Xuất JSON</button><button id="import">Nhập JSON</button>
           <input id="file" type="file" accept="application/json,.json" hidden></div>
         <p role="status"></p>

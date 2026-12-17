@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#040a16">
+  <meta name="theme-color" content="#071327">
   <title>Hồ Sơ Lam Đảo · Mật Thất Lam</title>
   <link rel="stylesheet" href="/src/game1/board.css">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,32 +12,40 @@
 <body>
   <div class="app" id="app">
     <header class="top">
-      <a class="back" href="./index.html" aria-label="Về trang chủ"><i data-icon="back"></i></a>
-      <div class="ttl"><small id="caseNo">Hồ sơ LD-1999-01</small><h1 id="caseTitle">Hồ Sơ Lam Đảo</h1></div>
-      <button class="btn" id="btnGoals" aria-haspopup="dialog"><span id="goalCount">0/5</span><span class="hide-s"> trọng điểm</span></button>
+      <a href="./index.html" class="icon" aria-label="Về trang chủ" data-icon="back"></a>
+      <h1>Hồ Sơ Lam Đảo</h1>
+      <span class="registry">LD / 1999</span>
+      <span class="stretch"></span>
+      <button class="icon wide" id="audio" aria-label="Âm thanh"></button>
+      <button id="btnGoals" class="goals">
+        <span class="goal-label">Trọng điểm</span> <span id="goalCount">0/5</span>
+      </button>
+      <button class="icon" data-icon="settings" aria-label="Cài đặt và trợ giúp" data-page="settings"></button>
     </header>
     <main class="stage">
-      <div class="viewport" id="viewport" tabindex="0" aria-label="Bàn điều tra. Kéo để di chuyển, cuộn hoặc chụm hai ngón để phóng to.">
-        <div class="world" id="world">
-          <svg class="strings" id="strings" aria-hidden="true"></svg>
+      <div id="table">
+        <div id="viewport" tabindex="0" aria-label="Bàn điều tra. Kéo để di chuyển, chụm hoặc cuộn để phóng. Có thể dùng Danh sách hồ sơ thay bàn.">
+          <div id="world"><svg id="strings" aria-hidden="true"></svg></div>
         </div>
-        <div class="uvlens" id="uvlens" hidden></div>
+        <div class="zoom">
+          <button id="zOut" aria-label="Thu nhỏ" data-icon="minus"></button>
+          <button id="zFit" aria-label="Vừa bàn" title="Vừa bàn" data-icon="fit"></button>
+          <button id="zIn" aria-label="Phóng to" data-icon="plus"></button>
+        </div>
+        <button id="arrange" aria-pressed="false" title="Xếp giấy"><i data-icon="hand"></i>Xếp giấy</button>
       </div>
-      <aside class="panel" id="panel" hidden aria-label="Kết luận"></aside>
+      <aside id="panel" aria-label="Bảng điều tra" hidden></aside>
     </main>
-    <nav class="dock" aria-label="Công cụ">
-      <button class="tool on" data-tool="hand" aria-pressed="true"><i data-icon="hand"></i><span>Kéo</span></button>
-      <button class="tool" data-tool="uv" aria-pressed="false"><i data-icon="uv"></i><span>Đèn UV</span></button>
-      <button class="tool" data-tool="link" aria-pressed="false"><i data-icon="thread"></i><span>Nối chỉ</span></button>
-      <button class="tool" data-tool="note" aria-pressed="false"><i data-icon="note"></i><span>Ghi chú</span></button>
-      <span class="sep"></span>
-      <button class="mini" id="zOut" aria-label="Thu nhỏ">−</button>
-      <button class="mini zoom" id="zFit" aria-label="Vừa khung"><b id="zPct">100%</b></button>
-      <button class="mini" id="zIn" aria-label="Phóng to">+</button>
-      <button class="tool" id="btnList"><i data-icon="list"></i><span>Hồ sơ</span></button>
+    <nav id="dock" aria-label="Công cụ điều tra">
+      <button data-page="desk"><i data-icon="desk"></i>Bàn</button>
+      <button data-page="list" aria-label="Danh sách hồ sơ"><i data-icon="list"></i>Hồ sơ</button>
+      <button data-page="book"><i data-icon="book"></i>Sổ <span class="wide">bằng chứng</span></button>
+      <button data-page="layers"><i data-icon="layers"></i><span><span class="wide">Đặt </span>chồng</span></button>
+      <button data-page="thread"><i data-icon="thread"></i>Nối chỉ</button>
     </nav>
-    <div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-label="Đọc tài liệu"></div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div id="toast" role="status"></div>
+    <dialog id="message" aria-labelledby="message-title"></dialog>
+    <noscript>Hãy bật JavaScript để mở hồ sơ.</noscript>
   </div>
   <script type="module" src="/src/game1/main.js"></script>
 </body>

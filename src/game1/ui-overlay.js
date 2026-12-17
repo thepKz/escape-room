@@ -1,128 +1,167 @@
-import { h, dialog } from './dom.js';
-import { redToTower, initialShift, shiftRange } from './clocks.js';
+import { button, diagram, el, fold, ico, label, row, select, text, timeInput, title } from './dom.js';
+import { alignment, dossier, ended, points } from './game.js';
+import { redToTower } from './clocks.js';
 
-const NAME = {
-  carbon: 'Bản can trên sổ nhận', clocks: 'Hai thước giờ', photo: 'Ảnh và thước giờ',
-  call: 'Rãnh gọi và sổ người gác', chart: 'Lá can trên bản luồng', sole: 'Dấu giày',
+export const layerNames = {
+  carbon: 'Vết giấy than', clocks: 'Hai dải giờ', photo: 'Phim và trống hầm',
+  call: 'Dải gọi và sổ trực', chart: 'Đường ngắm phao', sole: 'Bản dập gót giày',
 };
 
-export function createOverlay({ c, tools, store, root, toast, onDone }) {
-  const s = store.s;
-  const fact = (id) => tools.idx.get(id).point.facts ?? {};
-  const docsOf = (o) => new Set(o.points.map((id) => tools.idx.get(id).doc.id));
-  const btn = (t, fn, label) => h('button', { type: 'button', className: 'btn step', textContent: t, 'aria-label': label ?? t, onclick: fn });
+export function layerButton(ui, name) {
+  const proof = ui.store.state.proofs[name];
+  return button([ico(proof ? 'check' : 'layers'), layerNames[name], proof && ' · Đã kiểm'],
+    () => ui.go('overlay', { name }), proof ? 'control ok' : 'control', { 'data-layer': name });
+}
 
-  function carbon(o) {
-    const car = fact('D10.c').holes, { holes, columns: N } = fact('D09.b');
-    const rows = Object.entries(holes);
-    let mirror = false, sel = null;
-    const cells = (on) => h('span', { className: 'cells' }, Array.from({ length: N }, (_, i) => h('i', { className: on.includes(i + 1) ? 'on' : '' })));
-    const top = h('div'), sheet = h('div');
-    const draw = () => {
-      top.replaceChildren(h('p', { textContent: 'Bản can, cạnh rách ở trên:' }), cells(mirror ? car.map((x) => N + 1 - x) : car));
-      sheet.replaceChildren(h('p', { textContent: 'Sổ nhận. Chọn dòng trùng:' }), ...rows.map(([k, hl]) =>
-        h('button', { type: 'button', className: 'ovrow' + (sel === k ? ' on' : ''), 'aria-pressed': sel === k, onclick: () => { sel = k; draw(); } }, h('b', { textContent: k }), cells(hl))));
-    };
-    draw();
-    const mir = h('label', { className: 'chk' }, h('input', { type: 'checkbox', onchange: (e) => { mirror = e.target.checked; draw(); } }), h('span', { textContent: 'Lật gương trái phải' }));
-    return {
-      el: h('div', {}, mir, top, sheet),
-      ok: () => mirror === o.expected.mirror && !!sel && holes[sel].slice().sort((a, b) => a - b).join() === o.expected.columns.join(),
-    };
+export function layers(ui) {
+  const { state } = ui.store;
+  return [text('Chọn hai lớp để đối chiếu. Mở các vị trí trên giấy trước khi kiểm. Thước giờ đỏ dùng chung cho cả bàn.'),
+    ...Object.entries(dossier.overlays).map(([name, overlay]) => {
+      const opened = overlay.points.filter(id => state.opened.includes(id)).length;
+      return el('div', { className: 'layer-row' }, layerButton(ui, name), el('span', {}, `${opened}/${overlay.points.length} vị trí`));
+    })];
+}
+
+function columns(field, values, length, tune) {
+  const options = Array.from({ length }, (_, index) => index + 1);
+  return row(field.map((name, index) => label(name, select(`column${index}`, options, values.columns?.[index], value => {
+    const next = [...(values.columns ?? [null, null])];
+    next[index] = Number(value);
+    tune({ columns: next });
+  }))));
+}
+
+function mirrorField(values, tune) {
+  return label('Mặt đặt lên trên', select('mirror', [['false', 'Giữ nguyên'], ['true', 'Soi gương trái phải']],
+    String(values.mirror ?? false), value => tune({ mirror: value === 'true' }), null));
+}
+
+function carbon(values, tune) {
+  const holes = points.get('D10.c').point.facts.holes;
+  const grid = Array.from({ length: 8 }, (_, index) => {
+    const center = 20 + index * 40;
+    return `<text x="${center}" y="24">${index + 1}</text><path d="M${center + 20} 0V90"/>`;
+  });
+  return [diagram(320, 90, `${grid.join('')}<path d="M0 58H320"/>
+    <g transform="${values.mirror ? 'translate(320 0) scale(-1 1)' : ''}"><path class="ink" d="M1 38v12l10 8-10 8v12"/>
+    ${holes.map(column => `<circle cx="${column * 40 - 20}" cy="58" r="9"/>`).join('')}</g>`),
+  mirrorField(values, tune), columns(['Lỗ trái', 'Lỗ phải'], values, 8, tune)];
+}
+
+function sole(values, tune) {
+  const stamp = '<path d="M29 -58Q0 -88 -29 -58L-28 10Q-10 15 -28 26L-25 55Q0 69 25 55Z M0 -30V-52m-8 9 8-9 8 9"/><circle cx="-9" cy="18" r="4"/><circle cx="9" cy="33" r="4"/>';
+  return [diagram(320, 175, `<g transform="translate(160 85) rotate(180)">${stamp}</g>
+    <g class="ink" transform="translate(160 85) rotate(${Number(values.rotation ?? 0)}) scale(${values.mirror ? -1 : 1} 1)">${stamp}</g>`),
+  text('Nét xanh: ảnh mới. Nét son: bản dập. Đối hướng mũi, khuyết gót và hai đinh.', 'dim'),
+  label('Xoay mũi', select('rotation', [0, 90, 180, 270].map(angle => [angle, `${angle}°`]), values.rotation ?? 0,
+    value => tune({ rotation: Number(value) }), null)), mirrorField(values, tune)];
+}
+
+function chart(values, tune) {
+  const coast = points.get('D13.a').point.facts;
+  const grid = Array.from({ length: 7 }, (_, index) => `<path d="M${index * 44 + 26} 16V178"/><text x="${index * 44 + 26}" y="198">${index}</text>`);
+  const rays = [coast.old, coast.drift].map(([column], index) => {
+    const stop = Number(values.columns?.[index]);
+    const line = stop && values.cover !== 'Ngọn cao' ? `<path class="ink" d="M26 178L${26 + stop * 44} 18"/>` : '';
+    return `${line}<circle cx="${26 + column * 44}" cy="98" r="6"/><text x="${26 + column * 44}" y="83">${index ? 'Mới' : 'Cũ'}</text>`;
+  });
+  return [diagram(320, 206, `${grid.join('')}<path d="M26 18H290M26 98H290M26 178H290"/>
+    <text x="10" y="24">4</text><text x="10" y="105">2</text>${rays.join('')}
+    ${values.cover === 'Ngọn cao' ? '' : '<circle cx="26" cy="178" r="6"/>'}`),
+  columns(['Cột cũ', 'Cột mới'], values, 6, tune),
+  label('Che thử', select('cover', ['Ngọn cao', 'Cửa kho', 'Đèn Bậc Tây'], values.cover, cover => tune({ cover }), 'Không che'))];
+}
+
+const events = {
+  'D11.a': 'Chuông', 'D11.b': 'Màn', 'D12.a': 'Chuông', 'D12.b': 'SN //', 'D12.c': 'Gọi',
+  'D12.d': 'Màn', 'D08.a': 'Cờ ảnh', 'D08.b': 'Ảnh sau', 'D01.b': 'Sổ trực',
+};
+
+function clockStrip(ui, name, values, tune) {
+  const { state } = ui.store;
+  const ids = [...dossier.overlays[name].points];
+  if (name === 'clocks' && state.opened.includes('D12.b')) ids.push('D12.b');
+  const rows = new Map();
+  const pins = values.pins ?? [];
+  function marker(id, copy) {
+    const selected = pins.includes(id);
+    return button([ico('pin'), copy], () => {
+      tune({ pins: selected ? pins.filter(pin => pin !== id) : [...pins, id] });
+    }, 'event', { 'data-event': id, 'aria-pressed': selected });
   }
-
-  // clocks, photo, call: trượt lệch giờ, đổi giờ đỏ sang giờ tháp.
-  function shift(o) {
-    const rows = o.points.map((id) => ({ id, clock: tools.idx.get(id).doc.clock, t: fact(id).time })).filter((r) => r.t);
-    const [lo, hi] = shiftRange(c);
-    let v = initialShift(c);
-    const out = h('div', { className: 'ovrows' }), lab = h('output');
-    const r = h('input', { type: 'range', min: lo, max: hi, step: 1, value: v, 'aria-label': 'Số phút cộng vào giờ đỏ' });
-    const set = (n) => { v = Math.min(hi, Math.max(lo, n)); r.value = v; draw(); };
-    function draw() {
-      lab.textContent = `${v > 0 ? '+' : ''}${v} phút`;
-      const towers = rows.filter((x) => x.clock === 'tower').map((x) => x.t);
-      out.replaceChildren(...rows.map((x) => {
-        if (x.clock === 'tower') return h('p', { className: 'ovr', textContent: `${x.id} · giờ tháp ${x.t}` });
-        const m = redToTower(x.t, v), ok = towers.includes(m.time);
-        return h('p', { className: 'ovr' + (ok ? ' ok' : ''), textContent: `${x.id} · giờ đỏ ${x.t} thành giờ tháp ${m.time}${m.day ? ` (${m.day > 0 ? '+' : ''}${m.day} ngày)` : ''}${ok ? ' · trùng' : ''}` });
-      }));
+  for (const id of ids) {
+    const { point, doc } = points.get(id);
+    const { time } = point.facts;
+    const red = doc.clock === 'red';
+    const stamp = red ? redToTower(time, state.shift) : { time, day: 0 };
+    const key = `${stamp.day + 1}${stamp.time}`;
+    const record = rows.get(key) ?? { ...stamp };
+    record[red ? 'red' : 'tower'] = marker(id, red ? `${events[id]} ${time}` : events[id]);
+    rows.set(key, record);
+  }
+  const [low, high] = dossier.clocks.shiftRange;
+  const shift = value => {
+    ui.store.send('shift', { value });
+    ui.refresh();
+  };
+  const ruler = el('input', { type: 'range', 'aria-label': 'Độ dịch giờ đỏ', min: low, max: high, step: 1, value: state.shift,
+    onchange: event => shift(Number(event.target.value)) });
+  const clockTable = el('table', { className: 'clocks' },
+    el('thead', {}, el('tr', {}, ['Dải tháp', 'Giờ tháp', 'Dải đỏ'].map(copy => el('th', {}, copy)))),
+    el('tbody', {}, [...rows].sort(([left], [right]) => left.localeCompare(right)).map(([, item]) =>
+      el('tr', {}, el('td', {}, item.tower ?? ''), el('th', {}, item.time, item.day ? ` (${item.day > 0 ? '+' : ''}${item.day} ngày)` : ''), el('td', {}, item.red ?? '')))));
+  const conversion = el('output', { className: 'ok', 'aria-live': 'polite' });
+  function convert(time) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      conversion.textContent = time ? 'Nhập giờ từ 00:00 đến 23:59.' : '';
+      return;
     }
-    r.oninput = () => set(+r.value);
-    draw();
-    return {
-      el: h('div', {}, h('div', { className: 'shiftbar' }, btn('−', () => set(v - 1), 'Lùi một phút'), r, btn('+', () => set(v + 1), 'Tới một phút'), lab), out),
-      ok: () => v === o.expected.shift,
-    };
+    const result = redToTower(time, state.shift);
+    const day = result.day === 0 ? 'cùng ngày' : result.day < 0 ? 'ngày hôm trước' : 'ngày hôm sau';
+    conversion.textContent = `${result.time} tháp · ${day}`;
   }
+  convert(values.trial);
+  const trial = timeInput('trial', values.trial, trialTime => {
+    tune({ trial: trialTime }, false);
+    convert(trialTime);
+  });
+  return [text(dossier.clocks.rule, 'dim'), text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.', 'dim'), clockTable,
+    name === 'clocks' && !state.opened.includes('D12.b') && button('Xem thêm rãnh trên dải đỏ', () => ui.openDoc('D12', 'D12.b')),
+    el('div', { className: 'adjust' },
+      button(ico('minus'), () => shift(state.shift - 1), 'control', { disabled: state.shift === low, 'aria-label': 'Lùi một phút' }),
+      el('strong', {}, `Đỏ ${state.shift < 0 ? '−' : '+'} ${Math.abs(state.shift)} phút`),
+      button(ico('plus'), () => shift(state.shift + 1), 'control', { disabled: state.shift === high, 'aria-label': 'Tiến một phút' })),
+    ruler, fold('Đổi thử giờ khác', label('Giờ đỏ', trial), conversion),
+    name !== 'clocks' && label(name === 'photo' ? 'Giờ tháp của ảnh sau' : 'Dòng nhận cùng phút', timeInput('time', values.time, time => tune({ time }, false)))];
+}
 
-  function chart(o) {
-    const A = fact('D13.a'), B = fact('D13.b'), R = B.row, cols = 8;
-    const X = (x) => 20 + x * 36, Y = (y) => 20 + (R - y) * 36, ext = (p) => (p[0] * R) / p[1];
-    let g = '';
-    for (let x = 0; x <= cols; x++) g += `<line class="g" x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(R)}"/>`;
-    for (let y = 0; y <= R; y++) g += `<line class="g" x1="${X(0)}" y1="${Y(y)}" x2="${X(cols)}" y2="${Y(y)}"/>`;
-    const lm = Object.entries(B.landmarks).map(([x, t]) => `<text x="${X(x)}" y="12" text-anchor="middle">${t}</text>`).join('');
-    const ln = (cls, p) => `<line class="${cls}" x1="${X(0)}" y1="${Y(0)}" x2="${X(ext(p))}" y2="${Y(R)}"/>`;
-    const dot = (p) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4"/>`;
-    const svg = h('div', { className: 'chart' });
-    svg.innerHTML = `<svg viewBox="0 0 ${40 + cols * 36} ${40 + R * 36}" role="img" aria-label="Lưới bản luồng, tháp ở gốc">${g}${lm}${ln('lo', A.old)}${ln('ln', A.drift)}${dot(A.tower)}${dot(A.old)}${dot(A.drift)}</svg>`;
-    const sel = (label, opts) => {
-      const e = h('select', {}, h('option', { value: '', textContent: '—' }), opts.map((x) => h('option', { value: x, textContent: x })));
-      return [h('label', { className: 'field' }, `${label} `, e), e];
-    };
-    const [l1, c1] = sel('Cột cắt theo phao cũ', Array.from({ length: cols }, (_, i) => i + 1));
-    const [l2, c2] = sel('Cột cắt theo phao mới', Array.from({ length: cols }, (_, i) => i + 1));
-    const [l3, cv] = sel('Che thử', ['Ngọn cao', 'Ngọn thấp', 'Không che']);
-    return { el: h('div', {}, svg, l1, l2, l3), ok: () => +c1.value === o.expected.columns[0] && +c2.value === o.expected.columns[1] && cv.value === o.expected.cover };
+export function overlay(ui, { name }) {
+  const { store } = ui, { state } = store;
+  const spec = dossier.overlays[name];
+  const ready = spec.points.every(id => state.opened.includes(id));
+  const sources = spec.points.map(id => {
+    const { doc, point } = points.get(id);
+    const open = state.opened.includes(id);
+    return button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở · ${point.location}`)],
+      () => ui.openDoc(doc.id, id), 'jump', { 'data-source': id });
+  });
+  const body = [text(spec.instruction), ready ? fold('Đọc lại hai lớp giấy', sources) : [text('Cần mở những vị trí sau trước khi kiểm:'), sources]];
+  if (!ready || ended(state)) return body;
+  const defaults = { carbon: { mirror: false }, sole: { mirror: false, rotation: 0 } };
+  const values = { ...defaults[name], ...alignment(state, name) };
+  function tune(update, redraw = true) {
+    store.send('tune', { name, value: update });
+    if (redraw) ui.refresh();
   }
-
-  function sole(o) {
-    let rot = 0, mir = false;
-    const shape = (deg, m) => {
-      const d = h('div', { className: 'sole' });
-      d.innerHTML = `<svg viewBox="-40 -70 80 140" aria-hidden="true"><g transform="rotate(${deg}) scale(${m ? -1 : 1} 1)"><path d="M0-60C22-60 26-30 20 0C16 25 20 55 0 60C-20 55 -16 25 -20 0C-26-30-22-60 0-60Z"/><circle cx="-20" cy="-8" r="7"/><circle cx="-6" cy="38" r="3"/><circle cx="7" cy="48" r="3"/></g></svg>`;
-      return d;
-    };
-    const mine = h('div'), lab = h('output');
-    const draw = () => { mine.replaceChildren(shape(rot, mir)); lab.textContent = `${rot}°`; };
-    draw();
-    return {
-      el: h('div', {}, h('div', { className: 'soles' },
-        h('figure', {}, mine, h('figcaption', { textContent: 'Bản dập' })),
-        h('figure', {}, shape(180, false), h('figcaption', { textContent: 'Ảnh dấu bước mới' }))),
-      h('div', { className: 'shiftbar' }, btn('Xoay 90°', () => { rot = (rot + 90) % 360; draw(); }), lab),
-      h('label', { className: 'chk' }, h('input', { type: 'checkbox', onchange: (e) => { mir = e.target.checked; draw(); } }), h('span', { textContent: 'Lật gương' }))),
-      ok: () => rot === o.expected.rotation && mir === o.expected.mirror,
-    };
+  function check() {
+    if (defaults[name]) store.send('tune', { name, value: values });
+    if (!store.send('check', { name })) return ui.toast('Hai lớp chưa khớp. Thử kiểm lại các mốc trên giấy.');
+    ui.toast('Đã lưu cách căn vào phiếu.');
+    ui.go('focus');
   }
-
-  const KINDS = { carbon, clocks: shift, photo: shift, call: shift, chart, sole };
-
-  function show(k) {
-    const o = c.overlays[k], title = NAME[k] ?? k;
-    const miss = o.points.filter((id) => !tools.isOpen(id));
-    const body = [h('p', { textContent: o.instruction })];
-    if (miss.length) {
-      body.push(h('p', { className: 'ov-msg', textContent: `Chưa mở đủ điểm: ${miss.join(', ')}.` }));
-      return dialog(root, { title, body, actions: [['Đóng']] });
-    }
-    const kind = KINDS[k](o);
-    const msg = h('p', { className: 'ov-msg', role: 'status' });
-    body.push(kind.el, msg);
-    const done = s.overlays.includes(k);
-    dialog(root, { title, body, cls: 'ov', actions: [[done ? 'Đã xong · kiểm lại' : 'Xác nhận', () => {
-      if (!kind.ok()) { msg.textContent = 'Chưa khớp. Chỉnh lại rồi thử.'; return false; }
-      if (!done) { s.overlays.push(k); store.persist(); onDone(k); }
-      toast('Phép chồng khớp.');
-    }, true]] });
-  }
-
-  function openFor(ids) {
-    const m = Object.keys(c.overlays).filter((k) => ids.every((d) => docsOf(c.overlays[k]).has(d)));
-    if (!m.length) return toast('Hai tài liệu này chưa ghép được với nhau.');
-    if (m.length === 1) return show(m[0]);
-    dialog(root, { title: 'Chọn phép chồng', body: m.map((k) => h('button', { type: 'button', className: 'btn', textContent: NAME[k] ?? k, onclick: () => show(k) })) });
-  }
-  return { openFor };
+  const render = { carbon, chart, sole }[name];
+  body.push(el('div', { className: 'apparatus' }, render ? render(values, tune) : clockStrip(ui, name, values, tune)),
+    state.proofs[name] && text('Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
+    row(button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }), button('Các phép chồng', () => ui.go('layers'))));
+  return body;
 }

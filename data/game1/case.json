@@ -59,7 +59,7 @@
       "summary": "Sáu ô ký tên. Ô cuối thấp hơn các ô kia một dòng. Có vết đáy bát trên góc giấy.",
       "points": [
         {
-          "id": "D02.a", "location": "Giữa trang · điểm danh và ý kiến", "actions": ["read"],
+          "id": "D02.a", "location": "Giữa trang · điểm danh và ý kiến", "actions": ["read"], "source": "D05",
           "text": "Trạm đèn Cát Lam. Hồi 02 giờ ngày 15 tháng 11 năm 1999. Điểm danh lúc 20 giờ ngày 14: đủ sáu. Có mặt ký: Viễn, Sương, Kha, Yên, Mộc. Người gác đèn Tạ Quang Minh: mất tích. Ý kiến thợ máy: cả đảo mất điện lúc ngọn cao tắt. Hai cuộn băng niêm chờ khô, chưa nghe."
         },
         {
@@ -331,7 +331,8 @@
   "scoring": {
     "relations": ["khớp", "bác", "trước"], "symmetric": ["khớp"],
     "threadsPerFocus": 4, "perGroup": 4, "completeBonus": 4, "max": 100,
-    "rule": "Nộp đúng bốn dây riêng biệt từ các điểm đã mở. Mỗi nhóm cần một dây hợp lệ. Chỉ cộng thưởng và ký khi đủ nhóm, đáp án, phép chồng và các phiếu trước. Không trừ điểm gợi ý."
+    "hintCosts": [1, 2, 3],
+    "rule": "Nộp đúng bốn dây riêng biệt từ các điểm đã mở. Mỗi nhóm cần một dây hợp lệ. Chỉ cộng thưởng và ký khi đủ nhóm, đáp án, phép chồng và các phiếu trước. Ba bậc gợi ý trừ lần lượt 1, 2 và 3 điểm mỗi phiếu."
   },
   "focuses": [
     {
@@ -360,7 +361,7 @@
       "retry": "Dòng nào ghi giờ nhận chứ không phải giờ lập?"
     },
     {
-      "id": "F2", "title": "Hai lần 23:47", "requires": [], "overlays": ["clocks"],
+      "id": "F2", "title": "Hai lần 23:47", "requires": ["F1"], "overlays": ["clocks"],
       "question": "Phải cộng mấy phút vào giờ đỏ? Sáo Nâu im trên kênh chính lúc mấy giờ tháp, trước, cùng hay sau khi màn kín?",
       "fields": {
         "shift": {"label": "Số phút cộng vào giờ đỏ", "input": "shift"},
@@ -410,7 +411,7 @@
       "retry": "Hai số đo rời có loại được một thoáng mất điện không?"
     },
     {
-      "id": "F4", "title": "Bàn tay trên nút nói", "requires": ["F2"], "overlays": ["call"],
+      "id": "F4", "title": "Bàn tay trên nút nói", "requires": ["F2", "F3"], "overlays": ["call"],
       "question": "Ai cất tiếng gọi, lúc nào theo giờ tháp, đầu nào nhận, và lời gọi đi xa đến đâu?",
       "fields": {
         "speaker": {"label": "Người nói", "input": "people"},

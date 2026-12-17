@@ -1,13 +1,3 @@
-// Copy data/game1/case.json sang public/data/game1/case.json. Vite phục vụ public/ ở gốc '/'.
-export async function loadCase() {
-  const r = await fetch('/data/game1/case.json');
-  if (!r.ok) throw new Error(`case.json ${r.status}`);
-  const c = await r.json();
-  const errs = validateCase(c);
-  if (errs.length) console.warn('case.json lỗi:', errs);
-  return c;
-}
-
 export function indexPoints(c) {
   const m = new Map();
   for (const doc of c.documents) for (const point of doc.points) m.set(point.id, { doc, point });

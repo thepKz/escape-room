@@ -1,135 +1,175 @@
+import layout from '../../data/game1/board.json';
 import { createPanZoom } from '../shared/panzoom.js';
-import { h } from './dom.js';
+import { documents } from './game.js';
+import { button, el } from './dom.js';
 
-export const W = 3200, H = 2000;
-const COLS = 5, ROWS = 3;
-const COL = { 'khớp': '#5ad1ff', 'bác': '#ff6b7a', 'trước': '#ffd27a' };
-const hash = (s) => { let a = 7; for (const ch of s) a = (a * 31 + ch.charCodeAt(0)) >>> 0; return a; };
+export const positions = new Map(layout.documents.map(position => [position.id, position]));
+export const image = name => {
+  const extension = /^(?:g1-(?:tex|photo|map|obj)-)/.test(name) ? 'webp' : 'jpg';
+  return new URL(`${import.meta.env.BASE_URL}img/${name}.${extension}`, document.baseURI).href;
+};
+export const faceImage = (id, face) => image(id === 'D13' && face.id === 'front' ? 'g1-map-island' : face.imageId);
+const relationColor = { 'bác': '#fa7864', 'khớp': '#5ad1ff', 'trước': '#ffd27a' };
 
-export async function loadBoard() {
-  try {
-    const r = await fetch('/data/game1/board.json');
-    if (!r.ok) return null;
-    const j = await r.json();
-    return Array.isArray(j) ? j : (j.documents ?? j.items ?? j.docs ?? null);
-  } catch { return null; } // 404 hoặc không phải JSON: dùng bố cục tự động
+function cover(doc, position) {
+  const { id, title, type, author, summary, date, time } = doc;
+  const photo = id === 'D08' || id === 'D14';
+  const strip = id === 'D11' || id === 'D12';
+  const kind = photo ? 'photo' : strip ? 'strip' : id === 'D13' ? 'chart' : 'form';
+  const dateStamp = `${date.split('-').reverse().join('/')} · ${time}`;
+  const paper = button([
+    el('span', { className: 'tag' }, id),
+    !photo && el('small', {}, type),
+    el('strong', {}, title),
+    !photo && !strip && el('span', { className: 'meta' }, dateStamp),
+    kind === 'form' && el('span', { className: 'summary' }, summary),
+    kind === 'form' && el('span', { className: 'signature' }, author),
+    kind === 'form' && el('span', { className: 'stamp' }, 'CÁT LAM'),
+    el('span', { className: 'count' }),
+  ], null, `doc ${kind}`, { 'data-id': id });
+  Object.assign(paper.style, { width: `${position.w}px`, height: `${position.h}px`,
+    transform: `rotate(${position.rotation}deg)`, zIndex: position.z });
+  paper.style.setProperty('--image', `url("${faceImage(id, position.faces[0])}")`);
+  return paper;
 }
 
-// ponytail: 'faces' trong board.json được giữ nguyên nhưng chưa dùng.
-export function mergeLayout(docs, extra) {
-  const by = new Map((Array.isArray(extra) ? extra : []).map((e) => [e.id, e]));
-  const cw = W / COLS, ch = H / ROWS, w = 400, hh = 500;
-  return docs.map((d, i) => {
-    const hs = hash(d.id);
-    const auto = {
-      id: d.id, w, h: hh,
-      x: Math.round((i % COLS) * cw + (cw - w) / 2 + (hs % 41) - 20),
-      y: Math.round(Math.floor(i / COLS) * ch + (ch - hh) / 2 + ((hs >> 5) % 41) - 20),
-      rotate: ((hs % 9) - 4) * 0.7,
-    };
-    return { ...auto, ...by.get(d.id) };
+export function createBoard({ store, openDoc, pair, toast }) {
+  const viewport = document.querySelector('#viewport');
+  const world = document.querySelector('#world');
+  const strings = document.querySelector('#strings');
+  const arrange = document.querySelector('#arrange');
+  const papers = new Map();
+  const bounds = { x: 0, y: 0, w: layout.width, h: layout.height };
+  const moved = { ...store.state.desk.moved };
+  let active = false, drag = null, timer;
+  const persist = () => {
+    const { x: left, y: top, k: scale } = zoom.state;
+    store.send('desk', { value: { moved: { ...moved }, left, top, scale } });
+  };
+  const zoom = createPanZoom(viewport, world, {
+    min: .08, max: 4, bounds: () => bounds,
+    ignore: event => active && event.target.closest('.doc'),
+    onChange: () => {
+      clearTimeout(timer);
+      timer = setTimeout(persist, 180);
+    },
   });
-}
+  window.addEventListener('pagehide', persist);
+  function opening() {
+    const compact = viewport.clientWidth < 620;
+    zoom.fit(compact ? { x: 948, y: 606, w: 950, h: 747 } : { x: 920, y: 566, w: 1450, h: 805 }, 8);
+  }
+  document.querySelector('#zIn').onclick = () => zoom.zoomBy(1.3);
+  document.querySelector('#zOut').onclick = () => zoom.zoomBy(1 / 1.3);
+  document.querySelector('#zFit').onclick = () => zoom.fit(bounds, 4);
+  arrange.onclick = () => {
+    active = !active;
+    arrange.setAttribute('aria-pressed', active);
+    viewport.classList.toggle('moving', active);
+    toast(active ? 'Kéo một tờ lên tờ khác để đối chiếu.' : 'Đã xếp xong.');
+  };
 
-export function createBoard({ c, layout, store, tools, viewport, world, strings, zoomEl, toast, onOpen }) {
-  const s = store.s;
-  const pos = new Map(layout.map((l) => [l.id, l]));
-  const els = new Map();
-  let tool = 'hand', from = null;
-  const bounds = () => ({ x: 0, y: 0, w: W, h: H });
-  const pz = createPanZoom(viewport, world, {
-    min: 0.1, max: 3, bounds,
-    ignore: (e) => !!e.target.closest('.note textarea, .note button'),
-    onChange: (st) => { zoomEl.textContent = Math.round(st.k * 100) + '%'; },
-  });
-
-  // ---- Sợi chỉ
-  const ctr = (id, off = 0) => { const l = pos.get(id); return { x: l.x + l.w / 2 + 4000 + off, y: l.y + l.h / 2 + 4000 + off }; };
+  function place(id) {
+    const position = moved[id] ?? positions.get(id);
+    Object.assign(papers.get(id).style, { left: `${position.x}px`, top: `${position.y}px` });
+  }
+  function anchor(point) {
+    const id = point.split('.')[0];
+    const pos = moved[id] ?? positions.get(id);
+    const { w: width, h: height } = positions.get(id);
+    const index = documents.get(id).points.findIndex(item => point === item.id);
+    return [pos.x + width * .5, pos.y + height * (.27 + index * .15)];
+  }
   function draw() {
-    const out = [];
-    const seg = (a, b, col, label) => {
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + 40;
-      out.push(`<path d="M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}" style="stroke:${col}"/><circle cx="${a.x}" cy="${a.y}" r="7"/><circle cx="${b.x}" cy="${b.y}" r="7"/>`);
-      if (label) out.push(`<text x="${mx}" y="${my - 8}">${label}</text>`);
-    };
-    for (const [a, b] of s.links) if (pos.has(a) && pos.has(b)) seg(ctr(a), ctr(b), '#ff6b7a');
-    for (const [a, r, b] of s.threads) {
-      const da = a.split('.')[0], db = b.split('.')[0];
-      if (da === db || !pos.has(da) || !pos.has(db)) continue;
-      seg(ctr(da, (hash(a) % 81) - 40), ctr(db, (hash(b) % 81) - 40), COL[r] ?? '#fff', r);
+    const lines = [];
+    const trail = layout.waterTrail.flatMap(({ id, path }) => {
+      const original = positions.get(id), current = moved[id] ?? original;
+      return path.map(([left, top]) => `${left + current.x - original.x},${top + current.y - original.y}`);
+    });
+    lines.push(`<polyline class="water" points="${trail.join(' ')}"/>`);
+    for (const { threads } of store.state.sheets) {
+      for (const [from, relation, to] of threads) {
+        const [start, top] = anchor(from), [end, bottom] = anchor(to);
+        const middle = (start + end) / 2, center = (top + bottom) / 2;
+        const color = relationColor[relation];
+        lines.push(`<path stroke="${color}" d="M${start} ${top} Q${middle} ${center + 56} ${end} ${bottom}"/>
+          <circle cx="${start}" cy="${top}" r="9" fill="${color}"/><circle cx="${end}" cy="${bottom}" r="9" fill="${color}"/>
+          <text x="${middle}" y="${center + 29}" fill="${color}">${relation}</text>`);
+      }
     }
-    strings.innerHTML = out.join('');
+    strings.innerHTML = lines.join('');
   }
-  function pick(id) {
-    if (!from) { from = id; els.get(id).classList.add('sel'); return toast('Chọn tài liệu thứ hai để nối.'); }
-    els.get(from).classList.remove('sel');
-    if (from !== id) {
-      const i = s.links.findIndex(([a, b]) => (a === from && b === id) || (a === id && b === from));
-      if (i >= 0) { s.links.splice(i, 1); toast('Đã gỡ sợi chỉ.'); } else { s.links.push([from, id]); toast('Đã nối hai tài liệu.'); }
-      store.persist(); draw();
+  function refresh() {
+    for (const [id, paper] of papers) {
+      const all = documents.get(id).points;
+      const done = all.filter(point => store.state.opened.includes(point.id)).length;
+      paper.querySelector('.count').textContent = done ? `${done}/${all.length}` : '';
+      paper.classList.toggle('reading', store.state.view.doc === id);
     }
-    from = null;
+    draw();
   }
-
-  // ---- Thẻ tài liệu
-  for (const l of layout) {
-    const d = c.documents.find((x) => x.id === l.id);
-    if (!d) continue;
-    const el = h('article', { className: 'doc', role: 'button', tabIndex: 0, 'aria-label': `${d.id} ${d.title}` },
-      h('span', { className: 'tag', textContent: d.id }),
-      h('div', { className: 'inner' },
-        h('small', { textContent: d.type }),
-        h('h3', { textContent: d.title }),
-        h('p', { className: 'meta', textContent: `${d.author} · ${d.date.split('-').reverse().join('/')} ${d.time}` }),
-        h('p', { className: 'sum', textContent: d.summary })),
-      h('span', { className: 'prog' }));
-    Object.assign(el.style, { left: l.x + 'px', top: l.y + 'px', width: l.w + 'px', height: l.h + 'px', transform: `rotate(${l.rotate}deg)` });
-    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tool === 'link' ? pick(d.id) : onOpen(d.id); } };
-    world.append(el); els.set(d.id, el);
+  for (const position of layout.documents) {
+    const id = position.id;
+    const paper = cover(documents.get(id), position);
+    papers.set(id, paper);
+    place(id);
+    world.append(paper);
   }
-  // Ủy quyền click: pointer capture của panzoom có thể làm đổi target.
-  viewport.addEventListener('click', (e) => {
-    if (pz.wasDrag()) return;
-    const t = document.elementFromPoint(e.clientX, e.clientY);
-    if (tool === 'note' && !t?.closest('.note')) {
-      const p = pz.screenToWorld(e.clientX, e.clientY);
-      const n = { x: Math.round(p.x - 95), y: Math.round(p.y - 60), text: '' };
-      s.notes.push(n); store.persist(); addNote(n).querySelector('textarea').focus();
-      return;
-    }
-    const id = t?.closest('.doc')?.dataset.id ?? [...els].find(([, el]) => el === t?.closest('.doc'))?.[0];
-    if (!id) return;
-    tool === 'link' ? pick(id) : onOpen(id);
+  viewport.addEventListener('pointerdown', event => {
+    const paper = event.target.closest('.doc');
+    if (!paper || !active || drag) return;
+    const id = paper.dataset.id;
+    drag = { id, paper, origin: moved[id] ?? positions.get(id), start: event.clientX, top: event.clientY, pointer: event.pointerId };
+    paper.setPointerCapture(event.pointerId);
   });
-
-  // ---- Ghi chú
-  function addNote(n) {
-    const ta = h('textarea', { value: n.text || '', placeholder: 'Ghi chú...', 'aria-label': 'Ghi chú', oninput: () => { n.text = ta.value; store.persist(); } });
-    const el = h('div', { className: 'note' },
-      h('button', { type: 'button', textContent: '×', 'aria-label': 'Xoá ghi chú', onclick: () => { s.notes = s.notes.filter((x) => x !== n); store.persist(); el.remove(); } }), ta);
-    Object.assign(el.style, { left: n.x + 'px', top: n.y + 'px' });
-    world.append(el);
-    return el;
+  viewport.addEventListener('pointermove', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    const dx = event.clientX - drag.start, dy = event.clientY - drag.top;
+    if (Math.hypot(dx, dy) < 8 && !drag.moving) return;
+    drag.moving = true;
+    drag.paper.classList.add('dragging');
+    const position = positions.get(drag.id);
+    moved[drag.id] = {
+      x: Math.min(bounds.w - position.w, Math.max(0, drag.origin.x + dx / zoom.state.k)),
+      y: Math.min(bounds.h - position.h, Math.max(0, drag.origin.y + dy / zoom.state.k)),
+    };
+    place(drag.id);
+    draw();
+  });
+  let suppressClick = false;
+  function drop(event) {
+    if (drag?.pointer !== event.pointerId) return;
+    const { paper, id, moving } = drag;
+    drag = null;
+    if (!moving) return;
+    suppressClick = true;
+    paper.classList.remove('dragging');
+    persist();
+    if (event.type === 'pointercancel') return;
+    const target = document.elementsFromPoint(event.clientX, event.clientY).find(node => node !== paper && node.matches('.doc'));
+    if (target) pair(id, target.dataset.id);
   }
-  s.notes.forEach(addNote);
-
-  function setTool(t) {
-    tool = t; viewport.dataset.tool = t;
-    if (from) els.get(from)?.classList.remove('sel');
-    from = null;
-    document.querySelectorAll('.tool[data-tool]').forEach((b) => { const on = b.dataset.tool === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  viewport.addEventListener('pointerup', drop);
+  viewport.addEventListener('pointercancel', drop);
+  viewport.addEventListener('pointerdown', () => { suppressClick = false; });
+  viewport.addEventListener('click', event => {
+    if (event.detail && (suppressClick || (!active && zoom.wasDrag()))) return;
+    const target = event.detail ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
+    const doc = target?.closest('.doc');
+    if (doc) openDoc(doc.dataset.id);
+  });
+  function reset() {
+    for (const id of papers.keys()) { delete moved[id]; place(id); }
+    if (active) arrange.click();
+    opening();
+    refresh();
+    persist();
   }
-  function badges() {
-    for (const d of c.documents) {
-      const n = d.points.filter((p) => tools.isOpen(p.id)).length;
-      const el = els.get(d.id);
-      if (!el) continue;
-      el.querySelector('.prog').textContent = `${n}/${d.points.length}`;
-      el.classList.toggle('full', n === d.points.length);
-    }
-  }
-  const focusDoc = (id) => { const l = pos.get(id); if (l) pz.focus({ x: l.x, y: l.y, w: l.w, h: l.h }, 30); };
-
-  draw(); badges(); setTool('hand');
-  return { pz, setTool, draw, badges, focusDoc, fit: () => pz.fit(bounds()), zoomBy: (f) => pz.zoomBy(f) };
+  const desk = store.state.desk;
+  if ([desk.left, desk.top, desk.scale].every(Number.isFinite) && desk.scale > 0) {
+    Object.assign(zoom.state, { x: desk.left, y: desk.top, k: desk.scale });
+    zoom.apply();
+  } else opening();
+  refresh();
+  return { refresh, opening, reset };
 }

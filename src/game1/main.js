@@ -1,167 +1,233 @@
-import { load, save } from '../shared/storage.js';
-import { icons } from '../shared/icons.js';
-import * as audio from '../shared/audio.js';
-import { loadCase, validateCase } from './case-loader.js';
-import { ToolState } from './tools.js';
+import { audio } from '../shared/audio.js';
+import { createBoard, positions } from './board.js';
+import { button, el, ico, row, text, title } from './dom.js';
+import { current, documents, dossier, ended } from './game.js';
 import { createStore } from './store.js';
-import { createBoard, loadBoard, mergeLayout } from './board.js';
-import { createReader } from './ui-reader.js';
-import { createNotebook } from './ui-notebook.js';
-import { createOverlay } from './ui-overlay.js';
-import { createFocusUI } from './ui-focus.js';
-import { h, dialog, ico } from './dom.js';
+import { focusPanel, report, thread, updateTimers } from './ui-focus.js';
+import { listing, notebook } from './ui-notebook.js';
+import { layerButton, layerNames, layers, overlay } from './ui-overlay.js';
+import { reader } from './ui-reader.js';
 
-document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = icons[el.dataset.icon] ?? ''; });
-const $ = (id) => document.getElementById(id);
-const dlg = $('dlg');
-const QUIET = 'game1:quiet';
-let quiet = !!load(QUIET, false);
-document.body.classList.toggle('quiet', quiet);
+const store = createStore();
+const panel = document.querySelector('#panel');
+const app = document.querySelector('#app');
+const modal = document.querySelector('#message');
+const home = document.querySelector('#table');
+const sound = document.querySelector('#audio');
+const goals = document.querySelector('#btnGoals');
+const small = matchMedia('(max-width: 760px)');
+const history = [];
+let board, toastTimer;
 
-function toast(m) {
-  const t = $('toast');
-  t.textContent = m; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400);
-}
-// ponytail: giả định audio.play(name); tên lạ thì im lặng. Chỉnh khi biết API thật.
-const sfx = (n) => { try { audio.play?.(n); } catch { /* im */ } };
-function lowTone() {
-  try {
-    const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), g = A.createGain(), t = A.currentTime;
-    o.frequency.value = 55;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
-    o.connect(g).connect(A.destination); o.start(); o.stop(t + 2.3); o.onended = () => A.close();
-  } catch { /* im */ }
-}
-const setQuiet = (v) => { quiet = v; save(QUIET, v); document.body.classList.toggle('quiet', v); };
-
-function fatal(msg) {
-  dialog(dlg, { title: 'Chưa mở được hồ sơ', body: [h('p', { textContent: msg })], closable: false, actions: [['Thử lại', () => { location.reload(); return false; }, true]] });
+function toast(copy) {
+  const output = document.querySelector('#toast');
+  output.textContent = copy;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { output.textContent = ''; }, 3400);
 }
 
-async function boot() {
-  let c;
-  try { c = await loadCase(); } catch (e) { console.error(e); return fatal('Không tải được hồ sơ. Kiểm tra kết nối rồi thử lại.'); }
-  const errs = validateCase(c);
-  if (errs.length) { console.error('case.json lỗi:', errs); return fatal('Hồ sơ có chỗ hỏng nên chưa mở được. Hãy báo người làm game.'); }
-
-  $('caseNo').textContent = `${c.durationMinutes[0]}–${c.durationMinutes[1]} phút · ${c.documents.length} tài liệu`;
-  $('caseTitle').textContent = c.title;
-
-  const store = createStore(c.focuses.length), s = store.s;
-  const tools = new ToolState(c, { opened: s.opened });
-  const layout = mergeLayout(c.documents, await loadBoard());
-  const doc = (id) => c.documents.find((d) => d.id === id);
-  const drawers = { book: $('drawerBook'), focus: $('drawerFocus') };
-
-  const reader = createReader({ c, tools, root: $('reader') });
-  const board = createBoard({
-    c, layout, store, tools, toast, viewport: $('viewport'), world: $('world'), strings: $('strings'), zoomEl: $('zPct'),
-    onOpen: (id) => reader.open(id),
-  });
-
-  const head = (title, ic) => h('div', { className: 'dh' }, h('h2', { textContent: title }),
-    h('button', { type: 'button', className: 'x', 'aria-label': 'Đóng', 'data-close': '', onclick: () => { drawers.book.hidden = drawers.focus.hidden = true; } }, ico('close')));
-  drawers.book.append(head('Sổ bằng chứng'));
-  drawers.focus.append(head('Bảng trọng điểm'));
-
-  let fo;
-  const upd = () => {
-    $('goalCount').textContent = `${fo?.panel.cleared.size ?? s.focus.cleared.length}/${c.focuses.length}`;
-    $('bookCount').textContent = tools.opened.size;
-  };
-  const overlay = createOverlay({ c, tools, store, root: $('overlay'), toast, onDone: () => { if (!drawers.focus.hidden) fo.refresh(); } });
-  const book = createNotebook({ c, tools, store, root: drawers.book, toast, onOpenDoc: (id) => reader.open(id), onOverlay: (ids) => overlay.openFor(ids), onThreads: () => board.draw() });
-  fo = createFocusUI({ c, tools, store, root: drawers.focus, toast, onChange: () => { upd(); if (fo.panel.cleared.size === c.focuses.length && !s.ended) showEnd(); } });
-
-  function drawer(name) {
-    const open = drawers[name].hidden;
-    drawers.book.hidden = drawers.focus.hidden = true;
-    if (open) { drawers[name].hidden = false; (name === 'book' ? book : fo).refresh(); }
-  }
-  $('btnBook').onclick = () => drawer('book');
-  $('btnGoals').onclick = () => drawer('focus');
-
-  // ---- Sự kiện công cụ
-  tools.on('reveal', ({ point }) => {
-    s.opened = tools.snapshot(); store.persist();
-    sfx('ok'); toast(`Đã ghi vào Sổ: ${point.location}`);
-    book.refresh(); board.badges(); upd();
-    if (!drawers.focus.hidden) fo.refresh();
-  });
-  tools.on('deny', ({ reason, need }) => {
-    sfx('deny');
-    toast(reason === 'order' ? `Cần "${c.actions[need]}" trước.` : 'Công cụ này không dùng được ở điểm này.');
-  });
-  tools.on('chill', ({ chill }) => {
-    if (!quiet) { document.body.classList.add('chill'); lowTone(); setTimeout(() => document.body.classList.remove('chill'), 2700); }
-    setTimeout(() => dialog(dlg, { title: chill.title, cls: 'chill', body: [h('p', { textContent: chill.text })], actions: [['Tiếp tục', null, true]] }), quiet ? 0 : 900);
-  });
-
-  // ---- Mở đầu, menu, kết
-  function intro() {
-    if (!s.intro) { s.intro = true; store.persist(); }
-    dialog(dlg, {
-      title: c.title,
-      body: [
-        h('p', { textContent: c.opening }),
-        h('p', { className: 'q', textContent: c.openingQuestion }),
-        h('div', { className: 'chips' }, c.openingDocuments.map((id) => h('button', { type: 'button', className: 'btn', textContent: `${id} · ${doc(id).title}`, onclick: () => { dlg.hidden = true; dlg.replaceChildren(); reader.open(id); } }))),
-      ],
-      actions: [['Bắt đầu điều tra', null, true]],
-    });
-  }
-  function showEnd() {
-    s.ended = true; store.persist();
-    dialog(dlg, {
-      title: 'Hồ sơ khép lại', cls: 'chill',
-      body: [h('p', { textContent: c.ending }), h('p', { className: 'q', textContent: `Điểm: ${fo.panel.total()}/${c.scoring.max}` })],
-      actions: [['Về trang chủ', () => { location.href = './index.html'; return false; }], ['Xem lại hồ sơ', null, true]],
-    });
-  }
-  function confirmReset() {
-    dialog(dlg, {
-      title: 'Chơi lại từ đầu?',
-      body: [h('p', { textContent: 'Toàn bộ bằng chứng, sợi chỉ, ghi chú và điểm sẽ bị xoá. Không thể hoàn tác.' })],
-      actions: [['Huỷ'], ['Xoá và chơi lại', () => { store.reset(); location.reload(); return false; }, true]],
-    });
-  }
-  function menu() {
-    const acts = [['Xem mở đầu', () => { intro(); }]];
-    if (s.ended) acts.push(['Màn kết', () => { showEnd(); }]);
-    acts.push(['Chơi lại', () => { confirmReset(); }], ['Đóng', null, true]);
-    dialog(dlg, {
-      title: 'Menu',
-      body: [h('label', { className: 'chk big' },
-        h('input', { type: 'checkbox', checked: quiet, onchange: (e) => setQuiet(e.target.checked) }),
-        ico(quiet ? 'mute' : 'sound'),
-        h('span', { textContent: 'Chế độ yên tĩnh: tắt mờ đèn, rung chữ, âm thấp' }))],
-      actions: acts,
-    });
-  }
-  $('btnMenu').onclick = menu;
-
-  // ---- Dock, bàn phím
-  document.querySelectorAll('.tool[data-tool]').forEach((b) => { b.onclick = () => board.setTool(b.dataset.tool); });
-  $('zIn').onclick = () => board.zoomBy(1.25);
-  $('zOut').onclick = () => board.zoomBy(0.8);
-  $('zFit').onclick = () => board.fit();
-  addEventListener('keydown', (e) => {
-    if (e.target.closest?.('textarea,input,select')) return;
-    if (e.key === 'Escape') {
-      const top = [dlg, $('overlay'), $('reader'), drawers.book, drawers.focus].find((el) => !el.hidden);
-      top?.querySelector('[data-close]')?.click();
-      return;
-    }
-    const t = { h: 'hand', l: 'link', n: 'note' }[e.key.toLowerCase()];
-    if (t && !e.ctrlKey && !e.metaKey) board.setTool(t);
-  });
-
-  upd();
-  requestAnimationFrame(() => {
-    if ($('viewport').clientWidth < 700) board.focusDoc(c.openingDocuments?.[0] ?? c.documents[0].id); else board.fit();
-  });
-  if (!s.intro) intro();
+function message(heading, body, actions, kind = '') {
+  modal.className = kind;
+  modal.replaceChildren(el('h2', { id: 'message-title' }, heading), ...body,
+    row(actions.map(([copy, action, primary]) => button(copy, () => {
+      modal.close();
+      action?.();
+    }, primary ? 'primary' : 'control'))));
+  modal.showModal();
 }
 
-boot();
+function syncSound() {
+  sound.setAttribute('aria-pressed', audio.on);
+  sound.replaceChildren(ico(audio.on ? 'sound' : 'mute'));
+  app.classList.toggle('quiet', store.state.quiet);
+}
+
+function toggleSound() {
+  const on = !audio.on;
+  if (on) store.send('quiet', { value: false });
+  audio.setOn(on);
+  if (on) audio.ambience('tower');
+  syncSound();
+  if (store.state.view.page === 'settings') refresh();
+}
+
+function resumeAudio() {
+  if (audio.on && !store.state.quiet) {
+    audio.setOn(true);
+    audio.ambience('tower');
+  }
+  document.removeEventListener('pointerdown', resumeAudio);
+  document.removeEventListener('keydown', resumeAudio);
+}
+
+function quiet(value) {
+  store.send('quiet', { value });
+  if (value && audio.on) audio.setOn(false);
+  syncSound();
+  refresh();
+}
+
+function pause() {
+  quiet(true);
+  message('Tạm dừng', [text('Đã tắt âm thanh và hiệu ứng. Không có giới hạn thời gian điều tra.')],
+    [['Về trang chủ', () => location.assign('./index.html')], ['Tiếp tục yên tĩnh', null, true]]);
+}
+
+function chill(id) {
+  const moment = dossier.chills.find(item => item.id === id);
+  const effects = !store.state.quiet && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (effects && audio.on) audio.tone(74, 1.8, 'sine', .075);
+  message(moment.title, [text(moment.text)], [['Tiếp tục', null, true], ['Yên tĩnh', () => quiet(true)]], effects ? 'chill' : '');
+}
+
+function intro() {
+  return [el('div', { className: 'landscape', 'aria-hidden': 'true' }),
+    el('div', { className: 'dispatch' }, el('h2', { tabIndex: -1 }, dossier.openingQuestion),
+      text(dossier.opening),
+      row(button(['Mở ảnh cửa kho', ico('arrow')], () => openDoc(dossier.openingDocuments[0]), 'primary'),
+        button('Tự xem bàn', () => go('desk'), 'minor')),
+      text('Chạm vào giấy để đọc. Mỗi dòng mở được sẽ tự vào sổ.', 'dim'))];
+}
+
+function settings() {
+  const { state } = store;
+  return [text(store.saved ? 'Đã lưu trên thiết bị này.' : 'Không lưu được trên thiết bị. Đừng đóng thẻ nếu muốn tiếp tục.', store.saved ? 'ok' : 'warning'),
+    button([ico(audio.on ? 'sound' : 'mute'), audio.on ? 'Tắt âm thanh' : 'Bật âm thanh'], toggleSound),
+    button(`Chế độ yên tĩnh: ${state.quiet ? 'bật' : 'tắt'}`, () => quiet(!state.quiet), 'control', { 'aria-pressed': state.quiet }),
+    text('Yên tĩnh tắt âm thanh, mờ đèn và rung chữ. Nội dung vẫn đủ trong nhật ký.', 'dim'),
+    button('Tôi thấy không ổn', pause),
+    title('Cách điều tra'), text(dossier.opening),
+    text('Mở Hồ sơ để chọn tờ không cần kéo. Xem từng mặt, chạm các dòng để đọc, soi hoặc lật. Sổ giữ cả vị trí và lời ghi. Ctrl+K để tìm, Esc để trở lại.'),
+    text('Dùng Chồng để kiểm hai lớp. Nối từ dòng thứ nhất sang dòng thứ hai. Mở Trọng điểm ở trên để đọc câu hỏi và nộp bản sửa. H mở gợi ý, Shift+H tạm dừng.'),
+    text(dossier.scoring.rule),
+    button('Xếp lại bàn', () => { go('desk'); board.reset(); }),
+    button('Xoá tiến độ', () => message('Xoá tiến độ?', [text('Mất các vị trí đã mở, ghi chú, dây và phiếu của riêng Hồ Sơ Lam Đảo. Không thể hoàn tác.')],
+      [['Giữ lại'], ['Xoá và chơi lại', () => {
+        store.clear(); history.length = 0; draw(); board.reset();
+      }, true]]), 'control warning')];
+}
+
+function openDoc(doc, point) {
+  const face = positions.get(doc).faces.find(item => item.pointIds.includes(point));
+  go('reader', { doc, face: face?.id ?? 'front', point });
+}
+
+function pair(first, second) {
+  const matches = Object.entries(dossier.overlays).filter(([, spec]) =>
+    [first, second].every(doc => spec.points.some(id => id.startsWith(doc))));
+  if (matches.length === 1) return go('overlay', { name: matches[0][0] });
+  toast('Chọn hai lớp trong khay đối chiếu.');
+  go('layers');
+}
+
+function signed(focus) {
+  history.length = 0;
+  draw();
+  if (ended(store.state)) return;
+  const heading = `${focus.id} · Đã ký${store.saved ? ' và lưu' : ''}`;
+  message(heading, [text(focus.explanation)], [
+    ['Mở nhật ký', () => go('book')], ['Phiếu tiếp theo', null, true],
+  ]);
+}
+
+function go(page, fields = {}, replace = false) {
+  const { state } = store;
+  if (!state.intro) store.send('start');
+  if (ended(state) && ['focus', 'thread'].includes(page)) page = 'report';
+  if (page === 'desk') history.length = 0;
+  else if (!replace && state.intro && page !== state.view.page) {
+    const query = document.querySelector('#find')?.value;
+    history.push({ ...state.view, ...(query != null ? { query } : {}), scroll: panel.querySelector('.body')?.scrollTop });
+    if (history.length > 30) history.shift();
+  }
+  store.send('view', { value: { page, ...fields } });
+  draw();
+}
+
+function back() {
+  const { page = 'desk', ...view } = history.pop() ?? {};
+  go(page, view, true);
+}
+
+const ui = { store, toast, message, go, openDoc, refresh, chill, signed, layerButton: name => layerButton(ui, name) };
+const pages = { list: listing, reader, book: notebook, layers, overlay, focus: focusPanel, thread, report, settings };
+function pageTitle(view) {
+  const focus = current(store.state);
+  return {
+    list: 'Hồ sơ · 14 tài liệu', reader: `${view.doc} · ${documents.get(view.doc)?.title}`,
+    book: 'Sổ bằng chứng', layers: 'Đặt chồng', overlay: layerNames[view.name],
+    focus: `${focus?.id} · ${focus?.title}`, thread: 'Nối chỉ', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
+  }[view.page];
+}
+
+function refresh(point) {
+  const body = panel.querySelector('.body');
+  const index = [...panel.querySelectorAll('button, input, select')].indexOf(document.activeElement);
+  draw({ scroll: body?.scrollTop, point, index });
+}
+
+function draw(keep) {
+  const { state } = store, { view } = state;
+  const page = state.intro ? view.page : 'intro';
+  const active = { reader: 'list', overlay: 'layers', intro: 'desk' }[page] ?? page;
+  app.dataset.page = page;
+  home.inert = small.matches && !['desk', 'intro'].includes(page);
+  document.querySelectorAll('button[data-page]').forEach(node => node.setAttribute('aria-pressed', node.dataset.page === active));
+  document.querySelector('#goalCount').textContent = `${state.done}/${dossier.focuses.length}`;
+  goals.classList.toggle('on', page === 'focus' || page === 'report');
+  goals.querySelector('.goal-label').textContent = ended(state) ? 'Báo cáo' : 'Trọng điểm';
+  goals.setAttribute('aria-pressed', goals.classList.contains('on'));
+  panel.hidden = page === 'desk';
+  panel.replaceChildren();
+  board?.refresh();
+  if (!state.intro) { panel.append(...intro()); return; }
+  if (panel.hidden) { document.querySelector('#viewport').focus(); return; }
+  if (!Object.hasOwn(pages, page) || (page === 'reader' && !positions.has(view.doc)) ||
+      (page === 'overlay' && !Object.hasOwn(dossier.overlays, view.name))) return go('desk');
+  const heading = el('h2', { tabIndex: -1 }, pageTitle(view));
+  const body = el('div', { className: 'body' }, pages[page](ui, view));
+  panel.append(el('header', { className: 'panel-head' },
+    button(ico('back'), back, 'icon', { 'aria-label': 'Trở lại' }), heading,
+    button(ico('close'), () => go('desk'), 'icon', { 'aria-label': 'Đóng bảng' })), body);
+  updateTimers(store.state);
+  body.scrollTop = keep?.scroll ?? view.scroll ?? 0;
+  const point = keep ? keep.point : view.point;
+  const region = [...panel.querySelectorAll('[data-point]')].find(node => node.dataset.point === point);
+  const target = region ?? panel.querySelectorAll('button, input, select')[keep?.index] ??
+    (view.search ? document.querySelector('#find') : null) ?? heading;
+  target.focus({ preventScroll: true });
+  region?.scrollIntoView({ block: 'nearest' });
+}
+
+document.querySelectorAll('[data-icon]').forEach(node => node.append(ico(node.dataset.icon)));
+document.querySelectorAll('button[data-page]').forEach(node => { node.onclick = () => go(node.dataset.page); });
+goals.onclick = () => go('focus');
+sound.onclick = toggleSound;
+document.addEventListener('pointerdown', resumeAudio);
+document.addEventListener('keydown', resumeAudio);
+syncSound();
+draw();
+board = createBoard({ store, openDoc, pair, toast });
+if (!store.saved) toast('Không lưu được. Tiến độ chỉ giữ trong thẻ này.');
+small.addEventListener('change', () => { refresh(); if (!store.state.intro) board.opening(); });
+document.addEventListener('keydown', event => {
+  if (modal.open) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault(); go('book', { search: true }); return;
+  }
+  if (event.key === 'Escape') return back();
+  if (event.target.matches('input, textarea, select')) return;
+  if (event.key.toLowerCase() === 'h') {
+    if (event.shiftKey) return pause();
+    go('focus');
+    document.querySelector('#hints')?.focus();
+  }
+});
+window.addEventListener('pagehide', store.persist);
+document.addEventListener('visibilitychange', () => { if (document.hidden) store.persist(); });
+setInterval(() => {
+  const { state } = store;
+  if (document.hidden || modal.open || !state.intro || ended(state) || state.view.page === 'settings') return;
+  store.send('tick', { value: 1 });
+  updateTimers(store.state);
+}, 1000);

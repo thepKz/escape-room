@@ -75,9 +75,9 @@
 .g2-picture::after { content: ''; background: radial-gradient(ellipse at var(--lx) var(--ly), #f1963340 1%, transparent 12%); animation: light 5s ease-in-out infinite alternate; }
 .lamp { clip-path: ellipse(2.85% 6% at var(--lx) var(--ly)); transform-origin: var(--lx) calc(var(--ly) - 7%); animation: sway calc(4.2s - var(--strength) * .48s) ease-in-out infinite alternate; }
 .weather { position: absolute; overflow: hidden; pointer-events: none; }
-[data-scene="ham-may"] .weather { inset: 1.2% 59.5% 79.5% 19.8%; border-radius: 40% 40% 0 0; }
-[data-scene="thang-xoan"] .weather { inset: 5% 85% 52% 5%; }
-[data-scene="phong-nhat-ky"] .weather { inset: 32% 41% 42% 40%; }
+[data-scene="ham-may"] .weather { inset: 7% 57% 80% 35%; }
+[data-scene="thang-xoan"] .weather { inset: 5% 13% 69% 76%; border-radius: 60% 40% 0 0; }
+[data-scene="phong-nhat-ky"] .weather { inset: 15% 52% 59% 37%; }
 [data-scene="buong-den"] .weather { inset: 0 0 52% 46%; }
 .weather::before, .weather::after { content: ''; position: absolute; inset: -22%; }
 .weather::before { opacity: calc(.14 * var(--strength)); transform: skewX(-16deg); background: repeating-linear-gradient(90deg, transparent 0 7px, #c8efff88 8px, transparent 9px 28px), repeating-linear-gradient(90deg, transparent 0 18px, #81d0ef77 19px, transparent 20px 36px); mask: repeating-linear-gradient(171deg, transparent 0 9px, #0009 13px, transparent 22px 38px); animation: rain calc(1.3s - var(--strength) * .17s) linear infinite; }

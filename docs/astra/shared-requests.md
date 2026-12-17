@@ -30,3 +30,7 @@ dialog.sf-dlg.sf-notice {
 ```
 
 Giữ `shared-warning-bg.webp` trong `public/img` cho tới lúc tích hợp. Không thay lời cảnh báo, thứ tự tiêu điểm, lựa chọn yên tĩnh hoặc `seenNotice`. Kiểm tra tương phản, cuộn ở cỡ chữ 150% và hai nút ở 390×844, 1366×768. Làn này không sửa hoặc ghi đè CSS của cảnh báo.
+
+## Vòng 13 · Nhiễu CRT có thể ngắt
+
+Đề xuất `audio.noise({ duration, gain, signal })` dùng lại bộ đệm nhiễu và đường âm lượng chung của `src/shared/audio.js`. Hiện `noise()` chỉ dùng nội bộ. Cho phép huỷ tiếng xì, `creak` và `tone` đang phát bằng `AbortSignal` khi đổi phòng, mở bảng hoặc bật yên tĩnh. Trong lúc chờ, CRT dùng `player().staticBurst` sẵn có của Game 3, huỷ bằng `dispose()`; `creak` và `tone` dùng API hiện hành, không có tay cầm để ngắt riêng phần đuôi đã phát.

@@ -113,5 +113,5 @@ export function player() {
     if (buffer) play(buffer, rate, 0.86);
     later(() => { tick?.(null); finish?.(); }, offset / hz / rate);
   }
-  return { stop, dispose, staticBurst, speech };
+  return { stop, dispose, staticBurst, speech, get playing() { return nodes.size > 0 || timers.size > 0; } };
 }

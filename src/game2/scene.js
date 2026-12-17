@@ -1,13 +1,14 @@
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { element, button, image, icon } from './controls.js';
+import { attachFurniture } from './furniture-fx.js';
 
 const rooms = {
-  'ham-nuoc': { light: [88, 18], ambience: 'quiet' },
-  'ham-may': { light: [6.3, 11.8], ambience: 'radio' },
-  'thang-xoan': { light: [43.8, 26.6], ambience: 'tower' },
-  'phong-nhat-ky': { light: [32.4, 34], ambience: 'quiet' },
-  'buong-den': { light: [36, 25.5], ambience: 'storm' },
+  'ham-nuoc': { light: [52.4, 11.8], ambience: 'quiet' },
+  'ham-may': { light: [51.8, 6.5], ambience: 'radio' },
+  'thang-xoan': { light: [44, 2.5], ambience: 'tower' },
+  'phong-nhat-ky': { light: [52.1, 9.8], ambience: 'quiet' },
+  'buong-den': { light: [67.6, 10.4], ambience: 'storm' },
 };
 
 export function createScene(ui) {
@@ -19,9 +20,11 @@ export function createScene(ui) {
   moment.setAttribute('aria-hidden', 'true');
   moment.innerHTML = '<i></i><i></i><i></i><i></i>';
   const viewport = element('div', 'g2-viewport');
+  const furniture = attachFurniture(ui, picture, spots, viewport);
   view.append(picture, moment, spots);
   viewport.append(view);
   const zoom = button('Phóng cảnh', () => {
+    furniture.clear();
     const enlarged = viewport.classList.toggle('enlarged');
     const label = enlarged ? 'Thu cảnh' : 'Phóng cảnh';
     zoom.setAttribute('aria-pressed', String(enlarged));
@@ -47,6 +50,7 @@ export function createScene(ui) {
     stage.dataset.scene = scene;
     stage.classList.toggle('rotating', scene === 'buong-den' && !!flags['done:D1'] && !!flags['done:D2']);
     if (changed) {
+      furniture.clear();
       if (viewport.classList.contains('enlarged')) zoom.click();
       ui.scareStage.clear();
       const background = image(room.image, room.name, 'g2-bg');
@@ -106,5 +110,5 @@ export function createScene(ui) {
       stage.classList.toggle('still', centered);
     }
   });
-  return { stage, render, ambience };
+  return { stage, render, ambience, furniture };
 }

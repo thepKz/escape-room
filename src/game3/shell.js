@@ -6,6 +6,7 @@ import { restore } from './session.js';
 import { load, save } from '../shared/storage.js';
 import { esc, mount, signed } from './controls.js';
 import { player } from './audio-extra.js';
+import { radioRoom } from './scares.js';
 import { finale } from './finale.js';
 import { tuner } from './puzzles/dial.js';
 import { morseStrip } from './puzzles/morse.js';
@@ -90,18 +91,21 @@ export class Shell {
     this.dialog = root.querySelector('dialog');
     this.controller = new AbortController();
     const options = { signal: this.controller.signal };
+    this.radio = radioRoom(this, options.signal);
     document.addEventListener('safety:change', () => {
       this.stop();
+      this.radio.sync();
       this.soundLabel();
       if (!document.querySelector('.sf-dlg[open]')) this.ambience();
     }, options);
     this.unsubscribe = prefs.onChange(() => { this.stop(); this.ambience(); });
     root.addEventListener('click', event => this.action(event.target.closest('[data-action]')), options);
     this.dialog.onclick = event => { if (event.target === this.dialog) this.dialog.close(); };
-    this.dialog.addEventListener('close', () => this.save(), options);
+    this.dialog.addEventListener('close', () => { this.radio.sync(); this.save(); }, options);
     const wake = () => {
       if (this.awake || document.hidden) return;
       this.awake = true;
+      this.radio.sync();
       if (load('audio', {}).on) this.sound(true);
     };
     window.addEventListener('pointerdown', wake, options);
@@ -111,6 +115,7 @@ export class Shell {
   }
 
   stop() {
+    this.radio.stop();
     if (this.instrument) this.instrument.stop();
     else this.track.stop();
     this.main.querySelectorAll('.playing').forEach(node => node.classList.remove('playing'));
@@ -119,6 +124,7 @@ export class Shell {
   silence() {
     this.stop();
     this.awake = false;
+    this.radio.sync();
     if (audio.on) {
       const preference = { on: true, vol: audio.vol };
       audio.hush();
@@ -196,6 +202,7 @@ export class Shell {
 
   room(file) {
     this.root.style.setProperty('--scene', `url('${asset(file)}')`);
+    this.radio.room(file);
   }
 
   play(puzzle, copy) {
@@ -204,7 +211,8 @@ export class Shell {
     const { create, label, icon } = stations[type];
     state.seenIntro = true;
     const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
-    const device = create({ type, input, results: results(), track: this.track });
+    const onReverse = () => { if (!copy) this.radio.cue('tape:reversed', { direction: 'reverse' }); };
+    const device = create({ type, input, results: results(), track: this.track, onReverse });
     let detail = '';
     this.info = () => this.sheet(`Quy ước trạm · ${id}`, `
       <h3>${esc(title)}</h3><p>${esc(prompt)}</p>${device.reference}
@@ -257,6 +265,8 @@ export class Shell {
       }
       if (audio.on) audio.success();
       this.select(!copy && id === this.data.decision.after ? 'decision' : id);
+      if (!copy && id === 'T2') this.radio.cue('morse:entered', { lastLetter: true });
+      if (!copy && id === 'T9') this.radio.cue('radio:filtered', { frequencyKHz: 4620 });
     };
   }
 
@@ -281,6 +291,7 @@ export class Shell {
     this.stop();
     this.dialog.innerHTML = `<section><div class="sheet-head" data-safety-slot><h2 id="sheet-title">${esc(title)}</h2><button data-action="close" aria-label="Đóng">${icons.close}</button></div>${body}</section>`;
     if (!this.dialog.open) this.dialog.showModal();
+    this.radio.sync();
     this.dialog.scrollTop = 0;
     this.dialog.querySelector('[data-action="close"]').focus();
   }
@@ -370,6 +381,7 @@ export class Shell {
       case 'submit': return this.submit();
       case 'restart': return this.sheet('Chơi lại từ đầu?', '<p>Xóa nháp, tín hiệu và các kết đã xem của Tín Hiệu Cuối trên máy này?</p><button data-action="close">Giữ lại</button> <button data-action="erase">Xóa và chơi lại</button>');
       case 'erase':
+        this.radio.reset();
         this.game = restore(this.data, null);
         return this.select(this.game.state.current);
     }

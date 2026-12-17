@@ -35,6 +35,7 @@ export function createScares({ data, playMinutes, onScare, reduced = () => false
 
   return {
     emit,
+    state: manager.state,
     get quiet() { return prefs.get().quiet; },
     setQuiet(value) { prefs.set({ quiet: !!value }); },
     reset() { sweepStart = null; manager.reset(); },
@@ -55,7 +56,7 @@ export function createScares({ data, playMinutes, onScare, reduced = () => false
         if (!busy && (now - sweepStart) * 60 >= lamp.periodSec * lamp.sweep) {
           emit(scene, lamp.event, { lensInstalled: true, firstRun: true, sweep: lamp.sweep, periodSec: lamp.periodSec });
         }
-        return;
+        return true;
       }
       if (!busy && !fired.includes('M11') && now - lastL3 >= data.timing.afterL3Min) {
         emit(scene, surge.event, { stormMin });

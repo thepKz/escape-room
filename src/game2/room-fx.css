@@ -1,0 +1,17 @@
+.room-fx, .room-fx * { position: absolute; pointer-events: none; }
+.room-fx { overflow: hidden; animation: room-fade ease-in-out both; }
+.room-fx > div, .room-fx::before { position: absolute; inset: 0; animation-duration: inherit; animation-fill-mode: both; }
+:root:is([data-quiet="1"], [data-reduce-motion="1"]) .room-fx { display: none; }
+@keyframes room-fade { 0%, 100% { opacity: 0; } 17%, 76% { opacity: 1; } }
+
+.room-fx[data-fx="shadow"] > div {
+  background: radial-gradient(ellipse 19% 28% at 48% 43%, #010712b8, transparent),
+    radial-gradient(ellipse 35% 58% at 42% 87%, #01040bba 17%, transparent);
+  animation-name: room-cross;
+}
+@keyframes room-cross { from { transform: translateX(-74%); } to { transform: translateX(82%); } }
+.room-fx[data-fx="glint"] > div {
+  background: linear-gradient(112deg, transparent 37%, #b7dce521 45%, #f7ffedbc 48%, #cbe8ff33 49%, transparent 56%);
+  mask-image: radial-gradient(ellipse 45% 45%, #000, transparent);
+  animation-name: room-cross;
+}

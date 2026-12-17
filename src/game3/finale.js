@@ -79,7 +79,10 @@ export function finale(shell, ended) {
         <div class="actions"><button data-action="close">Quay lại nghe</button>
         <button id="confirm" class="primary">${air ? 'Phát trọn cho cả bến' : 'Niêm đoạn riêng cho Yên'}</button></div>`);
       shell.dialog.querySelector('#confirm').onclick = () => {
-        if (game.choose(id)) shell.select('ending');
+        if (game.choose(id)) {
+          shell.select('ending');
+          shell.radio.cue('ending:chosen', { after });
+        }
       };
     };
   });

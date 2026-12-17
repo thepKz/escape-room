@@ -1,0 +1,72 @@
+@import './room-fx.css';
+
+.g2-picture { isolation: isolate; }
+:root[data-quiet="0"][data-reduce-motion="0"] .g2-picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side at 51% 48%, transparent 58%, #0206103d 99%, #00030ae8 144%);
+  opacity: calc(.36 + var(--strength) * .108);
+  transition: opacity 3s ease-in-out;
+}
+.g2-stage:is([data-storm="5"], [data-storm="6"]) .g2-picture::before { --strength: 5; }
+
+:root:is([data-quiet="1"], [data-reduce-motion="1"]) .g2-picture :is(.weather, .beam) { display: none; }
+:root:is([data-quiet="1"], [data-reduce-motion="1"]) .g2-picture::after,
+:root:is([data-quiet="1"], [data-reduce-motion="1"]) .g2-picture .lamp { animation: none; }
+
+.room-fx[data-fx="wardrobe"] { --edge: polygon(27% 7%, 90% 0, 72% 100%, 20% 89%); --swing: .78; --hinge: 83%; }
+.room-fx[data-fx="locker"] { --edge: polygon(45% 0, 96% 0, 100% 100%, 51% 100%); --swing: .88; --hinge: 98%; }
+.room-fx[data-fx="hatch"] { --edge: polygon(0 1%, 46% 32%, 45% 100%, 0 90%); --swing: .79; --hinge: 45%; }
+.room-fx[data-fx="cupboard"] { --edge: polygon(23% 8%, 65% 1%, 57% 91%, 15% 100%); --swing: .77; --hinge: 60%; }
+.room-fx[data-fx="door"] { --edge: polygon(50% 6%, 99% 16%, 99% 100%, 53% 100%); --swing: .83; --hinge: 52%; }
+.room-fx[data-fx="lid"] { --edge: polygon(2% 6%, 55% 0, 75% 60%, 22% 83%); }
+.room-fx[data-fx="drawer"] { --edge: polygon(31% 35%, 70% 28%, 91% 32%, 90% 42%, 52% 49%, 31% 48%); }
+.g2-picture .room-fx:is([data-fx="wardrobe"], [data-fx="locker"], [data-fx="hatch"], [data-fx="cupboard"], [data-fx="door"], [data-fx="lid"], [data-fx="drawer"])::before {
+  content: '';
+  clip-path: var(--edge);
+  background: #030301;
+}
+.g2-picture .room-fx:not([data-fx="shadow"], [data-fx="glint"], [data-fx="crt"], [data-fx="draught"], [data-fx="ripple"]) > div {
+  background-image: var(--room);
+  clip-path: var(--edge);
+  transform-origin: var(--hinge) 50%;
+  animation-name: g2-hinge;
+  animation-timing-function: ease-in-out;
+}
+.g2-picture .room-fx[data-fx="wardrobe"]::before { clip-path: polygon(4% 3%, 88% 1%, 70% 96%, 0 90%); }
+.g2-picture .room-fx[data-fx="lid"] > div { transform-origin: 42% 73%; animation-name: g2-lid; }
+.g2-picture .room-fx[data-fx="drawer"] > div { animation-name: g2-slide; }
+@keyframes g2-hinge { 56%, 71% { transform: scaleX(var(--swing)) skewY(-2deg); filter: brightness(.68); } }
+@keyframes g2-lid { 40%, 63% { transform: scaleY(.84) skewX(-5deg); filter: brightness(.8); } }
+@keyframes g2-slide {
+  16%, 28% { transform: translateX(-.8%); }
+  22%, 35% { transform: translateX(1.2%); }
+  52%, 86% { transform: translate(6%, 2.2%); }
+}
+
+.room-fx[data-fx="crt"] > div {
+  inset: 11% 17% 25% 9%;
+  border-radius: 14% / 17%;
+  overflow: hidden;
+  transform: rotate(3deg);
+  box-shadow: 0 2px 14px #cae7ef47;
+  animation-name: g2-tube;
+}
+.room-fx[data-fx="crt"] canvas { width: 240%; height: 240%; animation: g2-static .64s steps(8) infinite alternate; }
+.room-fx[data-fx="crt"] > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 38%, #14252594), repeating-linear-gradient(transparent 0 2px, #0b11234d 2px 3px);
+}
+@keyframes g2-static { to { transform: translate(-55%, -48%); } }
+@keyframes g2-tube { 0%, 89%, 100% { opacity: 0; } 14%, 38%, 65% { opacity: .77; } 24%, 51% { opacity: .36; } }
+.room-fx[data-fx="ripple"] > div {
+  background: radial-gradient(ellipse 34% 4% at 51% 36%, #dceceba3, transparent), radial-gradient(ellipse 23% 6% at 42% 45%, #a7dae580, transparent);
+  animation-name: g2-water;
+}
+@keyframes g2-water { from { transform: scaleX(.38); } to { transform: translateY(42%) scaleX(1.3); } }
+.room-fx[data-fx="draught"] > div { background: radial-gradient(ellipse 46% 54% at 47% 64%, #000 25%, transparent); animation-name: room-cross; }

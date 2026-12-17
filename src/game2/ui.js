@@ -31,6 +31,7 @@ export class GameUI {
     this.reduced = reducedMotion;
     this.scares = createScares({ data: scareData, playMinutes: () => this.clock.seconds / 60,
       reduced: reducedMotion, onScare: (moment, options) => {
+        this.scene.furniture.clear();
         if (this.inventory.contains(document.activeElement)) this.title.focus({ preventScroll: true });
         this.scareStage.play(moment, options);
       } });
@@ -44,6 +45,7 @@ export class GameUI {
     this.render();
     this.updateWeather();
     const sync = () => {
+      this.scene.furniture.clear();
       this.scareStage.clear();
       this.syncClock();
       this.renderSound();
@@ -73,13 +75,16 @@ export class GameUI {
       }
     }, { signal });
     document.addEventListener('visibilitychange', () => this.syncClock(), { signal });
-    window.addEventListener('pagehide', () => this.clock.run(false), { signal });
+    window.addEventListener('pagehide', () => { this.clock.run(false); this.scene.furniture.clear(); }, { signal });
     window.addEventListener('pageshow', () => this.syncClock(), { signal });
     this.interval = setInterval(() => {
       if (!this.clock.running) return;
       this.clock.flush();
       this.updateWeather();
-      this.scares.tick(this.engine.state, this.clock.stormMinutes, !!this.current);
+      const { furniture } = this.scene;
+      const busy = !!this.current || furniture.busy();
+      const sweeping = this.scares.tick(this.engine.state, this.clock.stormMinutes, busy);
+      furniture.tick(this.scares.state(), busy || sweeping);
     }, 1000);
     if (this.engine.state.flags.won) showEnding(this);
   }
@@ -142,6 +147,7 @@ export class GameUI {
 
   syncClock() {
     const active = this.started && !document.hidden && !document.querySelector('[data-pause], .sf-dlg[open]') && !this.engine.state.flags.won;
+    if (!active || this.current) this.scene.furniture.clear();
     if (active === this.clock.running) return;
     this.clock.run(active);
     this.scene.stage.classList.toggle('resting', !active);
@@ -419,6 +425,7 @@ export class GameUI {
     this.engine.reset();
     this.clock.reset();
     this.scares.reset();
+    this.scene.furniture.reset();
     this.scareStage.clear();
     this.selected = null;
     this.drafts = {};

@@ -1,7 +1,7 @@
 import { esc, options, valid } from '../controls.js';
 import { pieceAt } from './rules.js';
 
-export function splice({ input, results, track }) {
+export function splice({ input, results, track, onReverse }) {
   const { pieces, startPort, endPort, forward } = input;
   const start = results.T3[startPort];
   const end = results.T3[endPort];
@@ -46,6 +46,7 @@ export function splice({ input, results, track }) {
       }
       if (action === 'flip' && selected !== null && !order[selected].startsWith(forward)) {
         order[selected] = order[selected][0] + (order[selected][1] === '+' ? '-' : '+');
+        if (order[selected].endsWith('-')) onReverse?.();
         state.selected = null;
       }
       if (action === 'listen') {

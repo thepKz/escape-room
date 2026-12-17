@@ -14,7 +14,7 @@ const base = process.env.IMG_BASE || 'http://localhost:20128/v1';
 if (!key) { console.error('Thiếu IMG_KEY'); process.exit(1); }
 const STYLE = manifest.style;
 const want = process.argv.slice(2);
-const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : !existsSync(resolve(root, 'public/img', i.out))));
+const jobs = manifest.images.filter((i) => (want.length ? want.includes(i.id) : !existsSync(resolve(root, 'public/img', i.out)) && !existsSync(resolve(root, 'assets-src/unused-img', i.out))));
 const CONC = Number(process.env.IMG_CONC || 2);
 
 async function one(job) {

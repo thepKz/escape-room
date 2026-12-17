@@ -9,3 +9,4 @@ assets-src/gen.log
 assets-src/gen2.log
 assets-src/llm-*.log
 assets-src/llm-last.txt
+gate-report.json

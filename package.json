@@ -7,7 +7,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host --strictPort --port 4780",
-    "test": "node --test tests/"
+    "test": "node scripts/gate.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.6",

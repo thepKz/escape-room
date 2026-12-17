@@ -250,7 +250,7 @@
       "traps": ["Dùng mốc giờ tròn.","Lấy đỉnh triều thay cho giờ kéo màn."],
       "fields": {"table_2144":"Bảng 21:44 (m)","surge":"Nước dâng (m)","table_2347":"Bảng 23:47 (m)","real_2347":"Thực 23:47 (m)"},
       "data": {"gauge":2.68,"time":"21:44"},
-      "link": [4,"Khung 17 · Thước dưới bậc"]
+      "link": [1,"Tờ 07 · Vạch nước cuối cùng"]
     },
     {
       "n": 6,

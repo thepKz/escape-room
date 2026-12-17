@@ -401,7 +401,7 @@ const endings = {
   'khan-xo': {
     image: '/img/end-giong-noi.jpg', alt: 'Máy thu và cuộn băng bên cửa sổ nhìn ra tháp',
     label: 'Xoay chìa, nhìn dọc tay vịn', rect: rect(70, 12, 23, 29),
-    text: 'Cửa mở. Một sợi khăn mắc vào tay áo. Dưới khăn, số lô trên mắt xích trùng với lô xích phao ở hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao. Máy vẫn gõ. Trên bậc vôi, gót khuyết của Minh không có dấu trở lên.',
+    text: 'Cửa mở. Nhìn xuống cuối thang, thấy một đầu khăn đang bay trên tay vịn. Dưới khăn, số lô trên mắt xích trùng với lô xích phao ở hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao. Máy vẫn gõ. Trên bậc vôi, gót khuyết của Minh không có dấu trở lên.',
   },
 };
 

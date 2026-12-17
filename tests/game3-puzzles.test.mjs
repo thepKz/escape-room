@@ -59,6 +59,8 @@ test('T5: đảo mép và tiếng, giữ B xuôi, bảo toàn băng gốc', () =
   const { input } = puzzles.T5;
   assert.deepEqual(pieceAt(input, 'D-'), { id: 'D', edges: [3, 1], words: ['Sáo', 'Nâu.'] });
   assert.deepEqual(pieceAt(input, 'D+').edges, [1, 3]);
+  assert.deepEqual(pieceAt(input, 'E-').words, ['[...]', 'Giàn', 'phát', 'gãy.']);
+  assert.ok(check('T5', { text: results.T5.text.replace(' [...]', '') }));
   assert.ok(check('T5', { order: ['D-', 'C-', 'A+', 'B-', 'E-'] }));
   assert.ok(check('T5', { order: ['D+', 'B+', 'A-', 'C+', 'E-'] }));
   assert.ok(check('T5', { text: 'Giàn phát gãy.' }));

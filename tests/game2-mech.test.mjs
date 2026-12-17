@@ -47,6 +47,13 @@ test('Mỗi chốt có một cơ chế riêng; chuyển trạng thái và dựng
   }
 });
 
+test('N3: cột giữa là Bãi Cạn trên cả lời dẫn lẫn bàn hải đồ', () => {
+  const { initial, move, view } = mechanisms.N3;
+  assert.match(data.locks.N3.prompt, /C là Bãi Cạn \(4,4\)/);
+  assert.match(view(move(initial, 'C')), /Cũ: Bãi Cạn/);
+  assert.notEqual(tryMoves('N3', ['C', 'R']), data.locks.N3.answer);
+});
+
 test('Chạm và kéo cùng tác dụng; không dùng lặp quả cân hoặc cam', () => {
   assert.equal(tryMoves('H4', ['B', 'B']), null);
   assert.equal(tryMoves('H4', ['B', 'C']), tryMoves('H4'));

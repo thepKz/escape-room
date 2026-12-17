@@ -32,7 +32,7 @@
   {
     "id": "got", "from": { "game": 1, "id": "D14.a" }, "to": { "game": 4, "id": "M6" },
     "title": "Khuyết ở gót giày",
-    "opens": "Xoay bản dập cùng chiều mũi giày trong ảnh để so vị trí đinh bên mép vôi."
+    "opens": "Xoay bản dập cho mũi giày cùng chiều với dấu trong ảnh rồi đối chiếu phần gót khuyết."
   },
   {
     "id": "hai-cham", "from": { "game": 1, "id": "D13.a" }, "to": { "game": 5, "id": "G5-04" },
@@ -80,9 +80,9 @@
     "opens": "Dùng dấu khởi phát thay cho mép cuối bản gửi khi kéo đường tàu đến vũng khuất."
   },
   {
-    "id": "thuoc", "from": { "game": 4, "id": "M8" }, "to": { "game": 5, "id": "G5-05" },
-    "title": "Vạch phấn bên thước triều",
-    "opens": "Định vị chân thước trong ảnh ngưỡng cửa trước khi so mực nước trên hải đồ."
+    "id": "thuoc", "from": { "game": 1, "id": "D07.a" }, "to": { "game": 5, "id": "G5-05" },
+    "title": "Thước triều dưới đèn cửa kho",
+    "opens": "Dùng số đo trước đó và bảng triều để tìm vạch nước lúc ngọn cao biến mất."
   },
   {
     "id": "chum-sang", "from": { "game": 4, "id": "M9" }, "to": { "game": 5, "id": "G5-07" },
@@ -127,12 +127,12 @@
   {
     "id": "giay-sap", "from": { "game": 2, "id": "W5" }, "to": { "game": 4, "id": "M6" },
     "title": "Mặt giấy áp vào dấu",
-    "opens": "Từ cách áp giấy dầu lên gỗ, thử hình dung phải lật bản dập gót giày thế nào để so với ảnh."
+    "opens": "Nhớ mặt giấy dầu đã áp vào gỗ. Xoay bản dập cho hai mũi giày cùng chiều rồi so phần gót khuyết."
   },
   {
     "id": "tam-tay", "from": { "game": 2, "id": "W6" }, "to": { "game": 3, "id": "T9" },
     "title": "Nét chì dưới đáy hòm",
-    "opens": "Đặt hình bàn tay cạnh lời nhắn cuối băng. Khi người cha nói “dưới tay con”, con đang vịn vào đâu?"
+    "opens": "Đặt hình bàn tay cạnh lời nhắn cuối băng. Người cha đã lấy thứ gì làm tay vịn cho con?"
   },
   {
     "id": "quang-toi", "from": { "game": 1, "id": "B13.b" }, "to": { "game": 4, "id": "C6" },

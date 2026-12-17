@@ -4,7 +4,7 @@
   "intro": "Sau bão, trạm biên phòng gửi về một cuộn băng kênh bờ và phim đèn của tàu Mực. Trên hộp đề: Đêm 14/11/1999, giờ tháp.",
   "puzzles": [
     {
-      "id": "T10", "type": "spectrum", "title": "Vệt trên kênh bờ", "difficulty": 3, "requires": [],
+      "id": "T10", "revision": 1, "type": "spectrum", "title": "Vệt trên kênh bờ", "difficulty": 3, "requires": [],
       "prompt": "23:43. Bút phổ của biên phòng in lẫn mấy tàu. Chạm phím dưới mỗi cột để chọn một vệt sáng.",
       "rules": "Qua mỗi cột, lên hoặc xuống đúng một hàng. Đổi chiều đúng một lần. Tổng số hàng đã chọn bằng số ghi trên máy.",
       "input": { "columns": ["235", "1346", "245", "1356", "246", "135"], "sum": 21 },
@@ -13,7 +13,7 @@
       "reveal": "23:43. Tiếng Sáo Nâu đứt ngang một chữ. Trên kênh bờ còn một giọng gọi hộ."
     },
     {
-      "id": "T11", "type": "filters", "title": "Sáu cuộn lọc", "difficulty": 4, "requires": ["T10"],
+      "id": "T11", "revision": 1, "type": "filters", "title": "Sáu cuộn lọc", "difficulty": 4, "requires": ["T10"],
       "prompt": "Giữ phần dư khi chia từng hàng T10 cho ba. Đó là mẫu sạch ở dòng dưới.",
       "rules": "Mỗi lần nhấn, các cột có chấm trên cuộn ấy tăng một nấc: 0, 1, 2 rồi lại 0. Đưa dòng trên về mẫu sạch.",
       "input": { "raw": [1,0,1,0,2,1], "masks": ["100101","010110","101001","000110","000010","010101"] },
@@ -22,7 +22,7 @@
       "reveal": "“Mực gọi bờ. Còn thấy hai đốm trắng. Sao đốm dưới cứ chạy?”"
     },
     {
-      "id": "T12", "type": "counters", "title": "Trống biên phòng", "difficulty": 4, "requires": ["T11"],
+      "id": "T12", "revision": 1, "type": "counters", "title": "Trống biên phòng", "difficulty": 4, "requires": ["T11"],
       "prompt": "Đếm xung từ lúc Mực gọi đến khi ngọn cao mất. Cả ba kim cùng ăn mỗi xung một nấc.",
       "rules": "Kim quay vòng từ 0, dấu trừ chạy lùi. Số giữa là số đang thử. Ghép cả ba kim vào dấu cuối bên phải.",
       "input": { "wheels": [[5,2,1,0],[7,1,1,6],[9,4,-1,2]], "range": [100,299] },
@@ -31,7 +31,7 @@
       "reveal": "23:47. Chỉ còn một chấm. Trực bờ gạch chữ “tắt”, viết vào lề: “Từ đây không thấy”."
     },
     {
-      "id": "T13", "type": "shuttle", "title": "Điện gửi tàu Mực", "difficulty": 4, "requires": ["T12"],
+      "id": "T13", "revision": 1, "type": "shuttle", "title": "Điện gửi tàu Mực", "difficulty": 4, "requires": ["T12"],
       "prompt": "Băng vòng mắc ngược. Tìm điện bảy dấu: VV, ba chữ cái, một chữ số, K.",
       "rules": "Chọn ô và đầu đọc đầu tiên. Sau mỗi dấu, đổi hàng và lùi đều theo bước đã đặt. Qua ô 1 vòng về 14.",
       "input": { "rows": ["VONJVLAVQ7VMKO","RAKVMXKOVKV3CH"], "strides": [1,2,3,4,5] },
@@ -40,7 +40,7 @@
       "reveal": "“Mốc 7 gọi Mực. Xin hướng đèn rời bậc.” Mặt sau hộp băng còn ghim ba mũi kim."
     },
     {
-      "id": "T14", "type": "bearings", "title": "Ba mũi kim", "difficulty": 5, "requires": ["T13"],
+      "id": "T14", "revision": 1, "type": "bearings", "title": "Ba mũi kim", "difficulty": 5, "requires": ["T13"],
       "prompt": "23:53. Ba trạm ngắm đèn tay. Bản can lệch đều. Một trạm còn ghi ngược hướng.",
       "rules": "Mỗi nấc cộng xoay phải 45 độ. Đảo riêng một tia 180 độ. Chọn giao điểm phía trước cả ba. Bắc ở trên.",
       "input": { "size": 9, "sites": [[1,2,2],[5,1,7],[7,6,5]], "offsets": [-2,-1,0,1,2] },
@@ -49,7 +49,7 @@
       "reveal": "23:53. Điểm sáng ở đầu ghềnh. Trên tấm can, nó đã cách ngọn cố định ở Bậc Tây cả một quãng nước."
     },
     {
-      "id": "T15", "type": "echo", "title": "Bóng đèn trên sóng", "difficulty": 5, "requires": ["T14"],
+      "id": "T15", "revision": 1, "type": "echo", "title": "Bóng đèn trên sóng", "difficulty": 5, "requires": ["T14"],
       "prompt": "Phim vòng của Mực: đèn tay cộng một bản in trễ. Khớp hai dòng. Nhịp 3–1–2, tra Morse ngay trên núm.",
       "rules": "Chấm sáng 1 ô, gạch 3. Tối giữa chớp 1, giữa chữ 3. Chọn ô sáng đầu. Cuối vòng phải tối ít nhất 5 ô.",
       "input": {

@@ -1,4 +1,10 @@
-# Đề xuất cho phần dùng chung · vòng 9
+# Đề xuất cho phần dùng chung
+
+## Vòng 11 · Kiểm lại trang chủ ngoại tuyến
+
+Trên nền `ce09820` với Chrome 159, `npm run e2e` vẫn tái hiện ở 390×844 và 1366×768: worker trả HTML cho mô-đun khi mở lại `index.html` ngoại tuyến lần đầu. Game 1 mở được; tải lại trang chủ khi có mạng rồi thử lại thì đạt. Cả 12 lượt chơi tới kết nhưng lệnh trả mã 1. Đề nghị làn chung kiểm tra `Vary: Origin` và giới hạn dự phòng HTML cho điều hướng như phiếu vòng 9. [Đầu ra vòng 11](result-11.md).
+
+## Vòng 9
 
 ## Trang chủ ngoại tuyến sau lần cài đầu
 

@@ -88,5 +88,75 @@
     "id": "chum-sang", "from": { "game": 4, "id": "M9" }, "to": { "game": 5, "id": "G5-07" },
     "title": "Mép cuối của vệt sáng",
     "opens": "Lấy chỗ đứt trên vệt quay làm mốc để kiểm tra đoạn tàu chạy trước khi đổi hướng."
+  },
+  {
+    "id": "dut-tieng", "from": { "game": 1, "id": "B09.c" }, "to": { "game": 3, "id": "T10" },
+    "title": "Chữ cuối trên kênh chính",
+    "opens": "Ghép chỗ đứt tiếng trên phiếu điện đàm với vệt sóng bị cắt ngang. Nhớ đổi giờ đỏ sang giờ tháp."
+  },
+  {
+    "id": "dau-mui", "from": { "game": 1, "id": "B04.a" }, "to": { "game": 3, "id": "T11" },
+    "title": "Cùng nhìn từ mũi tàu?",
+    "opens": "So lời khai ở mũi Sáo Nâu với tiếng gọi của tàu Mực. Từ mỗi boong, hai đốm trắng nằm thế nào?"
+  },
+  {
+    "id": "le-trong", "from": { "game": 1, "id": "B10.b" }, "to": { "game": 3, "id": "T12" },
+    "title": "Chữ bị gạch ở lề",
+    "opens": "Đặt nét sửa của trực bờ cạnh số chỉ của kim dòng khi màn khép. Đâu là điều người ngoài biển thấy được?"
+  },
+  {
+    "id": "hoi-huong", "from": { "game": 1, "id": "B14.b" }, "to": { "game": 3, "id": "T13" },
+    "title": "Điện hỏi hướng đèn",
+    "opens": "Đọc lại lời nhắn gửi tàu Mực rồi lần theo vệt mới trên kính ngắm. Đầu nào của vệt nằm sát bậc?"
+  },
+  {
+    "id": "dau-ghenh", "from": { "game": 1, "id": "B08.c" }, "to": { "game": 3, "id": "T14" },
+    "title": "Nhật ký ngoài ghềnh",
+    "opens": "Chọn dòng nhật ký cùng phút với bản can của các trạm. So nơi thuỷ thủ thấy đèn tay với giao điểm các tia."
+  },
+  {
+    "id": "be-lai", "from": { "game": 1, "id": "B15.a" }, "to": { "game": 3, "id": "T15" },
+    "title": "Tiếng đếm trong mưa",
+    "opens": "So lúc người quay phim trên tàu Mực lên tiếng với lần đổi hướng đầu tiên trên dải bánh lái."
+  },
+  {
+    "id": "day-van", "from": { "game": 2, "id": "W4" }, "to": { "game": 3, "id": "T11" },
+    "title": "Một nấc, nhiều cột",
+    "opens": "Thử xoay riêng một van rồi nhích một cuộn lọc. Đánh dấu những cột đổi theo trước khi chỉnh cột kế bên."
+  },
+  {
+    "id": "giay-sap", "from": { "game": 2, "id": "W5" }, "to": { "game": 4, "id": "M6" },
+    "title": "Mặt giấy áp vào dấu",
+    "opens": "Từ cách áp giấy dầu lên gỗ, thử hình dung phải lật bản dập gót giày thế nào để so với ảnh."
+  },
+  {
+    "id": "tam-tay", "from": { "game": 2, "id": "W6" }, "to": { "game": 3, "id": "T9" },
+    "title": "Nét chì dưới đáy hòm",
+    "opens": "Đặt hình bàn tay cạnh lời nhắn cuối băng. Khi người cha nói “dưới tay con”, con đang vịn vào đâu?"
+  },
+  {
+    "id": "quang-toi", "from": { "game": 1, "id": "B13.b" }, "to": { "game": 4, "id": "C6" },
+    "title": "Khoảng nghỉ giữa các chớp",
+    "opens": "Lấy dấu nghỉ trên thẻ hiệu làm đầu vòng rồi đếm lại chớp trên phim bờ. Đổi điểm bắt đầu có đổi tên bến không?"
+  },
+  {
+    "id": "hai-ngon", "from": { "game": 3, "id": "T14" }, "to": { "game": 4, "id": "C7" },
+    "title": "Cọc đứng, đèn đi",
+    "opens": "Lấy cọc làm mốc đứng yên trên hai ảnh bờ. So chiều dịch của đốm còn lại với vị trí đèn tay trên bản can."
+  },
+  {
+    "id": "muc-khia", "from": { "game": 2, "id": "W3" }, "to": { "game": 5, "id": "H6" },
+    "title": "Vạch nước vừa đủ",
+    "opens": "Tìm khía vừa đủ nhả chốt bình rồi so với ngưỡng mở cửa nước. Thử đọc thước triều ngay trước lúc đủ nước."
+  },
+  {
+    "id": "khac-dem", "from": { "game": 1, "id": "B18.a" }, "to": { "game": 5, "id": "H9" },
+    "title": "Hai lần qua nửa đêm",
+    "opens": "Đổi dấu đầu băng gác đài về giờ tháp. So cả ngày lẫn giờ với lúc Cò Biển tới, trước khi nối hai vệt tàu."
+  },
+  {
+    "id": "ghe-bac", "from": { "game": 1, "id": "B12.c" }, "to": { "game": 5, "id": "H10" },
+    "title": "Đường vòng ghé bậc",
+    "opens": "So lối ngắn nhất trên bản luồng với đường gạch qua bậc. Kiểm tra lần lượt thời gian và quãng đường sổ máy cho phép."
   }
 ]

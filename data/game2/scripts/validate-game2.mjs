@@ -194,23 +194,26 @@ function explore() {
   const frontiers = new Map();
   const used = new Set();
   const images = new Set(Object.values(scenes).map((scene) => scene.image));
-  function enqueue(state, pending, distance) {
+  function enqueue(engine, pending, distance) {
+    const state = engine.state;
     const key = keyOf(state, pending);
     if (!visited.has(key)) {
-      const node = { state, key, pending, distance, parents: [] };
+      const saved = engine.io.load('game2:state');
+      assert.deepEqual(engineAt(saved).state, state, `Sai trạng thái khi tải lại: ${key}`);
+      const node = { state, saved, key, pending, distance, parents: [] };
       visited.set(key, node);
       queue.push(node);
     }
     return visited.get(key);
   }
-  enqueue(engineAt().state, undefined, 0);
+  enqueue(engineAt(), undefined, 0);
   for (const node of queue) {
     const { state } = node;
     if (state.flags.won) continue;
     const completed = goals.filter(({ id }) => isDone(state, id)).map(({ id }) => id).join(',');
     if (!frontiers.has(completed)) frontiers.set(completed, new Set());
     for (const event of actions(node)) {
-      const engine = engineAt(state);
+      const engine = engineAt(node.saved);
       const effects = engine.dispatch(event);
       const next = engine.state;
       for (const effect of effects) {
@@ -222,7 +225,7 @@ function explore() {
         assert.equal(engine.progress().done, primary.length);
         assert.equal(Object.keys(endings).filter((id) => next.flags[`ending:${id}`]).length, 1);
       }
-      const target = enqueue(next, dialog(effects), node.distance + 1);
+      const target = enqueue(engine, dialog(effects), node.distance + 1);
       if (target === node) continue;
       target.parents.push(node);
       if (event.type === 'use' && keyOf(state) !== keyOf(next)) used.add(event.item);

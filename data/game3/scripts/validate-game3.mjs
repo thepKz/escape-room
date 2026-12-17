@@ -243,12 +243,13 @@ function* combinations(columns, index = 0, prefix = []) {
 }
 
 function validateCoast({ puzzles, version, title, intro }) {
-  assert(version === 1 && title && intro);
+  assert(Number.isSafeInteger(version) && version > 0 && title && intro);
   assert.deepEqual(puzzles.map(station => station.type), ['spectrum','filters','counters','shuttle','bearings','echo']);
   const solved = {};
   for (const [index, puzzle] of puzzles.entries()) {
     const { id, type, input, difficulty, hints, requires } = puzzle;
     assert.equal(id, `T${index + 10}`);
+    assert(Number.isSafeInteger(puzzle.revision) && puzzle.revision > 0, id);
     assert.deepEqual(requires, index ? [puzzles[index - 1].id] : []);
     assert([3,4,5].includes(difficulty));
     assert.equal(hints.length, 3);

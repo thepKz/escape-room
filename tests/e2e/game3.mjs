@@ -108,6 +108,7 @@ export default async function play({ open, hit, find, choose, fill, key, touch, 
     if (number === 11) {
       await adjustBank('levels', [1,2,0,1,2,1]);
       await reload('.coast-bank');
+      assert.equal(await find('.coast-lamps[role=group][aria-label$="2, 0, 1, 2, 1, 0"]').count(), 2);
       await hit('[data-action=map]');
       await hit('dialog [data-id=ending]');
       await hit('[data-action=coast]');
@@ -126,6 +127,8 @@ export default async function play({ open, hit, find, choose, fill, key, touch, 
       await select('delay', 5);
       await select('letters:2', 'N');
       await reload('.coast-film');
+      assert.equal(await find('.coast-film [role=group][aria-label]').count(), 26);
+      assert.equal(await find('.coast-film .selected').getAttribute('aria-label'), 'Ô 8, phim 1, ảnh chồng 1, ô đầu');
     }
     await hit('[data-action=submit]');
     assert.ok((await state()).coast.solved.includes(id), id);

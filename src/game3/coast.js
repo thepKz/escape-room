@@ -21,8 +21,9 @@ function spectrum({ columns, sum }, { path }) {
 function filters(input, { levels }, fields, { T10 }) {
   const clean = T10.path.map(value => value % 3);
   const signal = filtered(input, levels);
-  const row = values => values.map((value, index) => `<b class="${signal[index] === clean[index] ? 'match' : ''}">${value}</b>`).join('');
-  return strip('bank', strip('lamps', row(signal)) + strip('lamps', row(clean)) + input.masks.map((mask, index) => {
+  const row = (label, values) => `<div class="coast-lamps" role="group" aria-label="${label}: ${values.join(', ')}">
+    ${values.map((value, index) => `<b aria-hidden="true" class="${signal[index] === clean[index] ? 'match' : ''}">${value}</b>`).join('')}</div>`;
+  return strip('bank', row('Tín hiệu trên', signal) + row('Mẫu sạch dưới', clean) + input.masks.map((mask, index) => {
     const name = `Cuộn ${labels[index]}, nấc ${levels[index]}, tác động cột ${[...mask].flatMap((bit, slot) => bit === '1' ? [slot + 1] : []).join(', ')}`;
     return `<button data-key="levels:${index}" aria-label="${name}"><strong>${labels[index]} ${levels[index]}</strong>${[...mask].map(bit => `<i class="${bit === '1' ? 'connected' : ''}"></i>`).join('')}</button>`;
   }).join(''));
@@ -77,8 +78,13 @@ function bearings(input, state, fields) {
 
 function echo(input, state, fields) {
   const trace = expose(input, state);
-  const frame = index => `<div class="${state.start === index + 1 ? 'selected' : ''}"><small>${index % 13 === 0 || (index + 1) % 5 === 0 ? index + 1 : ' '}</small>
-    <b>${input.film[index]}</b><b class="${trace?.[index] === input.film[index] ? 'match' : ''}">${trace?.[index] ?? '–'}</b></div>`;
+  const frame = index => {
+    const first = state.start === index + 1;
+    const label = `Ô ${index + 1}, phim ${input.film[index]}, ảnh chồng ${trace?.[index] ?? 'trống'}${first ? ', ô đầu' : ''}`;
+    return `<div class="${first ? 'selected' : ''}" role="group" aria-label="${label}">
+      <small aria-hidden="true">${index % 13 === 0 || (index + 1) % 5 === 0 ? index + 1 : ' '}</small>
+      <b aria-hidden="true">${input.film[index]}</b><b aria-hidden="true" class="${trace?.[index] === input.film[index] ? 'match' : ''}">${trace?.[index] ?? '–'}</b></div>`;
+  };
   return strip('film', times(input.film.length, frame)) + dialRow(
     select('start', 'Ô đầu', fields.start, state.start), select('delay', 'Trễ', fields.delay, state.delay)) + dialRow(
     ...fields.letters.map((letters, index) => select(`letters:${index}`, `Nhóm ${index + 1}`, letters, state.letters[index],

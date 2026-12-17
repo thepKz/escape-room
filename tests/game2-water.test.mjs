@@ -28,7 +28,8 @@ test('Bản v1 còn dở, đã kết và chưa mở cửa phụ', () => {
 });
 
 test('Về giữa chừng, đổi thứ tự ghép, không phát lại vật đã tiêu', () => {
-  const { game, reload, storage } = migrate({ ...base, flags:{ 'done:H4':true }, inventory:['qua-go'] });
+  const flags = { 'done:H1':true, 'done:H2':true, 'done:H3':true, 'done:H4':true };
+  const { game, reload, storage } = migrate({ ...base, flags, inventory:['qua-go'] });
   const tap = hotspot => game.dispatch({ type:'tap', hotspot });
   tap('len-ham-nuoc');
   assert.equal(storage.load('game2:state').scene, 'ham-may');

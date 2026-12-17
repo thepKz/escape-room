@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { route, settings } from './game1-route.mjs';
-import { current, dossier, fresh, nextAction, play, points, progress, restore } from '../src/game1/game.js';
-import room from '../data/game2/game2.js';
+import { cases, current, dossier, fresh, nextAction, play, points, progress, restore } from '../src/game1/game.js';
+import { steps } from './game1-route2.mjs';
+import room, { withWater } from '../data/game2/game2.js';
 import { Game2Engine } from '../src/game2/engine.js';
 import radio from '../data/game3/puzzles.json' with { type: 'json' };
 import { restore as tune } from '../src/game3/session.js';
@@ -75,6 +76,64 @@ export function playFive(all = true) {
   for (const level of chart.levels) fifth.dispatch({ type: 'answer', id: level.id, values: values[level.n - 1] });
   const saves = readGames(storage.load);
   assert.deepEqual(saves.map(snapshot => snapshot.progress.done), [5, 14, 9, 12, 12]);
+  return saves;
+}
+
+export function playExpanded() {
+  const saves = playFive();
+  const island = saves[0].state;
+  const west = cases['bac-tay'];
+  let state = west.play(west.fresh(), { type: 'start' });
+  for (const index of west.dossier.focuses.keys()) {
+    for (const action of steps(west, index)) state = west.play(state, action);
+  }
+  for (const [id, { point }] of west.points) {
+    for (const action of point.actions) state = west.play(state, { type: 'act', id, action });
+  }
+  const shore = west.restore(state);
+  assert(west.ended(shore));
+  saves[0].state = { ...island, version: 3, active: 'bac-tay', cases: { 'lam-dao': island, 'bac-tay': shore } };
+  saves[0].progress = { done: 11, total: 11 };
+
+  const before = { ...saves[1].state, scene: 'ham-may', flags: { 'done:H1': true, 'done:H2': true, 'done:H3': true, 'done:H4': true } };
+  const water = new Game2Engine(withWater, { storage: { load: key => key === 'game2:state' ? before : {}, save() {} } });
+  const tap = hotspot => water.dispatch({ type: 'tap', hotspot });
+  tap('len-ham-nuoc');
+  for (const { id } of withWater.goals.filter(goal => goal.optional)) {
+    for (const item of withWater.hotspots[id].tools ?? []) {
+      const recipe = withWater.combine.find(entry => entry.result === item);
+      if (recipe) water.dispatch({ type: 'combine', ...recipe });
+      water.dispatch({ type: 'use', hotspot: id, item });
+    }
+    tap(id);
+    if (withWater.locks[id]) water.dispatch({ type: 'submitLock', lock: id, value: withWater.locks[id].answer });
+    assert(water.state.flags[`done:${id}`]);
+  }
+  tap('ve-may');
+  saves[1].state.extensionVersion = water.state.extensionVersion;
+  Object.assign(saves[1].state.flags, water.state.flags);
+
+  const game = tune(radio, saves[2].state);
+  for (const puzzle of game.coast.puzzles) {
+    assert(game.visit(puzzle.id));
+    assert.equal(game.submit(puzzle.id, puzzle.answer), '');
+  }
+  saves[2].state = game.state;
+  saves[3].state.campaign = { version: 2, active: 'second', solved: [
+    { shift:'4', gap:'8', time:'23:47' }, { dark:'14', launch:'19', minute:'52' },
+    { order:'DACB', reverse:'A', join:'5' }, { dx:'-2', dy:'1', east:'7', south:'7' },
+    { seconds:'12', low:'6', high:'18' }, { first:'3', pattern:'312', span:'9' },
+    { dx:'1', dy:'-2', travel:'4', minute:'54' }, { fake:'B', correct:'53', seal:'9' },
+    { date:'15', minute:'2', wait:'27' }, { silent:'43', black:'4', launch:'9', seal:'9' },
+  ] };
+  saves[4].state.campaign = { version: 2, active: 'second', solved: [
+    { correction:'1', heading:'1', reverse:'181' }, { run:'480', west:'1560', north:'380' },
+    { angle1:'135', angle2:'90', west:'1200', length:'369' }, { west:'10', south:'20', length:'134' },
+    { via:'C', length:'417', extra:'84' }, { minute:'35', wait:'5', before:'308' },
+    { via:'B', length:'474', clear:'102' }, { heading:'217', speed:'40', distance:'320' },
+    { day:'16', minute:'4', south:'580', elapsed:'85864' }, { span:'896', length:'1434', short:'512' },
+  ] };
+  for (const index of [3, 4]) saves[index].progress = { done: 22, total: 22 };
   return saves;
 }
 

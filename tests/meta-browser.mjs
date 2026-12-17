@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createServer } from 'vite';
-import { playFive } from './meta-fixtures.mjs';
+import { playExpanded, playFive } from './meta-fixtures.mjs';
 import { journalJSON } from '../src/meta/archive.js';
 import { people } from '../src/meta/puzzles.js';
 
@@ -130,7 +130,7 @@ async function play(width, height) {
     const pairs = saves.flatMap((row, index) => Object.entries(row).map(([field, value]) => [`matthat-lam:game${index + 1}:${field}`, JSON.stringify(value)]));
     for (const [key, text] of pairs) localStorage.setItem(key, text);
     return pairs;
-  }, playFive(!touch));
+  }, playExpanded());
   await click('.back');
   await select('.connections').waitFor();
   await density('bang');

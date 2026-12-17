@@ -195,8 +195,8 @@ export class GameUI {
   spotIds() {
     const { scene, flags } = this.engine.state;
     return this.data.scenes[scene].hotspots.filter((id) => {
-      if (id === 'len-ham-nuoc') return flags['done:H4'];
-      return !this.data.endings[id] || flags['lock:D3'];
+      if (id === 'len-ham-nuoc') return !flags.won && flags['done:H4'];
+      return !this.data.endings[id] || (!flags.won && flags['lock:D3']);
     });
   }
 

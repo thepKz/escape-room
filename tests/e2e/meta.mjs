@@ -1,10 +1,30 @@
 import assert from 'node:assert/strict';
 import { tape, offset, checkChart, cells, people, checkRoster, copyMinute } from '../../src/meta/puzzles.js';
 
-export default async function play({ open, hit, key, choose, fill, shot, saved, reload, touch }) {
+async function prepareOtherGames(page) {
+  const selected = process.argv.slice(2);
+  if (!selected.includes('meta')) return;
+  const missing = [1, 2, 3, 4, 5].filter(number => !selected.includes(`game${number}`));
+  if (!missing.length) return;
+  const { playExpanded } = await import('../meta-fixtures.mjs');
+  const fixtures = playExpanded();
+  console.log(`Hồ sơ chung · dùng bản lưu mẫu cho trò ngoài lượt kiểm: ${missing.join(', ')}`);
+  await page.addInitScript(entries => {
+    for (const [key, value] of entries) {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value));
+    }
+  }, missing.flatMap(number => Object.entries(fixtures[number - 1]).map(([key, value]) => [`matthat-lam:game${number}:${key}`, value])));
+}
+
+export default async function play({ page, open, hit, find, key, choose, fill, shot, saved, reload, touch }) {
   const submit = () => touch ? hit('#puzzle button[type=submit]') : key('#puzzle button[type=submit]', 'Enter');
   const session = () => saved('meta:session');
+  await prepareOtherGames(page);
   await open('.thread');
+  await hit('.thread');
+  assert.equal(await find('dialog[open] [data-page]').count() >= 26, true);
+  await hit('dialog[open] [data-turn="-1"]');
+  await hit('dialog[open] [data-close]');
   await hit('[href="#A"]');
   const minute = tape.alongside + tape.delay;
   await fill('[name=fast]', offset);

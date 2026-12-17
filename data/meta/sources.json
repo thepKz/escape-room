@@ -3,6 +3,10 @@
     "name": "Hồ Sơ Lam Đảo",
     "version": 2,
     "caseVersion": 1,
+    "west": {
+      "caseVersion": 1,
+      "steps": { "B04.a":1, "B08.c":2, "B09.c":2, "B10.b":2, "B12.c":2, "B13.b":2, "B14.b":2, "B15.a":2, "B18.a":2 }
+    },
     "points": [
       "D01.a","D01.b","D01.c","D01.d","D02.a","D02.b","D02.c","D03.a","D03.b","D03.c",
       "D04.a","D04.b","D05.a","D05.b","D06.a","D06.b","D06.c","D07.a","D07.b","D08.a","D08.b",
@@ -38,11 +42,25 @@
     "version": 1,
     "scenes": ["ham-may","thang-xoan","phong-nhat-ky","buong-den"],
     "endings": ["got-khuyet","khan-xo"],
-    "goals": ["H1","H2","H3","H4","S1","S2","S3","N1","N2","N3","N4","D1","D2","D3"]
+    "winScene": "buong-den",
+    "needs": {
+      "H1":[], "H2":[], "H3":["H1","H2"], "H4":["H3"],
+      "S1":["H4"], "S2":["H4"], "S3":["S1","S2"],
+      "N1":["S3"], "N2":["S3"], "N3":["N1"], "N4":["N2","N3"],
+      "D1":["N4"], "D2":["N4"], "D3":["D1","D2"]
+    },
+    "extension": {
+      "version": 1,
+      "needs": { "W1":["H4"], "W2":["H4"], "W3":["W1","W2"], "W4":["W3"], "W5":["W4"], "W6":["W5"] }
+    }
   },
   {
     "name": "Tín Hiệu Cuối",
-    "version": "cat-lam:1:1",
+    "saveSchema": 1,
+    "coast": {
+      "needs": { "T10":[], "T11":["T10"], "T12":["T11"], "T13":["T12"], "T14":["T13"], "T15":["T14"] },
+      "revisions": { "T10":1, "T11":1, "T12":1, "T13":1, "T14":1, "T15":1 }
+    },
     "endings": ["air","seal"],
     "needs": {
       "T1": [],
@@ -59,6 +77,15 @@
   {
     "name": "Khung Hình Cuối",
     "version": 1,
+    "campaign": {
+      "version": 2,
+      "levels": {
+        "C1":["shift","gap","time"], "C2":["dark","launch","minute"], "C3":["order","reverse","join"],
+        "C4":["dx","dy","east","south"], "C5":["seconds","low","high"], "C6":["first","pattern","span"],
+        "C7":["dx","dy","travel","minute"], "C8":["fake","correct","seal"], "C9":["date","minute","wait"],
+        "C10":["silent","black","launch","seal"]
+      }
+    },
     "needs": {
       "M1": [],
       "M2": ["M1"],
@@ -77,6 +104,15 @@
   {
     "name": "Hải Đồ Đêm Bão",
     "version": 1,
+    "campaign": {
+      "version": 2,
+      "levels": {
+        "H1":["correction","heading","reverse"], "H2":["run","west","north"], "H3":["angle1","angle2","west","length"],
+        "H4":["west","south","length"], "H5":["via","length","extra"], "H6":["minute","wait","before"],
+        "H7":["via","length","clear"], "H8":["heading","speed","distance"], "H9":["day","minute","south","elapsed"],
+        "H10":["span","length","short"]
+      }
+    },
     "needs": {
       "G5-01": [],
       "G5-02": [],

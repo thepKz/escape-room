@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import catalogue from '../data/meta/links.json' with { type: 'json' };
 import { validate } from '../data/meta/scripts/validate-meta.mjs';
 import { crossref, readGames } from '../src/shared/crossref.js';
-import { playFive } from './meta-fixtures.mjs';
+import { playExpanded, playFive } from './meta-fixtures.mjs';
 import { importJournal, journalJSON, mergeSession, restoreSession, shareLines } from '../src/meta/archive.js';
 import { stageStatus } from '../src/meta/puzzles.js';
 
 test('Danh mục: đối chiếu từng nguồn, từ chối sai ID, vòng, trường thừa và lời giải', () => {
-  assert.equal(validate(), 18);
+  assert.equal(validate(), 32);
+  assert.throws(() => validate(catalogue.slice(0, 25)), /tám dây mới/);
   const changed = patch => [{ ...catalogue[0], ...patch }, ...catalogue.slice(1)];
   assert.throws(() => validate(changed({ from: { game: 1, id: 'D99' } })), /Không có nguồn/);
   assert.throws(() => validate(changed({ from: catalogue[0].to, to: catalogue[0].from })), /Vòng/);
@@ -35,7 +36,7 @@ test('Chỉ đọc mười khoá; tiến độ tổng hợp, phiên cũ và dữ
 });
 
 test('Cả hai đầu là bắt buộc, không sửa đầu vào, không mở bằng lần thử sai hoặc màn chưa tới', () => {
-  const saves = playFive();
+  const saves = playExpanded();
   const copy = structuredClone(saves);
   const { links } = crossref(saves);
   assert.deepEqual(links, catalogue);
@@ -44,14 +45,19 @@ test('Cả hai đầu là bắt buộc, không sửa đầu vào, không mở b�
     for (const { game, id } of [link.from, link.to]) {
       const partial = structuredClone(saves);
       const { state } = partial[game - 1];
-      if (game === 1) state.opened = state.opened.filter(point => point !== id);
+      if (game === 1) {
+        const file = state.cases[id.startsWith('B') ? 'bac-tay' : 'lam-dao'];
+        file.opened = file.opened.filter(point => point !== id);
+      }
       if (game === 2) state.flags[`done:${id}`] = false;
       if (game === 3) {
         state.solved = state.solved.filter(point => point !== id);
         state.seenEndings = state.seenEndings.filter(end => end !== id);
+        state.coast.solved = state.coast.solved.filter(point => point !== id);
       }
-      if (game === 4) state.answers[id].ok = false;
-      if (game === 5) state.done[id] = false;
+      if (game >= 4 && /^[CH]/.test(id)) state.campaign.solved[Number(id.slice(1)) - 1] = {};
+      else if (game === 4) state.answers[id].ok = false;
+      else if (game === 5) state.done[id] = false;
       assert(!crossref(partial).links.includes(link), link.id);
     }
   }
@@ -60,6 +66,53 @@ test('Cả hai đầu là bắt buộc, không sửa đầu vào, không mở b�
   saves[4].state.done['G5-01'] = false;
   assert(crossref(saves).links.every(link => link.to.game === 2));
   assert(!stageStatus(crossref(saves), { solved: 3 }).some(stage => stage.solved));
+});
+
+test('Năm tuyến phụ không thay mẫu số, không khoá lại ba ngăn của bản cũ', () => {
+  const previous = crossref(playFive());
+  assert.deepEqual(previous.links, catalogue.slice(0, 18));
+  const saves = playExpanded();
+  const expanded = crossref(saves);
+  const counts = board => board.games.map(({ done, total, finished }) => [done, total, finished]);
+  assert.deepEqual(counts(expanded), counts(previous));
+  for (const board of [previous, expanded]) assert(stageStatus(board, { solved: 3 }).every(stage => stage.solved));
+  saves[0].state.cases['bac-tay'].caseVersion++;
+  saves[1].state.extensionVersion++;
+  saves[2].state.coast.revisions.T10++;
+  saves[3].state.campaign.version++;
+  saves[4].state.campaign.solved[0] = null;
+  assert.deepEqual(crossref(saves), previous);
+});
+
+test('Đọc đúng hồ sơ lồng, điều kiện chốt, kết băng và thứ tự các phiếu đã ký', () => {
+  const saves = playExpanded();
+  const [first, second, third, fourth, fifth] = saves.map(save => save.state);
+  first.cases['bac-tay'].steps['B09.c'] = 1;
+  second.flags['done:W2'] = false;
+  third.version = 'cat-lam:1:0';
+  delete third.saveSchema;
+  third.coast.version++;
+  fourth.campaign.solved[5] = { first: '3' };
+  fifth.campaign.solved = ['H9', 'H10'];
+  const { games } = crossref(saves);
+  assert(!games[0].evidence.has('B09.c'));
+  assert(games[0].evidence.has('B15.a'));
+  assert(games[1].evidence.has('W1') && !games[1].evidence.has('W3'));
+  assert(games[2].evidence.has('T15'));
+  assert(games[3].evidence.has('C5') && !games[3].evidence.has('C7'));
+  assert(!games[4].evidence.has('H9'));
+  first.cases['lam-dao'] = { ...first.cases['lam-dao'], opened: [] };
+  second.flags['done:H1'] = false;
+  third.seenEndings = [];
+  fourth.answers.M1.ok = false;
+  fifth.done['G5-01'] = false;
+  const locked = crossref(saves);
+  assert(locked.games.every(game => !game.finished));
+  assert(!locked.games[0].evidence.has('B15.a'));
+  assert(!locked.games[1].evidence.has('W1'));
+  assert(!locked.games[2].evidence.has('T10'));
+  assert(!locked.games[3].evidence.has('C1'));
+  assert(!locked.games[4].evidence.has('H1'));
 });
 
 test('Ngăn C không tin bộ đếm, điểm lạ, điểm trùng hoặc hồ sơ chỉ mở tài liệu', () => {

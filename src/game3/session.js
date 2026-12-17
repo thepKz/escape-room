@@ -2,17 +2,18 @@ import { judge } from './puzzles/rules.js';
 import { load, save } from '../shared/storage.js';
 import coast from '../../data/game3/puzzles2.json' with { type: 'json' };
 import { domains, inDomain } from './puzzles/coast.js';
+import { compatible, prefix, sameRevision, saveSchema } from './save.js';
 
 const KEY = 'game3:state';
 const PROGRESS = 'game3:progress';
 
 export function restore(data, saved = load(KEY, null)) {
-  const version = `cat-lam:1:${data.version}`;
-  const source = saved?.version === version ? saved : {};
-  const legacy = source.coast?.version !== coast.version;
+  const source = compatible(saved) ? saved : {};
+  const revisions = Object.fromEntries(coast.puzzles.map(({ id, revision }) => [id, revision]));
   const state = {
-    version, current: data.puzzles[0].id, solved: [], hints: {}, drafts: {},
-    coast: { version: coast.version, solved: [] },
+    version: prefix + data.version, saveSchema, contentVersion: data.version,
+    current: data.puzzles[0].id, solved: [], hints: {}, drafts: {},
+    coast: { version: coast.version, revisions, solved: [] },
     pinned: null, seenIntro: source.seenIntro === true, firstEnding: null, seenEndings: [], ending: null,
   };
   const all = [...data.puzzles, ...coast.puzzles];
@@ -31,26 +32,27 @@ export function restore(data, saved = load(KEY, null)) {
   const results = () => Object.fromEntries([...state.solved, ...state.coast.solved].map(id => [id, index.get(id).answer]));
   const validEnding = id => ready() && decision.endings.some(end => end.id === id);
 
-  if (Array.isArray(source.solved)) {
-    const pending = new Set(source.solved.filter(id => mainIndex.has(id)));
+  const unchanged = id => !extra(id) || sameRevision(source.coast, id, revisions[id]);
+  function restoreSolved(tapeIndex, solved) {
+    if (!Array.isArray(solved)) return;
+    const pending = new Set(solved.filter(id => tapeIndex.has(id) && unchanged(id)));
     let previous;
     do {
       previous = pending.size;
       for (const id of pending) {
         if (!open(id)) continue;
-        state.solved.push(id);
+        completed(id).push(id);
         pending.delete(id);
       }
     } while (pending.size && pending.size < previous);
   }
+  restoreSolved(mainIndex, source.solved);
   if (Array.isArray(source.seenEndings)) state.seenEndings = [...new Set(source.seenEndings.filter(validEnding))];
   state.firstEnding = state.seenEndings[0] ?? null;
   if (state.seenEndings.includes(source.ending)) state.ending = source.ending;
-  if (!legacy && state.ending && Array.isArray(source.coast.solved)) {
-    for (const { id } of coast.puzzles) if (open(id) && source.coast.solved.includes(id)) state.coast.solved.push(id);
-  }
-  for (const { id, hints, type, input } of legacy ? data.puzzles : all) {
-    if (!open(id)) continue;
+  restoreSolved(coastIndex, source.coast?.solved);
+  for (const { id, hints, type, input } of all) {
+    if (!open(id) || !unchanged(id)) continue;
     const count = source.hints?.[id];
     if (Number.isInteger(count) && count > 0) state.hints[id] = Math.min(count, hints.length);
     const draft = source.drafts?.[id];
@@ -64,7 +66,7 @@ export function restore(data, saved = load(KEY, null)) {
     state.current = id;
     return true;
   }
-  if ((legacy && extra(source.current)) || !visit(source.current)) visit(available()[0]?.id ?? (state.ending ? 'ending' : 'decision'));
+  if (!visit(source.current)) visit(available()[0]?.id ?? (state.ending ? 'ending' : 'decision'));
 
   function hint(id) {
     if (id !== state.current || !open(id) || done(id)) return;

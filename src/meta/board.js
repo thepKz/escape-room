@@ -31,7 +31,10 @@ function gameStrip(games) {
 
 export function reference(end) {
   const place = end.id === 'seal' ? 'đoạn riêng' : end.id;
-  return `<a href="./game${end.game}.html">${gameNames[end.game - 1]} · ${place}</a>`;
+  const extra = [null, [/^B/, 'Hồ Sơ Bậc Tây'], [/^W/, 'Hầm nước'], [/^T1[0-5]$/, 'Băng thứ hai'],
+    [/^C/, 'Cuộn thứ hai'], [/^H/, 'Hải đồ thứ hai']][end.game];
+  const title = extra[0].test(end.id) ? extra[1] : gameNames[end.game - 1];
+  return `<a href="./game${end.game}.html">${title} · ${place}</a>`;
 }
 
 function threads(links) {

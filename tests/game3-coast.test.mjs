@@ -31,7 +31,8 @@ test('Băng bờ không mở trước quyết định, kể cả khi có nháp v
 test('Bot từ v1, thử sai rồi sửa từng trạm, đổi bản phát giữa chừng', () => {
   let game = restore(data, old);
   assert.equal(game.state.version, old.version);
-  assert.deepEqual(game.state.coast, { version: 1, solved: [] });
+  assert.deepEqual(game.state.coast, { version: game.coast.version, solved: [],
+    revisions: Object.fromEntries(game.coast.puzzles.map(({ id, revision }) => [id, revision])) });
   for (const [id, solution] of Object.entries(route)) {
     assert.equal(game.nextCoast().id, id);
     assert.ok(game.visit(id));

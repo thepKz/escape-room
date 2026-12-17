@@ -4,19 +4,66 @@ export const STATE_VERSION = 1;
 const SAVE_KEY = 'game2:state';
 const PROGRESS_KEY = 'game2:progress';
 
-function validSave(data, state) {
-  const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-  const counts = value => Number.isSafeInteger(value) && value >= 0;
-  const known = (table, id) => typeof id === 'string' && Object.hasOwn(table, id);
-  return record(state) && state.v === STATE_VERSION && known(data.scenes, state.scene)
-    && Array.isArray(state.inventory) && state.inventory.every(id => known(data.items, id))
-    && new Set(state.inventory).size === state.inventory.length
-    && [state.flags, state.counters, state.hints, state.seen].every(record)
-    && Object.values(state.flags).every(flag => typeof flag === 'boolean')
-    && Object.values(state.counters).every(counts)
-    && Object.entries(state.hints).every(([id, count]) => counts(count) && data.goals.some(goal => goal.id === id && count <= goal.hints.length))
-    && Object.entries(state.seen).every(([id, seen]) => known(data.scenes, id) && typeof seen === 'boolean')
-    && (!state.flags.won || !data.endings || Object.keys(data.endings).some(id => state.flags[`ending:${id}`]));
+const DRAFT_KEY = 'game2:drafts';
+const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const count = value => Number.isSafeInteger(value) && value >= 0;
+const keep = (table, test) => Object.fromEntries(Object.entries(table).filter(([key, value]) => test(key, value)));
+
+function validSave(state) {
+  return record(state) && state.v === STATE_VERSION && Array.isArray(state.inventory)
+    && [state.flags, state.counters, state.hints, state.seen].every(record);
+}
+
+function pruneReferences(data, saved, drafts) {
+  const { extension } = data;
+  const sameExtension = extension && saved.extensionVersion === extension.version;
+  const available = entry => !entry.optional || sameExtension;
+  const known = (table, id) => typeof id === 'string' && Object.hasOwn(table, id) && available(table[id]);
+  const goals = new Map(data.goals.filter(available).map(goal => [goal.id, goal]));
+  const lockExists = id => Object.hasOwn(data.locks ?? {}, id) && (!extension || goals.has(id));
+  const scene = known(data.scenes, saved.scene) && saved.scene !== extension?.scene ? saved.scene : data.start;
+  const flags = keep(saved.flags, (key, value) => {
+    if (typeof value !== 'boolean') return false;
+    const [kind, id, item] = key.split(':');
+    if (kind === 'done') return goals.has(id);
+    if (kind === 'ending') return Object.hasOwn(data.endings ?? {}, id);
+    if (['lock', 'trying', 'placed'].includes(kind)) {
+      if (!lockExists(id)) return false;
+      if (kind === 'placed') return known(data.items, item) && data.hotspots[id]?.tools?.includes(item);
+    }
+    return true;
+  });
+  const state = {
+    v: STATE_VERSION, ...(extension && { extensionVersion: extension.version }), scene, flags,
+    inventory: [...new Set(saved.inventory.filter(id => known(data.items, id)))],
+    seen: keep(saved.seen, (id, value) => known(data.scenes, id) && typeof value === 'boolean'),
+    hints: keep(saved.hints, (id, value) => count(value) && value <= goals.get(id)?.hints.length),
+    counters: keep(saved.counters, (key, value) => count(value) && (!key.startsWith('wrong:') || lockExists(key.slice(6)))),
+  };
+  return { state, drafts: record(drafts) ? keep(drafts, id => goals.has(id)) : {} };
+}
+
+function validProgress({ goals, hotspots }, flags) {
+  const done = new Set();
+  let previous;
+  do {
+    previous = done.size;
+    for (const { id, after = [] } of goals) {
+      if (flags[`done:${id}`] && after.every(parent => done.has(parent))) done.add(id);
+    }
+  } while (done.size > previous);
+  const blocked = new Set(goals.filter(({ after }) => after?.some(parent => !done.has(parent))).map(goal => goal.id));
+  return keep(flags, key => {
+    const [kind, id] = key.split(':');
+    if (blocked.has(id)) return false;
+    if (kind === 'lock' && id !== 'D3' && !hotspots[id]?.fit && goals.some(goal => goal.id === id)) return done.has(id);
+    return true;
+  });
+}
+
+function validExtension(extension, saved, flags) {
+  return saved.extensionVersion === extension.version && saved.scene === extension.entrance &&
+    saved.subscene === extension.scene && flags['done:H4'] && !saved.flags.won;
 }
 
 export class Game2Engine {
@@ -24,20 +71,30 @@ export class Game2Engine {
     this.data = data;
     this.io = storage ?? { load, save };
     const saved = this.io.load(SAVE_KEY, null);
-    const { extension } = data;
-    if (validSave(data, saved)) {
-      const { subscene, ...state } = saved;
-      const legacy = extension && state.extensionVersion == null;
-      if (extension && state.extensionVersion === extension.version && subscene === extension.scene &&
-          state.scene === extension.entrance && state.flags['done:H4'] && !state.flags.won) state.scene = subscene;
-      if (extension) state.extensionVersion = extension.version;
-      this._s = state;
-      if (legacy) this._persist();
-    } else {
+    if (!validSave(saved)) {
       this._s = this._fresh();
-      this._persist();
-      this.io.save('game2:drafts', {});
+      this.io.save(DRAFT_KEY, {});
+    } else {
+      const { state, drafts } = pruneReferences(data, saved, this.io.load(DRAFT_KEY, {}));
+      this._s = state;
+      const { extension, endings } = data;
+      state.flags = validProgress(data, state.flags);
+      const { flags } = state;
+      const gate = data.hotspots[`len-${state.scene}`];
+      if (gate && !this._allOk(gate.requires)) state.scene = data.start;
+      const choices = Object.keys(endings ?? {}).filter(id => flags[`ending:${id}`]);
+      if (!flags.won || !this._ok(data.win) || (endings && choices.length !== 1)) {
+        delete flags.won;
+        for (const id of choices) delete flags[`ending:${id}`];
+        if (endings) delete flags['done:D3'];
+      }
+      if (extension && !flags.won) {
+        if (validExtension(extension, saved, flags)) state.scene = extension.scene;
+        else if (saved.extensionVersion !== undefined && saved.extensionVersion !== extension.version) state.scene = extension.entrance;
+      }
+      this.io.save(DRAFT_KEY, drafts);
     }
+    this._persist();
   }
 
   _fresh() {

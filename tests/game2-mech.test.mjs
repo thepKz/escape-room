@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import data from '../data/game2/game2.js';
+import { withWater as data } from '../data/game2/game2.js';
 import { Game2Engine } from '../src/game2/engine.js';
 import { mechanisms } from '../src/game2/mech/index.js';
 
 const moves = {
+  W3: [...'01122012011220'], W4: [...'00122233'], W6: [...'011222233'],
   H1: ['up0', 'up0', 'up0', 'up1', 'down2', 'down2', 'down2', 'down2', 'down2'],
   H2: ['7'], H3: [['paper', 2]], H4: [['C', '1'], 'B'],
   S1: ['lime', 'oil', '17'], S2: ['echo2C', 'C', 'T', 'V', 'T'], S3: ['flip'],
@@ -38,7 +39,7 @@ function tryMoves(id, actions = moves[id]) {
 
 test('Mỗi chốt có một cơ chế riêng; chuyển trạng thái và dựng hình thuần, không cần DOM', () => {
   assert.deepEqual(Object.keys(mechanisms), Object.keys(data.locks));
-  assert.equal(new Set(Object.values(mechanisms)).size, data.goals.length);
+  assert.equal(new Set(Object.values(mechanisms)).size, data.goals.filter(goal => !data.hotspots[goal.id].pickup).length);
   for (const [id, create] of Object.entries(mechanisms)) {
     assert.equal(typeof create, 'function');
     assert.notEqual(create.encode(create.initial), data.locks[id].answer);

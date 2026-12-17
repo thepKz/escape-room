@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { domains } from '../../../src/game3/puzzles/coast.js';
+import { judge } from '../../../src/game3/puzzles/rules.js';
 
 function range(min, max) {
   assert(Number.isInteger(min) && Number.isInteger(max) && min <= max, 'Miền nấc không hợp lệ');
@@ -235,9 +237,54 @@ function validate({ puzzles, decision }) {
   console.log(`ĐẠT · ${puzzles.length} câu · ${duration} phút dự kiến · 3 gợi ý/câu · ${decision.endings.length} nhánh kết`);
 }
 
+function* combinations(columns, index = 0, prefix = []) {
+  if (index === columns.length) yield prefix;
+  else for (const value of columns[index]) yield* combinations(columns, index + 1, [...prefix, value]);
+}
+
+function validateCoast({ puzzles, version, title, intro }) {
+  assert(version === 1 && title && intro);
+  assert.deepEqual(puzzles.map(station => station.type), ['spectrum','filters','counters','shuttle','bearings','echo']);
+  const solved = {};
+  for (const [index, puzzle] of puzzles.entries()) {
+    const { id, type, input, difficulty, hints, requires } = puzzle;
+    assert.equal(id, `T${index + 10}`);
+    assert.deepEqual(requires, index ? [puzzles[index - 1].id] : []);
+    assert([3,4,5].includes(difficulty));
+    assert.equal(hints.length, 3);
+    distinct(hints, id);
+    for (const text of [puzzle.title, puzzle.prompt, puzzle.rules, puzzle.reveal, ...hints]) assert(text.trim(), id);
+    if (type === 'filters') {
+      assert.equal(input.raw.length, solved.T10.path.length);
+      assert(input.masks.every(mask => mask.length === input.raw.length && /^[01]+$/.test(mask)));
+    }
+    if (type === 'echo') {
+      assert(/^[012]+$/.test(input.film));
+      assert.deepEqual(input.codes.map(table => [...new Set(Object.values(table).map(code => code.length))]), [[3],[1],[2]]);
+    }
+    const fields = Object.entries(domains(type, input));
+    const columns = fields.map(([name, values]) => {
+      if (!Array.isArray(values[0])) return values;
+      return Array.from(combinations(values), row => name === 'letters' ? row.join('') : row);
+    });
+    let total = 0;
+    for (const values of combinations(columns)) {
+      const attempt = Object.fromEntries(fields.map(([name], slot) => [name, values[slot]]));
+      total++;
+      if (judge(puzzle, attempt, solved)) continue;
+      assert(!solved[id], `${id} có nhiều nghiệm`);
+      solved[id] = attempt;
+    }
+    assert(solved[id], `${id} vô nghiệm`);
+    assert.deepEqual(solved[id], puzzle.answer, `${id} lệch đáp án`);
+    console.log(`${id} D${difficulty} · 1 nghiệm / ${total} · ${JSON.stringify(solved[id])}`);
+  }
+}
+
 try {
   const source = process.argv[2] === '-' ? 0 : new URL('../puzzles.json', import.meta.url);
   validate(JSON.parse(readFileSync(source, 'utf8')));
+  validateCoast(JSON.parse(readFileSync(new URL('../puzzles2.json', import.meta.url), 'utf8')));
 } catch (error) {
   console.error(`KHÔNG ĐẠT · ${error.message}`);
   process.exitCode = 1;

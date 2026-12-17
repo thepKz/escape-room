@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import story from '../data/game2/game2.js';
+import story, { withWater } from '../data/game2/game2.js';
+import { existsSync } from 'node:fs';
 import { closeUp } from '../src/game2/workshop.js';
 
 test('Cận cảnh theo đúng chốt, mực nước và trạng thái lắp đèn', () => {
@@ -23,4 +24,17 @@ test('Cận cảnh theo đúng chốt, mực nước và trạng thái lắp đ�
 test('Hai lối ra không dùng chung ảnh', () => {
   assert.equal(story.endings['got-khuyet'].image, '/img/end-ben-sang.jpg');
   assert.equal(story.endings['khan-xo'].image, '/img/end-giong-noi.jpg');
+});
+
+test('Hầm nước có cảnh riêng và các khung cận cảnh không đè lên nhau', () => {
+  const room = withWater.scenes['ham-nuoc'];
+  assert.equal(room.image, '/img/g2s-ham-nuoc-a.webp');
+  assert.ok(existsSync(new URL(`../public${room.image}`, import.meta.url)));
+  assert.equal(room.hotspots.length, 7);
+  const rectangles = room.hotspots.map(id => withWater.hotspots[id].rect);
+  for (const [index, rect] of rectangles.entries()) {
+    for (const other of rectangles.slice(index + 1)) {
+      assert.ok(rect.x + rect.w <= other.x || other.x + other.w <= rect.x || rect.y + rect.h <= other.y || other.y + other.h <= rect.y);
+    }
+  }
 });

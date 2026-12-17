@@ -3,6 +3,7 @@ import { asset } from '../shared/assets.js';
 import { element, button, image, icon } from './controls.js';
 
 const rooms = {
+  'ham-nuoc': { light: [88, 18], ambience: 'quiet' },
   'ham-may': { light: [6.3, 11.8], ambience: 'radio' },
   'thang-xoan': { light: [43.8, 26.6], ambience: 'tower' },
   'phong-nhat-ky': { light: [32.4, 34], ambience: 'quiet' },

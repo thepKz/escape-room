@@ -12,5 +12,6 @@ import N4 from './N4.js';
 import D1 from './D1.js';
 import D2 from './D2.js';
 import D3 from './D3.js';
+import { W3, W4, W6 } from './water.js';
 
-export const mechanisms = { H1, H2, H3, H4, S1, S2, S3, N1, N2, N3, N4, D1, D2, D3 };
+export const mechanisms = { H1, H2, H3, H4, S1, S2, S3, N1, N2, N3, N4, D1, D2, D3, W3, W4, W6 };

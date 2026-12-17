@@ -35,13 +35,16 @@ export function image(source, alt = '', className = '') {
   const node = element('img', className);
   node.decoding = 'async';
   if (!['g2-bg', 'lamp', 'exit-photo', 'ending-photo'].includes(className)) node.loading = 'lazy';
-  node.src = asset(source);
+  node.src = source.startsWith('/') ? asset(source) : source;
   node.alt = alt;
   node.draggable = false;
   return node;
 }
 
-export const itemImage = (id) => image(`/img/item-${id}.webp`);
+const waterItems = ['ong-cong','vong-da','ong-kin','bau-noi','sap-ong','giay-dau','to-sap'];
+export const itemImage = id => waterItems.includes(id)
+  ? image(`${new URL('./water-items.svg?no-inline', import.meta.url).href}#${id}`)
+  : image(`/img/item-${id}.webp`);
 
 export function link(text, href) {
   const node = element('a', 'link', text);

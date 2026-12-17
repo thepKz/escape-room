@@ -4,7 +4,7 @@ import './game2.css';
 import './mech/instruments.css';
 import { Game2Engine } from './engine.js';
 import { GameUI } from './ui.js';
-import story from '../../data/game2/game2.js';
+import { withWater as story } from '../../data/game2/game2.js';
 import layout from '../../data/game2/layout.json';
 import { registerPwa } from '../shared/pwa.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';

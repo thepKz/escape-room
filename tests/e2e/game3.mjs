@@ -88,4 +88,51 @@ export default async function play({ open, hit, find, choose, fill, key, touch, 
   await find('[data-action=restart]').waitFor();
   assert.equal((await state()).ending, ending);
   await shot('ket');
+  await hit('[data-action=coast]');
+  const close = () => hit('dialog .sheet-head [data-action=close]');
+  const adjustBank = async (name, presses) => {
+    for (const [slot, count] of presses.entries()) for (let index = 0; index < count; index++) await press(`${name}:${slot}`);
+  };
+  for (let number = 10; number <= 15; number++) {
+    const id = `T${number}`;
+    await hit(`${number === 10 ? 'dialog' : 'main'} [data-id=${id}]`);
+    await hit('[data-action=info]');
+    await close();
+    await hit('[data-action=hint]');
+    await hit('[data-action=more]');
+    await hit('[data-action=more]');
+    await close();
+    await hit('[data-action=submit]');
+    assert.equal((await state()).coast.solved.includes(id), false);
+    if (number === 10) await adjustBank('path', [0,1,1,2,1,1]);
+    if (number === 11) {
+      await adjustBank('levels', [1,2,0,1,2,1]);
+      await reload('.coast-bank');
+      await hit('[data-action=map]');
+      await hit('dialog [data-id=ending]');
+      await hit('[data-action=coast]');
+      await hit('dialog [data-id=T11]');
+    }
+    if (number === 12) { await select('digit:1', 7); await select('digit:2', 3); }
+    if (number === 13) { await select('start', 11); await select('head', 1); await select('stride', 3); }
+    if (number === 14) {
+      for (const [field, value] of Object.entries({ offset: 1, reverse: 1, col: 5, row: 6 })) await select(field, value);
+    }
+    if (number === 15) {
+      const positions = await find('.coast-film b:first-of-type').evaluateAll(cells => cells.map(cell => cell.getBoundingClientRect().top));
+      assert.equal(positions.length, 26);
+      assert.equal(new Set(positions).size, 2, 'Hai nửa phim phải thẳng hàng');
+      await select('start', 8);
+      await select('delay', 5);
+      await select('letters:2', 'N');
+      await reload('.coast-film');
+    }
+    await hit('[data-action=submit]');
+    assert.ok((await state()).coast.solved.includes(id), id);
+  }
+  await hit('[data-action=log]');
+  await close();
+  await hit('main [data-id=ending]');
+  assert.equal((await state()).firstEnding, ending);
+  assert.deepEqual(await saved('game3:progress'), { done:9, total:9 });
 }

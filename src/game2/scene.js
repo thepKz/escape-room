@@ -1,0 +1,107 @@
+import { audio } from '../shared/audio.js';
+import { asset } from '../shared/assets.js';
+import { element, button, image, icon } from './controls.js';
+
+const rooms = {
+  'ham-may': { light: [6.3, 11.8], ambience: 'radio' },
+  'thang-xoan': { light: [43.8, 26.6], ambience: 'tower' },
+  'phong-nhat-ky': { light: [32.4, 34], ambience: 'quiet' },
+  'buong-den': { light: [36, 25.5], ambience: 'storm' },
+};
+
+export function createScene(ui) {
+  const stage = element('main', 'g2-stage');
+  const view = element('div', 'g2-view');
+  const spots = element('div', 'g2-spots');
+  const picture = element('div', 'g2-picture');
+  const moment = element('div', 'phenomenon');
+  moment.setAttribute('aria-hidden', 'true');
+  moment.innerHTML = '<i></i><i></i><i></i><i></i>';
+  const viewport = element('div', 'g2-viewport');
+  view.append(picture, moment, spots);
+  viewport.append(view);
+  const zoom = button('Phóng cảnh', () => {
+    const enlarged = viewport.classList.toggle('enlarged');
+    const label = enlarged ? 'Thu cảnh' : 'Phóng cảnh';
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    zoom.setAttribute('aria-label', label);
+    zoom.lastChild.textContent = label;
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+  }, icon.fit, 'zoom-scene');
+  stage.append(viewport, zoom);
+
+  function ambience() {
+    if (!audio.on || !ui.started) return;
+    const phase = Number(stage.dataset.storm);
+    const room = rooms[stage.dataset.scene];
+    const wind = [3, 4].includes(phase) ? 'storm' : room.ambience;
+    audio.ambience(ui.scares.quiet || !ui.clock.running || phase === 5 ? 'quiet' : wind);
+  }
+
+  function render() {
+    const { scene, flags } = ui.engine.state;
+    const room = ui.data.scenes[scene];
+    const [lightX, lightY] = rooms[scene].light;
+    const changed = stage.dataset.scene !== scene;
+    stage.dataset.scene = scene;
+    stage.classList.toggle('rotating', scene === 'buong-den' && !!flags['done:D1'] && !!flags['done:D2']);
+    if (changed) {
+      if (viewport.classList.contains('enlarged')) zoom.click();
+      ui.scareStage.clear();
+      const background = image(room.image, room.name, 'g2-bg');
+      background.onerror = () => ui.tell('Không tải được ảnh. Dùng “Tìm vật” để chạm bằng tên.');
+      const previous = picture.querySelector('.g2-bg');
+      picture.replaceChildren(background, image(room.image, '', 'lamp'), element('div', 'weather'), element('div', 'beam'));
+      stage.style.setProperty('--lx', `${lightX}%`);
+      stage.style.setProperty('--ly', `${lightY}%`);
+      stage.style.setProperty('--room', `url("${asset(room.image)}")`);
+      if (previous && !ui.reduced.matches) {
+        previous.className = 'leaving';
+        previous.alt = '';
+        picture.append(previous);
+        background.decode().catch(() => {}).then(() => {
+          previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' })
+            .finished.then(() => previous.remove());
+        });
+      }
+      ambience();
+    }
+    const focused = document.activeElement?.dataset.id;
+    spots.replaceChildren(...ui.spotIds().map((id) => {
+      const { label, rect, requires } = ui.data.hotspots[id];
+      const spot = button(label, () => ui.onSpot(id), '', 'g2-spot');
+      spot.dataset.id = id;
+      spot.dataset.drop = id;
+      const done = flags[`done:${id}`];
+      const travel = id.startsWith('len-') || id.startsWith('ve-');
+      const glyph = travel ? (id.startsWith('len-') ? icon.up : icon.down) : done ? icon.check : '';
+      const marker = element('i');
+      marker.innerHTML = glyph;
+      spot.prepend(marker);
+      spot.classList.toggle('travel', travel);
+      spot.classList.toggle('done', !!done);
+      spot.classList.toggle('locked', requires.some((condition) => condition.flag && !flags[condition.flag]));
+      if (rect.x < 20) spot.classList.add('left');
+      if (rect.x + rect.w > 84) spot.classList.add('right');
+      Object.assign(spot.style, { left: `${rect.x}%`, top: `${rect.y}%`, width: `${rect.w}%`, height: `${rect.h}%` });
+      return spot;
+    }));
+    if (focused) spots.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+  }
+
+  const press = () => {
+    stage.classList.add('reveal');
+    ui.after('reveal', () => stage.classList.remove('reveal'), 2500);
+  };
+  view.addEventListener('pointerdown', () => ui.after('press', press, 580));
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) view.addEventListener(type, () => clearTimeout(ui.timers.press));
+  view.addEventListener('contextmenu', (event) => event.preventDefault());
+  view.addEventListener('pointermove', (event) => {
+    if (stage.dataset.moment === 'M08') {
+      const rect = view.getBoundingClientRect();
+      const centered = Math.abs(event.clientX - rect.left - rect.width / 2) < rect.width / 5;
+      stage.classList.toggle('still', centered);
+    }
+  });
+  return { stage, render, ambience };
+}

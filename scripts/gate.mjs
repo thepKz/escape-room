@@ -15,6 +15,7 @@ const steps = [
   ...validators.map((v) => ({ name: v, cmd: 'node', args: [v] })),
   { name: 'build', cmd: 'npx', args: ['vite', 'build'] },
   { name: 'readability + onboarding', cmd: 'node', args: ['scripts/check-readability.mjs'] },
+  { name: 'naive-player', cmd: 'node', args: ['scripts/naive-player.mjs'] },
 ];
 const report = { at: new Date().toISOString(), steps: [] };
 let red = 0;

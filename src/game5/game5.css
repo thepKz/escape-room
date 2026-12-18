@@ -8,7 +8,7 @@ body {
 ::selection { background: #99deee; color: var(--bg-0); }
 main {
   display: grid;
-  grid-template: 'header header' auto 'chart desk' minmax(0,1fr) / minmax(0,1fr) clamp(398px,36vw,530px);
+  grid-template: 'header header' auto 'task task' auto 'chart desk' minmax(0,1fr) / minmax(0,1fr) clamp(398px,36vw,530px);
   height: 100dvh;
   min-height: 560px;
   gap: 10px 24px;
@@ -120,7 +120,18 @@ svg text { fill: #dfedfe; stroke: none; }
 }
 #brief button { margin-left:auto; border-radius:50%; color:var(--lamp); font:bold 1.25rem var(--font-serif); }
 #station, #sheet { padding-block: 14px; border-top: 1px solid var(--line); }
-#tools { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; position: relative; }
+#app .mission14 { grid-area:task; padding-inline:10px; }
+#chart .aim14 { fill:#ffd27a33; stroke:var(--lamp); stroke-width:3; }
+#chart .result14 { font:600 15px var(--font-ui); fill:var(--lamp); paint-order:stroke; stroke:#071327; stroke-width:6px; }
+#chart .markers text { font-size:13px; }
+#app #brief h2 { font-size:1.09rem; line-height:1.55; }
+#app #brief p, #app #reading, #app #sheet label, #app #station label { font-size:1rem; line-height:1.55; }
+#app #station { position:relative; }
+#tools label { display:flex; align-items:center; gap:10px; padding-right:110px; }
+#app #picker14 { font-size:.88rem; min-width:44px; max-width:100%; }
+#app #adjust { margin-top:12px; }
+#app #adjust > summary { position:absolute; top:12px; right:0; gap:8px; padding:4px 8px; }
+#adjust > summary img { width:32px; height:32px; object-fit:cover; }
 .tool-group > summary { width: 100%; padding: 2px 10px 2px 2px; gap: 9px; color: var(--ink-dim); }
 .tool-group > summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
 .tool-group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
@@ -196,7 +207,7 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
   @keyframes shutter { 0%,50% { opacity: 1; } }
 }
 @media (max-width: 900px), (orientation: portrait) {
-  main { height: auto; min-height: 100dvh; grid-template: 'header' auto 'chart' auto 'desk' auto / minmax(0,1fr); gap: 6px;
+  main { height: auto; min-height: 100dvh; grid-template: 'header' auto 'task' auto 'chart' auto 'desk' auto / minmax(0,1fr); gap: 6px;
     padding: max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
   header { gap: 5px; flex-wrap: wrap; padding-bottom: 4px; }
   header button { font-size: .8rem; padding: 6px 10px; }
@@ -210,7 +221,11 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
   #levels button { flex-shrink: 0; }
   .map-top span { display: none; }
   .map-top strong { margin-right: auto; font-size: 1rem; }
-  #sea { height: clamp(248px,34dvh,520px); }
+  #sea { height: clamp(248px,31dvh,520px); }
+  #app #brief p, #app #reading, #app #sheet label,#app #station label { font-size:.9375rem; }
+  #app #adjust > summary { top:8px; }
+  #app #brief h2 { font-size:1rem; }
+  #app #station #tools label { gap:8px; }
   .markers text { font-size: 11px; }
   .legend { gap: 8px; font-size: .69rem; margin: 7px 0; flex-wrap: wrap; }
   .legend span:nth-child(n+3)::before { width: 13px; }

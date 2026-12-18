@@ -3,9 +3,9 @@ import { asset } from '../shared/assets.js';
 import { chartMarks, sightOffset } from './map.js';
 
 export const tools = {
-  ruler:['Thước song song','R'], dividers:['Compa','D'], compass:['La bàn','C'],
-  tide:['Bảng triều','T'], clock:['Đồng hồ','H'], sight:['Kính ngắm','K'],
-  plot:['Đi đường','P'], fix:['Giao điểm','F'], route:['Khoảng hở','G'],
+  ruler:['Đo hướng','R'], dividers:['Đo khoảng cách','D'], compass:['Đổi hướng','C'],
+  tide:['Xem mực nước','T'], clock:['So giờ','H'], sight:['Ngắm phao','K'],
+  plot:['Vẽ đường','P'], fix:['Nối hai tia','F'], route:['Đo tới đá','G'],
 };
 export const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export const number = value => Number(String(value).replace(',','.'));
@@ -32,15 +32,8 @@ const symbol = id => photos[id] ? `<img src="${asset(photos[id])}" alt="" decodi
   : `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${glyphs[id]}"/></svg>`;
 
 export function toolbar(current) {
-  const groups = { 'Đo':['ruler','dividers','compass'], 'Định vị':['sight','plot','fix','route'], 'Thời gian':['clock','tide'] };
-  return Object.entries(groups).map(([label,items]) => {
-    const active = items.includes(current);
-    const shown = active ? current : items[0];
-    const group = `${label} · ${tools[shown][0]}`;
-    return `<details class="tool-group ${active?'active':''}"><summary aria-label="${group}" title="${group}">${symbol(shown)}</summary>
-      <div>${items.map(id => button('tool',`${symbol(id)}${photos[id] ? '' : tools[id][0]}<kbd>${tools[id][1]}</kbd>`,
-        `data-id="${id}" aria-label="${tools[id][0]}" title="${tools[id].join(' · ')}" aria-keyshortcuts="${tools[id][1]}" aria-pressed="${current===id}"`)).join('')}</div></details>`;
-  }).join('');
+  return `<label> Dụng cụ<select aria-label="Dụng cụ" id="picker14">${Object.entries(tools).map(([id,[label]]) =>
+    `<option value="${id}" ${id===current?'selected':''}>${label}</option>`).join('')}</select></label>`;
 }
 
 export function guidance(state,data) {
@@ -59,7 +52,7 @@ export function guidance(state,data) {
   if (tool==='compass') table=list(data.deviation_card.map(([direction,delta])=>[`${direction}°`,signed(delta)]));
   if (tool==='tide') table=list(data.tide.marks.map(([stamp,value])=>[stamp,fixed(value)]))+([7,11].includes(level.n)?depthTable(data):'');
   if (tool==='sight' && level.n===6) table=`<p>Mặt cắt 285°: cách tháp / sâu (m)</p>${list(data.charts[0].profiles[285].rows)}`;
-  return `<h3>${tools[tool].join(' · ')}</h3><p>${text[tool]}</p>${table}`;
+  return `<h3>${tools[tool].join(' / ')}</h3><p>${text[tool]}</p>${table}`;
 }
 
 export function instrument(state,data) {
@@ -83,7 +76,7 @@ export function instrument(state,data) {
       break;
     case 'sight':
       controls = `<div class="row">${input('heading','Hướng (°)',settings.heading)}${input('range','Tầm (m)',settings.range)}${button('sail','Đặt tàu')}</div>
-        <div class="row">${button('buoy',`Phao ${state.old?'B0':'B1'} · đổi`)}${button('nearer','−10 m')}${button('farther','+10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
+        <div class="row">${button('buoy',`Phao ${state.old?'B0':'B1'} / đổi`)}${button('nearer','−10 m')}${button('farther','+10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
       break;
     case 'plot':
       controls = `<div class="row"><strong>Từ ${settings.origin==='last'?'điểm vừa đặt':settings.origin}</strong>${input('heading','Hướng thật (°)',settings.heading)}</div>
@@ -91,7 +84,7 @@ export function instrument(state,data) {
         <div class="row">${button('clearLeg','Xoá nét')}${state.pin && level.n===9 ? button('skiff','Đo từ S'):''}</div>`;
       break;
     case 'fix':
-      controls = `<div class="row">${['A','B'].map(letter=>input('angle'+letter,`${letter} · ${settings['mark'+letter]} (°)`,settings['angle'+letter])).join('')}</div>
+      controls = `<div class="row">${['A','B'].map(letter=>input('angle'+letter,`${letter} / ${settings['mark'+letter]} (°)`,settings['angle'+letter])).join('')}</div>
         ${button('intersection','Dựng giao điểm')}`;
       break;
     case 'route': {
@@ -101,7 +94,7 @@ export function instrument(state,data) {
       break;
     }
   }
-  return `${controls ? `<details id="adjust"><summary>${tools[tool][0]}</summary>${controls}</details>` : `<strong>${tools[tool][0]}</strong>`}<output id="reading" aria-live="polite">${reading(state,data)}</output>`;
+  return `${controls ? `<details id="adjust"><summary>${symbol(tool)}Chỉnh</summary>${controls}</details>` : ''}<output id="reading" aria-live="polite">${reading(state,data)}</output>`;
 }
 
 export function reading(state,data) {
@@ -110,35 +103,35 @@ export function reading(state,data) {
   switch (tool) {
     case 'ruler': case 'dividers':
       if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chạm hai mốc.';
-      return `${geo.distance(...pair).toFixed(1)} m · ${course.toFixed(1)}° thật · ${((course+358)%360).toFixed(1)}° từ`;
+      return `${geo.distance(...pair).toFixed(1)} m / ${course.toFixed(1)}° thật / ${((course+358)%360).toFixed(1)}° từ`;
     case 'compass': {
       const degrees = number(settings.compass);
       if (!String(settings.compass).trim() || !(degrees>=0 && degrees<=360)) return 'Nhập hướng từ 0 đến 360°.';
       const converted = geo.c2t(degrees,data.deviation_card,data.constants.variation_deg_E);
-      return `Lệch ${signed(geo.angleDiff(Math.round(degrees)+2,converted))}° · Thật ${converted}°`;
+      return `Lệch ${signed(geo.angleDiff(Math.round(degrees)+2,converted))}° / Thật ${converted}°`;
     }
     case 'clock': {
       if (![settings.time,settings.start,settings.end].every(validTime)) return 'Nhập giờ HH:MM hoặc HH:MM:SS.';
       const red = settings.face==='red';
       const other = geo.fmtTime(geo.parseTime(settings.time)+(red?-1:1)*data.constants.red_ahead_s);
       const gap = geo.spanSec(settings.start,settings.end);
-      return `${red?'Tháp':'Đỏ'} ${other} · ${gap} s · ${fixed(gap/60)} phút`;
+      return `${red?'Tháp':'Đỏ'} ${other} / ${gap} s / ${fixed(gap/60)} phút`;
     }
     case 'tide': {
       if (!validTime(settings.minute) || geo.spanSec('18:20',settings.minute)>21600 || !Number.isFinite(number(settings.surge))) return 'Kiểm tra giờ và số đo nước dâng.';
       const tide = geo.tideAt(data.tide,settings.minute);
-      return `Bảng ${fixed(tide)} m · Nước thực ${fixed(tide+number(settings.surge))} m`;
+      return `Bảng ${fixed(tide)} m / Nước thực ${fixed(tide+number(settings.surge))} m`;
     }
     case 'sight': {
       const angle = sightOffset(state);
       const offset = Math.max(-44,Math.min(44,angle*4));
-      return `<span class="scope" style="--offset:${offset}%"><i></i><i></i></span>Lệch ${fixed(angle)}° · ${format(ship)}`;
+      return `<span class="scope" style="--offset:${offset}%"><i></i><i></i></span>Lệch ${fixed(angle)}° / ${format(ship)}`;
     }
     case 'fix': case 'plot': {
       if (!pin) return 'Chưa có vị trí.';
       const origin = state.marks.F47;
-      const drift = tool==='fix' && origin ? ` · Trôi ${geo.distance(pin,origin).toFixed(1)} m` : '';
-      return `${format(pin)}${drift}${state.notes ? ' · '+esc(state.notes) : ''}`;
+      const drift = tool==='fix' && origin ? ` / Trôi ${geo.distance(pin,origin).toFixed(1)} m` : '';
+      return `${format(pin)}${drift}${state.notes ? ' / '+esc(state.notes) : ''}`;
     }
     case 'route': return state.closest?`Cách ${geo.distance(...state.closest).toFixed(1)} m`:'Chọn đoạn và răng đá.';
   }
@@ -151,7 +144,7 @@ export function execute(action,state,chartMap) {
   const invalid = () => {state.error='Kiểm tra hướng, khoảng cách và thời gian.';};
   switch (action) {
     case 'left': case 'right': case 'reverse': {
-      if (pair.length!==2) {state.error='Nối hai điểm trước khi xoay.';break;}
+      if (pair.length!==2) {state.error='Chạm hai điểm rồi xoay nhé.';break;}
       const delta = action==='reverse'?180:action==='left'?-1:1;
       state.course=(state.course+360+delta)%360;
       if (action==='reverse') pair.reverse();
@@ -187,13 +180,13 @@ export function execute(action,state,chartMap) {
       state.notes=`Đoạn ${geo.distance(origin,state.pin).toFixed(1)} m`;
       if (state.level.n===7) {
         const gap = geo.distance(state.pin,marks.R5);
-        state.notes=`R5: ${gap.toFixed(1)} m · ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} s ở 2 nút`;
+        state.notes=`R5: ${gap.toFixed(1)} m / ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} s ở 2 nút`;
       }
       break;
     }
     case 'skiff': {
       const gap = geo.distance(marks.S,state.pin);
-      state.notes=`${geo.bearing(marks.S,state.pin).toFixed(1)}° · ${gap.toFixed(1)} m · ${fixed(geo.speedKn(gap,5))} nút trong 5 phút`; break;
+      state.notes=`${geo.bearing(marks.S,state.pin).toFixed(1)}° / ${gap.toFixed(1)} m / ${fixed(geo.speedKn(gap,5))} nút trong 5 phút`; break;
     }
     case 'closest': {
       const start = marks[chartMarks[read('segment')]];

@@ -1,4 +1,7 @@
 import { icons } from '../shared/icons.js';
+import { mission, showTrace } from '../game2/mission.js';
+import { guides } from '../../data/game2/guide.js';
+import { questions } from '../../data/game5/questions.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
@@ -38,11 +41,11 @@ const persist = () => save(draftKey,Object.fromEntries(drafts));
 const reduced = () => state.quiet || reducedMotion();
 const timers = [];
 const counts = [0,0,0,0,0,0,1,3,4,5,0,6];
-const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút','Từ T qua B1','21:44 · 2,68 m','Dò sâu 28,6 m',
-  'Từ F40 · C102°','A 098° · B 074°','Từ F54 · C139°','Từ M · C199°','Mớn 2,60 m','Đo khoảng hở'];
+const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút','Từ T qua B1','21:44 / 2,68 m','Dò sâu 28,6 m',
+  'Từ F40 / C102°','A 098° / B 074°','Từ F54 / C139°','Từ M / C199°','Mớn 2,60 m','Đo khoảng hở'];
 const shortTitles = ['Hai mốc','La bàn','Hai đồng hồ','Chồng phao','Nước dâng','Điểm 23:40',
   'Giờ chạm đá','Điểm 23:54','Thuyền nan','Vũng Khuất','Răng Lược','Phiếu hải đồ'];
-const lightNames = { S:'S · Bậc Tây',B1:'B1 · Phao',depot:'Đèn kho',T:'T · Tháp' };
+const lightNames = { S:'S / Bậc Tây',B1:'B1 / Phao',depot:'Đèn kho',T:'T / Tháp' };
 const manager = roomPacing('game5', {
   active: () => !root.hidden && !game.state.won,
   moments:data.moments, objects:['cove'], onScare:playMoment,
@@ -55,7 +58,7 @@ root.innerHTML = `
     <div class="row"><a href="index.html" aria-label="Về trang chính">${icons.back}</a>${button('quiet','Yên tĩnh')}${button('audio',icons.mute,'aria-label="Bật tiếng"')}${button('home',icons.fit,'title="Vừa bản đồ" aria-label="Đặt lại tầm nhìn"')}</div></div></details>
     ${button('restart','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg>','title="Chơi lại" aria-label="Chơi lại"')}</header>
   <section id="table" aria-label="Hải đồ CL-1">
-    <div class="map-top"><strong>CL-1</strong>
+    <div class="map-top"><strong>CL-1</strong><button data-trace>Xem dấu</button>
       ${button('zoomOut','−','aria-label="Thu nhỏ"')}${button('zoomIn','+','aria-label="Phóng to"')}</div>
     <div id="sea"><svg id="chart" role="group" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ, giữ Shift để chọn mốc rồi nhấn Enter." tabindex="0"></svg></div>
   </section>
@@ -68,15 +71,32 @@ root.innerHTML = `
   </aside>
   <dialog id="instructions" aria-labelledby="infoTitle"></dialog>
   <dialog id="result" aria-labelledby="reportTitle"></dialog>
-  <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá cả hai hải đồ?</h2><p>Mọi số đo và màn đã làm sẽ mất.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Xoá và chơi lại')}</div></dialog>`;
+  <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá cả hai hải đồ?</h2><p>Mọi số đo và màn đã làm sẽ mất.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Chơi lại')}</div></dialog>`;
 
+const task = mission(5);
+find('#table').before(task);
+find('[data-trace]').onclick = () => showTrace(guides[5].traces.chart);
 const chartMap = createMap(find('#chart'),chart,state,onPlace);
 function onPlace(commit,mark) {
   state.error='';
+  if (commit && state.tool === 'ruler' && state.level.n === 1) {
+    const [start, end] = state.pair;
+    const match = (place, name) => place && distance(place, state.marks[name]) < 1;
+    if (match(start, 'S') && match(end, 'T')) {
+      save('game5:firstMeasure', true);
+      state.teach = false;
+      chartMap.draw();
+      find('#brief p').textContent = 'Ghi hướng rồi ghi số mét nhé.';
+    } else if (state.teach) {
+      find('#brief p').textContent = !end && match(start, 'S') ? 'Giờ chạm tháp T nhé.' : 'Thử lại từ S rồi đến T nhé.';
+      if (!match(start, 'S') || end) state.pair = [];
+      chartMap.draw();
+    }
+  }
   if (mark) {
     renderTool();
     find('#adjust').open=true;
-    find('#reading').textContent=`Mốc ${mark} · ${markNames[mark] ?? (mark.startsWith('R')?'Răng đá':'Tàu')}`;
+    find('#reading').textContent=`Mốc ${mark} / ${markNames[mark] ?? (mark.startsWith('R')?'Răng đá':'Tàu')}`;
     return;
   }
   if (state.tool==='sight') {
@@ -169,6 +189,7 @@ function open(id) {
   const marks=visibleMarks(chart,count);
   const origin=({7:'F40',9:'F54',10:'M'})[level.n]??'S';
   Object.assign(state,{
+    teach:level.n === 1 && !done && !load('game5:firstMeasure', false),
     level, marks, tool:level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
     pin:game.state.plots[id]?.fix??null, closest:null, old:false, ship:level.n===6?[-850,150]:[-400,85],
     settings:{compass:102,minute:level.n===5?'21:44':level.n===6?'23:40':'23:47',surge:level.n>=6 ? 0.4 : 0,
@@ -177,9 +198,11 @@ function open(id) {
   });
   dispatch({type:'openChart'});
   find('#voyage').open=false;
+  const [goal, question, prompt] = questions[level.n-1];
+  task.update({ goal, nextHint:level.hints[0] });
   const photo = `<img decoding="async" alt="" src="${asset(level.image)}">`;
   find('#brief').innerHTML=`${level.n === 10 ? `<span class="cove-print">${photo}</span>` : photo}
-    <div><h2>${level.n} · ${shortTitles[level.n-1]}</h2><p>${tasks[level.n-1]}</p></div>${button('info','i','title="Nhiệm vụ và hướng dẫn" aria-label="Nhiệm vụ và hướng dẫn"')}`;
+    <div><h2>${esc(question)}</h2><p>${esc(prompt)}</p></div>${button('info','i','title="Cách đo" aria-label="Cách đo"')}`;
   find('#feedback').textContent='';
   header(); renderTool(false); renderSheet(); chartMap.home();
   if (level.n === 10) {
@@ -191,15 +214,15 @@ function open(id) {
 
 function instructions() {
   const { level }=state;
-  const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 · Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
+  const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 / Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
   const depot=frameNote || state.tool==='fix' ? `<img class="depot" src="${asset('img/g5-depot-light.webp')}" alt="Đèn cửa kho sáng liên tục trong mưa">` : '';
   const modal=find('#instructions');
   modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(level.goal)}</p>${depot}${frameNote}
-    ${guidance(state,data)}<h3>CL-1 · Lam Đảo · 14–15/11/1999</h3>
+    ${guidance(state,data)}<h3>CL-1 / Lam Đảo / 14–15/11/1999</h3>
     <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
-    <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' · ')}</p>
+    <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' / ')}</p>
     <p>Mỗi ô rộng 100 m. Chạm để chọn mốc. Trên bàn phím, dùng Shift và phím mũi tên trên hải đồ, rồi Enter.</p>
-    <p>${Object.values(tools).map(([name,key])=>`${key}: ${name}`).join(' · ')}</p>
+    <p>${Object.values(tools).map(([name,key])=>`${key}: ${name}`).join(' / ')}</p>
     ${level.options?.map(option=>`<p>${option.id}. ${esc(option.label)}</p>`).join('') ?? ''}
     ${hints()}${button('closeInfo','Đóng','class="primary"')}`;
   modal.showModal();
@@ -207,6 +230,7 @@ function instructions() {
 
 function renderTool(expanded=find('#adjust')?.open) {
   find('#tools').innerHTML=toolbar(state.tool);
+  find('#picker14').onchange = event => changeTool(event.target.value);
   find('#instrument').innerHTML=instrument(state,data);
   if (expanded && find('#adjust')) find('#adjust').open=true;
   for (const field of root.querySelectorAll('select[data-control]')) field.value=state.settings[field.dataset.control];
@@ -274,10 +298,10 @@ function renderSheet() {
   const used=game.state.hints[id]??0;
   const {checks}=game.L[id];
   const step=draft().step??0;
-  form.innerHTML=`<h3>Phiếu ${step+1}/${checks.length}</h3>${fieldMarkup(checks[step])}
+  form.innerHTML=`<h3>Ghi số ${step+1}/${checks.length}</h3>${fieldMarkup(checks[step])}
     <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
     ${button('hint',`${icons.bulb} ${used}/3`,`aria-label="Gợi ý ${used}/3" title="Gợi ý"`)}
-    <button type="submit" class="primary">${step+1<checks.length?'Tiếp':'Kiểm phiếu'}</button></div><div id="advice" aria-live="polite"></div>`;
+    <button type="submit" class="primary">${step+1<checks.length?'Ghi lại':'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
 }
 
 function saveDraft(field) {
@@ -341,12 +365,12 @@ function report() {
   const sum=counts=>Object.values(counts).reduce((total,count)=>total+count,0);
   const modal=find('#result');
   modal.innerHTML=`<h2 id="reportTitle">${esc(ending.title)}</h2>
-    <button type="button" class="primary" data-open-second>Hải đồ thứ hai · ${campaign.state.solved.length}/${offshore.levels.length}</button>
+    <button type="button" class="primary" data-open-second>Hải đồ thứ hai / ${campaign.state.solved.length}/${offshore.levels.length}</button>
     <div class="final-chart"><img alt="" src="${asset('img/g5-end-chart.webp')}"><svg aria-label="Sáu điểm tàu và đoạn chèo S tới M" role="img"></svg></div>
     <details name="report-notes"><summary>Mốc cuối</summary><p>Phao trôi, đường chồng đi qua Răng Lược.</p><p>Đèn cao tắt 23:47. Tàu qua cách răng gần nhất 109 m.</p>
     <p>Minh lên tàu 23:58. Tín hiệu cuối 00:12:56.</p></details>
     <div class="envelope"><img decoding="async" alt="" src="${asset(ending.image)}"><p>${esc(ending.line)}</p></div>
-    <p>12/12 · ${sum(game.state.hints)} gợi ý · ${sum(game.state.attempts)-12} lần sai</p>
+    <p>12/12 / ${sum(game.state.hints)} gợi ý / ${sum(game.state.attempts)-12} lần sai</p>
     <details name="report-notes"><summary>Sổ hải trình</summary>
       <select aria-label="Xem lại màn">${data.levels.map(level=>`<option>${level.n}. ${esc(level.title)}</option>`).join('')}</select>
       <p aria-live="polite">${esc(data.levels[0].finding)}</p></details>
@@ -364,7 +388,7 @@ function report() {
 function changeTool(tool) {
   state.tool=tool; state.notes='';state.error='';
   renderTool(true);chartMap.draw();
-  find('.tool-group.active summary').focus({preventScroll:true});
+  find('#picker14').focus({preventScroll:true});
 }
 
 function action(name,id) {
@@ -458,7 +482,7 @@ document.addEventListener('keydown',event=>{
     const direction=horizontal||vertical;
     const index=state.selected?keys.indexOf(state.selected):direction>0?-1:0;
     state.selected=keys[(index+direction+keys.length)%keys.length];
-    find('#reading').textContent=`${state.selected} · ${markNames[state.selected] ?? (state.selected.startsWith('R')?'Răng đá':'Tàu')}`;
+    find('#reading').textContent=`${state.selected} / ${markNames[state.selected] ?? (state.selected.startsWith('R')?'Răng đá':'Tàu')}`;
     return;
   }
   if (horizontal && state.tool==='ruler' && state.pair.length===2 && event.target!==find('#chart')) {

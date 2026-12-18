@@ -44,7 +44,7 @@ function compass(level, values, card, variation) {
     line([center, needle(level.compass)]) + (heading !== null && heading < 360 ? line([center, needle(heading)], 'flow') : '') +
     dot(center, `${level.compass}°`, 0, 38) + label([240, 24], 'B') + label([240, 270], 'N') +
     label([117, 147], 'T') + label([363, 147], 'Đ');
-  return chart(level.kind, body, `Tự sai ${marks.join(' · ')} · Lệch +${variation}°`, `La bàn chỉ ${level.compass} độ. Kim xanh là hướng thử.`);
+  return chart(level.kind, body, `Tự sai ${marks.join(' / ')} / Lệch +${variation}°`, `La bàn chỉ ${level.compass} độ. Kim xanh là hướng thử.`);
 }
 
 function runPlot(level, values, log) {
@@ -59,8 +59,8 @@ function runPlot(level, values, log) {
   }
   const west = reading(values.west), north = reading(values.north);
   if (west !== null && north !== null) body += ring(xy([-west, north]), 10, 'target');
-  body += dot(xy(from), `A · ${-from[0]} T, ${from[1]} B`, 56, -17);
-  return chart(level.kind, body, `${minutes} phút · Máy ${east} Đ · Dòng ${current[0]} Đ, ${-current[1]} N (m/phút)`,
+  body += dot(xy(from), `A / ${-from[0]} T, ${from[1]} B`, 56, -17);
+  return chart(level.kind, body, `${minutes} phút / Máy ${east} Đ / Dòng ${current[0]} Đ, ${-current[1]} N (m/phút)`,
     `A cách tháp ${-from[0]} mét Tây, ${from[1]} mét Bắc. Vòng tròn là điểm bạn đặt.`);
 }
 
@@ -74,11 +74,11 @@ function bearings(level, values, log) {
     const point = xy(fix);
     if (point[0] > 8 && point[0] < 472 && point[1] > 8 && point[1] < 272) {
       body += line([xy(left), point, xy(right)]) + line([xy(log.pointB), point], 'flow') + dot(point, 'C', 0, 29);
-      note = ` · BC ${digits(distance(log.pointB, fix))} m`;
-    } else note = ' · Ngoài khung';
-  } else if (angles.every(angle => angle !== null)) note = ' · Không giao';
+      note = ` / BC ${digits(distance(log.pointB, fix))} m`;
+    } else note = ' / Ngoài khung';
+  } else if (angles.every(angle => angle !== null)) note = ' / Không giao';
   body += dot(xy(log.pointB), 'B') + dot(xy(left), 'X', 0, 28) + dot(xy(right), 'Y');
-  return chart(level.kind, body, `X ${level.magnetic[0]}° · Y ${level.magnetic[1]}° · +${log.variation}°${note}`,
+  return chart(level.kind, body, `X ${level.magnetic[0]}° / Y ${level.magnetic[1]}° / +${log.variation}°${note}`,
     'Hai tia ngược từ X, Y cắt nhau tại C. Vạch đứt đo từ B đến C.');
 }
 
@@ -91,9 +91,9 @@ function driftPlot(level, values, { pointC, pointD }) {
     const trial = transfer(still, -west, -south, level.minutes);
     body += line([xy(still), xy(trial)], 'flow') + ring(xy(trial), 11, 'target');
   }
-  const position = (name, point) => `${name} · ${-point[0]} T, ${point[1]} B`;
+  const position = (name, point) => `${name} / ${-point[0]} T, ${point[1]} B`;
   body += dot(xy(pointC), position('C',pointC), 50, -21) + dot(xy(pointD), position('D',pointD), 0, 34);
-  return chart(level.kind, body, `Máy ${level.east} m/phút về Đông · ${level.minutes} phút`,
+  return chart(level.kind, body, `Máy ${level.east} m/phút về Đông / ${level.minutes} phút`,
     `${position('C',pointC)}. ${position('D',pointD)}. Mũi tên từ cuối đường máy thể hiện dòng thử.`);
 }
 
@@ -112,9 +112,9 @@ function routes(level, values, log) {
   for (const [name, point] of Object.entries(level.via)) {
     body += dot(xy(point), name, 0, point[1] < (start[1] + end[1]) / 2 ? 28 : -14);
   }
-  const reference = net ? `Thẳng ${digits(routes[0].direct)} m` : `Cạn ${level.shallow} · Đủ ${level.deep} m`;
-  const measured = active ? `${digits(active.length)} m${net ? '' : ` · Hở ${digits(active.clear)} m`}` : 'Chọn ngả để đo';
-  return chart(level.kind, body, `${reference} · ${measured}`, net ? 'Vùng gạch chéo cấm cả biên. Đường liền đi qua ngả đã chọn.' :
+  const reference = net ? `Thẳng ${digits(routes[0].direct)} m` : `Cạn ${level.shallow} / Đủ ${level.deep} m`;
+  const measured = active ? `${digits(active.length)} m${net ? '' : ` / Hở ${digits(active.clear)} m`}` : 'Chọn ngả để đo';
+  return chart(level.kind, body, `${reference} / ${measured}`, net ? 'Vùng gạch chéo cấm cả biên. Đường liền đi qua ngả đã chọn.' :
     'Năm chấm đỏ là các răng đá. Đường liền đi qua ngả đã chọn.');
 }
 
@@ -125,12 +125,12 @@ function tide(level, values, log) {
   const minute = reading(values.minute);
   const trial = parseTime(start.slice(0, 3) + '00') + minute * 60;
   let body = line([[62, height(log.need)], [418, height(log.need)]], 'guide') + line([[62,202],[418,64]]) +
-    dot([62,202], `${start} · ${low * 100} cm`, 42, 34) + dot([418,64], `${end} · ${high * 100} cm`, -42, -24);
+    dot([62,202], `${start} / ${low * 100} cm`, 42, 34) + dot([418,64], `${end} / ${high * 100} cm`, -42, -24);
   if (minute !== null && trial >= parseTime(start) && trial <= parseTime(end)) {
     const point = [across(trial), height(log.water(trial))];
     body += line([[point[0],202], point], 'flow') + ring(point, 7, 'target');
   }
-  return chart(level.kind, body, `${level.arrival} · R1 ${log.depth * 100} + dâng ${level.surge * 100} · Cần ${log.need * 100} cm`,
+  return chart(level.kind, body, `${level.arrival} / R1 ${log.depth * 100} + dâng ${level.surge * 100} / Cần ${log.need * 100} cm`,
     `Triều ${start} là ${low * 100} cm, ${end} là ${high * 100} cm. Nét đứt là ngưỡng cần đạt.`);
 }
 
@@ -142,15 +142,15 @@ function steer(level, values) {
   const xy = plane([[-level.speed,0], [level.speed, -level.speed], bow, ground]);
   const body = line([xy(origin), xy([0,-level.speed])], 'guide') + line([xy(origin), xy(bow)]) +
     line([xy(bow), xy(ground)], 'flow') + dot(xy(origin)) + ring(xy(ground), 8, 'target') + label([xy(origin)[0],261], 'Nam');
-  return chart(level.kind, body, `Máy ${level.speed} · Dòng ${level.current} Đông (m/phút) · ${level.minutes} phút`,
+  return chart(level.kind, body, `Máy ${level.speed} / Dòng ${level.current} Đông (m/phút) / ${level.minutes} phút`,
     'Thử góc mũi để vòng tròn cuối vectơ dòng nằm trên đường đứt hướng Nam.');
 }
 
 function clocks(level, log) {
   const run = log.by('steer');
   const body = line([[52,74],[52,207]], 'guide') + dot([52,74]) + dot([52,207]) +
-    label([88,65], `Sáo Nâu · ${level.signalDate}/11`, 'start') + label([88,98], log.last.t[1], 'start') +
-    label([88,198], `Cò Biển · ${level.date}/11`, 'start') + label([88,231], `${level.departure} + ${run.minutes} phút`, 'start');
+    label([88,65], `Sáo Nâu / ${level.signalDate}/11`, 'start') + label([88,98], log.last.t[1], 'start') +
+    label([88,198], `Cò Biển / ${level.date}/11`, 'start') + label([88,231], `${level.departure} + ${run.minutes} phút`, 'start');
   return chart(level.kind, body, `Điểm chờ ${-log.by('detour').to[1]} m Nam`,
     `Sáo Nâu phát ${log.last.t[1]} ngày ${level.signalDate}. Cò Biển rời lúc ${level.departure} ngày ${level.date}, đi ${run.minutes} phút.`);
 }
@@ -161,7 +161,7 @@ function homeward(level, log, rate) {
   const body = line([xy(meet), xy(cove)], 'guide') + line(log.path.map(xy)) +
     dot(xy(meet), 'M', -26, 5) + dot(xy(step), 'S') + dot(xy(cove), 'V', 0, 28) +
     label([92, 107], `MS ${digits(distance(meet, step))}`) + label([360, 172], `SV ${digits(distance(step, cove))} m`);
-  return chart(level.kind, body, `${log.last.t.join('–')} · ${log.last.kn} nút × ${digits(rate)} m/phút`,
+  return chart(level.kind, body, `${log.last.t.join('–')} / ${log.last.kn} nút × ${digits(rate)} m/phút`,
     `Thử ghé bậc. MS ${digits(distance(meet, step))} mét, SV ${digits(distance(step, cove))} mét.`);
 }
 

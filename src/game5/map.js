@@ -80,9 +80,10 @@ export function createMap(svg,chart,state,changed) {
       const rock = id.startsWith('R');
       if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
       const [dx,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
-      const label = id;
+      const label = state.level.n === 1 ? ({S:'S  Bậc Tây', T:'T  Tháp'}[id] ?? id) : id;
+      const focus = state.teach && state.tool === 'ruler' && id === (state.pair.length ? 'T' : 'S');
       const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
-      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
+      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
     });
     return `<g class="markers">${labels.join('')}</g>`;
   }
@@ -112,6 +113,9 @@ export function createMap(svg,chart,state,changed) {
           lines.push(wide(anchor,course,'parallel'),line(pair[0],anchor,'parallel'));
         } else lines.push(`<circle class="range" transform="translate(${screen(pair[0])})" r="${distance(...pair)*scale}"/>`);
         lines.push(line(...pair,'measured'),point(pair[1],'handle'));
+        const [left, top] = screen(pair[1]);
+        const value = `${Math.round(course)}° / ${Math.round(distance(...pair))} m`;
+        lines.push(`<text class="result14" x="${clamp(left,65,size.width-65)}" y="${clamp(top-32,20,size.height-10)}" text-anchor="middle">${value}</text>`);
       }
     }
     if (tool==='route' && state.closest) lines.push(line(...state.closest,'measured'));

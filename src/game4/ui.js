@@ -8,7 +8,7 @@ import { towerTime } from './logic.js';
 import { filmBase, trace, inspection, probePoints, shadowReading } from './negative.js';
 import { prefs, reducedMotion as reducedMq } from '../shared/prefs.js';
 import { mission, feedback, guide } from '../shared/mission.js';
-import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo, prompts, assignments, gameLinks } from './ui-tools.js';
+import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo, instruction, filmLabel, filmNumber, gameLinks } from './ui-tools.js';
 import { load, save, reset } from '../shared/storage.js';
 
 const uiKey = 'game4:ui:v1';
@@ -121,7 +121,7 @@ export function createUI(root, engine, data, campaign) {
   restoreWork(load(uiKey, null));
   const choices = (lv) => {
     if (lv.strips) return lv.strips.map((s) => ({ v: s.sec, l: `${s.sec} giây` }));
-    if (lv.plates) return lv.plates.map(plate => ({ v: plate.id, l: `${plate.id} / ${plate.foot === 'L' ? 'trái' : 'phải'}, ${!plate.chip ? 'nguyên' : plate.chip === 'outer-rear' ? 'sứt ngoài' : 'sứt trong'}`, img: plate.img }));
+    if (lv.plates) return lv.plates.map(plate => ({ v: plate.id, l: `Giày ${plate.foot === 'L' ? 'trái' : 'phải'}, ${!plate.chip ? 'gót nguyên' : plate.chip === 'outer-rear' ? 'sứt ngoài' : 'sứt trong'}`, img: plate.img }));
     return lv.options.map(option => ({ v:option.id, l:option.label }));
   };
 
@@ -147,7 +147,7 @@ ${s.flags.won ? `<button class="btn ghost" ${k('showend')}>Màn kết</button>` 
         dots.push(`<span class="${done ? 'done' : l.id === s.current ? 'cur' : ''}">${l.id.slice(1)}</span>`);
         return `<button class="${cls}" ${k('lv', l.id)} aria-disabled="${!open}" aria-label="Màn ${l.id}, ${esc(l.title)}, ${state}" ${l.id === s.current ? 'aria-current="step"' : ''}>${l.id.slice(1)}</button>`;
       }).join('');
-      return `<details class="g4-picker"><summary aria-label="Chọn màn, đã xong ${p.done}/${p.total}" title="Chọn màn">${dots.join('')}</summary>
+      return `<details class="g4-picker"><summary aria-label="Chọn màn, đã xong ${p.done} trong ${p.total}" title="Chọn màn">${dots.join('')}</summary>
 <div class="g4-lvs">${btns}</div></details><span class="g4-score">${s.score} điểm</span>`;
     },
 
@@ -164,10 +164,10 @@ ${s.flags.won ? `<button class="btn ghost" ${k('showend')}>Màn kết</button>` 
         lines = `<svg class="g4-ln" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map((p) => `${p[0] * 150},${p[1] * 100}`).join(' ')}" vector-effect="non-scaling-stroke"/></svg>`;
       }
       const marks = m.map((p, i) => `<i class="g4-mk" style="left:${p[0] * 100}%;top:${p[1] * 100}%"><b>${i + 1}</b></i>`).join('');
-      return `<div class="g4-view${S.overlay ? ' drag' : ''}" tabindex="0" role="group" data-k="view" aria-label="Khung ${f.id}, số cạnh ${f.edge}. Phím mũi tên chỉnh điểm hoặc khung chồng, cộng trừ để phóng.">
+      return `<div class="g4-view${S.overlay ? ' drag' : ''}" tabindex="0" role="group" data-k="view" aria-label="Ảnh ${f.id}, số ${f.edge} ở mép phim. Dùng phím mũi tên để dịch ảnh.">
 <div class="g4-zoom"><div class="g4-layer" data-effect="${S.effect}">${trace(f,lv,S,dr(lv))}${ovf ? `<div class="g4-ov">${trace(ovf,lv,S,dr(lv))}</div>` : ''}</div>
 ${pin ? `<i class="g4-pin" style="left:${pin[0] * 100}%;top:${pin[1] * 100}%"></i>` : ''}${lines}${marks}</div>
-<span class="g4-badge">${f.id}${ovf ? ` + ${ovf.id}` : ` / cạnh ${esc(f.edge)}`} ${pin ? `/ ${pin.map(coord => Math.round(coord * 100)).join(' / ')}` : ''}</span>
+<span class="g4-badge">${f.id}${ovf ? ` và ${ovf.id}` : ''}${pin ? `, ngang ${Math.round(pin[0]*100)}%, dọc ${Math.round(pin[1]*100)}%` : ''}</span>
 ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
 </div>
 <p class="g4-readout" data-readout role="status"></p>
@@ -182,10 +182,10 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const start = clamp(index - 2, 0, data.frames.length - 6);
       const items = data.frames.slice(start, start + 6).map((f, position) => {
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
-        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${phImg(filmBase(f), f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
+        return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Ảnh ${f.id}">${phImg(filmBase(f), f.id, 'thumbnail')}<span class="g4-edge">${f.id}</span></div>`;
       }).join('');
-      return `<div class="g4-strip-h"><span>35 mm / ${index+1}/${data.frames.length}</span>
-<span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
+      return `<div class="g4-strip-h"><span>Ảnh ${index+1} trong ${data.frames.length}</span>
+<span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Ảnh trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Ảnh sau">${icons.back}</button></span></div>
 <div class="g4-reelwrap" role="listbox" aria-label="Cuộn phim, mũi tên để đổi khung" aria-orientation="horizontal" aria-activedescendant="reel-${S.cur}" tabindex="0" data-k="reel" data-reel><div class="g4-reel">${items}</div></div>`;
     },
 
@@ -195,26 +195,25 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const tl = levelTools(lv);
       const tools = tl.map((t) => {
         if (t === 'zoom') {
-          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} ${S.z <= 1 ? 'disabled' : ''} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
+          return `<span class="g4-zg" role="group" aria-label="Cỡ ảnh"><button class="g4-tool" ${k('zout')} ${S.z <= 1 ? 'disabled' : ''} aria-label="Thu nhỏ">Thu</button><output>${S.z} lần</output><button class="g4-tool" ${k('zin')} aria-label="Phóng to">Phóng</button></span>`;
         }
         const m = TOOL_META[t];
         const act = t === 'stampReader';
         const on = t === 'negative' || t === 'redlight' || t === 'overlay' ? S[t] : S.mode === t;
-        return `<button class="g4-tool" ${k('tool', t)} ${act ? '' : `aria-pressed="${on}"`} aria-keyshortcuts="${m.key}" title="${m.label} (${m.key})" aria-label="${m.label}, phím ${m.key}">${icons[m.icon]}</button>`;
+        return `<button class="g4-tool" ${k('tool', t)} ${act ? '' : `aria-pressed="${on}"`} aria-keyshortcuts="${m.key}" title="${m.label} (${m.key})" aria-label="${m.label}">${icons[m.icon]}<span>${m.label}</span></button>`;
       }).join('');
       let extra = '';
       if (S.overlay) {
-        extra = `<div class="g4-ctl"><label class="g4-sl">Độ mờ<input type="range" min="0" max="100" value="${Math.round(S.alpha * 100)}" ${k('alpha')} aria-label="Độ mờ khung chồng"></label>
-<span class="g4-pad" role="group" aria-label="Dời khung chồng"><button class="g4-tool g4-sqt" ${k('nud', 'u')} aria-label="Dời lên">↑</button><button class="g4-tool g4-sqt" ${k('nud', 'l')} aria-label="Dời trái">←</button><button class="g4-tool g4-sqt" ${k('nud', 'd')} aria-label="Dời xuống">↓</button><button class="g4-tool g4-sqt" ${k('nud', 'r')} aria-label="Dời phải">→</button></span></div>`;
+        extra = `<div class="g4-ctl"><label class="g4-sl">Độ mờ<input type="range" min="0" max="100" value="${Math.round(S.alpha * 100)}" ${k('alpha')} aria-label="Độ mờ ảnh trên"></label>
+<span class="g4-pad" role="group" aria-label="Dịch ảnh">${Object.entries({l:'Trái',r:'Phải',u:'Lên',d:'Xuống'}).map(([key,label]) => `<button class="g4-tool" ${k('nud',key)}>${label}</button>`).join('')}</span></div>`;
       } else if (S.mode) {
-        extra = `<div class="g4-ctl"><button class="btn" ${k('midmark')}>${probePoints(FRAMES.get(S.cur), lv, S.mode).length ? 'Chấm mốc kế' : 'Đặt điểm giữa'}</button><button class="btn ghost" ${k('clearmarks')}>Xoá điểm</button></div>`;
+        extra = `<div class="g4-ctl"><button class="btn" ${k('midmark')}>${probePoints(FRAMES.get(S.cur), lv, S.mode).length ? 'Chấm tiếp' : 'Chấm giữa ảnh'}</button><button class="btn ghost" ${k('clearmarks')}>Xoá điểm</button></div>`;
       }
       if (S.mode === 'shadowRuler' && lv.shadows) extra += `<div class="g4-ctl">${lv.shadows[lv.frames[0]].map((shadow,index) => `<button class="btn" ${k('measure',index)}>Đo ${esc(shadow.label.toLowerCase())}</button>`).join('')}</div>`;
       if (lv.id === 'M3') extra += `<div class="g4-ctl"><button class="btn ghost" ${k('focus')}>Soi cửa sổ</button></div>`;
-      if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi ${S.seen.size}/5</p>`;
-      const prompt = lv.bell ? `${lv.bell.frame} ${FRAMES.get(lv.bell.frame).stamp.time} → chuông ${lv.bell.time}. Chỉnh phút rồi đặt giờ.` :
-        lv.id === 'M3' && !S.negative ? 'Soi cửa sổ rồi chọn khung có bốn ô sáng.' : prompts[lv.id];
-      return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id} / ${esc(lv.title)}</h2><p class="g4-task">${prompt}</p></div></div>
+      if (lv.id === 'M11' && S.redlight) extra += `<p class="g4-lbl">Đã soi ${S.seen.size} ảnh</p>`;
+      return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id}. ${esc(lv.title)}</h2><p class="g4-task">${esc(instruction(lv,S.negative))}</p>
+${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
 <div class="g4-tools" role="group" aria-label="Công cụ phòng tối">${tools}<button class="g4-tool g4-info" ${k('info')} aria-label="Hướng dẫn và manh mối" title="Hướng dẫn và manh mối">i</button></div>${extra}
 <div class="g4-panel">${panel(s, lv)}</div>
 <p class="g4-log" role="status" aria-live="polite">${esc(S.log.at(-1) ?? '')}</p>`;
@@ -229,7 +228,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
       return `<div class="g4-endbox">
 <h2 id="g4-et">Phiếu rửa đã ký</h2>${e ? '' : '<p>Gửi bản in F10 và F11 ở đâu?</p>'}
-<button class="btn primary" data-open-second>Cuộn thứ hai / ${campaign.state.solved.length}/${campaign.book.levels.length}</button>
+<button class="btn primary" data-open-second>Cuộn thứ hai</button>
 <div class="g4-endopts">${opts}</div>${scene}
 <p>${state.done.length}/12 màn / ${state.score}/1200 điểm / ${sum(state.hints)} gợi ý / ${sum(state.wrong)} lần sai</p>
 <details><summary>Đọc thêm</summary><h3>Báo cáo phòng tối</h3><p>Lê Mộc / Người rửa: ___________</p>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
@@ -250,47 +249,54 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     }
     const d = dr(lv);
     const kind = kindOf(lv);
+    let settingClock = false;
     if (kind === 'order') {
       const left = lv.pieces.filter((p) => !d.order.includes(p.frame));
       const byF = new Map(lv.pieces.map((p) => [p.frame, p]));
-      const edge = piece => `${esc(piece.edgeShown)} ${piece.upsideDown ? '←' : '→'}`;
-      h += `<div class="g4-opts">${left.map(piece => `<button class="g4-opt" ${k('piece', piece.frame)} aria-label="Xếp cạnh ${esc(piece.edgeShown)}${piece.upsideDown ? ', nằm ngược' : ''}"><span class="g4-rot${piece.upsideDown ? ' up' : ''}">${ph(FRAMES.get(piece.frame), `Cạnh ${piece.edgeShown}`)}</span><b>Cạnh ${edge(piece)}</b></button>`).join('')}</div>
-<ol class="g4-tray" aria-label="Khay theo thứ tự chụp"><li class="g4-lbl">Khay ${d.order.length}/${lv.pieces.length}</li>${d.order.map((frame, index) => `<li><button class="g4-chip" ${k('unpiece', frame)} aria-label="Bỏ cạnh ${byF.get(frame).edgeShown} khỏi vị trí ${index + 1}">${edge(byF.get(frame))} ${icons.close}</button></li>`).join('')}</ol>`;
+      h += `<div class="g4-opts" role="group" aria-label="Ảnh chưa xếp">${left.map(piece => `<button class="g4-opt" ${k('piece', piece.frame)}><span class="g4-rot${piece.upsideDown ? ' up' : ''}">${ph(FRAMES.get(piece.frame), '')}</span><b>${esc(filmLabel(piece)).replace(', ', ',<br>')}</b></button>`).join('')}</div>
+<ol class="g4-tray" aria-label="Ảnh đã xếp">${d.order.map(frame => {
+        const number = esc(filmNumber(byF.get(frame)));
+        return `<li><button class="g4-chip" ${k('unpiece', frame)} aria-label="Bỏ số ${number}">${number} ${icons.close}</button></li>`;
+      }).join('')}</ol>`;
     } else if (kind === 'times') {
-      const applied = lv.frames.every(id => d.vals[id] === towerTime(FRAMES.get(id).stamp.time,-S.offset));
-      h += `<div class="g4-ctl"><button class="btn" ${k('minute',-1)} aria-label="Lùi một phút">−</button><output>${S.offset > 0 ? '+' : ''}${S.offset} phút</output><button class="btn" ${k('minute',1)} aria-label="Tiến một phút">+</button><button class="btn" ${k('clock')}>${applied ? 'Đã đặt giờ' : 'Đặt đồng hồ'}</button></div>`;
-      h += `<details data-answer><summary>Giờ từng khung</summary><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Đọc dấu in khung ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Dấu in'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp khung ${f}"></div>`).join('')}</div></details>`;
+      settingClock = !lv.frames.every(id => d.vals[id] === towerTime(FRAMES.get(id).stamp.time,-S.offset));
+      const current = towerTime(FRAMES.get(lv.bell.frame).stamp.time,-S.offset);
+      const emphasis = active => settingClock && active ? 'btn primary' : 'btn';
+      h += `<div class="g4-ctl"><button class="${emphasis(current > lv.bell.time)}" ${k('minute',-1)} aria-label="Lùi một phút">Lùi</button><output>${current}, chuông ${lv.bell.time}</output><button class="${emphasis(current < lv.bell.time)}" ${k('minute',1)} aria-label="Tiến một phút">Tiến</button><button class="${emphasis(current === lv.bell.time)}" ${k('clock')}>${settingClock ? 'Đặt đồng hồ' : 'Đã đặt giờ'}</button></div>`;
+      h += `<details data-answer><summary>Giờ từng ảnh</summary><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Xem giờ ảnh ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Xem giờ'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp ở ảnh ${f}"></div>`).join('')}</div></details>`;
     } else if (kind === 'pick') {
-      const detail = frame => lv.id !== 'M3' || S.z < 3 ? '' : frame.window && frame.lamp ? (S.negative ? ' / bốn ô tối' : ' / bốn ô sáng') : ' / vũng nước';
+      const detail = frame => lv.id !== 'M3' || S.z < 3 ? '' : frame.window && frame.lamp ? (S.negative ? ', bốn ô tối' : ', bốn ô sáng') : ', vũng nước';
       h += `<div class="g4-opts">${lv.frames.map(id => {
         const frame = FRAMES.get(id);
         const caption = id + detail(frame);
-        return `<button class="g4-opt" ${k('pick', id)} aria-pressed="${d.sel.includes(id)}" aria-label="Chọn khung ${caption}">${ph(frame,id)}<b>${caption}</b></button>`;
+        return `<button class="g4-opt" ${k('pick', id)} aria-pressed="${d.sel.includes(id)}" aria-label="Chọn ảnh ${caption}">${ph(frame,id)}<b>${caption}</b></button>`;
       }).join('')}</div>`;
     } else if (kind === 'overlay') {
       const a = alignInfo(lv, S.off, FRAMES);
-      h += `<p class="g4-lbl">Mốc</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
+      h += `<p class="g4-lbl">Ba vật đứng yên</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
 <p class="g4-lbl">Chỗ lệch</p><div class="g4-opts g4-list" role="radiogroup">${lv.diffs.map((x) => `<button class="g4-opt g4-txt" role="radio" aria-checked="${d.mark === x.id}" ${k('mark', x.id)}><b>${esc(x.label)}</b></button>`).join('')}</div>
 <p class="${a.ok ? 'g4-okline' : 'g4-warn'}">${a.ok ? 'Đã khớp.' : 'Bật So hai ảnh rồi chỉnh cho khớp.'}</p>`;
     } else {
       const strips = lv.strips ? new Map(lv.strips.map((x) => [x.sec, x])) : null;
+      if (lv.plates) h += '<p class="g4-shoe">Lòng giày lõm bên phải, gót mẻ bên trái.</p>';
       if (lv.pins) h += `<div class="g4-opts">${lv.pins.map(pin => `<button class="g4-opt" ${k('pin',pin.id)} aria-pressed="${d.pins.includes(pin.id)}">${esc(pin.label)}</button>`).join('')}</div>`;
       if (lv.people) h += `<p class="g4-lbl">Đếm người</p><div class="g4-opts">${lv.people.map(item => `<button class="g4-opt" ${k('people',item.id)} aria-pressed="${d.people === item.id}">${esc(item.label)}</button>`).join('')}</div>`;
-      if (lv.strips) h += `<label class="g4-sl">Phơi giấy<input type="range" min="4" max="20" step="4" ${k('expose')} value="${S.strip || 4}"></label>`;
-      if (lv.shadows) h += `<details><summary>Số đo bóng</summary><div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]} / ${esc(reading)}</div>`).join('')}</div></details>`;
+      if (lv.strips) h += `<label class="g4-sl">Thời gian in<input type="range" min="4" max="20" step="4" ${k('expose')} value="${S.strip || 4}"></label>`;
+      if (lv.shadows) h += `<details><summary>Số đo bóng</summary><div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]}, ${esc(reading)}</div>`).join('')}</div></details>`;
       h += `<div class="g4-opts ${lv.plates ? 'g4-plates' : 'g4-list'}" role="radiogroup" aria-label="Lựa chọn">${choices(lv).map((o) => {
         const sel = lv.strips ? S.strip === o.v : d.pick === o.v;
         const rv = strips && S.strips[o.v];
-        return `<button class="g4-opt g4-choice" role="radio" aria-checked="${sel}" ${k(lv.strips ? 'strip' : 'cpick', o.v)}>${o.img ? phImg(o.img, o.l) : ''}<b>${esc(o.l)}</b>${rv ? `<small>Chi tiết ${Math.round(rv.shadow*100)}% / Cháy ${Math.round(rv.clip*100)}%</small>` : ''}</button>`;
+        return `<button class="g4-opt g4-choice" role="radio" aria-checked="${sel}" ${k(lv.strips ? 'strip' : 'cpick', o.v)}>${o.img ? phImg(o.img, o.l) : ''}<b>${esc(o.l)}</b>${rv ? `<small>Giữ ${Math.round(rv.shadow*100)}%, trắng ${Math.round(rv.clip*100)}%</small>` : ''}</button>`;
       }).join('')}</div>`;
     }
     if (kind !== 'times' && kind !== 'order') {
-      const label = lv.pins ? 'Ghim và ký' : lv.anchors ? 'Mốc và vệt' : lv.strips ? 'Phơi giấy' : kind === 'pick' ? `Chọn khung / ${d.sel.length}` : 'Chọn đáp án';
+      const label = lv.pins ? 'Chọn bằng chứng' : lv.anchors ? 'Chọn vật và chỗ khác' : lv.strips ? 'Thử in ảnh' : kind === 'pick' ? `Chọn ảnh (${d.sel.length})` : lv.plates ? 'So dấu giày' : 'Chọn câu trả lời';
       h = `<details data-answer><summary>${label}</summary>${h}</details>`;
     }
+    const incomplete = lv.pieces && d.order.length < lv.pieces.length;
     const hs = lv.hints.slice(0,s.hints[lv.id] || 0);
     h += `<ol class="g4-hints">${S.showHints ? hs.map((t) => `<li>${esc(t)}</li>`).join('') : ''}</ol>
-<div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý ${hs.length}/3</span></button><button class="btn primary" ${k('submit')}>${icons.check}<span>Kiểm tra</span></button></div>`;
+<div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý${hs.length ? ` (${hs.length})` : ''}</span></button><button class="btn${settingClock ? '' : ' primary'}" ${k('submit')} ${incomplete ? 'disabled' : ''}>${icons.check}<span>Kiểm tra</span></button></div>`;
     return h;
   }
 
@@ -310,9 +316,16 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     if (names.includes('side')) {
       const level = L();
       const done = st().done.includes(level.id);
+      const draft = dr(level);
+      const remaining = level.pieces?.filter(piece => !draft.order.includes(piece.frame));
       const target = () => {
+        if (remaining?.length) {
+          const smallest = remaining.reduce((left, right) => Number(filmNumber(left)) < Number(filmNumber(right)) ? left : right);
+          guide(root.querySelector(`[data-k="piece:${smallest.frame}"]`));
+          return root.querySelector('.g4-panel .g4-opts');
+        }
         const selector = {
-          M1:'[data-act=piece]', M2:'[data-act=minute]', M3:S.z >= 3 ? '[data-act=pick]' : '[data-act=focus]',
+          M1:'[data-act=piece]', M2:'.g4-ctl button.primary', M3:S.z >= 3 ? '[data-act=pick]' : '[data-act=focus]',
           M4:'[data-act=expose]', M5:S.overlay ? '[data-act=nud]' : '[data-v=overlay]', M6:'[data-act=cpick]',
           M7:'[data-act=pick]', M8:S.overlay ? '[data-act=nud]' : '[data-v=overlay]',
           M9:S.mode ? '[data-act=midmark]' : '[data-v=angleRuler]', M10:S.mode ? '[data-act=measure]' : '[data-v=shadowRuler]',
@@ -320,8 +333,9 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         }[level.id];
         return root.querySelector('.g4-side ' + selector) ?? root.querySelector('[data-act=submit]');
       };
-      help.update({ goal: done ? '' : tasks[data.levels.indexOf(level)], task:assignments[level.id],
-        hint:level.clueCard ?? level.hints[0], target });
+      const hint = remaining?.length ? `Còn ${remaining.length} ảnh. Bấm “Nhìn vào đâu?” nếu muốn tìm số nhỏ nhất còn lại.` : level.clueCard ?? level.hints[0];
+      help.update({ goal: done ? '' : tasks[data.levels.indexOf(level)], task:instruction(level,S.negative),
+        example:level.example, hint, target });
       if (!done && rendered !== level.id) {
         guide(level.pieces ? root.querySelector('.g4-panel .g4-opts') : target());
       }
@@ -372,12 +386,12 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     const parts = [];
     if (S.overlay) {
       const a = alignInfo(lv, S.off, FRAMES);
-      parts.push(`${a.txt} / ${a.ok ? 'Đã khớp' : 'Chưa khớp'}`);
+      parts.push(a.txt);
     }
     if (S.mode) parts.push(measure(S.mode, S.marks));
-    if (S.z > 1) parts.push(`Phóng ${S.z}×`);
+    if (S.z > 1) parts.push(`Phóng ${S.z} lần`);
     const ro = root.querySelector('[data-readout]');
-    if (ro) ro.textContent = parts.join(' / ');
+    if (ro) ro.textContent = parts.join(' ');
   }
 
   // ---------- engine ----------
@@ -566,7 +580,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     let v;
     const bad = (t) => { say(t); audio.fail(); refresh(); };
     if (kind === 'order') {
-      if (d.order.length < lv.pieces.length) return bad('Xếp đủ các mảnh vào khay trước.');
+      if (d.order.length < lv.pieces.length) return bad('Xếp đủ năm ảnh trước nhé.');
       v = d.order;
     } else if (kind === 'times') {
       v = lv.frames.map((f) => (d.vals[f] || '').trim());
@@ -575,18 +589,18 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (!d.sel.length) return bad('Chưa chọn khung nào.');
       v = d.sel;
     } else if (kind === 'overlay') {
-      if (!S.overlay || !alignInfo(lv, S.off, FRAMES).ok) return bad('Hai khung chưa khớp. Chỉnh chồng khung trước.');
-      if (!d.anchors.length || !d.mark) return bad('Chọn mốc và vệt lệch thật.');
+      if (!S.overlay || !alignInfo(lv, S.off, FRAMES).ok) return bad('Bấm So hai ảnh rồi dịch cho trùng nhau.');
+      if (!d.anchors.length || !d.mark) return bad('Chọn ba vật đứng yên và một chỗ khác.');
       v = { anchors: d.anchors, mark: d.mark };
     } else {
       if (d.pick == null) return bad('Chưa chọn đáp án.');
       v = d.pick;
       if (lv.people) {
-        if (!S.overlay || !alignInfo(lv, S.off, FRAMES).ok) return bad('Chồng và căn hai bản can theo dấu cộng.');
+        if (!S.overlay || !alignInfo(lv, S.off, FRAMES).ok) return bad('Bấm So hai ảnh rồi dịch cho trùng dấu cộng.');
         if (!d.people) return bad('Ghi nhận xét về số người.');
         v = { pick:d.pick, people:d.people };
       }
-      if (lv.shadows && Object.keys(d.vals).length < 4) return bad('Dùng Thước bóng đo hai vật ở cả F10 và F11.');
+      if (lv.shadows && Object.keys(d.vals).length < 4) return bad('Bấm Đo bóng rồi đo hai vật ở cả F10 và F11.');
       if (lv.id === 'M11' && S.seen.size < 5) return bad('Soi đủ F12 đến F16 dưới đèn đỏ.');
       if (lv.pins) {
         if (d.pins.length !== 4) return bad('Ghim đúng bốn chứng cứ.');
@@ -606,9 +620,9 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         const info = R('info');
         info.innerHTML = `<div class="g4-endbox"><h2 id="g4-it">${esc(lv.title)}</h2>
           <div class="g4-scene">${phImg(lv.scene, lv.title)}</div>
-          <p>${esc(lv.task)}</p>${lv.clueCard ? `<p class="g4-clue">${esc(lv.clueCard)}</p>` : ''}
+          <p>${esc(instruction(lv,S.negative))}</p><p>${esc(lv.example)}</p>${lv.clueCard ? `<p class="g4-clue">${esc(lv.clueCard)}</p>` : ''}
           <p>Vuốt cuộn phim hoặc dùng mũi tên. Chọn một khung để xem chi tiết.</p>
-          ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label} / ${TOOL_META[tool].key}</p>`).join('')}
+          ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label}, phím ${TOOL_META[tool].key}</p>`).join('')}
           ${lv.hints.slice(0,st().hints[lv.id] || 0).map(hint => `<p>${esc(hint)}</p>`).join('')}
           <button class="btn primary" ${k('closeinfo')}>Đóng</button></div>`;
         info.showModal(); break;

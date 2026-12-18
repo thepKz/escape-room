@@ -2,7 +2,8 @@ import { button, el, fold, ico, label, row, select, text, timeInput, title } fro
 import { layerNames } from './ui-overlay.js';
 import { audience, correction } from './turns.js';
 
-const verbs = { 'khớp': 'xác nhận', 'bác': 'bác', 'trước': 'xảy ra trước' };
+const verbs = { 'khớp': 'khớp với', 'bác': 'trái với', 'trước': 'xảy ra trước' };
+const relations = { 'khớp':'giống nhau', 'bác':'trái nhau', 'trước':'dòng đầu xảy ra trước' };
 const edgeText = ([from, relation, to]) => `${from} ${verbs[relation]} ${to}`;
 const fieldValues = (focus, answer) => Object.keys(focus.fields).map(name => answer[name]).join(' / ');
 
@@ -19,21 +20,21 @@ export function thread(ui, view) {
   const { current, points, dossier, sheet, threadError } = ui.store.game;
   const { store } = ui, { state } = store;
   const focus = current(state);
-  const options = [...state.opened].sort().map(id => [id, `${id} / ${points.get(id).point.location}`]);
+  const options = [...state.opened].sort().map(id => [id, `${id}: ${points.get(id).point.location}`]);
   const preview = el('div', { className: 'comparison' });
   function compare() {
     preview.replaceChildren();
     for (const id of [from.value, to.value]) {
       if (!id) continue;
       const { doc, point } = points.get(id);
-      preview.append(button([el('strong', {}, `${id} / ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
+      preview.append(button([el('strong', {}, `${id}: ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
         () => ui.openDoc(doc.id, id), 'jump'));
     }
     store.send('view', { value: { page: 'thread', from: from.value, relation: relation.value, to: to.value, pair:view.pair } });
   }
   const from = select('from', options, view.from ?? state.pin, compare);
   const to = select('to', options, view.to, compare);
-  const relation = select('relation', dossier.scoring.relations.map(name => [name, verbs[name]]), view.relation, compare);
+  const relation = select('relation', dossier.scoring.relations.map(name => [name, relations[name]]), view.relation, compare);
   function connect() {
     const value = [from.value, relation.value, to.value];
     const error = threadError(store.state, value);
@@ -46,20 +47,20 @@ export function thread(ui, view) {
   const count = sheet(state).threads.length;
   const complete = count === dossier.scoring.threadsPerFocus;
   if (!complete && view.pair && from.value && to.value) {
-    return [row(label('Quan hệ', relation), button('Đổi chiều', () => ui.go('thread', {
+    return [row(label('Hai dòng này', relation), button('Đổi chỗ', () => ui.go('thread', {
       pair:true, from:to.value, to:from.value, relation:relation.value,
     }, true), 'minor')), preview, button([ico('thread'), 'Nối hai dòng'], connect, 'primary', { id:'connect' })];
   }
-  return [title(`${focus.id} / ${focus.title}`),
+  return [title(`${focus.id}: ${focus.title}`),
     store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
-      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :
+      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một cặp. Nếu nói về thời gian, chọn việc xảy ra trước làm dòng đầu.')], [['Trở lại']])) :
     fold('Mục cần nối', text(focus.question), el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
       text('Chọn hai dòng rồi cho biết dòng đầu có khớp với dòng sau không. Chỉ khi chúng khớp nhau mới được đổi chỗ.'),
       text('Mỗi ý cần một cặp. Bạn nối theo thứ tự nào cũng được.')),
-    count > 0 && fold(`Đã nối ${count}/${dossier.scoring.threadsPerFocus}`, threadList(ui)),
+    count > 0 && fold(`Đã nối ${count} cặp`, threadList(ui)),
     options.length < 2 ? [text('Bạn cần đọc ít nhất hai dòng rồi mới nối được.'), button('Mở hồ sơ', () => ui.go('list'), 'primary')] :
       sheet(state).threads.length < dossier.scoring.threadsPerFocus && [
-        label('Từ', from), label('Quan hệ', relation), label('Đến', to), fold('Đọc hai dòng', preview),
+        label('Dòng đầu', from), label('Hai dòng này', relation), label('Dòng sau', to), fold('Đọc hai dòng', preview),
         button([ico('thread'), 'Nối hai dòng'], connect, 'primary', { id: 'connect' })],
     complete && store.game.grade(state).extra.length > 0 && text(correction(store.game,state), 'warning'),
     button(complete ? 'Trả lời' : 'Về phiếu', () => ui.go('focus', { answer:complete }), complete ? 'primary' : 'control')];

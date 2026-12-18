@@ -169,7 +169,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 .g4-sl { display: flex; align-items: center; gap: 8px; font-size:max(.813rem,13px); color: var(--ink-dim); }
 .g4-sl input { width: 140px; height: 44px; accent-color: var(--g4-acc); }
-.g4-pad { display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
+.g4-pad { display:flex; flex-wrap:wrap; }
 
 .g4-panel { margin-top: 12px; display: grid; gap: 8px; }
 .g4-h { margin: 0; font: 600 1.05rem var(--font-serif); }
@@ -308,7 +308,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-app .g4-reel { width:100%; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(3px,.7vw,10px); padding-inline:4px; }
 .g4-reel .g4-fr { width:100%; height:auto; min-height:44px; aspect-ratio:1.5; cursor:pointer; }
 .g4-reelwrap:focus-visible { outline:2px solid var(--lamp); }
-.g4-tools .g4-tool { width:44px; justify-content:center; padding:0; }
+.g4-tools .g4-tool { justify-content:center; padding:0 8px; }
 .g4-key { display:flex; gap:10px; align-items:center; }
 .g4-info { margin-left:auto; font:bold 1.3rem var(--font-serif); color:var(--lamp); border-radius:50%; }
 .g4-side .g4-h { margin:4px 0; font-size:1.4rem; color:var(--lamp); }
@@ -372,14 +372,23 @@ body { background: #16100b; color: #f9f4ee; }
 .case-bench:has(form) .bench-rank,
 .case-bench:has(form) [data-bench=prev] span { display:none; }
 
-.g4-strip-h > span:last-child { display:flex; gap:8px; }
+.g4-strip-h > span:last-child { display:flex; gap:8px; margin-left:auto; }
+.g4-app .g4-strip-h > span:first-child, .g4-nav > .g4-score, .g4-app:has([data-act=clock]) .g4-stamp { display:none; }
+.g4-app.measuring .g4-brief, .g4-app.signed .g4-example { display:none; }
+.g4-app .g4-shoe { margin:0; color:var(--lamp); }
+.case-bench:has(form) .mission p span { display:none; }
 .g4-app .g4-top, .g4-app .g4-zg { gap:8px; }
 .g4-app .g4-panel { margin-top:10px; }
 .g4-app .g4-side .g4-ctl, .g4-app .g4-picker .g4-lvs { gap:8px; }
 .g4-app:has([data-answer][open]) .g4-zg > button:disabled { display:none; }
 .g4-app .g4-brief .g4-task { line-height:1.56; }
 .g4-side:has(.g4-tray) { position:relative; }
-.g4-side:has(.g4-tray) .g4-brief { grid-template-columns:1fr; padding-right:54px; min-height:48px; }
+.g4-side:has(.g4-tray) .g4-brief { grid-template-columns:1fr; padding-right:58px; min-height:48px; }
+.g4-example { color:var(--lamp); margin:0; }
+.g4-app:has(.g4-tray) :is(.g4-badge,.g4-strip-h,.g4-edge,.g4-tools button span), .g4-tray:empty { display:none; }
+.g4-panel .g4-tray { justify-content:center; }
+.g4-tray li { flex:none; }
+.g4-opt[data-act=piece] b { line-height:1.45; }
 .g4-side:has(.g4-tray) .g4-brief .g4-ph { display:none; }
 .g4-side:has(.g4-tray) .g4-tools { position:absolute; top:6px; right:12px; }
 .g4-panel:has(.g4-tray) .g4-opts { padding:5px; }

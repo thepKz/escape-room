@@ -103,62 +103,72 @@
   "overlays": {
     "ticket": {
       "title":"Hai nửa phiếu", "points":["B02.a","B06.a"], "instrument":"register",
-      "instruction":"Đưa khía than về khía cuống. Đọc hai lỗ kim từ trái qua phải.",
-      "controls":{"face":["Bản in than","Giữ nguyên","Lật ngang"],"left":["Lỗ trái",1,2,3,4,5,6,7,8],"right":["Lỗ phải",1,2,3,4,5,6,7,8]},
+      "instruction":"Lật ngang giấy than nếu vết khuyết lệch bên. Đọc hai số trên lỗ từ trái sang phải.",
+      "example": "Trên tám cột, lỗ thứ hai từ phải nằm ở cột 7.",
+      "controls":{"face":["Cách đặt giấy","Giữ nguyên","Lật ngang"],"left":["Lỗ bên trái",1,2,3,4,5,6,7,8],"right":["Lỗ bên phải",1,2,3,4,5,6,7,8]},
       "expected":{"face":"Lật ngang","left":2,"right":6}
     },
     "shares": {
       "title":"Cân và lệ", "points":["B06.b","B07.a","B07.b"], "instrument":"scale",
-      "instruction":"Trừ cân nặng của sọt. Tìm cách chia cá đúng tháng trên phiếu vừa ghép.",
-      "controls":{"net":["Cá tịnh (kg)",68,72,80,88,96],"crew":["Suất người",2,3,4,5]},
+      "instruction":"Trừ cân nặng của sọt. Chia số cá còn lại theo tháng ghi trên phiếu.",
+      "example": "Cả sọt nặng 30 ký, sọt rỗng nặng 3 ký thì có 27 ký cá.",
+      "controls":{"net":["Cá nặng mấy ký?",68,72,80,88,96],"crew":["Phần của mấy người?",2,3,4,5]},
       "expected":{"net":80,"crew":3}
     },
     "bell": {
       "title":"Chuông thử", "points":["B09.b","B10.a","B11.a","B10.b"], "instrument":"time",
-      "instruction":"Dời dải đỏ tới khi cả chuông và màn trùng trống tháp. Giữ độ dời cho cả đêm.",
-      "controls":{"shift":["Đỏ cộng (phút)",-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8]},
+      "instruction":"Chỉnh giờ đỏ cho tiếng chuông và lúc kéo màn khớp với giờ tháp.",
+      "example": "Đồng hồ đỏ chậm ba phút thì cộng ba phút.",
+      "controls":{"shift":["Giờ đỏ cộng mấy phút?",-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8]},
       "expected":{"shift":-4}
     },
     "break": {
       "title":"Vệt sóng", "points":["B09.c","B10.b","B08.a"], "instrument":"time",
-      "instruction":"Quy về giờ tháp. Đặt lúc đứt tiếng cạnh tiếp điểm màn.",
-      "controls":{"time":["Đứt tiếng","23:39","23:43","23:47","23:51"],"gap":["Cách nhau (phút)",0,2,4,8]},
+      "instruction":"Đổi lúc mất tiếng sang giờ tháp. Từ đó tới khi màn khép là mấy phút?",
+      "example": "Từ 9 giờ 01 đến 9 giờ 06 là năm phút.",
+      "controls":{"time":["Giờ mất tiếng","23:39","23:43","23:47","23:51"],"gap":["Cách nhau mấy phút?",0,2,4,8]},
       "expected":{"time":"23:43","gap":4}
     },
     "reef": {
       "title":"Đường dọi", "points":["B12.a","B12.b","B13.a","B11.b"], "instrument":"rays",
-      "instruction":"Từ ngọn cao, kéo hai tia qua từng vị trí phao đến hàng 4. Che thử để phá cặp sai.",
-      "controls":{"old":["Cột cũ",1,2,3,4,5,6],"new":["Cột mới",1,2,3,4,5,6],"cover":["Che","Đèn bậc","Ngọn cao","Đèn kho"]},
+      "instruction":"Theo hai đường từ đèn qua phao tới hàng 4. Đọc cột rồi thử che từng đèn.",
+      "example": "Đường chạm số 5 ở hàng trên thì đọc là cột 5.",
+      "controls":{"old":["Cột phao cũ",1,2,3,4,5,6],"new":["Cột phao mới",1,2,3,4,5,6],"cover":["Che đèn nào?","Đèn bậc","Ngọn cao","Đèn kho"]},
       "expected":{"old":2,"new":6,"cover":"Ngọn cao"}
     },
     "pulse": {
       "title":"Quãng tối", "points":["B04.b","B13.b","B08.c"], "instrument":"flashes",
-      "instruction":"Xoay vòng đếm. Chọn nhóm đầu theo quy ước rồi nhận diện nhịp được nhắc lại.",
-      "controls":{"first":["Nhóm đầu",1,2,3],"light":["Hiệu gốc","Đèn thử","Bến Trong","Bậc Tây"]},
+      "instruction":"Tìm nhóm chớp đầu tiên. Đếm từng nhóm rồi so với nhịp của từng đèn.",
+      "example": "Hai chớp rồi nghỉ lâu mới chớp tiếp thì nhóm đầu có hai.",
+      "controls":{"first":["Nhóm nào đứng đầu?",1,2,3],"light":["Đèn nào chớp như vậy?","Đèn thử","Bến Trong","Bậc Tây"]},
       "expected":{"first":3,"light":"Bậc Tây"}
     },
     "sight": {
       "title":"Cọc khía", "points":["B13.c","B14.a","B14.b"], "instrument":"register",
-      "instruction":"Căn khía như từ tàu. Đọc lại cột đèn đứng và cột ngọn xách tay khi tới ghềnh.",
-      "controls":{"face":["Bản dập","Giữ nguyên","Lật ngang"],"fixed":["Đứng",1,2,3,4,5,6,7],"moving":["Di động",1,2,3,4,5,6,7]},
+      "instruction":"Lật hình cho chỗ khuyết đúng phía nhìn từ tàu. Đọc cột của từng đèn.",
+      "example": "Đèn đứng ngay trên số 6 thì chọn cột 6.",
+      "controls":{"face":["Cách đặt hình","Giữ nguyên","Lật ngang"],"fixed":["Cột đèn đứng yên",1,2,3,4,5,6,7],"moving":["Cột đèn xách tay",1,2,3,4,5,6,7]},
       "expected":{"face":"Lật ngang","fixed":5,"moving":2}
     },
     "rail": {
       "title":"Kim bấm", "points":["B15.b","B16.a","B08.d"], "instrument":"time",
-      "instruction":"Đưa kim về số 0 đúng lúc hai mạn chạm nhau. Phân biệt phút vớt và phút tuột dây.",
-      "controls":{"time":["Qua lan can","23:56","23:57","23:58","23:59","00:00"],"gap":["Tới tuột dây (giây)",0,30,60,90,120]},
+      "instruction":"Tính từ lúc hai tàu chạm nhau. Người được vớt lên lúc nào? Bao lâu sau dây tuột?",
+      "example": "Kim đi từ 10 đến 25 giây thì đã qua 15 giây.",
+      "controls":{"time":["Giờ qua lan can","23:56","23:57","23:58","23:59","00:00"],"gap":["Mấy giây sau dây tuột?",0,30,60,90,120]},
       "expected":{"time":"23:58","gap":60}
     },
     "return": {
       "title":"Đường về bậc", "points":["B12.c","B15.b","B15.c"], "instrument":"distance",
-      "instruction":"Giả sử quay vào ngay lúc áp mạn. So thời gian tối thiểu với toàn bộ thời gian tới khi khuất mũi đá.",
-      "controls":{"need":["Cần (phút)",6,12,18,24,30],"have":["Có (phút)",14,15,16,17,18]},
+      "instruction":"Nếu quay lại ngay khi hai tàu chạm nhau, tàu có kịp đến bậc đá không?",
+      "example": "Phải đi 25 phút mà chỉ còn 20 phút thì không kịp.",
+      "controls":{"need":["Cần bao nhiêu phút?",6,12,18,24,30],"have":["Còn bao nhiêu phút?",14,15,16,17,18]},
       "expected":{"need":24,"have":17}
     },
     "burst": {
       "title":"Bốn dấu", "points":["B17.b","B18.a","B04.b","B13.b"], "instrument":"burst",
-      "instruction":"Ghép mã. Đổi dấu đầu về giờ tháp, cộng ba khoảng giây đúng thứ tự để đặt dấu thứ tư.",
-      "controls":{"start":["Dấu đầu","00:08:56","00:12:56","00:16:56","00:20:56"],"second":["Dấu thứ hai","00:12:57","00:12:58","00:12:59","00:16:59"],"last":["Dấu cuối","00:12:59","00:13:01","00:13:02","00:17:02"]},
+      "instruction":"Đổi giờ đầu sang giờ tháp. Cộng lần lượt ba khoảng giây để tìm giờ cuối.",
+      "example": "Thêm ba giây vào 9 giờ 59 phút 58 giây thì sang 10 giờ 01 giây.",
+      "controls":{"start":["Giờ lần đầu","00:08:56","00:12:56","00:16:56","00:20:56"],"second":["Giờ lần hai","00:12:57","00:12:58","00:12:59","00:16:59"],"last":["Giờ lần cuối","00:12:59","00:13:01","00:13:02","00:17:02"]},
       "expected":{"start":"00:12:56","second":"00:12:59","last":"00:13:02"}
     }
   },

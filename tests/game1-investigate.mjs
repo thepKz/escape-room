@@ -6,17 +6,17 @@ const clock = value => new Date(value*60000).toISOString().slice(11,16);
 const stamp = line => line.match(/\d\d:\d\d/)?.[0];
 
 function relationship(first, second, offset) {
-  if (/nửa đêm/.test(second) && /đưa tận tay|NHẬN/.test(first)) return 'bác';
-  if (/mất điện/.test(second) && /đọc được|nét liền/.test(first)) return 'bác';
-  if (/kênh chính im/i.test(first) && /màn sắt/i.test(second) && minutes(stamp(first)) + offset() < minutes(stamp(second))) return 'xảy ra trước';
-  return 'xác nhận';
+  if (/nửa đêm/.test(second) && /đưa tận tay|NHẬN/.test(first)) return 'trái nhau';
+  if (/mất điện/.test(second) && /đọc được|nét liền/.test(first)) return 'trái nhau';
+  if (/kênh chính im/i.test(first) && /màn sắt/i.test(second) && minutes(stamp(first)) + offset() < minutes(stamp(second))) return 'dòng đầu xảy ra trước';
+  return 'giống nhau';
 }
 
 export async function investigate(page, touch, trace, goal) {
   page.setDefaultTimeout(4500);
   const signed = [], journal = new Map();
   const button = name => page.getByRole('button', { name, exact:typeof name === 'string' });
-  const tile = label => page.getByRole('option', { name:new RegExp(`^${label} /`) });
+  const tile = label => page.getByRole('option', { name:new RegExp(`^${label}:`) });
   const field = name => page.getByRole('combobox', { name, exact:true }).or(page.getByRole('textbox', { name, exact:true }));
   const sheet = page.getByRole('article');
   const dialog = page.getByRole('dialog');
@@ -74,10 +74,10 @@ export async function investigate(page, touch, trace, goal) {
   }
   async function ask() {
     await tap('Làm gì tiếp?');
-    for (const level of [2,3]) await tap(`Gợi ý ${level}/3`);
+    for (const level of [2,3]) await tap(`Gợi ý ${level}`);
     const clue = await dialog.innerText();
     assert.doesNotMatch(clue,/Xem mẫu|Xem cách nối/);
-    const lines = [...clue.matchAll(/(D\d+\.\w) \/ ([^\n]+)/g)].map(([,id,label]) => ({ id,label:label.trim() }));
+    const lines = [...clue.matchAll(/(D\d+\.\w): ([^\n]+)/g)].map(([,id,label]) => ({ id,label:label.trim() }));
     await tap('Để sau');
     return { lines, clue };
   }
@@ -85,7 +85,7 @@ export async function investigate(page, touch, trace, goal) {
     await tap(tile(label), label);
     if (checkBack) {
       await tap('Trở lại');
-      assert.ok(await sheet.getByRole('button', { name:/^Bỏ ghim \// }).isVisible());
+      assert.ok(await sheet.getByRole('button', { name:/^Bỏ ghim dòng/ }).isVisible());
       await tap('Đóng bảng');
       await tap(tile(label), label);
     }
@@ -104,7 +104,7 @@ export async function investigate(page, touch, trace, goal) {
     const title = sheet.getByRole('heading', { name:new RegExp(`^${id}`) });
     await title.scrollIntoViewIfNeeded();
     const lines = sheet.getByRole('button', { name:/^(Ghim|Nối với|Bỏ ghim) .*D\d+\./ });
-    const steps = sheet.getByRole('button', { name:/\d+\/\d+$/ });
+    const steps = sheet.getByRole('button', { name:/, bước \d+$/ });
     for (let tries = 0; tries < 8 && await steps.count(); tries++) {
       await tap(steps.first(), await steps.first().innerText());
     }
@@ -113,7 +113,7 @@ export async function investigate(page, touch, trace, goal) {
       const copy = (await line.innerText()).trim();
       journal.set(copy, label);
     }
-    const target = sheet.getByRole('button', { name:new RegExp(` / ${id}\\.`) });
+    const target = sheet.getByRole('button', { name:new RegExp(` dòng ${id}\\.`) });
     const copy = await target.innerText();
     if (magnify) {
       await target.evaluate(line => line.scrollIntoView({ block:'center' }));
@@ -137,11 +137,11 @@ export async function investigate(page, touch, trace, goal) {
       const holes = left.match(/lỗ cột (\d+) và (\d+)/).slice(1).map(Number);
       if (/sứt phía trái/.test(left) && /sứt sát mép phải/.test(right)) {
         const axis = Number(left.match(/bằng (\d+) trừ/)[1]);
-        await choose('Mặt đặt lên trên','Soi gương trái phải');
+        await choose('Cách đặt','Lật ngang');
         holes.reverse().forEach((value,index) => { holes[index] = axis - value; });
       }
-      await choose('Lỗ trái',holes[0]);
-      await choose('Lỗ phải',holes[1]);
+      await choose('Lỗ bên trái',holes[0]);
+      await choose('Lỗ bên phải',holes[1]);
       await photo('05-giay-than');
     } else if (photoPair) {
       await write('Giờ tháp của ảnh sau',clock(minutes(stamp(find(/song cửa kho/))) + offset()));
@@ -152,8 +152,8 @@ export async function investigate(page, touch, trace, goal) {
       for (let minute = 0; minute < Math.abs(shift); minute++) await tap(shift < 0 ? 'Lùi một phút' : 'Tiến một phút');
       await photo('07-hai-dai');
     }
-    await tap('Kiểm hai lớp');
-    if (await button('Kiểm hai lớp').isVisible()) throw Error(await page.locator('body').innerText());
+    await tap('Kiểm hai tờ');
+    if (await button('Kiểm hai tờ').isVisible()) throw Error(await page.locator('body').innerText());
   }
   async function conclude() {
     await tap(page.getByText('Trả lời', { exact:true }).filter({ visible:true }).last(), 'Trả lời');
@@ -190,7 +190,7 @@ export async function investigate(page, touch, trace, goal) {
       const first = await read(lines[0],clue,!wire && !signed.length);
       await tap('Đóng bảng');
       const second = await read(lines[1],clue,false,!wire && !signed.length);
-      await choose('Quan hệ',relationship(first,second,offset));
+      await choose('Hai dòng này',relationship(first,second,offset));
       if (!wire && !signed.length) await photo('03-noi');
       await tap('Nối hai dòng');
     }

@@ -172,13 +172,14 @@
       "answer": {"type":"order","value":["F01","F04","F10","F11","F17"]},
       "check": ["array equals answer","stamp date then time strictly increasing along answer"],
       "hints": [
-        "Số cạnh phim chạy theo mũi tên ở mép phim.",
-        "Một mảnh nằm ngược: đọc là 01 nhưng mũi tên quay ngược.",
-        "Mảnh dấu in 23:34 đứng thứ ba; xoay lại thì đọc là 10."
+        "Mép phải thì đọc như thường. Mép trái thì đọc từ phải sang trái.",
+        "Chọn nhầm à? Chạm lại số đã xếp để lấy ảnh ra.",
+        "Số 01 ở mép trái đọc là 10."
       ],
       "traps": ["đọc 01 thành 1","xếp dấu 00:40 lên đầu vì quên ngày 15"],
-      "task": "Chạm từng mảnh theo thứ tự chụp. Chạm lại trong khay để lấy ra.",
-      "finding": "Dấu 00:40 thuộc ngày 15. Mảnh ngược nằm giữa cuộn."
+      "task": "Xếp số ở mép phim từ nhỏ đến lớn.",
+      "example": "Mép trái đọc ngược: 02 là 20.",
+      "finding": "Ảnh lúc 00:40 thuộc ngày 15. Ảnh bị lật nằm giữa cuộn."
     },
     {
       "id": "M2",
@@ -189,10 +190,11 @@
       "d": "D1",
       "min": 3,
       "frames": ["F01","F04","F10","F11","F17"],
-      "clueCard": "Trống hầm: chuông thử vang 23:30 (giờ tháp).",
+      "clueCard": "Mộc chụp F10 đúng lúc chuông reo. Chỉnh một lần cho cả năm ảnh.",
       "answer": {"type":"value","value":["20:34","20:55","23:30","23:47","00:36"]},
       "tools": ["stampReader","clock"],
-      "task": "Đọc dấu trên năm khung rồi ghi giờ tháp. F10 chụp lúc chuông rung.",
+      "task": "Chỉnh F10 trùng giờ chuông rồi bấm Đặt đồng hồ.",
+      "example": "Máy chỉ 8 giờ 02, chuông reo lúc 8 giờ thì lùi hai phút.",
       "bell": {"frame":"F10","time":"23:30"},
       "hints": [
         "So giờ trên F10 với giờ chuông thử.",
@@ -214,7 +216,9 @@
       "frames": ["F01","F04","F10","F11","F17"],
       "answer": {"type":"set","value":["F01","F10","F11"]},
       "tools": ["negative","zoom"],
-      "task": "Chọn mọi khung có cửa sổ kho sáng. Soi ô kính ở độ phóng 3×.",
+      "task": "Soi cửa sổ rồi chọn khung có bốn ô tối.",
+      "positiveTask": "Soi cửa sổ rồi chọn khung có bốn ô sáng.",
+      "example": "Khi đảo màu, đèn đang sáng trông như một đốm đen.",
       "hints": ["Âm bản biến vùng sáng thành tối.","Tìm thanh chia bốn ô của cửa sổ.","Hai mảng tối ở bậc vôi không có chữ thập."],
       "traps": ["Vũng nước phản sáng giống cửa sổ."],
       "scare": "S2",
@@ -243,7 +247,8 @@
       "hints": ["Vùng tối phải còn đọc được chi tiết.","Vùng sáng không được trắng bệch.","Dải ở giữa."],
       "traps": ["dải 16 trông rõ ở vùng tối nhưng cháy vạch sáng"],
       "scare": "S1",
-      "task": "Chọn thời gian in F11. Giữ ít nhất 70% chi tiết tối và để cháy sáng nhiều nhất 15%.",
+      "task": "Thử từng số giây. Chọn ảnh giữ ít nhất 70% chi tiết và trắng tối đa 15%.",
+      "example": "Giữ được 80% nhưng trắng 25% thì vẫn phải bỏ.",
       "finding": "Phơi 12 giây giữ được cả vùng dưới mái hiên lẫn viền đỉnh tháp."
     },
     {
@@ -258,15 +263,15 @@
       "frames": ["F10","F11"],
       "alignTolerance": 0.004,
       "alignMode": "translate",
-      "clueCard": "Mộc ghi bên lề: “21:05, tôi kê thùng giấy lên cao rồi chằng chặt vào giá cố định.”",
+      "clueCard": "21:05, thùng giấy đã chằng chặt. Bỏ qua mưa và chuông.",
       "anchors": [
-        {"id":"cot_cua","label":"cột cửa","fixed":true,"F10":[0.52,0.61],"F11":[0.532,0.602]},
-        {"id":"thung_giay","label":"thùng giấy đã chằng chặt","fixed":true,"F10":[0.762,0.813],"F11":[0.774,0.805]},
-        {"id":"bong_kho","label":"bóng đèn kho","fixed":true,"F10":[0.543,0.39],"F11":[0.555,0.382]},
-        {"id":"ghe","label":"ghế","fixed":false,"F10":[0.365,0.755],"F11":[0.377,0.747],"reject":"Ghế người dời được, không nhận làm mốc."},
+        {"id":"cot_cua","label":"Cột cửa","fixed":true,"F10":[0.52,0.61],"F11":[0.532,0.602]},
+        {"id":"thung_giay","label":"Thùng đã buộc","fixed":true,"F10":[0.762,0.813],"F11":[0.774,0.805]},
+        {"id":"bong_kho","label":"Đèn kho","fixed":true,"F10":[0.543,0.39],"F11":[0.555,0.382]},
+        {"id":"ghe","label":"Ghế","fixed":false,"F10":[0.365,0.755],"F11":[0.377,0.747],"reject":"Ghế người dời được, không nhận làm mốc."},
         {
           "id": "ao_dau",
-          "label": "áo dầu vắt lưng ghế",
+          "label": "Áo trên ghế",
           "fixed": false,
           "F10": [0.37,0.674],
           "F11": [0.382,0.666],
@@ -274,17 +279,18 @@
         }
       ],
       "diffs": [
-        {"id":"d_thap","label":"đỉnh tháp sáng thành đen","at":[0.76,0.09],"r":0.05,"real":true},
-        {"id":"d_chuong","label":"quả chuông nhoè rồi đứng yên","at":[0.46,0.326],"r":0.04,"real":false,"explain":"Chuông thử 23:30 (M2)."},
-        {"id":"d_mua1","label":"vệt mưa","at":[0.15,0.2],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
-        {"id":"d_mua2","label":"vệt mưa","at":[0.55,0.1],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
-        {"id":"d_mua3","label":"vệt mưa","at":[0.89,0.45],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."}
+        {"id":"d_thap","label":"Đỉnh tháp tối đi","at":[0.76,0.09],"r":0.05,"real":true},
+        {"id":"d_chuong","label":"Chuông hết nhoè","at":[0.46,0.326],"r":0.04,"real":false,"explain":"Chuông thử 23:30 (M2)."},
+        {"id":"d_mua1","label":"Mưa bên trái","at":[0.15,0.2],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
+        {"id":"d_mua2","label":"Mưa ở giữa","at":[0.55,0.1],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."},
+        {"id":"d_mua3","label":"Mưa bên phải","at":[0.89,0.45],"r":0.05,"real":false,"angleDeg":12,"explain":"Mưa chéo 12°, đổi mỗi khung."}
       ],
       "answer": {"type":"set","value":{"anchors":["cot_cua","thung_giay","bong_kho"],"mark":"d_thap"}},
       "check": ["anchors set equals answer.anchors","translation within alignTolerance of (0.012, -0.008)","exactly one diff has real=true"],
       "hints": ["Tìm những vật đã gắn hoặc buộc chặt vào kho trước cả hai lần chụp.","Khớp xong, loại vệt giải thích được bằng chuông và mưa.","Còn một vệt ở đỉnh tháp."],
       "traps": ["lấy ghế, áo dầu làm mốc","khoanh chuông vì đổi nhiều"],
-      "task": "Chồng hai ảnh, kéo tới khi ba mốc đứng yên trùng nhau. Chọn ba mốc và khoanh vệt không do mưa hay chuông.",
+      "task": "So hai ảnh cho khớp. Chọn ba vật cố định và một chỗ khác.",
+      "example": "Nếu thấy hai mái nhà, dịch ảnh đến khi chỉ còn một mái.",
       "finding": "Chỉ đỉnh tháp đổi sáng thành tối mà không giải thích được bằng mưa hay chuông."
     },
     {
@@ -297,7 +303,7 @@
       "min": 6,
       "tools": ["zoom","stampReader"],
       "frames": ["F04","F17"],
-      "clueCard": "Đối bản dập trong sổ trực với ảnh số 14 trong Hồ Sơ. Giữ mũi giày hướng lên.",
+      "clueCard": "Xoay mũi giày lên trên. Chỗ lõm ở lòng bàn chân nằm về phía ngón cái.",
       "plates": [
         {"id":"P1","img":"I19","foot":"R","chip":null},
         {"id":"P2","img":"I20","foot":"R","chip":"outer-rear"},
@@ -308,8 +314,9 @@
       "check": ["foot == L","chip == outer-rear","exactly one plate satisfies both"],
       "hints": ["Xác định trái hay phải bằng vòm gan bàn chân.","Hai trong bốn dấu là gương của nhau.","Sứt ở mép phía ngoài, sau gót."],
       "traps": ["P2 đúng chỗ sứt nhưng sai chân","P4 đúng chân nhưng sai chỗ sứt"],
-      "task": "Trong bốn bản dập, tìm bản khớp cả vòm chân lẫn chỗ khuyết ở gót.",
-      "finding": "Bản dập P3 có khuyết ngoài sau ở gót trái.",
+      "task": "So chỗ lõm và gót mẻ để chọn đúng dấu giày.",
+      "example": "Lòng bàn chân lõm bên trái thì đó là giày phải.",
+      "finding": "Gót giày trái bị mẻ ở mép ngoài.",
       "links": [{"game":1,"label":"Hồ Sơ: bản dập ở bìa sau sổ trực (D01.d) và ảnh dấu giày (D14.a)"}]
     },
     {
@@ -323,7 +330,8 @@
       "frames": ["F02","F03","F04","F05","F06","F07","F08","F09","F17"],
       "answer": {"type":"set","value":["F04","F17"]},
       "tools": ["zoom","stampReader"],
-      "task": "Chọn hai số ảnh Yên muốn rửa chung lúc 00:38.",
+      "task": "Tìm hai ảnh chụp bậc thềm có thước gỗ.",
+      "example": "Một viên gạch nứt giống nhau cũng giúp nhận ra cùng một chỗ.",
       "hints": ["Xem kỹ nền dưới đồ vật.","Vết bánh xe không có vòm bàn chân.","Chọn cả hai ảnh bậc vôi có thước gỗ."],
       "traps": ["F07 có hai vệt tròn của bánh xe."],
       "finding": "F04 và F17 chụp cùng bậc vôi. Trong F04, mắt xích đã quấn khăn."
@@ -339,12 +347,13 @@
       "frames": ["F04","F17"],
       "answer": {"type":"set","value":{"pick":"sharp-newer","people":"unseen"}},
       "tools": ["overlay","zoom","people"],
-      "task": "Chồng bản can hai bậc theo thước và đinh. Gót nào in sau? Có đếm được người đi qua không?",
+      "task": "So hai ảnh cho trùng dấu cộng. Gót nào in sau? Mấy người?",
+      "example": "Nếu nét bút che mất nét chì thì nét bút có sau.",
       "alignTolerance": 0.004,
       "outline": {"round":[0.36,0.54],"sharp":[0.47,0.55],"cuts":[["sharp","round"]],"scale":[0.19,0.84],"stud":[0.74,0.66]},
       "options": [
-        {"id":"round-newer","label":"A / Mép tròn in sau"},
-        {"id":"sharp-newer","label":"B / Mép sắc in sau"},
+        {"id":"round-newer","label":"A, gót tròn in sau"},
+        {"id":"sharp-newer","label":"B, gót sắc in sau"},
         {"id":"unknown","label":"Không rõ thứ tự"}
       ],
       "people": [{"id":"one","label":"Một người"},{"id":"two","label":"Hai người"},{"id":"unseen","label":"Không rõ số người"}],
@@ -355,7 +364,7 @@
     {
       "id": "M9",
       "scene": "I32",
-      "title": "Vạch chùm sáng",
+      "title": "Tia sáng trên tháp",
       "status": "full",
       "needs": ["M4"],
       "d": "D3",
@@ -364,18 +373,19 @@
       "streaks": {"count":6,"spacingDeg":15,"intensity":"constant","end":"abrupt"},
       "answer": {"type":"choice","value":"A"},
       "tools": ["angleRuler","counter","zoom"],
-      "task": "Đếm vạch và đo hai tia kề từ tâm lăng kính. Đọc cách chùm sáng kết thúc.",
-      "clueCard": "Sổ máy: mất điện thì trục quay chậm, vạch thưa và mờ dần.",
+      "task": "Bấm Đo góc. Chấm giữa đèn rồi hai tia sát nhau. Tia cuối mờ đi?",
+      "example": "Hai kim đồng hồ lúc ba giờ tạo góc vuông, tức 90 độ.",
+      "clueCard": "Bấm Chấm tiếp ba lần. Mất điện thì tia mờ dần.",
       "center": [0.76,0.09],
       "options": [
-        {"id":"A","label":"6 vạch đều 15°, đứt gọn","spacing":15,"end":"abrupt","intensity":"constant"},
-        {"id":"B","label":"6 vạch đều 15°, mờ dần","spacing":15,"end":"fade","intensity":"falling"},
-        {"id":"C","label":"6 vạch thưa dần, mờ dần","spacing":null,"end":"fade","intensity":"falling"},
-        {"id":"D","label":"6 vạch đều 20°, đứt gọn","spacing":20,"end":"abrupt","intensity":"constant"}
+        {"id":"A","label":"6 tia cách 15 độ, tắt ngay","spacing":15,"end":"abrupt","intensity":"constant"},
+        {"id":"B","label":"6 tia cách 15 độ, mờ dần","spacing":15,"end":"fade","intensity":"falling"},
+        {"id":"C","label":"6 tia thưa dần, mờ dần","spacing":null,"end":"fade","intensity":"falling"},
+        {"id":"D","label":"6 tia cách 20 độ, tắt ngay","spacing":20,"end":"abrupt","intensity":"constant"}
       ],
-      "hints": ["Bắt đầu từ chấm tròn trên đỉnh tháp.","Cạn điện thì vạch thưa và mờ dần.","Sáu vạch cách 15°, vạch cuối còn sáng như vạch đầu."],
+      "hints": ["Bắt đầu từ chấm tròn trên đỉnh tháp.","Cạn điện thì tia sáng thưa và mờ dần.","Sáu tia cách 15 độ, tia cuối còn sáng như tia đầu."],
       "traps": ["Lấy đỉnh mái làm tâm."],
-      "finding": "Vạch quay đều rồi đứt gọn, không có đoạn trục quay chậm.",
+      "finding": "Các tia cách đều rồi tắt ngay, không hề chậm dần.",
       "links": [{"game":1,"label":"Hồ Sơ, tờ 11: dải dòng qua vết kéo"}]
     },
     {
@@ -389,8 +399,9 @@
       "frames": ["F10","F11"],
       "answer": {"type":"choice","value":"unchanged"},
       "tools": ["shadowRuler","zoom"],
-      "task": "Đo từ chân đến đầu bóng của từng vật ở hai khung. So tỉ lệ dài/cao và góc.",
-      "clueCard": "Kho và đèn cao chung nguồn. Sai số cho phép: 5% chiều dài tương đối, 3° hướng.",
+      "task": "Bấm Đo bóng. Đo cột và thùng ở F10 rồi F11. Đèn có đổi không?",
+      "example": "Bóng dài gấp đôi vật thì số đo là 2.",
+      "clueCard": "Hai đèn chung nguồn. Chênh tới 5% độ dài và 3 độ vẫn coi như nhau.",
       "shadows": {
         "F10": [
           {"label":"Cột","start":[0.52,0.82],"end":[0.27,0.94],"height":41},
@@ -425,7 +436,8 @@
       "scare": "S3",
       "answer": {"type":"choice","value":"film-defect"},
       "tools": ["redlight","counter","zoom"],
-      "task": "Bật đèn đỏ, soi cùng một vị trí trên cả năm khung trắng. Chấm sáng là gì?",
+      "task": "Bật đèn đỏ soi F12 đến F16. Chấm có đổi chỗ không?",
+      "example": "Vết xước trên kính vẫn nằm yên khi bạn quay máy.",
       "tolerance": 0.01,
       "options": [
         {"id":"sea","label":"Đèn xa ngoài biển"},
@@ -448,14 +460,15 @@
       "answer": {"type":"set","value":{"pick":"B","pins":["M2","M5","M9","M10"]}},
       "frames": ["F10","F11"],
       "tools": ["stampReader"],
-      "task": "Ghim bốn chứng cứ về giờ, vị trí và hai nguồn sáng. Chỉ ký điều ảnh chứng minh.",
+      "task": "Chọn bốn bằng chứng về giờ, nơi chụp và hai đèn. Ảnh nói gì?",
+      "example": "Thấy cửa mở chỉ cho biết cửa đang mở, chưa biết ai mở.",
       "pins": [
         {"id":"M8","label":"Dấu gót","topic":"step"},
         {"id":"M2","label":"Giờ chuông","topic":"time"},
-        {"id":"M10","label":"Bóng kho","topic":"store"},
+        {"id":"M10","label":"Bóng trong kho","topic":"store"},
         {"id":"M11","label":"Lỗ kim","topic":"film"},
-        {"id":"M5","label":"Vệt lệch","topic":"place"},
-        {"id":"M9","label":"Chùm quay","topic":"beam"}
+        {"id":"M5","label":"Chỗ đổi màu","topic":"place"},
+        {"id":"M9","label":"Tia đèn tháp","topic":"beam"}
       ],
       "required": ["time","place","beam","store"],
       "options": [

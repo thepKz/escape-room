@@ -2,6 +2,7 @@ import { button, diagram, el, fold, ico, label, row, select, text, timeInput, ti
 import { instrument } from './instruments.js';
 import { layerError } from './turns.js';
 import { redToTower } from './clocks.js';
+import { lessons } from './instructions.js';
 
 export const layerNames = {
   carbon: 'Vết giấy than', clocks: 'Hai dải giờ', photo: 'Phim và trống hầm',
@@ -11,7 +12,7 @@ export const layerNames = {
 export function layerButton(ui, name) {
   const proof = ui.store.state.proofs[name];
   const title = ui.store.game.dossier.overlays[name].title;
-  return button([ico(proof ? 'check' : 'layers'), title ?? layerNames[name], proof && !title && ' / Đã kiểm'],
+  return button([ico(proof ? 'check' : 'layers'), title ?? layerNames[name], proof && !title && ', đã kiểm'],
     () => ui.go('overlay', { name }), proof ? 'control ok' : 'control', { 'data-layer': name });
 }
 
@@ -19,11 +20,11 @@ export function layers(ui) {
   const { state } = ui.store;
   const { dossier } = ui.store.game;
   if (ui.store.active === 'bac-tay') return dossier.focuses.map(focus =>
-    fold(`${focus.id} / ${focus.title}`, focus.overlays.map(name => layerButton(ui, name))));
-  return [text('Chọn hai lớp để đối chiếu. Mở các vị trí trên giấy trước khi kiểm. Thước giờ đỏ dùng chung cho cả bàn.'),
+    fold(`${focus.id}: ${focus.title}`, focus.overlays.map(name => layerButton(ui, name))));
+  return [text(lessons.layers.task),
     ...Object.entries(dossier.overlays).map(([name, overlay]) => {
       const opened = overlay.points.filter(id => state.opened.includes(id)).length;
-      return el('div', { className: 'layer-row' }, layerButton(ui, name), el('span', {}, `${opened}/${overlay.points.length} vị trí`));
+      return el('div', { className: 'layer-row' }, layerButton(ui, name), el('span', {}, `Đã đọc ${opened} trong ${overlay.points.length} dòng`));
     })];
 }
 
@@ -37,7 +38,7 @@ function columns(field, values, length, tune) {
 }
 
 function mirrorField(values, tune) {
-  return label('Mặt đặt lên trên', select('mirror', [['false', 'Giữ nguyên'], ['true', 'Soi gương trái phải']],
+  return label('Cách đặt', select('mirror', [['false', 'Giữ nguyên'], ['true', 'Lật ngang']],
     String(values.mirror ?? false), value => tune({ mirror: value === 'true' }), null));
 }
 
@@ -50,7 +51,7 @@ function carbon(values, tune, points) {
   return [diagram(320, 90, `${grid.join('')}<path d="M0 58H320"/>
     <g transform="${values.mirror ? 'translate(320 0) scale(-1 1)' : ''}"><path class="ink" d="M1 38v12l10 8-10 8v12"/>
     ${holes.map(column => `<circle cx="${column * 40 - 20}" cy="58" r="9"/>`).join('')}</g>`),
-  mirrorField(values, tune), columns(['Lỗ trái', 'Lỗ phải'], values, 8, tune)];
+  mirrorField(values, tune), columns(['Lỗ bên trái', 'Lỗ bên phải'], values, 8, tune)];
 }
 
 function sole(values, tune) {
@@ -78,7 +79,7 @@ function chart(values, tune, points) {
 }
 
 const events = {
-  'D11.a': 'Chuông', 'D11.b': 'Màn', 'D12.a': 'Chuông', 'D12.b': 'SN //', 'D12.c': 'Gọi',
+  'D11.a': 'Chuông', 'D11.b': 'Màn', 'D12.a': 'Chuông', 'D12.b': 'Mất tiếng', 'D12.c': 'Gọi',
   'D12.d': 'Màn', 'D08.a': 'Cờ ảnh', 'D08.b': 'Ảnh sau', 'D01.b': 'Sổ trực',
 };
 
@@ -124,7 +125,7 @@ function clockStrip(ui, name, values, tune) {
     }
     const result = redToTower(time, state.shift);
     const day = result.day === 0 ? 'cùng ngày' : result.day < 0 ? 'ngày hôm trước' : 'ngày hôm sau';
-    conversion.textContent = `${result.time} tháp / ${day}`;
+    conversion.textContent = `${result.time} giờ tháp, ${day}`;
   }
   convert(values.trial);
   const trial = timeInput('trial', values.trial, trialTime => {
@@ -151,16 +152,16 @@ export function overlay(ui, { name }) {
     const open = state.opened.includes(id);
     if (spec.instrument) return button([ico(open ? 'check' : 'book'), id], () => {
       if (!open) return ui.openDoc(doc.id,id);
-      ui.message(`${id} / ${doc.title}`, [text(point.text)], [['Mở tờ', () => ui.openDoc(doc.id,id)], ['Trở lại']]);
-    }, 'control', { 'data-source':id, 'aria-label':`${id} / ${point.location}` });
-    return button([el('strong', {}, `${id} / ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở / ${point.location}`)],
+      ui.message(`${id}: ${doc.title}`, [text(point.text)], [['Mở tờ', () => ui.openDoc(doc.id,id)], ['Trở lại']]);
+    }, 'control', { 'data-source':id, 'aria-label':`${id}: ${point.location}` });
+    return button([el('strong', {}, `${id}: ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở: ${point.location}`)],
       () => ui.openDoc(doc.id, id), 'jump', { 'data-source': id });
   });
   const clock = ['clocks', 'photo', 'call'].includes(name);
   const body = spec.instrument ? [text(spec.instruction), row(sources), !ready && text('Mở các dòng chưa có dấu kiểm.')] :
-    ready ? [fold('Cách so', text(spec.instruction), clock && [text(dossier.clocks.rule),
+    ready ? [fold('Cách so', text(spec.instruction), text(`Ví dụ: ${spec.example}`), clock && [text(dossier.clocks.rule),
     text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.')], sources)] :
-    [text(spec.instruction), text('Cần mở những vị trí sau trước khi kiểm:'), sources];
+    [text(spec.instruction), text('Mở những dòng còn thiếu trước nhé.'), sources];
   if (!ready || ended(state)) return body;
   const defaults = { carbon: { mirror: false }, sole: { mirror: false, rotation: 0 } };
   const values = { ...defaults[name], ...alignment(state, name) };
@@ -178,7 +179,8 @@ export function overlay(ui, { name }) {
   body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :
     render ? render(values, tune, points) : clockStrip(ui, name, values, tune)),
     state.proofs[name] && text(spec.instrument ? 'Đã lưu phép căn.' : 'Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
-    button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }));
+    button('Kiểm hai tờ', check, 'primary', { id: 'checkLayer' }));
+  if (name === 'carbon') body[1].prepend(text(spec.instruction));
   const extra = body[1].querySelector('.try-clock');
   if (extra && body[0].matches('details')) body[0].append(extra);
   return body;

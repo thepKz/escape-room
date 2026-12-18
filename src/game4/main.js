@@ -63,5 +63,5 @@ restart.addEventListener('click', () => {
 slot.append(back, restart);
 const firstHeader = document.querySelector('.g4-top');
 dockSafety(firstHeader);
-mountBench(campaign, { firstTitle:'Cuộn I', firstHeader, evidence:lightTable(data, reel), report:ui.report,
+mountBench(campaign, { firstTitle:'Cuộn đầu', firstHeader, evidence:lightTable(data, reel), report:ui.report,
   diagnose:(level, values) => wrongField(level, values, data, reel) });

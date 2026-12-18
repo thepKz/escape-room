@@ -1,10 +1,11 @@
 import { button, el, fold, ico, row, text } from './dom.js';
 import { faceImage, image, portrait } from './board.js';
+import { lessons } from './instructions.js';
 
 import trailPhotos from '../../data/game1/traces.json' with { type:'json' };
 
 function followTrail(ui) {
-  ui.message('Việc của bạn', [text('Bạn chọn nơi cuối cùng còn thấy dấu giày nhé.'), text('So hai bậc đá với mảnh vải ở bến.')], [
+  ui.message('Việc của bạn', [text(lessons.trail.task), text(`Ví dụ: ${lessons.trail.example}`)], [
     ['Nhìn vào đâu?', () => trail(ui, 2), true],
     ['Trên tàu', () => ui.message('Chưa chắc đâu', [text('Ảnh chỉ cho thấy chiếc thuyền ở bến. Bạn chưa thấy ai bước lên cả.')], [['Thử lại', () => followTrail(ui), true]])],
     ['Ở Bậc Tây', () => ui.message('Đúng rồi', [text('Bạn lần được đường ra bến. So hai dấu gót để biết đôi giày ấy có phải của Minh không.')], [['So đế giày', () => ui.openDoc('D01', 'D01.d'), true]])],
@@ -23,7 +24,7 @@ function trail(ui, index = 0) {
   ], actions, 'trail');
 }
 
-const verbs = { lens:'Soi kính', read:'Xem nét mực', uv:'Soi đèn UV', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };
+const verbs = { lens:'Soi kính', read:'Xem nét mực', uv:'Soi chữ ẩn', flip:'Lật tờ giấy', unfold:'Mở nếp gấp', tear:'Tách góc giấy' };
 
 export function note(ui, id) {
   return el('textarea', { rows:3, maxLength:3000, 'aria-label':`Ghi chú ${id}`,
@@ -58,11 +59,11 @@ function region(ui, point, view) {
   const head = el('h4', {}, el('b', {}, id), point.location);
   part.append(head);
   if (detail && view.tool !== detail.tool) {
-    part.append(text(detail.surface, 'faint'));
+    part.append(text(detail.tool === 'uv' ? lessons.uv.task : detail.surface, 'faint'));
   } else if (!open) {
     if (game.ended(state)) part.append(text('Chưa mở trong lần điều tra này.'));
     else part.append(button([ico(['lens','uv'].includes(action) ? action : 'hand'), verbs[action] ?? game.dossier.actions[action],
-      ` ${(state.steps[id] ?? 0) + 1}/${actions.length}`], () => {
+      `, bước ${(state.steps[id] ?? 0) + 1}`], () => {
       store.send('act', { id, action });
       ui.refresh(id);
       if (store.state.chills.length > state.chills.length) ui.chill(store.state.chills.at(-1));
@@ -76,7 +77,7 @@ function region(ui, point, view) {
     else {
       const label = pinned ? 'Bỏ ghim' : state.pin ? `Nối với ${state.pin}` : 'Ghim';
       const line = button([writing, ico(pinned ? 'check' : 'pin')], () => pinLine(ui, id), 'ink-line',
-        { 'aria-label':`${label} / ${id}. ${point.text}`, 'aria-pressed':pinned });
+        { 'aria-label':`${label} dòng ${id}. ${point.text}`, 'aria-pressed':pinned });
       part.append(line);
       if (pinned || view.single) part.append(row(pinButton(ui,id), button(marked ? 'Bỏ gạch' : 'Gạch', () => {
         store.send('mark', { id });
@@ -112,7 +113,7 @@ export function reader(ui, view) {
   }
   const tools = el('div', { className:'reading-tools' },
     button([ico('lens'), tool === 'lens' ? 'Thu nhỏ' : 'Phóng to'], () => inspect('lens'), 'control', { 'aria-pressed':tool === 'lens' }),
-    button([ico('uv'), 'UV'], () => inspect('uv'), 'control', { 'aria-label':'Soi đèn UV', 'aria-pressed':tool === 'uv' }),
+    button([ico('uv'), 'Đèn UV'], () => inspect('uv'), 'control', { 'aria-label':'Soi đèn UV', 'aria-pressed':tool === 'uv' }),
     button(single ? 'Cả tờ' : 'Đọc giúp tôi', () => show({ single:!single, point:single ? undefined : doc.points[index].id }), 'minor'));
   const date = doc.date ? `${doc.date.split('-').reverse().join('/')} / ` : '';
   const sheet = el('article', { className:`paper folio ${doc.clock}`, 'data-paper':doc.id, 'data-tool':tool || '' },

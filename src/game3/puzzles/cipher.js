@@ -15,7 +15,7 @@ export function wheels({ input, results }) {
   function plate({ steps, side }, from, to) {
     const rings = steps.map((step, layer) => `<g class="${side === layer ? 'selected' : ''}">
       <circle r="${126 - 27 * layer}"/>
-      ${Array.from(alphabet, (letter, index) => `<text transform="rotate(${360 * (index + step) / size}) translate(0 ${-107 + 27 * layer})">${esc(letter)}</text>`).join('')}</g>`).join('');
+      ${side === layer ? Array.from(alphabet, (letter, index) => `<text transform="rotate(${360 * (index + step) / size}) translate(0 ${-107 + 27 * layer})">${esc(letter)}</text>`).join('') : ''}</g>`).join('');
     return `<svg viewBox="-130 -130 260 260" aria-hidden="true">${rings}<circle r="65"/><path d="M-6 -129h12L0 -121Z"/><text class="window" y="8">${esc(from)} → ${esc(to)}</text></svg>`;
   }
 
@@ -24,7 +24,7 @@ export function wheels({ input, results }) {
     valid: state => typeof state.slip === 'string' && Object.hasOwn(slips, state.slip) && valid(state.cursor, 0, source(state).length - 1) &&
       valid(state.side, 0, 1) && Array.isArray(state.steps) && state.steps.length === 2 && state.steps.every(step => valid(step, 0, size - 1)) &&
       typeof state.text === 'string' && /^[A-Z_]{0,32}$/.test(state.text),
-    clue: `Sau P là số tờ, rồi đến bánh lẻ, chẵn: ${results.T2.groups.join(' ')}`,
+    clue: `${results.T2.groups.join(' ')}: tờ, lẻ, chẵn.`,
     reference: `<div class="paper"><b>Thẻ xung / ${esc(results.T2.groups.join(' / '))}</b><p>P rồi số liên. Nấc lẻ trước, chẵn sau. Ghi tiến, đọc lùi. Bỏ qua khe giấy.</p></div>`,
     render(state) {
       const { side, slip, cursor, steps } = state;
@@ -32,7 +32,7 @@ export function wheels({ input, results }) {
       const to = letters(decipher(input, slip, steps))[cursor];
       const center = slider('turn', `Bánh ${labels[side]}`, steps[side], 0, size - 1, plate(state, from, to), 'wheel-plate');
       return `<div class="decoder">
-        <div class="row"><select aria-label="Chọn tờ giấy" data-field="slip">${options(Object.keys(slips).map(id => [id, `Tờ ${id}`]), slip)}</select>
+        <div class="row"><select aria-label="Chọn tờ giấy" data-field="slip">${options(Object.keys(slips).map(id => [id, `Tờ ${Number(id)}`]), slip)}</select>
           ${key('side', `Bánh ${labels[side]}: ${steps[side]}`, side === 1, `Đổi bánh, đang ở bánh ${labels[side]} nấc ${steps[side]}`)}</div>
         <div class="reading">${esc(slips[slip])}</div>
         ${stepper('turn', 'nấc', center)}

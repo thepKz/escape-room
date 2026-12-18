@@ -21,7 +21,7 @@ export function mixer({ input, results }) {
     render(state) {
       const sums = totals(tracks, state.levels, noise);
       return `<div class="mixing"><div class="meters ${sums.every((value, index) => value === target[index]) ? 'zero' : ''}">
-        ${sums.map((value, index) => `<div>Vạch ${index + 1}<div class="gauge"><i style="--measure:${value * 5}%"></i></div><output>${signed(value)}</output></div>`).join('')}
+        ${sums.map((value, index) => `<div><div class="gauge"><i style="--measure:${value * 5}%"></i></div><output aria-label="Số thứ ${index + 1}">${signed(value)}</output></div>`).join('')}
         </div><div class="faders">${names.map(name => fader(name, state)).join('')}</div>
         <div class="row">${key('reset', 'Đặt lại')}</div></div>`;
     },

@@ -25,7 +25,7 @@ export function clocks({ input }) {
       return `<div class="chrono">
         <div class="axes"><div class="fixed-axis">${marks(tower, 0)}</div>${redStrip}</div>
         <div class="current"><span>Dòng</span>${current.map(level => `<b>${esc(level)}</b>`).join('')}</div>
-        ${stepper('offset', 'số phút chênh', `<output>Đỏ hơn tháp ${signed(offset)} phút</output>`)}
+        ${stepper('offset', 'số phút chênh', `<output>Chênh ${signed(offset)} phút</output>`)}
         <div class="row">${key('stamp', 'Chép giờ tháp')}</div>
         <div class="stamps">${events.map(event => `<div>
           <label><span>${labels[event]} ${esc(red[event])}</span><input type="time" aria-label="${labels[event]} theo giờ tháp" data-field="time:${event}" value="${esc(state[event])}"></label></div>`).join('')}

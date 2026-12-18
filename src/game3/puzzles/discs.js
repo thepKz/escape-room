@@ -34,7 +34,7 @@ export function discs({ input, results }) {
           const position = index * sectorSize + step;
           return `<span class="${holes.lit.includes(position) ? 'lit' : ''}">${position}</span>`;
         })}<b aria-label="${count} chớp">${count}</b></div>`).join('')}</div>
-        <output class="reading">${split ? `Đồng ${holes.metal.join(' ')}<br>Mica ${holes.film.join(' ')}` : `Ô sáng: ${holes.lit.join(', ')}`}</output>
+        <output class="reading">${split ? `Đồng ${holes.metal.join(' ')}<br>Mica ${holes.film.join(' ')}` : ''}</output>
       </div>`;
     },
     drag: gesture => ringDrag(gesture, size),
@@ -44,7 +44,7 @@ export function discs({ input, results }) {
       if (action === 'split') state.split = !state.split;
     },
     status: () => 'Chọn đĩa rồi xoay. Đồng ở ngoài, mica ở trong. Lỗ trùng nhau mới sáng. Đếm từ ô 0 theo chiều kim.',
-    summary: ({ split }) => split ? '' : 'Mỗi phần sáng 1, 2 hoặc 3 ô.',
+    summary: ({ split }) => split ? '' : 'Cần 1, 2, 3 chớp.',
     read: ({ brass, mica }) => ({ brass, mica }),
   };
 }

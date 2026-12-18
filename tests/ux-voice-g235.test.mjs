@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { guides, frameMs } from '../data/game2/guide.js';
 import { withWater } from '../data/game2/game2.js';
 import { tasks } from '../data/game2/tasks.js';
-import { listening, radioCues, readings as radioSamples } from '../data/game3/listening.js';
+import { listening, radioCues, readings as radioSamples, tunerLabels, tunerNote } from '../data/game3/listening.js';
 import { questions, chartSteps, firstMeasure, offshoreTasks, readings as chartSamples } from '../data/game5/questions.js';
 import charts from '../data/game5/charts.json' with { type:'json' };
 import offshore from '../data/game5/offshore.json' with { type:'json' };
@@ -42,6 +42,7 @@ function checkTask(id, text, onScreen = '') {
 
 test('Việc của bạn: 18 từ, nói thành lời, giải nghĩa ngay tại bảng kể cả khi đổi bước', () => {
   assert.equal(Object.keys(tasks).length, 17);
+  checkTask('T1 kèm quy tắc', `${listening.T1[1]} ${tunerNote}`, Object.values(tunerLabels).join(' '));
   for (const [id, [task, example, selector, meaning]] of Object.entries(tasks)) {
     checkTask(id, task, meaning);
     assert.ok(selector && example && example !== task, id);

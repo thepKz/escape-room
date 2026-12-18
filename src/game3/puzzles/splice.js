@@ -17,7 +17,7 @@ export function splice({ input, results, track, onReverse }) {
     valid: ({ order, selected, slow }) => (selected === null || range(selected)) && typeof slow === 'boolean' &&
       Array.isArray(order) && order.length === pieces.length && order.every(token => typeof token === 'string' && pieceAt(input, token)) &&
       new Set(order.map(token => token[0])).size === pieces.length && order.includes(forward + '+'),
-    clue: `Bắt đầu ở ${start}, hết ở ${end}.`,
+    clue: `Đầu ${start}, cuối ${end}.`,
     reference: `<div class="paper"><b>Gá ${esc(startPort)} = ${esc(start)} / Gá ${esc(endPort)} = ${esc(end)}</b><p>Chạm hai mẩu để đổi chỗ. Soi gương: đảo cả mép và tiếng. Mũi tên ${esc(forward)} chỉ chạy xuôi.</p></div>
       <p>Chọn mẩu rồi chọn Đảo. Chọn Nghe để phát một mẩu, đoạn nối tiếp hoặc cả dải.</p>`,
     render({ order, selected, slow }) {
@@ -62,7 +62,6 @@ export function splice({ input, results, track, onReverse }) {
       const instruction = selected === null ? `Nối từ ${start} đến ${end}. Hai mép chạm nhau phải cùng số.` : `Đang giữ ${order[selected]}. Chọn mẩu đổi chỗ.`;
       return `${instruction} Bản chép: ${order.flatMap(token => pieceAt(input, token).words).join(' ')}`;
     },
-    summary: ({ selected }) => selected === null ? '' : 'Chọn đoạn khác hoặc đảo.',
     read: ({ order }) => ({ order }),
   };
 }

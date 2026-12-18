@@ -86,9 +86,10 @@ export function createMap(svg,chart,state,changed) {
       const label = landmarks[state.level.n]?.includes(id) ? `${id}: ${name}` : id;
       const room = label.length * 8 + 12;
       const dx = left + room > size.width ? -Math.abs(offset) : left < room ? Math.abs(offset) : offset;
+      const baseline = id === 'B1' && label !== id ? 37 : dy;
       const focus = state.teach && state.tool === 'ruler' && id === (state.pair.length ? 'T' : 'S');
       const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
-      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
+      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${baseline}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
     });
     return `<g class="markers">${labels.join('')}</g>`;
   }

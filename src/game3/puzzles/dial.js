@@ -2,6 +2,7 @@ import { audio } from '../../shared/audio.js';
 import { prefs } from '../../shared/prefs.js';
 import { esc, key, options, slider, stepper, clamp, valid, times } from '../controls.js';
 import { staticLevel } from './logic.js';
+import { tunerLabels } from '../../../data/game3/listening.js';
 
 export function tuner({ input, track }) {
   const { channels, peaks, width, reference, teeth, dialRange: [low, high], unit } = input;
@@ -48,7 +49,7 @@ export function tuner({ input, track }) {
     valid: state => valid(state.dial, low, high) && valid(state.side, 0, 1) &&
       Array.isArray(state.edges) && state.edges.length === 2 && state.edges.every(value => value === null || peakAt(value)) &&
       (state.actual === null || channels.includes(state.actual)),
-    clue: `Trái ${teeth[0]} đỉnh nhọn, Phải ${teeth[1]} đỉnh nhọn`,
+    clue: `Trái ${teeth[0]} đỉnh nhọn, Phải ${teeth[1]} đỉnh.`,
     reference: `<div class="paper ticket"><strong>Thẻ tàu Sáo Nâu</strong>
       <div><span>Bên trái có ${esc(teeth[0])} mũi</span><b>Cách nhau ${esc(width)}</b><span>Bên phải có ${esc(teeth[1])} mũi</span></div>
       Khi kim chỉ ${esc(reference.dial)}, máy thu kênh ${esc(reference.actual)} ${esc(unit)}.</div>
@@ -61,9 +62,9 @@ export function tuner({ input, track }) {
         <div class="radio-head"><i class="screw"></i><output>${dial} <small>${esc(unit)}</small></output><i class="screw missing"></i></div>
         ${scope(dial, edges, side)}
         <div class="flags">${['Trái', 'Phải'].map((name, index) => key(`side:${index}`, edges[index] ? `${name} ${edges[index]}` : name, side === index, '', { 'data-drag': index })).join('')}
-          <select data-field="peak" aria-label="Chọn nhóm sóng"><option value="">Chọn cụm sóng</option>${options(peaks.map(([value, count]) => [value, `${value} có ${count} mũi nhọn`]))}</select></div>
+          <select data-field="peak" aria-label="Chọn nhóm sóng"><option value="">${tunerLabels.group}</option>${options(peaks.map(([value, count]) => [value, `${value} có ${count} mũi nhọn`]))}</select></div>
         <div class="tuning">${stepper('dial', 'tần số', knobs)}<div class="vernier" aria-hidden="true">${scale}</div></div>
-        <label class="directory"><select data-field="channel" aria-label="Chọn số kênh thu"><option value="">Chọn kênh thu</option>${options(channels.map(value => [value, `${value} ${unit}`]), actual)}</select></label>
+        <label class="directory"><select data-field="channel" aria-label="Chọn số kênh thu"><option value="">${tunerLabels.channel}</option>${options(channels.map(value => [value, `${value} ${unit}`]), actual)}</select></label>
       </div>`;
     },
     drag: ({ source, down }) => source === 'dial' ? ['dial', Math.round(-down / 4)] : null,

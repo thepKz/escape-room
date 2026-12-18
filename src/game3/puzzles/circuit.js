@@ -21,7 +21,7 @@ export function circuit({ input }) {
     valid: ({ wires, selected }) => (selected === null || sockets.includes(selected)) && wires && typeof wires === 'object' && !Array.isArray(wires) &&
       Object.entries(wires).every(([from, to]) => inputs.includes(from) && outputs.includes(to)) && new Set(Object.values(wires)).size === Object.keys(wires).length,
     clue: 'C = A + 2, B kề D, E trên D',
-    reference: `<div class="paper"><b>Phấn trên nỉ / ${esc(crossings)} cặp chéo</b><p>C dưới A hai ổ. B kề D. E trên D. Hai dây đảo thứ tự là một cặp chéo.</p></div>
+    reference: `<div class="paper"><b>Phấn trên nỉ / ${esc(crossings)} cặp chéo</b><p>C dưới A 2 ổ. B kề D. E trên D. Hai dây đảo thứ tự là một cặp chéo.</p></div>
       <p>Chọn ổ chữ rồi ổ số. Có thể kéo từ chữ tới số. Chạm dây hoặc ổ chữ đã nối để nhấc.</p>`,
     render({ wires, selected }) {
       const active = owner(wires, selected);
@@ -44,8 +44,8 @@ export function circuit({ input }) {
       return `<div class="patchboard"><div>${column(inputs)}</div>
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${cables}</svg>
         <div>${column(outputs)}</div></div>
-        <div class="row plugs">${inputs.map(from => `<span>${esc(from)} ${esc(wires[from] ?? '•')}</span>`).join('')}</div>
-        <output class="reading">${pairs.length}/${esc(crossings)} cặp chéo ${esc(pairs.join(' / '))}</output>`;
+        <div class="row plugs">${inputs.filter(from => wires[from]).map(from => `<span>${esc(from)} ${esc(wires[from])}</span>`).join('')}</div>
+        <output class="reading">${pairs.length}/${esc(crossings)} cặp ${esc(pairs.join(', '))}</output>`;
     },
     act(state, action, argument, target) {
       if (action === 'drop') return connect(state, argument, target);
@@ -61,7 +61,7 @@ export function circuit({ input }) {
       if (busy) return `Ổ đã nối. Chạm dây ${busy}${wires[busy]} để nhấc.`;
       return selected ? `Đã chọn ${selected}. Chọn đầu còn lại.` : 'Chạm hai ổ để nối. Chạm dây hoặc ổ chữ để nhấc.';
     },
-    summary: ({ selected }) => selected ? `Nối ${selected} với số nào?` : 'C thấp hơn A hai ổ.',
+    summary: ({ selected }) => selected ? `Nối ${selected} với số nào?` : 'C dưới A 2 ổ.',
     read: state => state.wires,
   };
 }

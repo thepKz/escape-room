@@ -146,6 +146,8 @@ svg text { fill: #dfedfe; stroke: none; }
 .map-top { justify-content:flex-end; }
 .map-top [data-trace] { margin-right:auto; font-size:.9rem; }
 #app:has(#desk) > header h1 { font-size:1.12rem; }
+#app:has(#sheet [data-field]) header h1 { display:none; }
+#app:has(#sheet [data-field]) header { justify-content:space-between; }
 #app:has(#desk) header { gap:8px; }
 #app:has(#desk) #sheet .row { gap:8px; }
 #sheet .row [data-act=look] { flex: 0 0 auto; padding-inline: 8px; color: var(--cyan); }
@@ -230,7 +232,7 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
   #sea { height: clamp(248px,31dvh,520px); }
   @media (orientation: portrait) {
     #sea { height:56dvh; }
-    #app:has(#sheet.writing:focus-within, #adjust[open]:has(input)) #sea { height:31dvh; }
+    #app:has(#sheet.writing:focus-within, #adjust[open] input) #sea { height:31dvh; }
     #app #desk input { font-size:1rem; }
   }
   #app #brief p, #app #reading, #app #sheet label,#app #station label { font-size:.9375rem; }

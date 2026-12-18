@@ -17,9 +17,9 @@ export const W3 = instrument({
   view({ levels, source }) {
     const row = levels.map((level, index) => key(index, `<span class="glass" style="--water:${100 * level / sizes[index]}%"><b></b></span>
       ${jars[index]}<strong>${level} trên ${sizes[index]}</strong>`, pressed(index === source))).join('');
-    return `<div class="rack water-jars">${row}</div><output>${source === -1 ? 'Chọn bình cho' : 'Chọn bình nhận'}</output>`;
+    return `<div class="rack water-jars">${row}</div><output>${source === -1 ? 'Chọn bình' : 'Chọn bình nhận'}</output>`;
   },
-  encode: ({ levels }) => levels.join(''), submit: 'Kiểm tra bình', miss: ({ levels }) => levels[2] ? 'Bình Bé vẫn còn nước.' : `Bình ${levels[0] > levels[1] ? 'Lớn' : 'Vừa'} còn quá nửa.`,
+  encode: ({ levels }) => levels.join(''), submit: 'Thử chia', miss: ({ levels }) => levels[2] ? 'Bé còn nước.' : `Bình ${levels[0] > levels[1] ? 'Lớn' : 'Vừa'} còn dư.`,
 });
 
 const advance = period => (state, action) => state.map((value, index) => index === Number(action) ? (value + 1) % period : value);
@@ -34,9 +34,9 @@ export const W4 = instrument({
       <span class="valve-wheel" style="--angle:${90 * value}deg">${value}</span>
       <span class="glass" style="--water:${100 * levels[index] / 9}%;--salt:${100 * valveTarget[index] / 9}%"><b></b><i></i></span>
       ${levels[index]} cần ${valveTarget[index]}`, `aria-label="Van ${index + 1}, nấc ${value}, mực ${levels[index]} trên ${valveTarget[index]}"`)).join('')}</div>
-      <small>Thêm một ở đây, hai bên phải. Van cuối cấp cho cột đầu. Sau 3 về 0.</small>`;
+      <small>Tăng một ở đây, hai ở cột kế bên phải. Sau 3 về 0.</small>`;
   },
-  encode: state => state.join(''), submit: 'Kiểm tra nước', miss: state => discrepancy(valveLevels(state), valveTarget),
+  encode: state => state.join(''), submit: 'Thử van', miss: state => discrepancy(valveLevels(state), valveTarget),
 });
 
 const rows = ['11000','10100','10011','10110'];
@@ -62,5 +62,5 @@ export const W6 = instrument({
 function discrepancy(values, targets) {
   const index = values.findIndex((value, column) => value !== targets[column]);
   const delta = values[index] - targets[index];
-  return `Cột ${index + 1} còn ${delta < 0 ? 'thiếu' : 'thừa'} ${Math.abs(delta)}.`;
+  return `Cột ${index + 1} ${delta < 0 ? 'thiếu' : 'thừa'} ${Math.abs(delta)}.`;
 }

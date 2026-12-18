@@ -86,7 +86,7 @@ export function instrument(state,data) {
         <div class="row">${button('buoy',`Đổi sang ${state.old?'B1':'B0'}`)}${button('nearer','Gần 10 m')}${button('farther','Xa 10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
       break;
     case 'plot':
-      controls = `<div class="row"><strong>Từ ${settings.origin==='last'?'điểm vừa đặt':settings.origin}</strong>${input('heading','Hướng thật (°)',settings.heading)}</div>
+      controls = `<div class="row"><strong>Từ ${settings.origin==='last'?'đây':settings.origin}</strong>${input('heading','Hướng thật (°)',settings.heading)}</div>
         <div class="row">${input('speed','Nút',settings.speed)}${input('minutes','Phút',settings.minutes)}${button('leg','Đi tiếp')}</div>
         <div class="row">${button('clearLeg','Xoá nét')}${state.pin && level.n===9 ? button('skiff','Đo từ Bậc Tây'):''}</div>`;
       break;
@@ -116,7 +116,7 @@ export function reading(state,data) {
       const degrees = number(settings.compass);
       if (!String(settings.compass).trim() || !(degrees>=0 && degrees<=360)) return 'Nhập hướng từ 0 đến 360°.';
       const converted = geo.c2t(degrees,data.deviation_card,data.constants.variation_deg_E);
-      return `La bàn ${degrees}° / Thật ${converted}°`;
+      return `La bàn ${degrees}°, Thật ${converted}°`;
     }
     case 'clock': {
       if (![settings.time,settings.start,settings.end].every(validTime)) return 'Nhập giờ HH:MM hoặc HH:MM:SS.';
@@ -133,7 +133,7 @@ export function reading(state,data) {
     case 'sight': {
       const angle = sightOffset(state);
       const offset = Math.max(-44,Math.min(44,angle*4));
-      return `<span class="scope" style="--offset:${offset}%"><i></i><i></i></span>Lệch ${fixed(angle)}° / ${format(ship)}`;
+      return `<span class="scope" style="--offset:${offset}%"><i></i><i></i></span>Lệch ${fixed(angle)}°`;
     }
     case 'fix': case 'plot': {
       if (!pin) return 'Chưa có vị trí.';

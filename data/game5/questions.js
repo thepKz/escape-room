@@ -1,22 +1,22 @@
 export const questions = [
   ['lối đến tháp', 'Từ bậc đến tháp bao xa?', 'Chạm S ở bậc phía tây rồi T ở tháp.'],
-  ['hướng tàu đi', 'La bàn chỉ đúng không?', 'Mở Chỉnh, nhập số la bàn rồi ghi hướng Thật đã sửa.'],
+  ['hướng tàu đi', 'La bàn chỉ đúng không?', 'Mở Chỉnh, nhập số la bàn rồi ghi số Thật.'],
   ['giờ trên tháp', 'Tàu im lúc mấy giờ?', 'Lấy giờ đỏ trừ 4 phút để ra giờ tháp.'],
   ['đường qua đá', 'Lối mới đi qua đá nào?', 'Đo từ T đến B1, từ tháp tới mốc nổi.'],
   ['mực nước', 'Bão làm nước dâng bao nhiêu?', 'Xem mực nước trong bảng lúc 21:44 nhé.'],
   ['tàu lúc 23:40', 'Sáo Nâu có thể ở đâu?', 'Lấy độ sâu đo được trừ mực nước lúc tàu đến.'],
   ['giờ gặp đá', 'Kịp tránh không?', 'Vẽ đường từ F40, chỗ tàu lúc 23:40.'],
   ['tàu lúc 23:54', 'Hai đường ngắm gặp nhau ở đâu?', 'So nhịp chớp để nhận ra từng đèn.'],
-  ['điểm gặp tàu', 'Chèo ra có kịp không?', 'Đo từ Bậc Tây đến chỗ gặp thuyền rồi tính tốc độ chèo.'],
-  ['vũng trú', 'Tàu gọi từ đâu?', 'Tính số phút từ lúc gặp thuyền rồi vẽ đường đến vũng trú.'],
+  ['điểm gặp tàu', 'Chèo có kịp không?', 'Đo từ Bậc Tây đến chỗ gặp thuyền.'],
+  ['vũng trú', 'Tàu gọi từ đâu?', 'Đổi thời gian từ lúc gặp thuyền ra phút.'],
   ['lối đủ sâu', 'Tàu qua được đá nào?', 'Kiểm tra trên mỗi tảng đá có đủ 3,1 mét nước không.'],
-  ['đá gần nhất', 'Tàu cách đá bao xa?', 'Đo từng đoạn đường tàu rồi chọn khoảng cách ngắn nhất tới đá.'],
+  ['đá gần nhất', 'Tàu cách đá bao xa?', 'Đo từng đoạn, tìm chỗ gần đá nhất.'],
 ];
 
 export const firstMeasure = {
   next: 'Giờ chạm Tháp T nhé.',
   retry: 'Thử lại từ Bậc Tây S rồi đến Tháp T nhé.',
-  measured: 'Ghi hướng theo độ rồi ghi khoảng cách theo mét.',
+  measured: 'Ghi số độ rồi số mét nhé.',
 };
 
 export const chartSteps = {
@@ -24,7 +24,7 @@ export const chartSteps = {
   3: { gap_silent_to_shutter_s:'Lấy giờ kéo màn trừ giờ tàu im rồi đổi ra giây.' },
   4: {
     tooth:'Nhìn theo đường vừa đo. Đường đó đi qua tảng đá nào?',
-    dist_B0B1:'Đo từ B0 đến B1, từ chỗ cũ của mốc nổi tới chỗ mới.',
+    dist_B0B1:'Đo từ B0 đến B1, từ chỗ cũ tới mốc nổi.',
     bearing_B0B1:'Ghi hướng mốc nổi trôi theo độ.',
   },
   5: {
@@ -33,9 +33,9 @@ export const chartSteps = {
     real_2347:'Nhập số mét nước dâng rồi đọc mực nước thực.',
   },
   6: {
-    chart_depth:'Lấy 28,6 mét trừ mực nước thực.',
-    profile_dist:'Mở Cách đo để tìm chỗ có độ sâu đó.',
-    fix:'Ngắm từ tháp, đặt tàu rồi ghim vị trí.',
+    chart_depth:'Lấy 28,6 trừ mực nước.',
+    profile_dist:'Tra độ sâu trong Cách đo.',
+    fix:'Đặt tàu rồi ghim vị trí.',
   },
   7: {
     dist_to_R5:'Đọc số mét còn lại tới đá R5.',
@@ -52,14 +52,14 @@ export const chartSteps = {
     drift_m:'Đọc số mét tàu trôi từ lần đo trước.',
   },
   9: {
-    speed_kn:'Tính tốc độ để chèo hết quãng đường trong năm phút.',
-    needs_sprint:'So với tốc độ chèo đều. Có cần chèo nhanh hơn không?',
+    speed_kn:'Chèo trong năm phút thì nhanh thế nào?',
+    needs_sprint:'Có cần tăng tốc không?',
   },
   10: {
-    dist_m:'Tính xem tàu đi được bao xa trong từng ấy phút.',
-    fix:'Vẽ từ chỗ gặp thuyền rồi đánh dấu vũng trú.',
+    dist_m:'Tính quãng tàu đi được.',
+    fix:'Vẽ từ chỗ gặp thuyền.',
   },
-  11: { first_ok_R1:'Tìm phút đầu tiên có đủ nước trên đá R1.' },
+  11: { first_ok_R1:'Khi nào đá R1 đủ nước?' },
   12: { choice:'Đối chiếu đường tàu vừa đo rồi chọn lời kể phù hợp.' },
 };
 export const fieldGuide = {
@@ -91,15 +91,15 @@ export const fixGuide = {
 
 export const offshoreTasks = [
   ['Cộng hai số cần bù vào hướng la bàn chỉ.', 'Nếu được 362 độ, bớt một vòng còn 2 độ.'],
-  ['Từ điểm đi A, cộng quãng tàu tự đi với quãng nước đẩy.', 'Mỗi phút trôi 2 mét thì 3 phút trôi 6 mét.'],
+  ['Từ A, cộng quãng tàu đi và nước đẩy.', 'Mỗi phút trôi 2 mét thì 3 phút trôi 6 mét.'],
   ['Đo từ mốc B đến chỗ hai đường ngắm gặp nhau.', 'Nhìn ngược hướng 90 độ thì được 270 độ.'],
-  ['Trừ phần tàu tự đi để biết nước đẩy tàu bao xa.', 'Trôi 12 mét trong 3 phút là 4 mét mỗi phút.'],
+  ['Trừ quãng tàu tự đi để tìm sức nước.', 'Trôi 12 mét trong 3 phút là 4 mét mỗi phút.'],
   ['Chọn đường ngắn nhất không chạm lưới.', 'Đi qua góc lưới vẫn tính là chạm.'],
-  ['Tìm phút đầu tiên nước đủ sâu trên đá R1.', 'Nửa mét nước là 50 phân.'],
+  ['Khi nào đá R1 đủ nước?', 'Nửa mét nước là 50 phân.'],
   ['So chỗ hẹp nhất rồi chọn đường ngắn nhất đủ rộng.', 'Hai khe rộng 7 và 10 mét thì xét khe 7 mét.'],
-  ['Lái ngược sức đẩy của nước để tàu đi đúng hướng Nam.', 'Nước đẩy sang Đông thì lái chếch Tây.'],
-  ['Cộng thời gian đi rồi đổi ngày nếu qua nửa đêm.', '23:59 thêm 2 phút là 00:01 hôm sau.'],
-  ['Cộng hai đoạn qua Bậc Tây S rồi so với quãng tàu đi được.', 'Đi 12 mét rồi 9 mét là 21 mét.'],
+  ['Lái bù dòng nước để đi về Nam.', 'Nước đẩy sang Đông thì lái chếch Tây.'],
+  ['Qua nửa đêm thì đổi ngày nhé.', '23:59 thêm 2 phút là 00:01 hôm sau.'],
+  ['Cộng hai đoạn qua Bậc Tây S.', 'Đi 12 mét rồi 9 mét là 21 mét.'],
 ];
 
 export const corrections = [

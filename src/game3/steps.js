@@ -1,5 +1,5 @@
 import { load, save } from '../shared/storage.js';
-import { listening, radioCues, readings } from '../../data/game3/listening.js';
+import { listening, radioCues, readings, tunerLabels, tunerNote } from '../../data/game3/listening.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
@@ -13,6 +13,8 @@ export function steps(main, puzzle) {
   const primary = main.querySelector('[data-action=submit]');
   const line = main.querySelector('.lead14 span');
   const rule = main.querySelector('.lead14 small');
+  const target = main.querySelector('.target');
+  const clue = target.textContent;
   const mode = main.querySelector('[data-mode]');
   mode.hidden = stages.length === 1;
   const next = main.querySelector('[data-stage]');
@@ -36,10 +38,11 @@ export function steps(main, puzzle) {
       else text = draft.dial * 2 !== left + right ? radioCues.tune : radioCues.channel;
     } else if (id === 'T1') {
       rule.hidden = false;
-      rule.textContent = 'Hai số cách nhau 12, số kênh bằng số giữa trừ 4.';
+      rule.textContent = tunerNote;
     } else if (id === 'T2' && draft?.polarity === 'im') {
       text = draft.cuts.filter(Boolean).length < 3 ? radioCues.cut : radioCues.write;
     }
+    if (id === 'T1') target.textContent = (text === radioCues.tune || current === 1) ? tunerLabels.middle : clue;
     line.textContent = `Việc của bạn: ${text}`;
   }
   main.querySelector('[data-look]').onclick = () => {
@@ -70,7 +73,7 @@ export function steps(main, puzzle) {
     save(storage, index);
     const guided = index >= 0;
     guidance();
-    main.querySelector('.target').hidden = main.classList.contains('coast') && guided;
+    target.hidden = (main.classList.contains('coast') && guided) || (id === 'T1' && index === 2);
     mode.textContent = guided ? 'Hiện hết' : 'Từng bước';
     next.textContent = `Sang bước ${index + 2}`;
     mode.setAttribute('aria-pressed', String(guided));

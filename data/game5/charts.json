@@ -434,7 +434,7 @@
       "id": "shutter",
       "image": "img/g5-moment-1.webp",
       "level": "L2",
-      "caption": "Hai chấm nhập một. Đèn cao tắt. Còn 2:48 nếu giữ đà.",
+      "caption": "Đèn cao tắt. Giữ đà thì còn 2 phút 48 giây.",
       "game": "game5",
       "minPlayMin": 0,
       "trigger": {"event":"shutter"}
@@ -452,7 +452,7 @@
       "id": "fourth",
       "image": "img/g5-moment-3.webp",
       "level": "L2",
-      "caption": "00:12:56 đến 00:13:02. Sáu giây sau, dấu thứ tư.",
+      "caption": "Dấu thứ tư lúc 00:13:02, sau 6 giây.",
       "game": "game5",
       "minPlayMin": 0,
       "trigger": {"event":"fourth"}

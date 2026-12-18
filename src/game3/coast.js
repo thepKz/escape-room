@@ -83,21 +83,21 @@ function echo(input, state, fields) {
     const label = `Ô ${index + 1}, phim ${input.film[index]}, ảnh chồng ${trace?.[index] ?? 'trống'}${first ? ', ô đầu' : ''}`;
     return `<div class="${first ? 'selected' : ''}" role="group" aria-label="${label}">
       <small aria-hidden="true">${index % 13 === 0 || (index + 1) % 5 === 0 ? index + 1 : ' '}</small>
-      <b aria-hidden="true">${input.film[index]}</b><b aria-hidden="true" class="${trace?.[index] === input.film[index] ? 'match' : ''}">${trace?.[index] ?? '–'}</b></div>`;
+      <b aria-hidden="true">${input.film[index]}</b><b aria-hidden="true" class="${trace?.[index] === input.film[index] ? 'match' : ''}">${trace?.[index] ?? ''}</b></div>`;
   };
   return strip('film', times(input.film.length, frame)) + dialRow(
-    select('start', 'Ô sáng đầu', fields.start, state.start), select('delay', 'Trễ mấy ô', fields.delay, state.delay)) + dialRow(
-    ...fields.letters.map((letters, index) => select(`letters:${index}`, `Nhóm ${index + 1}`, letters, state.letters[index],
+    select('start', 'Ô đầu', fields.start, state.start), select('delay', 'Trễ', fields.delay, state.delay)) + dialRow(
+    ...fields.letters.map((letters, index) => select(`letters:${index}`, `Chữ ${index + 1}`, letters, state.letters[index],
       letter => `${letter} ${input.codes[index][letter].replaceAll('.', '•').replaceAll('-', '−')}`)));
 }
 
 const panels = {
   spectrum: [spectrum, 'Lên hoặc xuống một hàng. Chỉ đổi chiều một lần.'],
   filters: [filters, 'Đèn ứng với chấm đặc tăng một, qua 2 về 0.'],
-  counters: [counters, 'Một tiếng gõ làm kim đi một bước.'],
-  shuttle: [shuttle, 'Tìm VV, ba chữ cái, một chữ số rồi K.'],
+  counters: [counters, 'Gõ một tiếng, đi một ô.'],
+  shuttle: [shuttle, 'Tìm VV, ba chữ, một số, K.'],
   bearings: [bearings, 'Một trạm nhìn ngược. Đổi hướng trạm đó nhé.'],
-  echo: [echo, 'Một ô sáng là chấm, ba ô là gạch.'],
+  echo: [echo, 'Chấm 1 ô, gạch 3 ô.'],
 };
 
 export function coastMachine({ type, input, results }) {

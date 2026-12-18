@@ -6,6 +6,7 @@ import { layerNames } from './ui-overlay.js';
 const captions = ['Sổ trực','Ca đêm','Yên','Viễn','Kha','Mộc','Sương','Cửa kho','Phao','Giấy than','Máy','Đài','Luồng','Gót giày'];
 const caption = id => captions[Number(id.slice(1)) - 1];
 const questions = ['Ai nhận phiếu 06 và làm gì?', 'Tàu im lúc nào?', 'Đảo mất điện?', 'Ai gọi Minh?', 'Minh đi đâu?'];
+const shoreQuestions = ['Mấy người đi tàu?', 'Đèn còn sáng?', 'Tàu đi đâu?', 'Theo đèn nào?', 'Về bậc đá kịp?', 'Giọng ai?'];
 
 function suggest(ui, level = 1) {
   const { store } = ui, { state, game } = store;
@@ -140,7 +141,7 @@ function shoreGuide(ui, page, focus) {
   const name = state.view.name;
   const spec = game.dossier.overlays[name];
   const unread = spec?.points.find(id => !state.opened.includes(id));
-  return { goal:focus.title + '?', hint:spec?.instruction ?? focus.hints[0],
+  return { goal:shoreQuestions[state.done], hint:spec?.instruction ?? focus.hints[0],
     task:page === 'thread' ? 'Chọn hai dòng và cho biết chúng có khớp nhau không.' : 'Đối chiếu các dòng đã mở trên hai tờ.',
     target:() => unread ? panel(`[data-source="${unread}"]`) :
       panel('details[open] select, details[open] input, .apparatus select, [name=from], #checkLayer, #submit, .passage') ?? panel('.body button') };

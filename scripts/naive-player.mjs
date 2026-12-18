@@ -131,6 +131,7 @@ async function play(width,height,title,goal) {
         return;
       }
     }
+    const onHome = !memory.entered;
     const action = decide(screen,memory);
     const signature = JSON.stringify([text,buttons.map(item => [item.label,item.value,item.selected]),action?.label,action?.target]);
     if (process.env.TRACE) console.log(name,text,'=>',action?.label,action?.target ?? '',buttons.filter(item=>item.score>=2).map(item=>[item.label,item.score]));
@@ -155,8 +156,10 @@ async function play(width,height,title,goal) {
       await page.keyboard.press('Escape');
       if (label) await list.selectOption({ label });
     } else {
+      const previous = page.url();
       if (touch) await page.touchscreen.tap(...action.point);
       else await page.mouse.click(...action.point);
+      if (onHome && memory.entered) await page.waitForURL(url => url.href !== previous, { timeout:10000 });
       if (action.label === 'Chơi yên tĩnh') await page.waitForTimeout(300);
       if (action.input) {
         await page.keyboard.press('Control+a');

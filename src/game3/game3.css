@@ -85,7 +85,16 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station::before { content: ''; position: absolute; z-index: -1; inset: 0 -5vw; background: linear-gradient(90deg, transparent, #031020c9 7% 93%, transparent); }
 .station-head button { padding: 0; border-radius: 50%; color: var(--ice); }
 .station .station-head { flex-wrap:wrap; margin-bottom:10px; }
-.station .station-head :is([data-tape],[data-mode]) { padding:7px 12px; border-radius:8px; font-size:.84rem; }
+.station .station-head :is([data-tape],[data-mode],[data-look]) { padding:7px 9px; border-radius:8px; font-size:.84rem; }
+.station .station-head [data-look] { color:var(--lamp); }
+.station .station-head { gap:7px; }
+.station .station-head .lead14 { text-wrap:pretty; }
+.station .flags button { flex: 1 1 0; max-width: 125px; padding-inline:3px; }
+.station .flags select { width: 115px; font-size:.85rem; }
+@media (max-width: 420px) {
+  .station .station-head :is([data-tape],[data-mode],[data-look]) { padding-inline:6px; }
+  .station .station-head { gap:5px; }
+}
 .station .station-head .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
 .station .out14, #app:has(.station) header [data-action=sound] { display:none; }
 #app:has(.station) > header :is(strong, [data-action=log],.sf-btn span) { display:none; }

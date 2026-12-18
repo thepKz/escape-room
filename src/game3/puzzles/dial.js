@@ -48,9 +48,9 @@ export function tuner({ input, track }) {
     valid: state => valid(state.dial, low, high) && valid(state.side, 0, 1) &&
       Array.isArray(state.edges) && state.edges.length === 2 && state.edges.every(value => value === null || peakAt(value)) &&
       (state.actual === null || channels.includes(state.actual)),
-    clue: `${teeth[0]} răng trái / ${width} vạch / ${teeth[1]} răng phải`,
+    clue: `Trái ${teeth[0]} đỉnh / Phải ${teeth[1]} đỉnh`,
     reference: `<div class="paper ticket"><strong>Thẻ tàu Sáo Nâu</strong>
-      <div><span>Trái ${esc(teeth[0])} răng</span><b>${esc(width)} vạch</b><span>Phải ${esc(teeth[1])} răng</span></div>
+      <div><span>Trái ${esc(teeth[0])} đỉnh</span><b>${esc(width)} vạch</b><span>Phải ${esc(teeth[1])} đỉnh</span></div>
       Thử chuẩn ${esc(reference.actual)} ${esc(unit)} / Kim chỉ ${esc(reference.dial)}</div>
       <p>Chạm đỉnh sóng để ghim hoặc kéo thẻ Trái, Phải lên đỉnh. Dùng phím mũi tên chọn đỉnh rồi nhấn Enter.</p>`,
     render({ dial, edges, actual, side }) {
@@ -59,7 +59,8 @@ export function tuner({ input, track }) {
       return `<div class="receiver">
         <div class="radio-head"><i class="screw"></i><span>Sáo Nâu</span><output>${dial} <small>${esc(unit)}</small></output><span>${esc(low)} – ${esc(high)}</span><i class="screw missing"></i></div>
         ${scope(dial, edges, side)}
-        <div class="flags">${['Trái', 'Phải'].map((name, index) => key(`side:${index}`, `${name} ${edges[index] ?? '…'}`, side === index, '', { 'data-drag': index })).join('')}</div>
+        <div class="flags">${['Trái', 'Phải'].map((name, index) => key(`side:${index}`, edges[index] ? `${name} ${edges[index]}` : name, side === index, '', { 'data-drag': index })).join('')}
+          <select data-field="peak" aria-label="Chọn cụm"><option value="">Chọn cụm</option>${options(peaks.map(([value, count]) => [value, `${value}: ${count} đỉnh`]))}</select></div>
         <div class="tuning">${stepper('dial', 'tần số', knobs)}<div class="vernier" aria-hidden="true">${scale}</div></div>
         <label class="directory">Danh bạ<select data-field="channel" aria-label="Danh bạ tần số"><option value="">Chọn kênh</option>${options(channels.map(value => [value, `${value} ${unit}`]), actual)}</select></label>
       </div>`;
@@ -91,7 +92,7 @@ export function tuner({ input, track }) {
       }
     },
     status: ({ dial, side, edges }) => `${peakAt(dial) ? `Đỉnh ${peakAt(dial)[1]} răng` : interference(dial) > 0.5 ? 'Nhiễu mạnh' : 'Rè nhẹ'} / ${edges.includes(null) ? `Chọn đỉnh để ghim bờ ${side ? 'phải' : 'trái'}.` : `Hai bờ cách ${edges[1] - edges[0]} vạch. Chỉnh kim bằng núm hoặc nút ±.`}`,
-    summary: ({ side, edges }) => edges.includes(null) ? `Ghim ${side ? 'phải' : 'trái'}` : `${edges[1] - edges[0]} vạch`,
+    summary: ({ side, edges }) => edges.includes(null) ? `Chọn ${side ? 'Phải' : 'Trái'}` : `${edges[1] - edges[0]} vạch`,
     read: ({ dial, edges, actual }) => ({ dial, edges, actual }),
   };
 }

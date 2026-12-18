@@ -1,7 +1,7 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide, shortGuide } from '../../data/game5/questions.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { feedback as respond } from '../game2/feedback.js';
@@ -128,6 +128,7 @@ function playMoment(moment,{quiet}) {
   scene.innerHTML = `<img alt="" src="${asset(moment.image)}">
     <div><span class="signals" aria-hidden="true">${symbols.map(count=>`<span>${'<i></i>'.repeat(count)}</span>`).join('')}</span>${esc(moment.caption)}</div>
     ${button('dismiss',icons.close,'aria-label="Đóng chú thích"')}`;
+  find('#brief').hidden=true;
   scene.dataset.scene=moment.id;
   scene.hidden=false;
   scene.toggleAttribute('data-still', quiet);
@@ -222,7 +223,10 @@ function instructions() {
   const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 / Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
   const depot=frameNote || state.tool==='fix' ? `<img class="depot" src="${asset('img/g5-depot-light.webp')}" alt="Đèn cửa kho sáng liên tục trong mưa">` : '';
   const modal=find('#instructions');
-  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(questions[level.n-1][1])} ${esc(level.goal)}</p>${depot}${frameNote}
+  const field=game.L[level.id].checks[draft().step??0].input;
+  const guide=field==='fix'?fixGuide[level.n]:fieldGuide[field];
+  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2>${guide?`<p>${esc(guide)}</p>`:''}
+    ${button('resetTool','Đặt lại dụng cụ')}<p>${esc(questions[level.n-1][1])} ${esc(level.goal)}</p>${depot}${frameNote}
     ${guidance(state,data)}<h3>CL-1 / Lam Đảo / 14–15/11/1999</h3>
     <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
     <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' / ')}</p>
@@ -234,7 +238,7 @@ function instructions() {
 }
 
 function renderTool(expanded=find('#adjust')?.open) {
-  find('#tools').innerHTML=toolbar(state.tool) + button('resetTool','Đặt lại','title="Đặt lại dụng cụ, giữ số đã ghi"');
+  find('#tools').innerHTML=toolbar(state.tool);
   find('#picker14').onchange = event => changeTool(event.target.value);
   find('#instrument').innerHTML=instrument(state,data);
   if (expanded && find('#adjust')) find('#adjust').open=true;
@@ -296,6 +300,7 @@ function renderSheet() {
   const id=level.id;
   const form=find('#sheet');
   if (game.state.done[id]) {
+    find('#brief p').textContent='Đã ghi xong.';
     const next=game.ids.find(target=>!game.state.done[target] && game.isUnlocked(target));
     form.innerHTML=`<details><summary>Đã ghi sổ</summary><p>${esc(level.finding)}</p>
       ${level.link?`<a href="game${level.link[0]}.html">${esc(level.link[1])}</a>`:''}</details>
@@ -307,7 +312,7 @@ function renderSheet() {
   const step=draft().step??0;
   const field=checks[step].input;
   if (level.n >= 4 && level.n <= 8) {
-    const prompt = field === 'fix' ? fixGuide[level.n] : fieldGuide[field];
+    const prompt = level.n < 6 ? fieldGuide[field] : field === 'fix' ? 'Chỉnh theo (i).' : shortGuide[field];
     find('#brief p').textContent = prompt || questions[level.n-1][2];
   }
   if (level.n === 3) find('#brief p').textContent = step === checks.length-1
@@ -434,6 +439,7 @@ function action(name,id) {
     case 'tool': changeTool(id);break;
     case 'resetTool': {
       const tool = state.tool;
+      find('#instructions').close();
       open(state.level.id);
       changeTool(tool);
       break;

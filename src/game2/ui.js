@@ -399,6 +399,7 @@ export class GameUI {
       !flags[`done:${goal.id}`] && goal.after.every((id) => flags[`done:${id}`]));
     const current = goals.find(({ id }) => id === goalId) || goals.find(({ id }) => this.data.hotspots[id].scene === scene) || goals[0];
     if (!current) return this.tell('Đã mở hòm. Xem lại dấu tay hoặc về Hầm máy.');
+    const resetBoard = this.current?.resetBoard;
     const { body, dismiss } = panel(this, 'Gợi ý', 'hint', { pause: true });
     const focus = element('select');
     focus.setAttribute('aria-label', 'Mục tiêu');
@@ -428,6 +429,7 @@ export class GameUI {
     };
     focus.onchange = update;
     body.append(location, list, next, back);
+    if (resetBoard) body.append(button('Đặt lại', () => { dismiss(); resetBoard(); }));
     update();
   }
 

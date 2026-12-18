@@ -225,8 +225,10 @@ export class Shell {
     const device = create({ type, input, results: results(), track: this.track, onReverse });
     this.mission.hidden = false;
     this.mission.update({ goal:listening[id][0], nextHint:puzzle.hints[0] });
+    const compact = ['T1','T2','T4','T5','T6','T8'].includes(id);
     let detail = '';
     this.info = () => this.sheet(`Cách chơi / ${id}`, `
+      ${compact ? '<button data-action="resetBoard">Đặt lại</button>' : ''}
       <p>${esc(prompt)}</p>${id === 'T5' ? '<button data-action="tape">Xem băng</button>' : ''}<details><summary>Xem quy tắc</summary>${device.reference}
       <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p></details>
       <details><summary>Giải nghĩa</summary>${guides[3].terms.map(term => `<p>${esc(term)}</p>`).join('')}</details>`);
@@ -245,7 +247,7 @@ export class Shell {
         <div role="status" id="feedback"></div>
         <div class="actions">
           ${copy ? `<button data-action="visit" data-id="${esc(id)}">Về bản gốc</button>` : ''}
-          <button data-back>Bước trước</button><button data-reset>Đặt lại</button><button class="primary" data-stage>Bước tiếp</button>
+          <button data-back>Bước trước</button>${compact || id === 'T9' ? '' : '<button data-action="resetBoard">Đặt lại</button>'}<button class="primary" data-stage>Bước tiếp</button>
           <button class="primary" data-action="submit">${esc(label)}</button>
         </div>
       </div>`;
@@ -269,7 +271,6 @@ export class Shell {
       },
     });
     this.instrument = active;
-    this.main.querySelector('[data-reset]').onclick = () => active.reset();
     refresh(state.drafts[id] || device.initial);
     this.submit = () => {
       if (this.instrument !== active || state.current !== id) return;
@@ -378,6 +379,9 @@ export class Shell {
         return this.sheet(coast.title, `<blockquote>${esc(coast.intro)}</blockquote><div class="actions">${stationButton(next, 'visit', true)}</div>`);
       }
       case 'info': return this.info();
+      case 'resetBoard':
+        this.dialog.close();
+        return this.instrument.reset();
       case 'need': return this.map(id);
       case 'visit': return this.select(id);
       case 'copy': return this.show(true);

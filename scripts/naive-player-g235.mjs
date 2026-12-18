@@ -232,6 +232,7 @@ async function tower(player) {
   assert.match(await body(), /Chìa đã cắm trong cửa/);
   await hit(dialog.getByRole('button', { name:/^Nhìn / }).nth(Number(touch)));
   await text('Chơi lại', dialog).waitFor();
+  await hit('Chuyện cuối tháp');
   assert.match(await dialog.innerText(), /Cửa mở/);
   return `${rooms.size} phòng + Hầm nước, ${solved} chốt, tới kết`;
 }

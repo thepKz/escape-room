@@ -40,6 +40,20 @@ export const fixGuide = {
   8: 'Mở Chỉnh ở Nối hai tia. Nhập hai hướng thật, kiểm mốc A và B rồi Dựng giao điểm.',
 };
 
+export const shortGuide = {
+  chart_depth:'28,6 m trừ nước thực.',
+  profile_dist:'Tra mặt cắt (i).',
+  dist_to_R5:'Đọc mét ở R5.',
+  eta_s:'Đọc giây ở R5.',
+  water_over_R5:'Xem mực nước và đá (i).',
+  grounds:'So với mớn 2,60 m.',
+  light_A:'Tra nhịp đèn (i).',
+  light_B:'Tìm đèn chớp đơn.',
+  bearing_A:'098° cộng 2° Đông.',
+  bearing_B:'074° cộng 2° Đông.',
+  drift_m:'Đọc số Trôi.',
+};
+
 export const corrections = [
   ['Đo từ S đến T, lấy số có dấu độ.', 'Đọc số mét sau dấu gạch.'],
   Array(3).fill('Chỉnh la bàn theo ô này rồi lấy số Thật.'),

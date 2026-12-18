@@ -93,9 +93,10 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   await record(/Bảng/,mark);
   await record(/Thực/,water);
 
-  const depth = await start(6);
+  await start(6);
+  const { paper:depth } = await info();
   await work('Xem mực nước');
-  await set('Giờ tháp',depth.match(/\d+:\d+/)[0]);
+  await set('Giờ tháp',depth.match(/lúc (\d+:\d+)/)[1]);
   const bottom = decimal(depth.match(/([\d,]+) m/)[1]) - values(await read())[1];
   await record(/Độ sâu/,bottom);
   await work('Ngắm phao');
@@ -113,8 +114,9 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   await hit('Ghim vị trí');
   await record(/Đông ; Bắc/);
 
-  const journey = await start(7);
+  await start(7);
   const { paper } = await info();
+  const journey = paper.split('Từ F40,')[0];
   await work('Đổi hướng');
   await set('La bàn (°)',journey.match(/C(\d+)°/)[1]);
   const course = (await read()).match(/Thật (\d+)/)[1];
@@ -128,6 +130,7 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   const result = await read();
   const [,rock,metres,arrival] = result.match(/(R\d+): ([\d.]+) m \/ (\d+) s/);
   if (!touch) await shot('g5-duong');
+  await hit(page.getByRole('button', { name:'Đóng chú thích' }));
   await record(/Đông ; Bắc/);
   await record(/Tới R/,decimal(metres));
   await record(/giây/,decimal(arrival));

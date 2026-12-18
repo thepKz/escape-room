@@ -78,7 +78,7 @@ export function openLock(ui, id) {
   const [task, sample, selector] = tasks[id];
   const guide = element('div', 'g2-task');
   const example = element('small', '', `Ví dụ: ${sample}`);
-  example.hidden = !['H1', 'H2', 'H4', 'N2', 'W3', 'W4', 'W6'].includes(id);
+  example.hidden = !['H1', 'H2', 'H4', 'N2', 'W6'].includes(id);
   guide.append(element('strong', '', 'Việc của bạn'), button('Nhìn vào đâu', () => {
     example.hidden = false;
     illuminate(instrument.el, selector);
@@ -90,7 +90,10 @@ export function openLock(ui, id) {
     detail.body.append(detailImage(ui, id, spot.detail));
   }, icon.info, 'icon');
   info.setAttribute('aria-haspopup', 'dialog');
-  head.firstChild.after(info);
+  if (id === 'D3') {
+    instrument.el.querySelector('[data-act=reset]').hidden = true;
+    dialog.resetBoard = instrument.reset;
+  } else head.firstChild.after(info);
   instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
 }
 
@@ -214,7 +217,6 @@ export function showEnding(ui) {
     check.body.querySelector('button').focus();
   });
   const story = note('Chuyện cuối tháp', ending.text);
-  story.open = true;
   const water = ui.engine.progress(true).done;
   body.append(image(ending.image, ending.alt, 'ending-photo'), story,
     element('p', 'totals', `${ui.engine.progress().done} chốt${water ? ` + ${water} ở Hầm nước` : ''} / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),

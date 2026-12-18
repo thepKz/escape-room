@@ -23,7 +23,7 @@ export function mixer({ input, results }) {
       return `<div class="mixing"><div class="meters ${sums.every((value, index) => value === target[index]) ? 'zero' : ''}">
         ${sums.map((value, index) => `<div>Vạch ${index + 1}<div class="gauge"><i style="--measure:${value * 5}%"></i></div><output>${signed(value)}</output></div>`).join('')}
         </div><div class="faders">${names.map(name => fader(name, state)).join('')}</div>
-        <div class="row">${key('reset', 'Thử lại')}</div></div>`;
+        <div class="row">${key('reset', 'Đặt lại')}</div></div>`;
     },
     act(state, action, argument, value) {
       if (action === 'reset') state.levels = { ...levels };

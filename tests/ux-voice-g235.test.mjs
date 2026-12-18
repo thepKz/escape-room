@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { guides, frameMs } from '../data/game2/guide.js';
 import { withWater } from '../data/game2/game2.js';
-import { listening } from '../data/game3/listening.js';
-import { questions } from '../data/game5/questions.js';
+import { tasks } from '../data/game2/tasks.js';
+import { listening, radioCues, readings as radioSamples } from '../data/game3/listening.js';
+import { questions, chartSteps, firstMeasure, offshoreTasks, readings as chartSamples } from '../data/game5/questions.js';
 import charts from '../data/game5/charts.json' with { type:'json' };
 import offshore from '../data/game5/offshore.json' with { type:'json' };
 import radio from '../data/game3/puzzles.json' with { type:'json' };
@@ -16,6 +17,67 @@ const sources = [2,3,5].flatMap(game => [`data/game${game}`,`src/game${game}`].f
 const words = text => text.trim().split(/\s+/u).filter(word => /[\p{L}\d]/u.test(word)).length;
 const strings = value => typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
 const levels = [...radio.puzzles,...coast.puzzles,...charts.levels,...offshore.levels];
+
+const vocabulary = new Map([
+  ['vạch', /nét (?:ngắn|nhỏ)|đường kẻ/iu], ['kênh', /số (?:máy|cần) thu/iu],
+  ['cụm', /nhóm (?:sóng|răng cưa|chữ)/iu], ['đỉnh', /mũi nhọn|chỗ nhọn/iu],
+  ['số giữa', /chia (?:đôi|hai|2)/iu], ['độ lệch', /chênh|số cần bù/iu],
+  ['phao', /mốc nổi|vật nổi/iu], ['cam', /miếng (?:số|tròn)/iu],
+  ['van', /núm tròn/iu], ['thanh răng', /miếng có các răng/iu],
+  ['S', /bậc (?:phía )?tây/iu], ['T', /tháp/iu], ['B0', /chỗ cũ|phao cũ/iu],
+  ['B1', /mốc nổi|phao trôi/iu], ['F40', /23:40/u], ['mớn', /phần (?:tàu|thân) chìm/iu],
+  ['giao điểm', /chỗ .*gặp nhau/iu], ['tần số', /số (?:máy|cần) thu/iu],
+]);
+
+function checkTask(id, text, onScreen = '') {
+  assert.ok(words(text) > 0 && words(text) <= 18, `${id}: ${words(text)} từ: ${text}`);
+  assert.doesNotMatch(text, /[^\p{L}\p{M}\p{N}\s.,:?!]|\.{2,}/u, `${id}: ký hiệu thay chữ: ${text}`);
+  for (const [term, meaning] of vocabulary) {
+    const flags = /^[A-Z]/u.test(term) ? 'u' : 'iu';
+    if (new RegExp(`(?<![\\p{L}\\p{N}])${term}(?![\\p{L}\\p{N}])`, flags).test(text)) {
+      assert.match(`${text} ${onScreen}`, meaning, `${id}: chưa giải thích “${term}”: ${text}`);
+    }
+  }
+}
+
+test('Việc của bạn: 18 từ, nói thành lời, giải nghĩa ngay tại bảng kể cả khi đổi bước', () => {
+  assert.equal(Object.keys(tasks).length, 17);
+  for (const [id, [task, example, selector, meaning]] of Object.entries(tasks)) {
+    checkTask(id, task, meaning);
+    assert.ok(selector && example && example !== task, id);
+  }
+  for (const {id} of [...radio.puzzles, ...coast.puzzles]) {
+    const [, lead, ...stages] = listening[id];
+    checkTask(id, lead);
+    for (const [task] of stages) checkTask(id, task);
+    assert.ok(radioSamples[id]?.[1] && radioSamples[id][1] !== lead, id);
+  }
+  for (const [id, cue] of Object.entries({...radioCues, ...firstMeasure})) checkTask(id, cue);
+  for (const {n, fields} of charts.levels) {
+    const lead = questions[n-1][2];
+    checkTask(`M${n}`, lead);
+    for (const [name, text] of Object.entries(chartSteps[n] ?? {})) {
+      assert.ok(Object.hasOwn(fields, name), name);
+      checkTask(`M${n} ${name}`, text);
+    }
+    assert.ok(chartSamples[n-1]?.[1] && chartSamples[n-1][1] !== lead, n);
+  }
+  assert.equal(offshoreTasks.length, offshore.levels.length);
+  for (const [index, [task, example]] of offshoreTasks.entries()) {
+    checkTask(offshore.levels[index].id, task);
+    assert.ok(example && example !== task);
+  }
+});
+
+test('Luật lời dẫn từ chối câu cũ, chữ tắt đứng riêng và ký hiệu', () => {
+  for (const text of ['Chạm S rồi T.', 'Chọn cặp cách 12 vạch có kênh bằng số giữa trừ 4.',
+    'Chạm '.repeat(19), ...['←','→','·','/','×','...'].map(sign => `Đo ${sign} ghi.`),
+    ...Array.from(vocabulary.keys(), term => `Chọn ${term}.`)]) {
+    assert.throws(() => checkTask('thử', text), assert.AssertionError, text);
+  }
+  checkTask('thử', 'Chọn phao.', 'Phao là mốc nổi.');
+  checkTask('thử', 'Thử đèn trên tháp nhé.');
+});
 
 test('Lời kể, câu hỏi, phản hồi và gợi ý: mỗi câu tối đa 28 từ', () => {
   const lines = strings([guides, listening, questions, withWater, levels.map(({goal, hints, prompt, task, finding, sheet, reveal, rules}) =>

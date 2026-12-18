@@ -1,5 +1,5 @@
 export const listening = {
-  T1: ['sóng Sáo Nâu', 'Chạm hai nhóm sóng. Đếm các mũi nhọn nhé.',
+  T1: ['sóng Sáo Nâu', 'Đếm mũi nhọn rồi chạm từng nhóm.',
     ['Chạm nhóm có hai mũi nhọn rồi nhóm có ba mũi. Hai số phải cách nhau 12.', 'peak side cursor'],
     ['Xoay núm để số trên máy nằm giữa hai số bạn chọn.', 'dial'],
     ['Lấy số trên máy trừ 4 rồi chọn số đó trong danh sách.', 'channel']],
@@ -23,8 +23,8 @@ export const listening = {
     ['Chỉnh ba cột đầu. Mỗi lần chỉ lên hoặc xuống một hàng.', 'path:0 path:1 path:2'], ['Chỉnh ba cột cuối cho đủ tổng. Chỉ đổi chiều một lần nhé.', 'path:3 path:4 path:5']],
   T11: ['tiếng tàu', 'Chạm các cuộn dây để hai hàng đèn giống nhau.',
     ['Thử ba cuộn đầu, xem đèn nào đổi theo chấm đặc.', 'levels:0 levels:1 levels:2'], ['Chỉnh ba cuộn cuối để hai hàng đèn giống nhau.', 'levels:3 levels:4 levels:5']],
-  T12: ['số tiếng gõ', 'Đổi ba chữ số để mỗi kim chỉ đúng dấu nhọn.',
-    ['Chọn chữ số hàng trăm rồi nhìn ba kim quay.', 'digit:0'], ['Đổi hàng chục và hàng đơn vị để ba kim cùng về đích.', 'digit:1 digit:2']],
+  T12: ['số tiếng gõ', 'Đổi số để ba kim chỉ đúng dấu nhọn.',
+    ['Chọn số hàng trăm rồi nhìn ba kim quay.', 'digit:0'], ['Đổi hai số cuối để ba kim về đích.', 'digit:1 digit:2']],
   T13: ['bảy dấu', 'Chọn ô đầu rồi thử lùi đều, mỗi lần đổi hàng.',
     ['Chọn ô và hàng bắt đầu bằng chữ V.', 'start head'], ['Thử lùi mấy ô thì đọc được hai chữ V liên tiếp?', 'stride']],
   T14: ['vị trí đèn', 'Xoay ba đường sáng rồi chọn ô chúng gặp nhau.',
@@ -35,7 +35,7 @@ export const listening = {
 
 export const radioCues = {
   wrongTeeth: 'Đếm lại nhé. Bên trái cần hai mũi nhọn, bên phải cần ba.',
-  wrongGap: 'Thử lại nhé. Số bên phải phải lớn hơn số bên trái 12.',
+  wrongGap: 'Chọn lại nhé. Bên phải cần hơn bên trái 12.',
   missing: 'Danh sách không có số cần tìm. Thử hai nhóm khác nhé.',
   tune: 'Xoay núm cho kim chỉ số nằm giữa hai số vừa chọn.',
   channel: 'Chọn số thấp hơn kim 4 trong danh sách bên dưới.',

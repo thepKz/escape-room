@@ -1,8 +1,8 @@
 export const questions = [
-  ['lối đến tháp', 'Từ bậc đến tháp bao xa?', 'Chạm Bậc Tây S rồi Tháp T để đo đường đi.'],
+  ['lối đến tháp', 'Từ bậc đến tháp bao xa?', 'Chạm S ở bậc phía tây rồi T ở tháp.'],
   ['hướng tàu đi', 'La bàn chỉ đúng không?', 'Mở Chỉnh, nhập số la bàn rồi ghi hướng Thật đã sửa.'],
   ['giờ trên tháp', 'Tàu im lúc mấy giờ?', 'Lấy giờ đỏ trừ 4 phút để ra giờ tháp.'],
-  ['đường qua đá', 'Lối mới đi qua đá nào?', 'Đo từ T đến B1. T là tháp, B1 là phao trôi.'],
+  ['đường qua đá', 'Lối mới đi qua đá nào?', 'Đo từ T đến B1, từ tháp tới mốc nổi.'],
   ['mực nước', 'Bão làm nước dâng bao nhiêu?', 'Xem mực nước trong bảng lúc 21:44 nhé.'],
   ['tàu lúc 23:40', 'Sáo Nâu có thể ở đâu?', 'Lấy độ sâu đo được trừ mực nước lúc tàu đến.'],
   ['giờ gặp đá', 'Kịp tránh không?', 'Vẽ đường từ F40, chỗ tàu lúc 23:40.'],
@@ -24,8 +24,8 @@ export const chartSteps = {
   3: { gap_silent_to_shutter_s:'Lấy giờ kéo màn trừ giờ tàu im rồi đổi ra giây.' },
   4: {
     tooth:'Nhìn theo đường vừa đo. Đường đó đi qua tảng đá nào?',
-    dist_B0B1:'Đo từ B0 đến B1, tức từ vị trí cũ của phao tới chỗ mới.',
-    bearing_B0B1:'Giữ nguyên hai điểm rồi ghi hướng phao trôi theo độ.',
+    dist_B0B1:'Đo từ B0 đến B1, từ chỗ cũ của mốc nổi tới chỗ mới.',
+    bearing_B0B1:'Ghi hướng mốc nổi trôi theo độ.',
   },
   5: {
     surge:'Lấy 2,68 mét đo được trừ số vừa đọc trong bảng.',

@@ -140,7 +140,7 @@ export function createMap(svg,chart,state,changed) {
   }
 
   function place(coords,handle = -1) {
-    const key = nearestMark(state.marks, coords, scale, state.teach ? 22 : 14);
+    const key = nearestMark(state.marks, coords, scale, handle >= 0 ? 28 : 22);
     const nearest = state.marks[key];
     const target = nearest ?? coords.map(Math.round);
     if (key && ['plot','fix','route'].includes(state.tool)) {
@@ -182,7 +182,14 @@ export function createMap(svg,chart,state,changed) {
     const coords = local(event);
     pointers.set(event.pointerId,coords);
     down = coords; dragging = false;
-    handle = ['ruler','dividers'].includes(state.tool) ? state.pair.findIndex(mark => distance(screen(mark),coords)<18) : -1;
+    handle = -1;
+    if (['ruler','dividers'].includes(state.tool)) {
+      let nearest = 22;
+      state.pair.forEach((mark,index) => {
+        const gap = distance(screen(mark),coords);
+        if (gap < nearest) { nearest = gap; handle = index; }
+      });
+    }
     if (state.tool==='sight' && distance(screen(state.ship),coords)<22) handle = 0;
     if (pointers.size===2) { handle=-1; dragging=true; }
   });
@@ -197,7 +204,7 @@ export function createMap(svg,chart,state,changed) {
       return;
     }
     pointers.set(event.pointerId,next);
-    if (!down || !dragging && distance(next,down)<4) return;
+    if (!down || !dragging && distance(next,down)<7) return;
     dragging=true;
     if (handle>=0) { place(world(next),handle); changed(false); }
     else { center[0]-=(next[0]-down[0])/scale; center[1]+=(next[1]-down[1])/scale; draw(); }
@@ -207,7 +214,7 @@ export function createMap(svg,chart,state,changed) {
     if (!pointers.delete(event.pointerId)) return;
     if (pointers.size) { down=pointers.values().next().value; dragging=true; handle=-1; return; }
     if (event.type==='pointerup' && down && (!dragging || handle>=0)) {
-      const mark = dragging ? null : place(world(local(event)));
+      const mark = place(world(local(event)), dragging ? handle : -1);
       changed(true,mark);
     }
     down=null;

@@ -127,7 +127,9 @@ svg text { fill: #dfedfe; stroke: none; }
 #app #brief h2 { font-size:1.09rem; line-height:1.55; }
 #app #brief p, #app #reading, #app #sheet label, #app #station label { font-size:1rem; line-height:1.55; }
 #app #station { position:relative; }
-#tools label { display:flex; align-items:center; gap:10px; padding-right:110px; }
+#tools { display:flex; align-items:center; gap:8px; padding-right:110px; }
+#tools label { flex:1; min-width:0; }
+#tools button { padding-inline:8px; }
 #app #picker14 { font-size:.88rem; min-width:44px; max-width:100%; }
 #app #adjust { margin-top:12px; }
 #app #adjust > summary { position:absolute; top:12px; right:0; gap:8px; padding:4px 8px; }
@@ -135,7 +137,7 @@ svg text { fill: #dfedfe; stroke: none; }
 #adjust > summary { display:list-item; padding:12px 0; }
 #adjust[open] { margin-bottom:16px; }
 #app:has(dialog[open]) > :not(dialog) { visibility:hidden; }
-#app:has(#adjust[open]) :is(#sheet, #brief > div, .map-top, [data-act=restart]) { display:none; }
+#app:has(#adjust[open]) :is(#sheet, #brief > img, .map-top, [data-act=restart]) { display:none; }
 #app #adjust summary { display:flex; align-items:center; }
 #app #adjust[open] summary { color:var(--lamp); }
 #app #adjust[open] summary::after { content:' / Gập'; }

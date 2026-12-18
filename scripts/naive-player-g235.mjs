@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { preview } from 'vite';
 import { water, inspect } from '../tests/naive-g235.mjs';
 import { secondTape } from '../tests/naive-radio.mjs';
+import { storm } from '../tests/naive-chart.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const start = Date.now();
@@ -308,7 +309,8 @@ async function radio(player) {
   return secondTape(player, main);
 }
 
-async function chart({ page, hit, text, look }) {
+async function chart(player) {
+  const { page, hit, text, look } = player;
   const sheet = page.locator('form:visible');
   const field = sheet.getByRole('textbox');
   const record = async value => {
@@ -364,7 +366,7 @@ async function chart({ page, hit, text, look }) {
     }
   }
   await text('Màn 4').waitFor();
-  return 'màn 1–3';
+  return storm(player);
 }
 
 try {

@@ -1,7 +1,7 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions, readings, offshoreTasks, corrections } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide } from '../../data/game5/questions.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
@@ -105,7 +105,8 @@ function onPlace(commit,mark) {
     state.settings.range=Math.round(distance(state.marks.T,state.ship));
     if (commit) renderTool();
   }
-  if (commit && !['sight','ruler','dividers'].includes(state.tool)) savePoint();
+  if (commit && ['ruler','dividers'].includes(state.tool) && state.level.n >= 4) renderTool();
+  if (commit && ['fix','plot'].includes(state.tool)) savePoint();
   updateReading();
 }
 
@@ -126,7 +127,6 @@ function playMoment(moment,{quiet}) {
   scene.innerHTML = `<img alt="" src="${asset(moment.image)}">
     <div><span class="signals" aria-hidden="true">${symbols.map(count=>`<span>${'<i></i>'.repeat(count)}</span>`).join('')}</span>${esc(moment.caption)}</div>
     ${button('dismiss',icons.close,'aria-label="Đóng chú thích"')}`;
-  find('#brief').hidden=true;
   scene.dataset.scene=moment.id;
   scene.hidden=false;
   scene.toggleAttribute('data-still', quiet);
@@ -192,7 +192,7 @@ function open(id) {
   const origin=({7:'F40',9:'F54',10:'M'})[level.n]??'S';
   Object.assign(state,{
     teach:level.n === 1 && !done && !load('game5:firstMeasure', false),
-    level, marks, tool:level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
+    level, marks, tool:level.n === 4 ? 'ruler' : level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
     pin:game.state.plots[id]?.fix??null, closest:null, old:false, ship:level.n===6?[-850,150]:[-400,85],
     settings:{compass:102,minute:level.n===5?'21:44':level.n===6?'23:40':'23:47',surge:level.n>=6 ? 0.4 : 0,
       time:'23:34',face:'red',start:level.n===10?'23:58':'23:30',end:level.n===10?'00:12:56':'23:47',
@@ -233,11 +233,13 @@ function instructions() {
 }
 
 function renderTool(expanded=find('#adjust')?.open) {
-  find('#tools').innerHTML=toolbar(state.tool);
+  find('#tools').innerHTML=toolbar(state.tool) + button('resetTool','Đặt lại','title="Đặt lại dụng cụ, giữ số đã ghi"');
   find('#picker14').onchange = event => changeTool(event.target.value);
   find('#instrument').innerHTML=instrument(state,data);
   if (expanded && find('#adjust')) find('#adjust').open=true;
-  for (const field of root.querySelectorAll('select[data-control]')) field.value=state.settings[field.dataset.control];
+  for (const field of root.querySelectorAll('select[data-control]')) {
+    if (field.dataset.control in state.settings) field.value=state.settings[field.dataset.control];
+  }
 }
 
 function updateReading() {
@@ -302,6 +304,11 @@ function renderSheet() {
   const used=game.state.hints[id]??0;
   const {checks}=game.L[id];
   const step=draft().step??0;
+  const field=checks[step].input;
+  if (level.n >= 4 && level.n <= 8) {
+    const prompt = field === 'fix' ? fixGuide[level.n] : fieldGuide[field];
+    find('#brief p').textContent = prompt || questions[level.n-1][2];
+  }
   if (level.n === 3) find('#brief p').textContent = step === checks.length-1
     ? 'Giờ màn trừ giờ tàu im.' : questions[2][2];
   form.innerHTML=`${fieldMarkup(checks[step])}
@@ -421,6 +428,12 @@ function action(name,id) {
     }
     case 'closeInfo': find('#instructions').close();break;
     case 'tool': changeTool(id);break;
+    case 'resetTool': {
+      const tool = state.tool;
+      open(state.level.id);
+      changeTool(tool);
+      break;
+    }
     case 'prev': find('#feedback').textContent='';stepTo(draft().step-1);break;
     case 'go':
       open(id);
@@ -464,6 +477,17 @@ root.addEventListener('input',event=>{
   if (!name) return;
   state.error='';
   const settings=state.settings;
+  if (name==='point0' || name==='point1') {
+    const [start,end] = ['point0','point1'].map(key => state.marks[find(`[data-control="${key}"]`).value]);
+    state.pair = start ? [start] : [];
+    if (start && end) {
+      state.pair.push(end);
+      state.course=bearing(start,end);
+    }
+    chartMap.draw();
+    updateReading();
+    return;
+  }
   if (name==='clockSlider' || name==='tideSlider') {
     const clock=name==='clockSlider';
     const key=clock?'time':'minute';

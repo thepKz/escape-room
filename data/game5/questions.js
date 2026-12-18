@@ -2,7 +2,7 @@ export const questions = [
   ['lối đến tháp', 'Từ bậc đến tháp bao xa?', 'Chạm S rồi T, ghi độ rồi mét.'],
   ['hướng tàu đi', 'La bàn chỉ đúng không?', 'Chỉnh la bàn rồi ghi số Thật.'],
   ['giờ trên tháp', 'Tàu im lúc mấy giờ?', 'Lấy giờ đỏ trừ 4 phút.'],
-  ['chỗ phao trôi', 'Lối mới đi qua đá nào?', 'Ngắm từ tháp qua phao B1.'],
+  ['chỗ phao trôi', 'Lối mới đi qua đá nào?', 'Đo hướng từ T đến B1. Mở Chỉnh để chọn mốc theo tên.'],
   ['mực nước', 'Bão làm nước dâng bao nhiêu?', 'Lấy mực đo trừ số trên bảng lúc 21:44.'],
   ['tàu lúc 23:40', 'Sáo Nâu có thể ở đâu?', 'Tìm độ sâu 28,6 m.'],
   ['giờ gặp đá', 'Kịp tránh không?', 'Vẽ từ F40.'],
@@ -12,6 +12,33 @@ export const questions = [
   ['lối đủ sâu', 'Tàu qua được đá nào?', 'Chọn đá có ít nhất 3,1 m nước.'],
   ['đá gần nhất', 'Tàu cách đá bao xa?', 'So từng đoạn đường tàu.'],
 ];
+
+export const fieldGuide = {
+  tooth: 'Kéo dài đường từ T qua B1. Răng đá nào nằm trên đường này?',
+  dist_B0B1: 'Trong Đo hướng, mở Chỉnh. Chọn từ B0 đến B1 rồi ghi mét.',
+  bearing_B0B1: 'Giữ thứ tự B0 đến B1. Ghi số đứng trước dấu độ.',
+  table_2144: 'Đọc số Bảng lúc 21:44, chưa cộng nước dâng.',
+  surge: 'Sương đo được 2,68 m. Trừ số Bảng lúc 21:44.',
+  table_2347: 'Chỉnh Giờ tháp thành 23:47. Đọc số Bảng.',
+  real_2347: 'Chỉnh Dâng theo số vừa tính. Ghi số Nước thực.',
+  chart_depth: 'Chọn Xem mực nước lúc 23:40. Lấy 28,6 m trừ Nước thực.',
+  profile_dist: 'Chọn Ngắm phao. Mở Cách đo (i), tra độ sâu giữa hai dòng mặt cắt.',
+  eta_s: 'Đọc số giây sau khoảng cách R5, ở tốc độ cuối.',
+  dist_to_R5: 'Đọc khoảng cách tới R5 sau cả hai chặng.',
+  water_over_R5: 'Xem mực nước lúc tới đá. Cộng Nước thực với độ sâu R5 trong Cách đo (i).',
+  grounds: 'Nước trên đá ít hơn mớn tàu thì tàu mắc cạn.',
+  light_A: 'A chớp 3–1–2. Mở Cách đo (i) để tra nhịp đèn.',
+  light_B: 'B chớp đơn. Đèn kho sáng liên tục.',
+  bearing_A: 'A ở 098°. La bàn cầm tay chỉ cộng 2° Đông.',
+  bearing_B: 'B ở 074°. Cũng cộng 2° Đông, không cộng lệch tàu.',
+  drift_m: 'Đọc số mét sau chữ Trôi ở Nối hai tia.',
+};
+
+export const fixGuide = {
+  6: 'Ngắm phao, Chỉnh hướng 285° và tầm vừa tính. Đặt tàu rồi Ghim vị trí.',
+  7: 'Đổi hướng C102° rồi Vẽ đường từ F40. Đi 4 nút trong 3 phút, rồi 2 nút trong 4 phút.',
+  8: 'Mở Chỉnh ở Nối hai tia. Nhập hai hướng thật, kiểm mốc A và B rồi Dựng giao điểm.',
+};
 
 export const corrections = [
   ['Đo từ S đến T, lấy số có dấu độ.', 'Đọc số mét sau dấu gạch.'],
@@ -32,11 +59,11 @@ export const readings = [
   ['#reading', '90° / 80 m: ghi 90 rồi 80.'],
   ['#reading', 'Thật 80° thì ghi 80.'],
   ['#sheet label', 'Đỏ 23:10 là 23:06:00 ở tháp.'],
-  ['[data-mark="T"], [data-mark="B1"]', 'Tới B1 thì đặt T làm điểm đầu.'],
+  ['[data-mark="T"], [data-mark="B1"]', 'Từ A tới B đo được 30° thì chiều về là 210°.'],
   ['#reading', 'Đo 3 m, bảng 2 m thì dâng 1 m.'],
-  ['#reading', 'Độ sâu đo được gồm cả nước dâng.'],
-  ['[data-mark="R5"]', '2 phút là 120 giây.'],
-  ['#reading', 'Ngắm từ tàu về đèn, không đo ngược.'],
+  ['#reading', 'Sâu 10 m ở 500 m, sâu 12 m ở 600 m thì 11 m ứng với 550 m.'],
+  ['[data-mark="R5"]', 'Nước thực 3 m, đá ghi −1 m thì trên đá còn 2 m.'],
+  ['#reading', 'La bàn cầm tay 060° cộng 2° Đông thì ghi 62.'],
   ['[data-mark="S"], [data-mark="M"]', '1 nút đi khoảng 31 m mỗi phút.'],
   ['[data-mark="M"]', '30 giây là 0,5 phút.'],
   ['#sheet label', 'Đá −1 m thì bớt 1 m nước.'],

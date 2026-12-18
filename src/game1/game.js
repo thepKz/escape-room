@@ -120,6 +120,19 @@ export function createGame(dossier, layout) {
     if (ended(state)) return state;
     const form = sheet(state), focus = current(state);
     switch (type) {
+      case 'inspect': {
+        const doc = documents.get(id);
+        if (!doc) return state;
+        let next = state;
+        for (const point of doc.points) {
+          if (point.detail && point.detail.tool !== event.tool) continue;
+          if (point.actions.includes('tear') || (doc.id.startsWith('B') && point.actions.includes('stamp'))) continue;
+          for (const action of point.actions.slice(state.steps[point.id] ?? 0)) {
+            next = play(next, { type:'act', id:point.id, action });
+          }
+        }
+        return next;
+      }
       case 'act': {
         const result = applyTool(points.get(id)?.point, event.action, state.steps[id]);
         if (!result.ok) return state;

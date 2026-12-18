@@ -13,12 +13,13 @@ import { registerPwa } from '../shared/pwa.js';
 import { audio } from '../shared/audio.js';
 import { icons } from '../shared/icons.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
-import { onboarding } from '../shared/onboarding.js';
+import { story, mission, feedback, guide } from '../shared/mission.js';
+import stories from '../../data/shared/stories.json' with { type:'json' };
 
 document.head.append(Object.assign(document.createElement('link'), { rel:'icon', href:'./icons/icon-192.png' }));
 registerPwa();
 await mountSafety();
-await onboarding(4);
+await story('film', stories.film);
 
 const campaign = new Campaign('game4', Game4Engine, data, reel, checkShore);
 const engine = campaign.first;

@@ -21,7 +21,7 @@ function trapTab(event) {
 function placeTrigger() {
   if (!home || settings.open) return;
   const active = document.activeElement?.closest('dialog[open]') || [...document.querySelectorAll('#app dialog[open]')].at(-1);
-  if (active?.classList.contains('sf-notice')) return;
+  if (active?.matches('.sf-notice, .task-hint')) return;
   const slot = active?.querySelector('[data-safety-slot]') || active || home;
   if (trigger.parentElement !== slot) slot.append(trigger);
 }

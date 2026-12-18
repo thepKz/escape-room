@@ -102,6 +102,7 @@
 @keyframes sweep { 0%, 72% { background-position: 100%; } 100% { background-position: 0; } }
 
 .g2 .g2-spot { display: grid; place-content: center; position: absolute; translate: -50% -50%; border: 0; min-height: 44px; min-width: 44px; padding: 0; background: none !important; color: var(--amber); border-radius: 4px; }
+.g2 .g2-spot[data-drop] { min-width: 56px; min-height: 56px; }
 .g2-spot i { position: relative; display: grid; place-items: center; width: 23px; height: 23px; background: #071624a6; border: 1px solid currentColor; border-radius: 50%; transition: transform .18s ease-out; pointer-events: none; }
 .g2-spot i:empty::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .g2-spot.travel i { width: 37px; height: 37px; color: var(--cyan); }

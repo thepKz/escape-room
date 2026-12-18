@@ -87,10 +87,9 @@ export function openLock(ui, id) {
     const detail = panel(ui, spot.label, 'g2-zoom', { pause: true });
     detail.body.append(element('p', '', ui.data.locks[id].prompt));
     detail.body.append(detailImage(ui, id, spot.detail));
-    detail.body.append(button('Đặt lại', () => { detail.dismiss(); instrument.reset(); }));
   }, icon.info, 'icon');
   info.setAttribute('aria-haspopup', 'dialog');
-  if (id !== 'D3') head.firstChild.after(info);
+  head.firstChild.after(info);
   instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
 }
 
@@ -213,8 +212,11 @@ export function showEnding(ui) {
       button('Giữ ván', check.dismiss), button('Bắt đầu lại', () => ui.reset(), '', 'primary'));
     check.body.querySelector('button').focus();
   });
-  body.append(image(ending.image, ending.alt, 'ending-photo'), note('Chuyện cuối tháp', ending.text),
-    element('p', 'totals', `${ui.engine.progress().done} chốt / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
+  const story = note('Chuyện cuối tháp', ending.text);
+  story.open = true;
+  const water = ui.engine.progress(true).done;
+  body.append(image(ending.image, ending.alt, 'ending-photo'), story,
+    element('p', 'totals', `${ui.engine.progress().done} chốt${water ? ` + ${water} ở Hầm nước` : ''} / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
     report(ui), link('Đến đài', './game3.html'), replay, link('Về trang chính', './index.html'));
   body.querySelector('a').classList.add('primary');
   body.querySelector('summary').focus({ preventScroll: true });

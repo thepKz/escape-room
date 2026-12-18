@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { water, inspect } from '../tests/naive-g235.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const start = Date.now();
@@ -31,16 +32,25 @@ async function play(width, height, title, solve) {
   page.on('pageerror', error => errors.push(`${name}: ${error.message}`));
   const text = (label, scope = page) => scope.getByText(label, { exact:true }).filter({ visible:true });
   const body = () => page.locator('body').innerText();
+  const audit = async label => {
+    const problems = await page.evaluate(inspect);
+    for (const problem of new Set(problems)) errors.push(`${name} / ${label}: ${problem}`);
+  };
+  const shot = async label => {
+    if (process.argv.includes('--shots')) await page.screenshot({ path:`docs/astra2/r16-${label}-${width}.png` });
+  };
   const hit = async target => {
     const node = typeof target === 'string' ? text(target) : target;
     await node[touch ? 'tap' : 'click']();
   };
-  const look = async () => {
+  const look = async (label = String(level++)) => {
     assert.match(await body(), /Việc của bạn/);
+    await audit(label);
     await hit('Nhìn vào đâu');
     await page.locator('.reading15:visible').first().waitFor();
     assert.match(await body(), /Ví dụ:/);
   };
+  let level = 1;
   try {
     await page.clock.install();
     await page.goto(server.resolvedUrls.local[0]);
@@ -48,27 +58,36 @@ async function play(width, height, title, solve) {
     await hit(page.getByRole('link').filter({ hasText:title }));
     await hit('Bỏ qua');
     await page.getByText('Bạn đang tìm:', { exact:true }).first().waitFor();
-    const result = await solve({ page, hit, text, body, look });
+    const result = await solve({ page, hit, text, body, look, audit, shot, touch, numbers, unique, seconds, clock });
     console.log(`${name}: ${result}`);
   } catch (error) {
     await page.clock.fastForward(20000);
-    errors.push(`${name} / kẹt sau 20 s: ${error.stack.split('\n').slice(0,5).join('\n')}\n${(await body()).slice(-450)}`);
+    errors.push(`${name} / kẹt sau 20 s: ${error.stack.split('\n').slice(0,7).join('\n')}\n${(await body()).slice(-1000)}`);
   } finally { await page.close(); }
 }
 
-async function tower({ page, hit, text, body, look }) {
+async function tower(player) {
+  const { page, hit, text, body, look, audit, shot, touch } = player;
   const dialog = page.locator('dialog[open]:visible');
   const words = selector => dialog.locator(selector).allInnerTexts();
   const slider = dialog.getByRole('slider');
   let solved = 0;
   const rooms = new Set();
-  for (let action = 0; action < 50; action++) {
+  let visit = false;
+  for (let action = 0; action < 80; action++) {
     const screen = await body();
     if (screen.includes('Chìa đã cắm trong cửa')) break;
     if (!await dialog.count()) {
       for (const room of ['Hầm máy','Thang xoắn','Phòng nhật ký','Buồng đèn']) if (screen.includes(`\n${room}\n`)) rooms.add(room);
+      const detour = page.locator('.g2-spot.travel:not(.locked)').filter({ hasText:'Hầm nước' });
+      if (!visit && await detour.count()) {
+        await hit(detour);
+        visit = true;
+        continue;
+      }
       const ring = page.locator('.g2-spot.target:visible i');
       await ring.waitFor();
+      await audit(await ring.locator('..').getAttribute('aria-label'));
       assert.ok(await ring.evaluate(node => node.getBoundingClientRect().width >= 44), 'Không thấy vòng sáng');
       await hit(ring.locator('..'));
       continue;
@@ -81,8 +100,10 @@ async function tower({ page, hit, text, body, look }) {
       continue;
     }
     const task = await dialog.locator('.g2-lockprompt').innerText();
-    await look();
-    if (/Nước trừ.*Muối/.test(task)) {
+    await look(task.slice(0,24));
+    if (await dialog.locator('.water-jars, .wax-print').count()) {
+      await water(player, dialog, task);
+    } else if (/Nước trừ.*Muối/.test(task)) {
       const tubes = await words('.tubes > div');
       const knobs = await words('.wheel strong');
       assert.deepEqual(tubes.map(line => line.split(/\s/)[0]), knobs, 'Tên hoặc thứ tự ống khác núm');
@@ -176,6 +197,7 @@ async function tower({ page, hit, text, body, look }) {
       const groups = (await words('.rubbing b')).join('').split('−').filter(Boolean);
       for (const group of groups) await hit(text(String(group.length), dialog.locator('.rack').last()));
     } else if (/Giữ kim/.test(task)) {
+      if (!touch) await shot('g2-den');
       const [close, light] = task.match(/\d+:\d+/g).map(seconds);
       for (const column of await dialog.locator('.trial > div').all()) {
         const label = await column.locator('strong').innerText();
@@ -189,10 +211,13 @@ async function tower({ page, hit, text, body, look }) {
     assert.ok(!await dialog.locator('.miss').count(), 'Bảng không mở sau khi làm theo hướng dẫn');
     solved++;
   }
-  assert.equal(solved, 14);
+  assert.equal(solved, 17);
   assert.equal(rooms.size, 4, [...rooms].join(', '));
   assert.match(await body(), /Chìa đã cắm trong cửa/);
-  return `${rooms.size} phòng, ${solved} chốt`;
+  await hit(dialog.getByRole('button', { name:/^Nhìn / }).nth(Number(touch)));
+  await text('Chơi lại', dialog).waitFor();
+  assert.match(await dialog.innerText(), /Cửa mở/);
+  return `${rooms.size} phòng + Hầm nước, ${solved} chốt, tới kết`;
 }
 
 function permutations(items) {
@@ -343,6 +368,8 @@ async function chart({ page, hit, text, look }) {
 try {
   console.log(`Chrome ${browser.version()}`);
   for (const [index, route] of [tower, radio, chart].entries()) {
+    const games = process.argv.slice(2).filter(arg => /^game/.test(arg));
+    if (games.length && !games.includes(['game2','game3','game5'][index])) continue;
     await Promise.all([play(390,844,titles[index],route), play(1366,768,titles[index],route)]);
   }
 } finally {

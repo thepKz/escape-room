@@ -30,11 +30,12 @@ export function bindDrag(root, drop, signal, selector = '[data-drag]') {
   });
   listen('pointerup', (event) => {
     if (drag?.id !== event.pointerId) return;
-    const { active, source, over, top, left } = drag;
+    const { active, source, top, left } = drag;
+    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-drop]');
     cancel();
     if (!active) return;
     suppressClick = true;
-    drop(source, over, { dx: event.clientX - left, dy: event.clientY - top });
+    drop(source, root.contains(over) ? over : null, { dx: event.clientX - left, dy: event.clientY - top });
   });
   listen('click', (event) => {
     if (suppressClick && event.detail) {

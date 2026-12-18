@@ -197,6 +197,7 @@ function pair(first, second) {
   const matches = Object.entries(store.game.dossier.overlays).filter(([, spec]) =>
     [first, second].every(doc => spec.points.some(id => id.startsWith(doc))));
   if (matches.length === 1) return go('overlay', { name: matches[0][0] });
+  if (store.active === 'lam-dao') return go('reader', { doc:first, other:second });
   toast('Chọn hai lớp trong khay đối chiếu.');
   go('layers');
 }
@@ -241,7 +242,10 @@ function go(page, fields = {}, replace = false) {
     history.push({ ...state.view, ...(query != null ? { query } : {}), scroll: panel.querySelector('.body')?.scrollTop });
     if (history.length > 30) history.shift();
   }
-  if (page === 'reader') store.send('inspect', { id:fields.doc });
+  if (page === 'reader') {
+    store.send('inspect', { id:fields.doc });
+    if (fields.other) store.send('inspect', { id:fields.other });
+  }
   store.send('view', { value: { page, ...fields } });
   draw();
   if (store.state.chills.length > state.chills.length) chill(store.state.chills.at(-1));
@@ -264,7 +268,7 @@ function pageTitle(view) {
   const { current, documents, dossier } = store.game;
   const focus = current(store.state);
   return {
-    list: `Hồ sơ / ${documents.size} tài liệu`, reader: documents.get(view.doc)?.title,
+    list: `Hồ sơ / ${documents.size} tài liệu`, reader:view.other ? 'So hai tờ' : documents.get(view.doc)?.title,
     book: 'Đã thấy', layers: 'So hai tờ', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
     focus: `${focus?.id} / ${focus?.title}`, thread: 'Nối ý', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
   }[view.page];

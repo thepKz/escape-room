@@ -5,6 +5,7 @@ import { layerNames } from './ui-overlay.js';
 
 const captions = ['Sổ trực','Ca đêm','Yên','Viễn','Kha','Mộc','Sương','Cửa kho','Phao','Giấy than','Máy','Đài','Luồng','Gót giày'];
 const caption = id => captions[Number(id.slice(1)) - 1];
+const questions = ['Ai nhận phiếu 06 và làm gì?', 'Tàu im lúc nào?', 'Đảo mất điện?', 'Ai gọi Minh?', 'Minh đi đâu?'];
 
 function suggest(ui, level = 1) {
   const { store } = ui, { state, game } = store;
@@ -47,6 +48,39 @@ function suggest(ui, level = 1) {
   ui.message(`Gợi ý ${level}/3`, body, actions, 'task-hint');
 }
 
+function dragPapers(grid, pair) {
+  let drag;
+  grid.onpointerdown = event => {
+    const tile = event.target.closest('[data-paper-id]');
+    if (!tile || !event.isPrimary || event.button !== 0) return;
+    drag = { tile, pointer:event.pointerId, x:event.clientX, y:event.clientY };
+  };
+  grid.onpointermove = event => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const { tile, x, y } = drag;
+    const dx = event.clientX - x, dy = event.clientY - y;
+    if (!drag.moved && Math.hypot(dx,dy) < 8) return;
+    if (!drag.moved) {
+      grid.setPointerCapture(event.pointerId);
+      tile.classList.add('dragging');
+      drag.moved = true;
+    }
+    tile.style.translate = `${dx}px ${dy}px`;
+    drag.target?.classList.remove('drop');
+    drag.target = document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-paper-id]');
+    drag.target?.classList.add('drop');
+  };
+  grid.onpointerup = grid.onpointercancel = grid.onlostpointercapture = event => {
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const { tile, target, moved } = drag;
+    drag = null;
+    tile.style.translate = '';
+    tile.classList.remove('dragging');
+    target?.classList.remove('drop');
+    if (event.type === 'pointerup' && moved && target && target !== tile) pair(tile.dataset.paperId, target.dataset.paperId);
+  };
+}
+
 function overview(ui) {
   const { game, state } = ui.store;
   const table = document.querySelector('#table');
@@ -61,6 +95,7 @@ function overview(ui) {
     grid.append(tile);
   }
   const tiles = [...grid.children];
+  dragPapers(grid, ui.pair);
   let index = 0;
   function select() {
     tiles.forEach((tile, position) => tile.setAttribute('aria-selected', String(index === position)));
@@ -70,7 +105,13 @@ function overview(ui) {
   grid.onkeydown = event => {
     const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
     const move = { ArrowLeft:-1, ArrowRight:1, ArrowDown:columns, ArrowUp:-columns }[event.key];
-    if (event.key === 'Enter' || event.key === ' ') tiles[index].click();
+    if (event.key === ' ') {
+      const tile = tiles[index];
+      const held = grid.querySelector('.held');
+      held?.classList.remove('held');
+      if (!held) tile.classList.add('held');
+      else if (held !== tile) ui.pair(held.dataset.paperId,tile.dataset.paperId);
+    } else if (event.key === 'Enter') tiles[index].click();
     else if (move) {
       index = (index + move + tiles.length) % tiles.length;
       select();
@@ -97,10 +138,10 @@ function shoreGuide(ui, page, focus) {
   const name = state.view.name;
   const spec = game.dossier.overlays[name];
   const unread = spec?.points.find(id => !state.opened.includes(id));
-  return { goal:focus.question, hint:spec?.instruction ?? focus.hints[0],
+  return { goal:focus.title, hint:spec?.instruction ?? focus.hints[0],
     task:page === 'thread' ? 'Chọn hai dòng và cho biết chúng có khớp nhau không.' : 'Đối chiếu các dòng đã mở trên hai tờ.',
     target:() => unread ? panel(`[data-source="${unread}"]`) :
-      panel('.apparatus select, .apparatus button, [name=from], #checkLayer, #submit, .passage, .body button') };
+      panel('details[open] select, details[open] input, .apparatus select, [name=from], #checkLayer, #submit, .passage') ?? panel('.body button') };
 }
 
 export function direct(ui, strip, page) {
@@ -108,7 +149,7 @@ export function direct(ui, strip, page) {
   const focus = game.current(state);
   document.querySelector('.overview-desk')?.remove();
   if (!focus) strip.update({ goal:'Ai sẽ nhận bản tin?', hint:'Bạn chọn người nghe.', act:() => ui.go('report') });
-  else if (active === 'lam-dao') strip.update({ goal:focus.id === 'F1' ? 'Ai nhận phiếu 06 và làm gì?' : focus.question, onHelp:() => suggest(ui) });
+  else if (active === 'lam-dao') strip.update({ goal:questions[state.done], onHelp:() => suggest(ui) });
   else strip.update(shoreGuide(ui, page, focus));
   if (page === 'desk' && active === 'lam-dao') overview(ui);
   if (page !== 'focus') return;

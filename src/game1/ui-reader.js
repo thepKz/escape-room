@@ -33,7 +33,7 @@ export function note(ui, id) {
 
 function pinLine(ui, id) {
   const { store } = ui, { pin } = store.state;
-  if (pin && pin !== id) return ui.go('thread', { from:pin, to:id });
+  if (pin && pin !== id) return ui.go('thread', { from:pin, to:id, pair:true });
   store.send('pin', { id:pin ? '' : id });
   ui.refresh(id);
   ui.toast(pin ? 'Đã bỏ ghim.' : `Đã ghim ${id}. Chạm dòng trên tờ khác để nối.`);
@@ -88,6 +88,12 @@ function region(ui, point, view) {
 }
 
 export function reader(ui, view) {
+  if (view.other && ui.store.game.documents.has(view.other) && view.other !== view.doc) {
+    return el('div', { className:'two-sheets' }, [view.doc, view.other].map(id => {
+      const doc = ui.store.game.documents.get(id);
+      return el('div', {}, button(doc.title, () => ui.openDoc(id)), reader(ui, { doc:id })[1]);
+    }));
+  }
   const { store } = ui, { state, game } = store;
   const doc = game.documents.get(view.doc);
   const { faces, kind } = game.positions.get(doc.id);

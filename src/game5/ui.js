@@ -1,7 +1,7 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions, readings, offshoreTasks } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections } from '../../data/game5/questions.js';
 import { illuminate } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
@@ -302,7 +302,7 @@ function renderSheet() {
   const {checks}=game.L[id];
   const step=draft().step??0;
   if (level.n === 3) find('#brief p').textContent = step === checks.length-1
-    ? 'Lấy giờ màn trừ giờ tàu im, đổi ra giây.' : questions[2][2];
+    ? 'Giờ màn trừ giờ tàu im.' : questions[2][2];
   form.innerHTML=`${fieldMarkup(checks[step])}
     <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
     ${button('look','Nhìn vào đâu')}
@@ -347,13 +347,12 @@ function submit(event) {
   const feedback=find('#feedback');
   if (failure) {
     const field=failure.failed[0];
-    stepTo(checks.findIndex(check=>check.input===field));
+    const failedStep = checks.findIndex(check=>check.input===field);
+    stepTo(failedStep);
     find(`[data-field="${field}"]`).setAttribute('aria-invalid','true');
     const label = state.level.fields[field];
-    const slip = state.level.n === 1 && values.dist_m === Math.round(state.course)
-      ? 'Bạn ghi độ vào ô mét.' : state.level.n === 2 ? 'Ghi số Thật, không ghi độ lệch.'
-        : field.startsWith('tower_') ? 'Lùi 4 phút, giữ giây.' : field === 'gap_silent_to_shutter_s'
-          ? 'Đổi phút ra giây.' : state.level.traps[0];
+    const slip = field === 'dist_m' && state.level.n === 1 && values.dist_m === Math.round(state.course)
+      ? 'Bạn ghi độ vào ô mét.' : corrections[state.level.n-1][failedStep];
     feedback.textContent=`${label}: ${slip}`;
     feedback.scrollIntoView({block:'nearest'});
     if (!state.quiet) audio.fail();

@@ -54,7 +54,7 @@ export function tuner({ input, track }) {
       Thử chuẩn ${esc(reference.actual)} ${esc(unit)} / Kim chỉ ${esc(reference.dial)}</div>
       <p>Chạm đỉnh sóng để ghim hoặc kéo thẻ Trái, Phải lên đỉnh. Dùng phím mũi tên chọn đỉnh rồi nhấn Enter.</p>`,
     render({ dial, edges, actual, side }) {
-      const scale = times(13, index => `<i class="${index === 6 ? 'center' : ''}">${valid(dial + index - 6, low, high) && index % 3 === 0 ? dial + index - 6 : ''}</i>`);
+      const scale = times(13, index => `<i class="${index === 6 ? 'center' : ''}"></i>`);
       const knobs = slider('dial', 'Kim tần số', dial, low, high, `<div class="knob" style="--angle:${position(dial) * 300 - 150}deg"><i></i></div>`);
       return `<div class="receiver">
         <div class="radio-head"><i class="screw"></i><output>${dial} <small>${esc(unit)}</small></output><i class="screw missing"></i></div>

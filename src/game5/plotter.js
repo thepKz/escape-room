@@ -93,7 +93,7 @@ function driftPlot(level, values, { pointC, pointD }) {
   }
   const position = (name, point) => `${name} / ${-point[0]} T, ${point[1]} B`;
   body += dot(xy(pointC), position('C',pointC), 50, -21) + dot(xy(pointD), position('D',pointD), 0, 34);
-  return chart(level.kind, body, `Máy ${level.east} m/phút về Đông / ${level.minutes} phút`,
+  return chart(level.kind, body, `Máy ${level.east} m/phút Đông / ${level.minutes} phút`,
     `${position('C',pointC)}. ${position('D',pointD)}. Mũi tên từ cuối đường máy thể hiện dòng thử.`);
 }
 

@@ -1,5 +1,5 @@
 export const listening = {
-  T1: ['sóng Sáo Nâu', 'Chọn hai cụm cách nhau 12 vạch.',
+  T1: ['sóng Sáo Nâu', 'Chọn cặp cách 12 vạch có kênh bằng số giữa trừ 4.',
     ['Chọn hai cụm cách nhau 12 vạch.', 'peak side cursor'],
     ['Xoay kim vào giữa hai số.', 'dial'],
     ['Chọn số thấp hơn kim 4.', 'channel']],

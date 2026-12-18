@@ -28,7 +28,8 @@ export function steps(main, puzzle) {
     else if (id === 'T1' && draft && !draft.edges.includes(null)) {
       const [left, right] = draft.edges;
       text = right - left !== puzzle.input.width ? 'Chọn lại hai cụm cách nhau 12 vạch.'
-        : draft.dial * 2 !== left + right ? 'Dùng − hoặc + đưa kim vào giữa hai số.' : 'Chọn kênh thấp hơn kim 4.';
+        : !puzzle.input.channels.includes((left + right)/2 - 4) ? 'Cặp này không có kênh. Thử cặp khác.'
+          : draft.dial * 2 !== left + right ? 'Dùng − hoặc + đưa kim vào giữa hai số.' : 'Chọn kênh thấp hơn kim 4.';
     } else if (id === 'T2' && draft?.polarity === 'im') {
       text = draft.cuts.filter(Boolean).length < 3 ? 'Trượt tới đoạn rè để ngắt chữ và cụm.' : 'Tra Bảng mã, chép hai ký tự mỗi cụm.';
     }

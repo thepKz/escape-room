@@ -116,7 +116,7 @@ export function reading(state,data) {
       const red = settings.face==='red';
       const other = geo.fmtTime(geo.parseTime(settings.time)+(red?-1:1)*data.constants.red_ahead_s);
       const gap = geo.spanSec(settings.start,settings.end);
-      return `${red?'Tháp':'Đỏ'} ${other} / ${gap} s / ${fixed(gap/60)} phút`;
+      return `${red?'Tháp':'Đỏ'} ${other} / ${gap} s`;
     }
     case 'tide': {
       if (!validTime(settings.minute) || geo.spanSec('18:20',settings.minute)>21600 || !Number.isFinite(number(settings.surge))) return 'Kiểm tra giờ và số đo nước dâng.';
@@ -179,7 +179,7 @@ export function execute(action,state,chartMap) {
       state.pin=geo.dr(origin,read('heading'),read('speed'),read('minutes'));
       state.leg.push(state.pin);
       settings.origin='last';
-      state.notes=`Đoạn ${geo.distance(origin,state.pin).toFixed(1)} m`;
+      state.notes=`${geo.distance(origin,state.pin).toFixed(1)} m`;
       if (state.level.n===7) {
         const gap = geo.distance(state.pin,marks.R5);
         state.notes=`R5: ${gap.toFixed(1)} m / ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} s ở 2 nút`;

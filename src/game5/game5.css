@@ -5,7 +5,6 @@ body {
   accent-color: var(--cyan);
   scrollbar-color: var(--line) var(--bg-0);
 }
-::selection { background: #dcc9a4; color: var(--bg-0); }
 main {
   display: grid;
   grid-template: 'header header' auto 'task task' auto 'chart desk' minmax(0,1fr) / minmax(0,1fr) clamp(398px,36vw,530px);
@@ -33,8 +32,8 @@ button:disabled { cursor: default; color: var(--ink-dim); background: transparen
 button:hover:not(:disabled), a:hover, summary:hover { border-color: var(--cyan); }
 button:active:not(:disabled) { background: var(--bg-3); color: var(--ink); }
 button[aria-pressed=true] { color: var(--lamp); border-color: var(--lamp); }
-button.primary { background: var(--cyan); color: var(--bg-0); border-color: transparent; }
-button.primary:hover { background: #dcc9a4; }
+button.primary { background: var(--action); color: var(--bg-0); border-color: transparent; }
+button.primary:hover { background: var(--action-hover); }
 button:has(> svg:only-child),header a,.map-top button { padding-inline: 6px; }
 summary, #sheet a { color: var(--cyan); background: transparent; border: none; padding-inline: 0; }
 details:not([open]) > :not(summary) { display:none !important; }

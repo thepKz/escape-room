@@ -1,0 +1,8 @@
+# Brief vòng 17 · làn astra-egg-2 · CÂU CHỈ VIỆC PHẢI NHƯ NÓI CHUYỆN (Game 3, Game 5, Game 2)
+Không hỏi chờ người; ghi docs/astra2/result-17.md. Bước 0: `git merge main`. Sửa được: src/game2, data/game2, src/game3, data/game3, src/game5, data/game5, tests, docs/astra2. KHÔNG đụng game 1, 4, meta, shared (ghi shared-requests.md).
+Điều phối tự bấm Game 3 trên điện thoại: câu chỉ việc T1 là "Chọn cặp cách 12 vạch có kênh bằng số giữa trừ 4" và nhãn "Trái 2 đỉnh / Phải 3 đỉnh". Người mới không hiểu "vạch", "kênh", "số giữa", "đỉnh". Trong khi gợi ý bậc 1 viết rất tốt: "Nhìn số đỉnh nhọn trong mỗi cụm nhé. Bên trái cần hai đỉnh, bên phải cần ba." Hãy đưa giọng đó lên thành câu chỉ việc chính. Game 5: "Chạm S rồi T, ghi độ rồi mét" chưa nói S, T là gì.
+1. Viết lại MỌI "Việc của bạn" và nhãn nút/thẻ của Game 3 (15 câu), Game 5 (22 màn), Game 2 (14 cơ chế + Hầm nước): nói như chỉ cho người chưa biết gì; thuật ngữ có lời giải một dòng lần đầu trên màn; có ví dụ mẫu khác đáp án; không ký hiệu thay chữ (← → · / × ...); ghi tên thật cho điểm trên bản đồ ("S: Bậc Tây, T: Tháp") ngay trên bản đồ hoặc ngay trong câu chỉ việc.
+2. Luật tự động (thêm vào tests/ux-voice-g235.test.mjs và gate): "Việc của bạn" <= 18 từ, không ký hiệu thay chữ, không thuật ngữ chưa giải nghĩa (lập danh sách: vạch, kênh, cụm, đỉnh, độ lệch, phao, S, T, ...). 
+3. Điện thoại dọc Game 5: bản đồ còn nhỏ, trống phía dưới; cho bản đồ lớn hơn (>= 55% chiều cao màn) khi chưa nhập số, thu nhỏ khi mở ô nhập.
+4. Tự chơi lại bằng Playwright giả người thật 8 màn đầu mỗi game (không đáp án), ghi chỗ kẹt, sửa, chạy lại.
+Kiểm: gate xanh, vite build, npm run e2e (game 2, 3, 5), ảnh 8 điểm r17-g*.png tự xem. Commit từng chặng.

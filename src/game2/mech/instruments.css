@@ -74,6 +74,7 @@
 .stairs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
 .stairs span { display: grid; place-items: center; position: relative; padding-bottom: 4px; min-height: 44px; border: 1px solid var(--rim); background: #32261b; border-radius: 5px; cursor: pointer; }
 .stairs span:is(:hover, .marked, .landing) { border-color: var(--lamp); color: var(--lamp); background: #433625; }
+.stairs span.marked { text-decoration: underline; text-underline-offset: .16em; }
 .stairs :is(b, i) { position: absolute; bottom: 4px; left: 26%; width: 10px; height: 5px; background: #fff; }
 .stairs b { left: auto; right: 22%; bottom: 3px; background: var(--sea); border-radius: 50%; width: 8px; height: 8px; }
 .rack [data-act="lime"]::before, .rack [data-act="oil"]::before { content: ''; display: inline-block; width: 12px; height: 5px; background: white; }
@@ -117,11 +118,13 @@
 .chart button { position: absolute; padding: 3px; top: 0; transform: translate(-50%, -50%); width: 44px; border-radius: 50%; }
 .chart .buoy { top: 50%; font-size: .8rem; }
 .stamps button { flex-direction: column; }
-.stamps > span, .ledger .rack > span { display: grid; place-items: center; flex: 1; min-height: 44px; opacity: .7; }
+.stamps > span, .ledger .rack > span { display: grid; place-items: center; flex: 1; min-height: 44px; }
+.stamps > span { color: var(--ink-dim); }
 .ledger .rack > span { border: 1px dashed #7e5c2c; }
-.ledger { border-block: 2px solid #937958; background: #dfc9a2; padding: 12px 8px; }
-.ledger button { border: 1px dashed #985745; color: #802e1e; background-color: transparent; font: 700 1.4rem var(--font-serif); }
-.gaps { width: 75%; margin: 10px auto 0; font-size: .8rem; color: #3f3222; }
+.ledger { border: var(--paper-rule); border-radius: var(--paper-corner); color: var(--paper-ink); background: #dfc9a2; padding: 11px 8px; }
+.ledger button { border: 3px double var(--seal); border-radius: var(--paper-corner); color: var(--seal); background: transparent; font: 700 1.4rem var(--font-serif); }
+.g2 .ledger button:is(:hover,:active) { color: var(--ink); background: var(--seal); }
+.gaps { width: 75%; margin: 10px auto 0; font-size: .8rem; }
 .gaps input { display: block; font: 600 1rem var(--font-ui); text-align: center; color: var(--ink); width: 100%; min-width: 0; height: 44px; border: none; border-radius: 4px; background: var(--void); }
 
 .shutter { display: grid; gap: 18px; padding: 20px 10px; margin-bottom: 14px; background: var(--void); }
@@ -140,7 +143,7 @@
 .trial { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .trial > div { display: grid; align-content: start; gap: 6px; font-size: .85rem; }
 .seaward { display: flex; position: relative; align-items: center; justify-content: center; gap: 15%; background: linear-gradient(#1a110a80, #1f150d88), url('/img/g2-bac-tay.jpg') 88% center / cover; height: 88px; }
-.seaward i { width: 7px; height: 7px; background: white; border-radius: 50%; }
+.seaward i { width: 7px; height: 7px; background: var(--wick); border-radius: 50%; }
 .seaward b { position: absolute; bottom: 3px; color: var(--lamp); }
 .replay-lamp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .replay-lamp .seaward { height: clamp(105px, 17dvh, 170px); animation: run-frame .9s both; }

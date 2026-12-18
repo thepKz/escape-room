@@ -139,7 +139,7 @@ svg text { fill: #dfedfe; stroke: none; }
 #app:has(#adjust[open]) :is(#sheet, #brief > div, .map-top, [data-act=restart]) { display:none; }
 #app #adjust summary { display:flex; align-items:center; }
 #app #adjust[open] summary { color:var(--lamp); }
-#app #adjust[open] summary::after { content:' / Gập'; }
+#app #adjust[open] summary::after { content:'(gập lại)'; }
 #app #adjust[open] summary img,#app #adjust[open] summary svg { display:none; }
 #app #picker14 { width:100%; }
 #app #desk:has(#sheet [data-field]) #brief img:not(.cove-print img) { flex-shrink:0; }
@@ -228,6 +228,11 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
   .map-top span { display: none; }
   .map-top strong { margin-right: auto; font-size: 1rem; }
   #sea { height: clamp(248px,31dvh,520px); }
+  @media (orientation: portrait) {
+    #sea { height:56dvh; }
+    #app:has(#sheet:focus-within, #adjust[open]) #sea { height:31dvh; }
+    #app #desk input { font-size:1rem; }
+  }
   #app #brief p, #app #reading, #app #sheet label,#app #station label { font-size:.9375rem; }
   #app #adjust > summary { top:8px; }
   #app #brief h2 { font-size:1rem; }

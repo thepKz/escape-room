@@ -1,6 +1,6 @@
 import * as geo from './geo.js';
 import { asset } from '../shared/assets.js';
-import { chartMarks, sightOffset } from './map.js';
+import { chartMarks, markNames, sightOffset } from './map.js';
 
 export const tools = {
   ruler:['Đo hướng','R'], dividers:['Đo khoảng cách','D'], compass:['Đổi hướng','C'],
@@ -62,7 +62,7 @@ export function instrument(state,data) {
     case 'ruler': case 'dividers':
       controls = tool==='ruler'?`<div class="row">${button('left','−1°')}${button('right','+1°')}${button('reverse','Đảo chiều')}</div>`:'';
       if (level.n >= 4) {
-        const names = [['','Chọn mốc'], ...Object.keys(state.marks).map(id => [id,id])];
+        const names = [['','Chọn điểm'], ...Object.keys(state.marks).map(id => [id,`${id}: ${markNames[id] ?? 'Đá'}`])];
         controls = `<div class="row">${['Từ mốc','Đến mốc'].map((label,index) => {
           const selected = Object.keys(state.marks).find(id => state.marks[id] === state.pair[index]);
           return menu(`point${index}`,label,names,selected);
@@ -83,12 +83,12 @@ export function instrument(state,data) {
       break;
     case 'sight':
       controls = `<div class="row">${input('heading','Hướng (°)',settings.heading)}${input('range','Tầm (m)',settings.range)}${button('sail','Đặt tàu')}</div>
-        <div class="row">${button('buoy',`Phao ${state.old?'B0':'B1'} / đổi`)}${button('nearer','−10 m')}${button('farther','+10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
+        <div class="row">${button('buoy',`Đổi sang ${state.old?'B1':'B0'}`)}${button('nearer','Gần 10 m')}${button('farther','Xa 10 m')}${level.n===6?button('locate','Ghim vị trí'):''}</div>`;
       break;
     case 'plot':
       controls = `<div class="row"><strong>Từ ${settings.origin==='last'?'điểm vừa đặt':settings.origin}</strong>${input('heading','Hướng thật (°)',settings.heading)}</div>
         <div class="row">${input('speed','Nút',settings.speed)}${input('minutes','Phút',settings.minutes)}${button('leg','Đi tiếp')}</div>
-        <div class="row">${button('clearLeg','Xoá nét')}${state.pin && level.n===9 ? button('skiff','Đo từ S'):''}</div>`;
+        <div class="row">${button('clearLeg','Xoá nét')}${state.pin && level.n===9 ? button('skiff','Đo từ Bậc Tây'):''}</div>`;
       break;
     case 'fix':
       controls = `<div class="row">${['A','B'].map(letter=>input('angle'+letter,`${letter} / ${settings['mark'+letter]} (°)`,settings['angle'+letter])).join('')}</div>

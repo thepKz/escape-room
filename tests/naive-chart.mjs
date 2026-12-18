@@ -51,8 +51,11 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   const measure = async prompt => {
     const [,from,to] = prompt.match(/từ (\w+) đến (\w+)/i);
     await work('Đo hướng');
-    await tool.getByLabel('Từ mốc').selectOption({ label:from });
-    await tool.getByLabel('Đến mốc').selectOption({ label:to });
+    for (const [name, id] of [['Từ mốc',from],['Đến mốc',to]]) {
+      const menu = tool.getByLabel(name);
+      const labels = await menu.locator('option').allTextContents();
+      await menu.selectOption({ label:unique(labels.filter(label => label.startsWith(`${id}: `)), name) });
+    }
     return values(await read());
   };
 

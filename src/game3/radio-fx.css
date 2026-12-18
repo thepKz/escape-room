@@ -35,11 +35,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 45% 54% at var(--source-x) 8%, #f2e6d835, transparent);
+  background: radial-gradient(ellipse 45% 54% at var(--source-x) 8%, rgb(var(--flame-rgb) / .22), transparent);
   animation: room-fade 3s ease-in-out both;
 }
 .g3-field > div:has([data-fx="shadow"])::before {
-  background: radial-gradient(ellipse 51% 75% at var(--source-x) 22%, #100b078c, transparent);
+  background: radial-gradient(ellipse 51% 75% at var(--source-x) 22%, rgb(var(--wine-rgb) / .55), transparent);
   animation-name: g3-overcast;
 }
 .g3-field > div:has(:is([data-fx="echo"], [data-fx="dial"]))::before { content: none; }
@@ -57,7 +57,7 @@
 }
 @keyframes g3-drift { 28% { transform: rotate(-3deg); } 53%, 72% { transform: rotate(9deg); } }
 .room-fx[data-fx="pilot"] > div, .room-fx[data-fx="echo"] > div {
-  background: radial-gradient(closest-side, #fffbd4 5%, #ffbe6e 18%, #f6794066 28%, transparent);
+  background: radial-gradient(closest-side, var(--wick) 5%, rgb(var(--flame-rgb)) 18%, #e3773a66 28%, transparent);
   animation-name: g3-pilot;
 }
 @keyframes g3-pilot { 0%, 35%, 82%, 100% { opacity: 0; } 23%, 63% { opacity: 1; } }
@@ -65,7 +65,7 @@
 .room-fx[data-fx="echo"] > div { animation-name: none; }
 @keyframes g3-echo { 0%, 64%, 71%, 79%, 88%, 100% { opacity: 0; } 66%, 74%, 83% { opacity: 1; } }
 .room-fx[data-fx="rewind"] > div {
-  background: radial-gradient(ellipse closest-side, #f0e1d1d4, #dfc18566 28%, transparent);
+  background: radial-gradient(ellipse closest-side, var(--wick), rgb(var(--flame-rgb) / .4) 28%, transparent);
   animation-name: room-cross;
   animation-direction: reverse;
 }

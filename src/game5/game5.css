@@ -101,16 +101,16 @@ svg text { fill: #f7efe6; stroke: none; }
 :root[data-quiet="0"][data-reduce-motion="0"] {
   & #sea::after {
     content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-    background:radial-gradient(ellipse at 54% 41%,transparent 42%,#0d0906b8 100%);
+    background:radial-gradient(ellipse at 54% 41%,transparent 42%,rgb(var(--wine-rgb) / .48) 100%);
   }
   & .cove-print::before {
-    content:''; position:absolute; inset:0; border-radius:8px; pointer-events:none;
-    background:radial-gradient(ellipse at 40% 53%,transparent 51%,#0d0906a8);
+    content:''; position:absolute; inset:0; border-radius:var(--paper-corner); pointer-events:none; z-index:1;
+    background:radial-gradient(ellipse at 40% 53%,transparent 51%,rgb(var(--wine-rgb) / .6));
   }
   & .cove-print[data-haunt=cove]::after {
     content:''; position:absolute; pointer-events:none; left:13.2%; top:38.7%;
     width:6px; height:5px; transform:translate(-50%,-50%); opacity:0;
-    background:radial-gradient(#fff1c8 10%, #ffcc6c91 43%, transparent 72%);
+    z-index:2; background:radial-gradient(var(--wick) 10%, rgb(var(--flame-rgb) / .62) 43%, transparent 72%);
     animation:late-light 4.8s ease-in-out;
   }
 }

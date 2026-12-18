@@ -143,7 +143,7 @@
 .trial { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .trial > div { display: grid; align-content: start; gap: 6px; font-size: .85rem; }
 .seaward { display: flex; position: relative; align-items: center; justify-content: center; gap: 15%; background: linear-gradient(#1a110a80, #1f150d88), url('/img/g2-bac-tay.jpg') 88% center / cover; height: 88px; }
-.seaward i { width: 7px; height: 7px; background: white; border-radius: 50%; }
+.seaward i { width: 7px; height: 7px; background: var(--wick); border-radius: 50%; }
 .seaward b { position: absolute; bottom: 3px; color: var(--lamp); }
 .replay-lamp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .replay-lamp .seaward { height: clamp(105px, 17dvh, 170px); animation: run-frame .9s both; }

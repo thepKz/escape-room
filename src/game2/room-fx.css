@@ -5,13 +5,13 @@
 @keyframes room-fade { 0%, 100% { opacity: 0; } 17%, 76% { opacity: 1; } }
 
 .room-fx[data-fx="shadow"] > div {
-  background: radial-gradient(ellipse 19% 28% at 48% 43%, #0d0906b8, transparent),
-    radial-gradient(ellipse 35% 58% at 42% 87%, #090604ba 17%, transparent);
+  background: radial-gradient(ellipse 19% 28% at 48% 43%, #170907cf, transparent),
+    radial-gradient(ellipse 35% 58% at 42% 87%, rgb(var(--wine-rgb) / .78) 17%, transparent);
   animation-name: room-cross;
 }
 @keyframes room-cross { from { transform: translateX(-74%); } to { transform: translateX(82%); } }
 .room-fx[data-fx="glint"] > div {
-  background: linear-gradient(112deg, transparent 37%, #d9cfba21 45%, #f7ffedbc 48%, #f2e6d833 49%, transparent 56%);
+  background: linear-gradient(112deg, transparent 37%, rgb(var(--flame-rgb) / .14) 45%, var(--wick) 48%, rgb(var(--flame-rgb) / .24) 49%, transparent 56%);
   mask-image: radial-gradient(ellipse 45% 45%, #000, transparent);
   animation-name: room-cross;
 }

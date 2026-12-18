@@ -62,9 +62,12 @@ function staticScreen(screen) {
   grain.height = 144;
   const context = grain.getContext('2d');
   const frame = context.createImageData(grain.width, grain.height);
+  const [red, green, blue] = getComputedStyle(document.documentElement).getPropertyValue('--flame-rgb').trim().split(/\s+/).map(Number);
   for (let index = 0; index < frame.data.length; index += 4) {
-    const grey = 64 + Math.random() * 126;
-    frame.data.fill(grey, index, index + 3);
+    const intensity = .25 + Math.random() * .58;
+    frame.data[index] = red * intensity;
+    frame.data[index + 1] = green * intensity;
+    frame.data[index + 2] = blue * intensity;
     frame.data[index + 3] = 255;
   }
   context.putImageData(frame, 0, 0);

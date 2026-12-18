@@ -1,6 +1,9 @@
 :root {
   --action-hover: #ffe0a3;
   --lamp: #edc37d;
+  --flame-rgb: 255 193 95;
+  --wine-rgb: 66 15 17;
+  --wick: #ffe9bb;
   --ok: #e2c99b;
   --danger: #ffab94;
   --patina: #b09068;

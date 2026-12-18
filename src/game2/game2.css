@@ -77,7 +77,7 @@
 }
 .g2-picture, .g2-picture > img, .g2-spots, .g2-picture::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .g2-picture { overflow: hidden; }
-.g2-picture::after { content: ''; background: radial-gradient(ellipse at var(--lx) var(--ly), #f1963340 1%, transparent 12%); animation: light 5s ease-in-out infinite alternate; }
+.g2-picture::after { content: ''; background: radial-gradient(ellipse at var(--lx) var(--ly), rgb(var(--flame-rgb) / .34) 1%, transparent 12%); animation: light 5s ease-in-out infinite alternate; }
 .lamp { clip-path: ellipse(2.85% 6% at var(--lx) var(--ly)); transform-origin: var(--lx) calc(var(--ly) - 7%); animation: sway calc(4.2s - var(--strength) * .48s) ease-in-out infinite alternate; }
 .weather { position: absolute; overflow: hidden; pointer-events: none; }
 [data-scene="ham-may"] .weather { inset: 7% 57% 80% 35%; }
@@ -90,7 +90,7 @@
 [data-storm="4"] .weather::after { animation-duration: 1.7s; }
 [data-scene="ham-may"]:is([data-storm="3"],[data-storm="4"],[data-storm="6"]) .g2-picture { box-shadow: inset 0 -44px 24px #4e3920; }
 [data-scene="ham-may"]:is([data-storm="3"],[data-storm="4"],[data-storm="6"]) .g2-bg { mask: linear-gradient(#000 83%, #0006 100%); }
-.rotating .beam { position: absolute; inset: 0 0 52% 46%; background: linear-gradient(105deg, transparent 40%, #efe0cf38 50%, transparent 58%) 100% / 300% 100%; animation: sweep 10s linear infinite; }
+.rotating .beam { position: absolute; inset: 0 0 52% 46%; background: linear-gradient(105deg, transparent 40%, rgb(var(--flame-rgb) / .23) 50%, transparent 58%) 100% / 300% 100%; animation: sweep 10s linear infinite; }
 .g2 .resting *, .g2.quiet .lamp { animation-play-state: paused; }
 .g2.quiet .weather { opacity: .38; }
 .g2 .gentle :is(.phenomenon, .lamp), .g2 .gentle .phenomenon::after, .g2 .gentle .g2-view::after { animation: none; }
@@ -190,7 +190,7 @@ html[data-reduce-motion="0"] .g2:not(.quiet) .g2-spot:not(.done,.locked) i { ani
 .g2-caption button { margin-left: 12px; font-size: .87rem; }
 .phenomenon { position: absolute; pointer-events: none; }
 [data-moment="M06"] .lamp { animation: none; transform: rotate(12deg); }
-[data-moment="M07"]:not(.gentle) .phenomenon { inset: 0; background: radial-gradient(transparent 40%, #0f0a0680); }
+[data-moment="M07"]:not(.gentle) .phenomenon { inset: 0; background: radial-gradient(transparent 40%, rgb(var(--wine-rgb) / .52)); }
 [data-moment="M08"] .phenomenon { left: 31%; top: 25%; width: 40%; height: 30%; transform-origin: center top; animation: drift 3s infinite ease-in-out alternate; }
 [data-moment="M08"] .phenomenon::before { content: ''; display: block; height: 100%; border-bottom: 24px solid #433931; border-radius: 0 0 50% 50%; box-shadow: inset 0 -4px 0 #977f5b; transform: rotate(-7deg); mask: repeating-linear-gradient(74deg, #000 0 3px, #0005 3px 4px); }
 [data-moment="M08"].still .phenomenon { animation-play-state: paused; }
@@ -199,14 +199,14 @@ html[data-reduce-motion="0"] .g2:not(.quiet) .g2-spot:not(.done,.locked) i { ani
 [data-moment="M09"] .phenomenon::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 28%; border-radius: 3px 3px 90% 90%; border: 2px solid #c5b39c; background: #b4a491; animation: refill 10s ease-out; }
 [data-moment="M10"] .phenomenon { inset: 3% 7% 51% 64%; background: url('/img/g2-item-raincape.webp') center / contain no-repeat; filter: brightness(.08); animation: shadow .6s forwards; }
 [data-moment="M10"].gentle .phenomenon { animation: reflection 6s forwards; }
-[data-moment="M10"] .g2-view::after { content: ''; position: absolute; top: 17%; left: 66%; width: 19%; height: 8%; background: radial-gradient(#e7ded494, transparent 70%); animation: mist 5s 10s both; pointer-events: none; }
+[data-moment="M10"] .g2-view::after { content: ''; position: absolute; top: 17%; left: 66%; width: 19%; height: 8%; background: radial-gradient(rgb(var(--flame-rgb) / .5), transparent 70%); animation: mist 5s 10s both; pointer-events: none; }
 [data-moment="M11"]:not(.gentle) .g2-picture { animation: blink .8s ease; }
 @keyframes drift { from { transform: rotateX(8deg) rotate(-2deg); } to { transform: rotateX(36deg) rotate(2deg); } }
 @keyframes refill { from { box-shadow: 0 22px #2c251e inset; } to { box-shadow: 0 0 #2c251e inset; } }
 @keyframes shadow { 0%, 85% { opacity: .92; } to { opacity: 0; } }
 @keyframes reflection { 0%, 100% { opacity: 0; } 33%, 83% { opacity: .55; } }
 @keyframes mist { 0%, 100% { opacity: 0; } 12% { opacity: 1; } }
-@keyframes blink { 50% { filter: brightness(.68); } }
+@keyframes blink { 50% { filter: sepia(.45) brightness(.68); } }
 
 @media (max-width: 880px) {
   .g2-journal { display: grid; gap: 4px; }

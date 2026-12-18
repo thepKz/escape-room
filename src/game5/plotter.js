@@ -30,7 +30,7 @@ function chart(kind, body, caption, description) {
       <marker id="flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker>
     </defs>
     <rect width="480" height="280" fill="url(#grid)"/>${body}</svg>
-    <figcaption aria-live="polite">${caption}</figcaption></figure>`;
+    <figcaption aria-live="polite">${caption}</figcaption><button type="button" class="btn" data-look>Nhìn vào đâu</button></figure>`;
 }
 
 function compass(level, values, card, variation) {
@@ -93,7 +93,7 @@ function driftPlot(level, values, { pointC, pointD }) {
   }
   const position = (name, point) => `${name} / ${-point[0]} T, ${point[1]} B`;
   body += dot(xy(pointC), position('C',pointC), 50, -21) + dot(xy(pointD), position('D',pointD), 0, 34);
-  return chart(level.kind, body, `Máy ${level.east} m/phút về Đông / ${level.minutes} phút`,
+  return chart(level.kind, body, `Máy ${level.east} m/phút Đông / ${level.minutes} phút`,
     `${position('C',pointC)}. ${position('D',pointD)}. Mũi tên từ cuối đường máy thể hiện dòng thử.`);
 }
 

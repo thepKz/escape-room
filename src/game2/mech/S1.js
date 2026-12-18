@@ -20,5 +20,6 @@ export default instrument({
       ${slide('step', 'Gài dải đo', step, 0, 24)}`;
   },
   encode: ({ step }) => step ? two(step) : null,
-  submit: 'Bẩy bậc', miss: 'Bậc gang vẫn cứng. Đối chiếu hai hàng vết.',
+  submit: 'Bẩy bậc', miss: ({ step }) => step % 5 === 2 ? 'Bậc này có vôi mà thiếu dầu.'
+    : step % 6 === 5 ? 'Bậc này có dầu mà thiếu vôi.' : 'Bậc này không có dấu nào.',
 });

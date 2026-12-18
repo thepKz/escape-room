@@ -11,9 +11,10 @@ export function tune(input, { edges, dial, actual }) {
   if (!Array.isArray(edges) || edges.length !== 2 || edges.includes(null)) return 'Ghim một bờ trái và một bờ phải lên những vạch có răng.';
   const [left, right] = edges;
   if (right - left !== input.width) return `Hai bờ đang cách nhau ${right - left} vạch. Xem lại chiều và độ rộng trên thẻ.`;
-  if (!input.teeth.every((count, index) => input.peaks.some(([pin, teeth]) => pin === edges[index] && teeth === count))) return 'Hàm răng của hai bờ không khớp thẻ tàu.';
+  const wrong = input.teeth.findIndex((count, index) => !input.peaks.some(([pin, teeth]) => pin === edges[index] && teeth === count));
+  if (wrong >= 0) return `Cụm ${wrong ? 'phải' : 'trái'} cần ${input.teeth[wrong]} đỉnh.`;
   if (!integer(dial, input.dialRange) || dial * 2 !== left + right) return 'Kim chưa nằm chính giữa hai bờ đã ghim.';
-  if (!input.channels.includes(actual) || actual !== dial + input.reference.actual - input.reference.dial) return 'Giữa hai bờ là số trên kính. Danh bạ ghi số nào?';
+  if (!input.channels.includes(actual) || actual !== dial + input.reference.actual - input.reference.dial) return 'Danh bạ dùng số thật. Lấy số trên kim trừ 4 nhé.';
 }
 
 export function strip(input, polarity) {
@@ -27,8 +28,14 @@ export function strip(input, polarity) {
 
 export function morse(input, { polarity, groups, cuts }) {
   const runs = strip(input, polarity);
-  if (polarity !== runs[0].side || runs.some(run => run.mark == null)) return 'Cực này không viết được hết dải. So vết bút với chỗ im.';
-  if (cuts !== undefined && !same(cuts, runs.map(run => ['|', '/'].includes(run.mark) ? run.mark : ''))) return 'Một chữ đang nuốt khoảng nghỉ hoặc bị ngắt quá sớm. Đặt dấu ở chính đoạn nghỉ.';
+  if (polarity !== runs[0].side || runs.some(run => run.mark == null)) return 'Bạn đang đọc tiếng rè. Chạm Đọc rè để đổi sang Đọc im.';
+  if (cuts !== undefined) {
+    const expectedCuts = runs.map(run => ['|', '/'].includes(run.mark) ? run.mark : '');
+    if (!same(cuts, expectedCuts)) {
+      const index = expectedCuts.findIndex((cut, slot) => cut !== cuts?.[slot]);
+      return index < 0 ? 'Có dấu thừa ở cuối băng.' : `Đoạn ${index + 1}: ${expectedCuts[index] ? 'xem lại số nhịp nghỉ' : 'chọn Liền nét'} nhé.`;
+    }
+  }
   const code = runs.map(run => run.mark).join('').split('/');
   const expected = code.map(group => group.split('|').map(symbol => Object.keys(input.alphabet).find(key => input.alphabet[key] === symbol)).join(''));
   if (!Array.isArray(groups) || !same(groups.map(normal), expected)) return 'So lại từng nét với bảng Morse, mỗi cụm chép hai ký tự.';
@@ -46,7 +53,7 @@ export function patch(input, wires) {
   if (wires[below.to] - wires[below.from] !== below.distance) return 'Khoảng cách giữa A và C không khớp vết phấn.';
   if (Math.abs(wires[adjacent[0]] - wires[adjacent[1]]) !== 1) return 'Hai đầu B và D chưa kề nhau.';
   if (wires[above[0]] >= wires[above[1]]) return 'Vết dây E phải ở trên D.';
-  if (crossedPairs(input, wires).length !== crossings) return 'Vết nỉ ghi số cặp, không phải số điểm giao.';
+  if (crossedPairs(input, wires).length !== crossings) return `Đang có ${crossedPairs(input, wires).length} cặp chéo, cần ${crossings}. Hai dây đổi thứ tự tính một cặp.`;
 }
 
 export function decipher({ slips, alphabet }, slip, steps) {

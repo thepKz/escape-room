@@ -54,29 +54,33 @@ export function expose({ codes, film }, { start, letters, delay }) {
 
 const checks = {
   spectrum({ sum }, { path }) {
-    if (path.slice(1).some((value, index) => Math.abs(value - path[index]) !== 1)) return 'Mỗi bước phải lệch đúng một hàng.';
+    const jump = path.findIndex((value, index) => index > 0 && Math.abs(value - path[index - 1]) !== 1);
+    if (jump > 0) return `Cột ${jump} và ${jump+1} phải lệch một hàng.`;
     if (path.slice(2).filter((value, index) => value === path[index]).length !== 1) return 'Vệt chỉ ngoặt một lần.';
     if (path.reduce((total, value) => total + value) !== sum) return 'Kiểm tra tổng số hàng.';
   },
   filters(input, { levels }, { T10 }) {
-    if (filtered(input, levels).some((value, index) => value !== T10.path[index] % 3)) return 'Còn nhiễu. So từng cột dọc.';
+    const mismatch = filtered(input, levels).findIndex((value, index) => value !== T10.path[index] % 3);
+    if (mismatch >= 0) return `Cột ${mismatch+1} còn nhiễu. So hai dòng.`;
   },
   counters({ wheels }, { count }) {
-    if (wheels.some(wheel => reading(wheel, count) !== wheel[3])) return 'Xem lại chiều quay từng kim.';
+    const mismatch = wheels.findIndex(wheel => reading(wheel, count) !== wheel[3]);
+    if (mismatch >= 0) return `Kim ${mismatch+1} lệch. Xem chiều quay.`;
   },
   shuttle(input, state) {
     if (!/^VV[A-Z]{3}[0-9]K$/.test(telegram(input, state))) return 'Cần VV, ba chữ, một số, K.';
   },
   bearings(input, state) {
-    for (const { col, row, across, down } of rays(input, state)) {
+    for (const [index, { col, row, across, down }] of rays(input, state).entries()) {
       const horizontal = state.col - col, vertical = state.row - row;
-      if (horizontal * down !== vertical * across || horizontal * across + vertical * down <= 0) return 'Chọn điểm trước cả ba tia.';
+      if (horizontal * down !== vertical * across) return `Điểm nằm ngoài tia ${index+1}.`;
+      if (horizontal * across + vertical * down <= 0) return `Tia ${index+1} ngược hướng.`;
     }
   },
   echo(input, state) {
     const trace = expose(input, state);
     if (!trace) return 'Cuối vòng thiếu khoảng tối.';
-    if (trace !== input.film) return 'Hai dải chưa trùng nhau.';
+    if (trace !== input.film) return `Ô ${[...trace].findIndex((value, index) => value !== input.film[index])+1} chưa khớp phim.`;
   },
 };
 

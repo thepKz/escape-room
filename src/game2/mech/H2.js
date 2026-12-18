@@ -10,5 +10,5 @@ export default instrument({
       <div class="steel"></div></div></div>
     <output>${length ? `Qua vành chặn: ${length - 1} khấc` : 'Chọn hoặc kéo móc vào khe để đo.'}</output>`,
   encode: (length) => length ? String(length) : null,
-  submit: 'Thử tầm móc', miss: 'Đầu móc còn cách thân bút. Móc đã trở về giá.',
+  submit: 'Thử tầm móc', miss: length => `Móc chỉ tới vạch ${length - 1}, còn thiếu ${7 - length} khấc.`,
 });

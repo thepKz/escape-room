@@ -1,7 +1,8 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections } from '../../data/game5/questions.js';
+import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
@@ -12,14 +13,17 @@ import data from '../../data/game5/charts.json';
 import offshore from '../../data/game5/offshore.json';
 import { Campaign } from '../game4/campaign.js';
 import { mountBench } from '../game4/bench.js';
-import { checkOffshore } from './offshore.js';
+import { checkOffshore, firstMismatch } from './offshore.js';
 import { plotter } from './plotter.js';
 import { Game5Engine, endingId } from './logic.js';
 import { createMap, visibleMarks, markNames } from './map.js';
 import { tools, toolbar, guidance, instrument, execute, reading, button, esc, number } from './instruments.js';
 import { bearing, distance, fmtTime, parseTime, spanSec } from './geo.js';
 
-const campaign = new Campaign('game5', Game5Engine, data, offshore, checkOffshore);
+const second = { ...offshore, levels: offshore.levels.map((level, index) => ({
+  ...level, task:`Việc của bạn: ${offshoreTasks[index][0]}`,
+})) };
+const campaign = new Campaign('game5', Game5Engine, data, second, checkOffshore);
 const game = campaign.first;
 const chart = data.charts[0];
 const root = document.querySelector('#app');
@@ -70,6 +74,7 @@ root.innerHTML = `
   <dialog id="reset" aria-labelledby="reset-title"><h2 id="reset-title">Xoá cả hai hải đồ?</h2><p>Mọi số đo và màn đã làm sẽ mất.</p><div class="row">${button('cancel','Giữ ván')}${button('confirm','Chơi lại')}</div></dialog>`;
 
 const task = mission(5);
+find('#voyage .row').append(find('[data-act=restart]'));
 find('#table').before(task);
 find('[data-trace]').onclick = () => showTrace(guides[5].traces.chart);
 const chartMap = createMap(find('#chart'),chart,state,onPlace);
@@ -82,7 +87,7 @@ function onPlace(commit,mark) {
       save('game5:firstMeasure', true);
       state.teach = false;
       chartMap.draw();
-      find('#brief p').textContent = 'Ghi số nhé.';
+      find('#brief p').textContent = 'Ghi độ rồi mét.';
     } else if (state.teach) {
       find('#brief p').textContent = !end && match(start, 'S') ? 'Giờ chạm tháp T nhé.' : 'Thử lại từ S rồi đến T nhé.';
       if (!match(start, 'S') || end) state.pair = [];
@@ -164,6 +169,7 @@ function dispatch(event) {
 }
 
 function header() {
+  find('header h1').textContent = state.level.n === 1 ? 'Hải Đồ Đêm Bão' : 'Hải đồ';
   find('#progress').textContent=`${game.progress().done}/12`;
   find('[data-act="quiet"]').setAttribute('aria-pressed',state.quiet);
   const sound = find('[data-act="audio"]');
@@ -194,13 +200,13 @@ function open(id) {
   });
   dispatch({type:'openChart'});
   find('#voyage').open=false;
-  const [goal, question, prompt] = questions[level.n-1];
+  const [goal, , prompt] = questions[level.n-1];
   task.update({ goal, nextHint:level.hints[0] });
   find('[data-trace]').hidden = level.n !== 1;
   find('#chart').dataset.level = level.n;
   const photo = `<img decoding="async" alt="" src="${asset(level.image)}">`;
   find('#brief').innerHTML=`${level.n === 10 ? `<span class="cove-print">${photo}</span>` : photo}
-    <div><h2>${esc(question)}</h2><p>${esc(prompt)}</p></div>${button('info','i','title="Cách đo" aria-label="Cách đo"')}`;
+    <div><h2>Việc của bạn</h2><p>${esc(prompt)}</p></div>${button('info','i','title="Cách đo" aria-label="Cách đo"')}`;
   find('#feedback').textContent='';
   header(); renderTool(false); renderSheet(); chartMap.home();
   if (level.n === 10) {
@@ -215,7 +221,7 @@ function instructions() {
   const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 / Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
   const depot=frameNote || state.tool==='fix' ? `<img class="depot" src="${asset('img/g5-depot-light.webp')}" alt="Đèn cửa kho sáng liên tục trong mưa">` : '';
   const modal=find('#instructions');
-  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(level.goal)}</p>${depot}${frameNote}
+  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(questions[level.n-1][1])} ${esc(level.goal)}</p>${depot}${frameNote}
     ${guidance(state,data)}<h3>CL-1 / Lam Đảo / 14–15/11/1999</h3>
     <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
     <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' / ')}</p>
@@ -296,8 +302,11 @@ function renderSheet() {
   const used=game.state.hints[id]??0;
   const {checks}=game.L[id];
   const step=draft().step??0;
+  if (level.n === 3) find('#brief p').textContent = step === checks.length-1
+    ? 'Giờ màn trừ giờ tàu im.' : questions[2][2];
   form.innerHTML=`${fieldMarkup(checks[step])}
     <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
+    ${button('look','Nhìn vào đâu')}
     ${button('hint',`${icons.bulb} ${used}/3`,`aria-label="Gợi ý ${used}/3" title="Gợi ý"`)}
     <button type="submit" class="primary">${step+1<checks.length?`Ghi ${step+1}/${checks.length}`:'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
 }
@@ -339,9 +348,13 @@ function submit(event) {
   const feedback=find('#feedback');
   if (failure) {
     const field=failure.failed[0];
-    stepTo(checks.findIndex(check=>check.input===field));
+    const failedStep = checks.findIndex(check=>check.input===field);
+    stepTo(failedStep);
     find(`[data-field="${field}"]`).setAttribute('aria-invalid','true');
-    feedback.textContent=`Cần xem lại: ${state.level.fields[field]}.`;
+    const label = state.level.fields[field];
+    const slip = field === 'dist_m' && state.level.n === 1 && values.dist_m === Math.round(state.course)
+      ? 'Bạn ghi độ vào ô mét.' : corrections[state.level.n-1][failedStep];
+    feedback.textContent=`${label}: ${slip}`;
     feedback.scrollIntoView({block:'nearest'});
     if (!state.quiet) audio.fail();
     return;
@@ -398,6 +411,14 @@ function action(name,id) {
     case 'cancel': find('#reset').close();break;
     case 'confirm': find('#reset').close();game.reset();manager.reset();drafts.clear();reset(draftKey);open(game.ids[0]);break;
     case 'info': instructions();break;
+    case 'look': {
+      const [zone, example] = readings[state.level.n-1];
+      const pick = state.level.n === 1 && state.pair.length < 2
+        ? `[data-mark="${state.pair.length ? 'T' : 'S'}"]` : zone;
+      sample(find('#brief p'), example);
+      illuminate(root, find(pick) ? pick : '#reading');
+      break;
+    }
     case 'closeInfo': find('#instructions').close();break;
     case 'tool': changeTool(id);break;
     case 'prev': find('#feedback').textContent='';stepTo(draft().step-1);break;
@@ -500,3 +521,18 @@ document.addEventListener('safety:change', syncPreferences);
 open(game.state.current??game.ids[0]);
 if (game.state.won && campaign.state.active === 'first') report();
 mountBench(campaign, { firstTitle:'Bản I', firstHeader:find('header'), evidence:plotter(data, offshore), report });
+const bench = document.querySelector('.case-bench');
+bench.addEventListener('click', event => {
+  if (!event.target.closest('[data-look]')) return;
+  const task = bench.querySelector('.bench-task');
+  if (task) sample(task, offshoreTasks[campaign.state.index][1]);
+  illuminate(bench, '.watch-plot svg, .watch-plot figcaption');
+});
+bench.addEventListener('submit', () => {
+  const message = bench.querySelector('.bench-task.wrong');
+  if (!message) return;
+  const field = firstMismatch(campaign.level, campaign.values, data, offshore);
+  if (!field) return;
+  message.textContent = `${field[1]}: ${campaign.level.trap}`;
+  bench.querySelector(`[data-entry="${field[0]}"]`).focus();
+});

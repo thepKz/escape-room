@@ -103,9 +103,13 @@ export function offshoreCandidates(level, first, book) {
 
 export function checkOffshore(level, answer, first, book) {
   if (!answer || typeof answer !== 'object' || Array.isArray(answer) || Object.keys(answer).length !== level.fields.length) return false;
+  return !firstMismatch(level, answer, first, book);
+}
+
+export function firstMismatch(level, answer, first, book) {
   const candidates = offshoreCandidates(level, first, book);
-  if (candidates.length !== 1) return false;
-  return level.fields.every(([key,, options]) => {
+  if (candidates.length !== 1) return level.fields[0];
+  function matches([key,, options]) {
     if (!Object.hasOwn(answer, key)) return false;
     const expected = candidates[0][key];
     const value = answer[key];
@@ -113,5 +117,6 @@ export function checkOffshore(level, answer, first, book) {
     if (typeof value !== 'string' && typeof value !== 'number') return false;
     if (options && !options.some(option => String(value) === String(option))) return false;
     return /^\d{1,24}$/.test(value) && Math.abs(Number(value) - expected) < book.tolerance;
-  });
+  }
+  return level.fields.find(field => !matches(field));
 }

@@ -38,7 +38,7 @@ export function morseStrip({ input, track }) {
       Array.isArray(state.cuts) && state.cuts.length === count && state.cuts.every(cut => gaps.includes(cut)) &&
       Array.isArray(state.loop) && [0, 2].includes(state.loop.length) && state.loop.every(index => valid(index, 0, count - 1)) &&
       Array.isArray(state.groups) && state.groups.length === 2 && state.groups.every(text => typeof text === 'string' && /^[A-Z0-9]{0,2}$/.test(text)),
-    clue: `${input.unit} ô/nhịp / 1 chấm / 3 gạch`,
+    clue: 'Rè 3 nhịp: ngắt chữ | 7: ngắt cụm /',
     reference: `<div class="paper"><b>Phiếu thử / ${esc(input.unit)} ô mỗi nhịp</b><p>Vết bút ở phần im. Tin: 1 chấm, 3 gạch. Nghỉ: 1 nối nét, 3 ngắt chữ, 7 ngắt cụm.</p></div>
       <p>Kéo trên xung để lặp một đoạn. Chọn Liền nét để gỡ dấu. Bảng mã cho phép chép hoặc xóa từng ký tự.</p>`,
     stop(box) {
@@ -51,7 +51,7 @@ export function morseStrip({ input, track }) {
       const { cursor, cuts, polarity, groups, loop } = state;
       const pencil = runs.map((run, index) => cuts[index] || (run.side === polarity ? run.mark ?? '?' : '')).join('');
       return `<div class="strip">
-        <div class="row">${key('side', `Cực ${polarity}`, polarity === 'im', `Đổi cực, đang ở cực ${polarity}`)}${key('play', playing ? 'Dừng' : loop.length ? 'Bỏ lặp' : 'Phát')}</div>
+        <div class="row">${key('side', `Đọc ${polarity}`, polarity === 'im')}${key('play', playing ? 'Dừng' : loop.length ? 'Bỏ lặp' : 'Phát')}</div>
         ${waveform(state, runs)}
         <div class="pencil">${esc(pencil)}</div>
         <div class="row">${groups.map((text, index) => `<label>Cụm ${index + 1} <input data-field="write:${index}" value="${esc(text)}" autocomplete="off" size="2" maxlength="2"></label>`).join('')}
@@ -87,7 +87,7 @@ export function morseStrip({ input, track }) {
       }
     },
     status: ({ loop }) => loop.length ? `Lặp đoạn ${loop[0] + 1} đến ${loop[1] + 1}.` : 'Đặt dấu vào đoạn nghỉ. Chạm lại để gỡ, chạm bảng để chép.',
-    summary: ({ loop }) => loop.length ? `Lặp ${loop[0] + 1}–${loop[1] + 1}` : 'Bốn ký tự',
+    summary: ({ loop }) => loop.length ? `Lặp ${loop[0] + 1}–${loop[1] + 1}` : '',
     read: ({ polarity, cuts, groups }) => ({ polarity, cuts, groups }),
   };
 }

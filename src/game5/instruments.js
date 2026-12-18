@@ -103,19 +103,20 @@ export function reading(state,data) {
   switch (tool) {
     case 'ruler': case 'dividers':
       if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chạm hai mốc.';
-      return `${geo.distance(...pair).toFixed(1)} m / ${course.toFixed(1)}° thật`;
+      if (state.level.n === 1) return `${Math.round(course)}° / ${Math.round(geo.distance(...pair))} m`;
+      return `${course.toFixed(1)}° / ${geo.distance(...pair).toFixed(1)} m`;
     case 'compass': {
       const degrees = number(settings.compass);
       if (!String(settings.compass).trim() || !(degrees>=0 && degrees<=360)) return 'Nhập hướng từ 0 đến 360°.';
       const converted = geo.c2t(degrees,data.deviation_card,data.constants.variation_deg_E);
-      return `Lệch ${signed(geo.angleDiff(Math.round(degrees)+2,converted))}° / Thật ${converted}°`;
+      return `La bàn ${degrees}° / Thật ${converted}°`;
     }
     case 'clock': {
       if (![settings.time,settings.start,settings.end].every(validTime)) return 'Nhập giờ HH:MM hoặc HH:MM:SS.';
       const red = settings.face==='red';
       const other = geo.fmtTime(geo.parseTime(settings.time)+(red?-1:1)*data.constants.red_ahead_s);
       const gap = geo.spanSec(settings.start,settings.end);
-      return `${red?'Tháp':'Đỏ'} ${other} / ${gap} s / ${fixed(gap/60)} phút`;
+      return `${red?'Tháp':'Đỏ'} ${other} / ${gap} s`;
     }
     case 'tide': {
       if (!validTime(settings.minute) || geo.spanSec('18:20',settings.minute)>21600 || !Number.isFinite(number(settings.surge))) return 'Kiểm tra giờ và số đo nước dâng.';
@@ -178,7 +179,7 @@ export function execute(action,state,chartMap) {
       state.pin=geo.dr(origin,read('heading'),read('speed'),read('minutes'));
       state.leg.push(state.pin);
       settings.origin='last';
-      state.notes=`Đoạn ${geo.distance(origin,state.pin).toFixed(1)} m`;
+      state.notes=`${geo.distance(origin,state.pin).toFixed(1)} m`;
       if (state.level.n===7) {
         const gap = geo.distance(state.pin,marks.R5);
         state.notes=`R5: ${gap.toFixed(1)} m / ${Math.round(geo.etaSeconds(state.pin,marks.R5,2))} s ở 2 nút`;

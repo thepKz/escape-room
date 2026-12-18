@@ -225,12 +225,13 @@ export class Shell {
     this.mission.update({ goal:listening[id][0], nextHint:puzzle.hints[0] });
     let detail = '';
     this.info = () => this.sheet(`Cách chơi / ${id}`, `
-      <p>${esc(prompt)}</p><details><summary>Xem quy tắc</summary>${device.reference}
+      <p>${esc(prompt)}</p>${id === 'T5' ? '<button data-action="tape">Xem băng</button>' : ''}<details><summary>Xem quy tắc</summary>${device.reference}
       <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p></details>
       <details><summary>Giải nghĩa</summary>${guides[3].terms.map(term => `<p>${esc(term)}</p>`).join('')}</details>`);
     this.main.className = `station ${type}${this.game.extra(id) ? ' coast' : ''}`;
     this.main.innerHTML = `
       <div class="station-head"><h1 aria-live="polite" class="lead14"></h1>
+        <button data-look>Nhìn vào đâu</button>
         <button data-tape>Xem băng</button><button data-mode></button>
         <button data-action="info" aria-label="Cách chơi" aria-haspopup="dialog" title="Cách chơi">
           ?
@@ -386,6 +387,9 @@ export class Shell {
       case 'sound': return this.sound(!audio.on);
       case 'hint': return this.hints(false);
       case 'more': return this.hints(true);
+      case 'tape':
+        this.dialog.close();
+        return this.main.querySelector('[data-tape]').click();
       case 'submit': return this.submit();
       case 'restart': return this.sheet('Chơi lại từ đầu?', '<p>Xóa nháp, tín hiệu và các kết đã xem của Tín Hiệu Cuối trên máy này?</p><button data-action="close">Giữ lại</button> <button data-action="erase">Chơi lại</button>');
       case 'erase':

@@ -14,6 +14,7 @@ const steps = [
   { name: 'unit tests', cmd: 'node', args: ['--test', ...tests] },
   ...validators.map((v) => ({ name: v, cmd: 'node', args: [v] })),
   { name: 'build', cmd: 'npx', args: ['vite', 'build'] },
+  { name: 'naive-player-g235', cmd: 'node', args: ['scripts/naive-player-g235.mjs'] },
   { name: 'readability + onboarding', cmd: 'node', args: ['scripts/check-readability.mjs'] },
   { name: 'naive-player', cmd: 'node', args: ['scripts/naive-player.mjs'] },
 ];

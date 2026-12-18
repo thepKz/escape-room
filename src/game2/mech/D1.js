@@ -14,5 +14,5 @@ export default instrument({
     ${slide('handle', 'Tay kéo', position, 0, 3)}
     <div class="ticks">${series(4, (index) => `<span>${index}</span>`)}</div>`,
   encode: (position) => String(position),
-  submit: 'Gài lẫy màn', miss: 'Thử nhìn từ tàu. Kho và đường bậc phải cùng dùng được.',
+  submit: 'Gài lẫy màn', miss: position => position === 0 ? 'Đèn cao vẫn thông.' : position === 1 ? 'Màn che mất kho.' : 'Màn chắn cả đường bậc.',
 });

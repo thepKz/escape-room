@@ -1,6 +1,8 @@
 import { audio } from '../shared/audio.js';
 import { save } from '../shared/storage.js';
 import { mechanisms } from './mech/index.js';
+import { tasks } from '../../data/game2/tasks.js';
+import { illuminate } from './reading.js';
 import { bindDrag } from './drag.js';
 import { element, button, panel, icon, image, link, itemImage } from './controls.js';
 
@@ -49,26 +51,6 @@ function note(label, text) {
   return details;
 }
 
-const cues = {
-  H1: 'Nước dâng bao nhiêu ở neo, cá, giọt?',
-  H2: 'Móc nào chạm vạch 6 nếu vành giữ mất 1?',
-  H3: 'Hai dấu cùng lọt cặp lỗ nào?',
-  H4: 'Tổng là 8. Bên trái nhẹ hơn 2 nhé.',
-  S1: 'Bậc nào dính cả vôi lẫn dầu?',
-  S2: 'Tiếng nào dội lại sau 2 ô?',
-  S3: 'Làm sao cho mỗi rãnh đủ 4?',
-  N1: 'Soi gương rồi tìm tờ khớp hai lỗ nhé.',
-  N2: 'Chuông kêu lúc 23:30. Màn khép lúc nào?',
-  N3: 'Phao cũ → Phao mới',
-  N4: 'Sớm nhất bên trái',
-  D1: 'Che đèn cao, giữ sáng kho và bậc nhé.',
-  D2: 'Bạn đếm từ ô 6 thử xem.',
-  D3: 'Kim chỉ 8. Kéo màn lúc 23:47 nhé.',
-  W3: 'Chia đều cho bình lớn và vừa',
-  W4: 'Mực nước / vạch đồng',
-  W6: 'Dấu nổi / số cần dập',
-};
-
 export function openLock(ui, id) {
   const spot = ui.data.hotspots[id];
   const { body, head, dialog, signal, dismiss } = panel(ui, spot.label, 'g2-lockdlg', { goal: id });
@@ -92,7 +74,15 @@ export function openLock(ui, id) {
     },
   });
   signal.addEventListener('abort', instrument.destroy, { once: true });
-  body.append(element('p', 'g2-lockprompt', cues[id]), instrument.el);
+  const [task, sample, selector] = tasks[id];
+  const guide = element('div', 'g2-task');
+  const example = element('small', '', `Ví dụ: ${sample}`);
+  example.hidden = !['H1', 'H2', 'H4', 'N2', 'W3', 'W4', 'W6'].includes(id);
+  guide.append(element('strong', '', 'Việc của bạn'), button('Nhìn vào đâu', () => {
+    example.hidden = false;
+    illuminate(instrument.el, selector);
+  }), element('p', 'g2-lockprompt', task), example);
+  body.append(guide, instrument.el);
   const info = button('Cách chơi', () => {
     const detail = panel(ui, spot.label, 'g2-zoom', { pause: true });
     detail.body.append(element('p', '', ui.data.locks[id].prompt));
@@ -100,7 +90,7 @@ export function openLock(ui, id) {
     detail.body.append(button('Đặt lại', () => { detail.dismiss(); instrument.reset(); }));
   }, icon.info, 'icon');
   info.setAttribute('aria-haspopup', 'dialog');
-  head.firstChild.after(info);
+  if (id !== 'D3') head.firstChild.after(info);
   instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
 }
 

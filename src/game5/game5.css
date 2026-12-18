@@ -147,6 +147,10 @@ svg text { fill: #dfedfe; stroke: none; }
 #app:has(#desk) > header h1 { font-size:1.12rem; }
 #app:has(#desk) header { gap:8px; }
 #app:has(#desk) #sheet .row { gap:8px; }
+#sheet .row [data-act=look] { flex: 0 0 auto; padding-inline: 8px; color: var(--cyan); }
+#sheet .row [data-act=prev] { flex: 0 0 44px; }
+#chart .reading15 { outline-offset: 7px; }
+#reading.reading15 { display: block; }
 #app:has(#sheet [data-act=prev]) [data-trace] { display:none; }
 #chart[data-level="7"] .grid text { display:none; }
 #app:has(#adjust[open]) header h1, #app > header .sf-btn span { display:none; }

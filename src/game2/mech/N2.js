@@ -10,5 +10,5 @@ export default instrument({
     <output>23:${two(minute)}</output></div>
     ${slide(index, labels[index], minute, 0, 59)}</div>`).join('')}</div>`,
   encode: (state) => state.map((minute) => `23${two(minute)}`).join(''),
-  submit: 'Khớp hai mặt', miss: 'Máy đỏ không chạy theo giờ tháp. Dùng tiếng chuông làm mốc.',
+  submit: 'Khớp hai mặt', miss: ([silent]) => silent !== 43 ? 'Tàu im: lùi từ 23:47 bằng độ lệch của chuông.' : 'Màn xuống: lùi từ 23:51, không phải từ giờ tàu im.',
 });

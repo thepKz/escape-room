@@ -43,7 +43,6 @@ export function clocks({ input }) {
       const outside = Object.keys(red).filter(event => !valid(minutes(red[event]) - offset, 0, width));
       return outside.length ? `Ngoài cửa 24 phút: ${outside.map(event => labels[event]).join(', ')}. Trượt giấy đỏ để xem.` : 'Kéo giấy đỏ để khớp chuông và màn. Chép cả ba giờ tháp hoặc điền từng giờ.';
     },
-    summary: () => 'Khớp hai mốc',
     read: state => state,
   };
 }

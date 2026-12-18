@@ -5,8 +5,8 @@ import { nextStep } from './next.js';
 import trailPhotos from '../../data/game1/traces.json' with { type:'json' };
 
 function followTrail(ui) {
-  ui.message('Dấu vết dừng ở đâu?', [text('Nhìn lại ba cặp ảnh: xích và tay vịn, hai bậc có dấu giày, xích bến và mảnh vải.')], [
-    ['Xem lại', () => trail(ui)],
+  ui.message('Việc của bạn', [text('Bạn chọn nơi cuối cùng còn thấy dấu giày nhé.'), text('So hai bậc đá với mảnh vải ở bến.')], [
+    ['Nhìn vào đâu?', () => trail(ui, 2), true],
     ['Trên tàu', () => ui.message('Chưa chắc đâu', [text('Ảnh chỉ cho thấy chiếc thuyền ở bến. Bạn chưa thấy ai bước lên cả.')], [['Thử lại', () => followTrail(ui), true]])],
     ['Ở Bậc Tây', () => ui.message('Đúng rồi', [text('Bạn lần được đường ra bến. So hai dấu gót để biết đôi giày ấy có phải của Minh không.')], [['So đế giày', () => ui.openDoc('D01', 'D01.d'), true]])],
   ]);

@@ -5,7 +5,7 @@ import { redToTower } from './clocks.js';
 
 export const layerNames = {
   carbon: 'Vết giấy than', clocks: 'Hai dải giờ', photo: 'Phim và trống hầm',
-  call: 'Dải gọi và sổ trực', chart: 'Đường ngắm phao', sole: 'Bản dập gót giày',
+  call: 'Dải gọi và sổ trực', chart: 'Đường ngắm phao', sole: 'Dấu gót giày',
 };
 
 export function layerButton(ui, name) {
@@ -172,7 +172,7 @@ export function overlay(ui, { name }) {
     if (defaults[name]) store.send('tune', { name, value: values });
     if (!store.send('check', { name })) return ui.toast(layerError(name, spec, alignment(store.state, name)));
     ui.go('focus');
-    ui.toast('Khớp rồi: ' + (spec.title ?? layerNames[name]));
+    ui.toast('Khớp rồi');
   }
   const render = { carbon, chart, sole }[name];
   body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :

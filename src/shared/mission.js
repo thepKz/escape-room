@@ -11,7 +11,7 @@ export function mission() {
   const help = strip.querySelector('button');
   return {
     strip,
-    update({ goal, hint, label = 'Quay lại', act, task, target }) {
+    update({ goal, hint, label = 'Quay lại', act, task, target, example }) {
       strip.hidden = !goal;
       if (!goal) return;
       goalText.textContent = goal;
@@ -28,6 +28,12 @@ export function mission() {
           dialog.querySelector('p').before(sentence);
         }
         dialog.querySelector('p:last-of-type').textContent = typeof hint === 'function' ? hint() : hint;
+        if (example) {
+          const detail = document.createElement('details');
+          detail.innerHTML = '<summary>Xem mẫu</summary><p></p>';
+          detail.querySelector('p').textContent = example;
+          dialog.querySelector('form').before(detail);
+        }
         dialog.querySelector('.sf-primary').textContent = target ? 'Nhìn vào đâu?' : label;
         dialog.querySelector('button:last-child').hidden = !act && !target;
         dialog.onclose = () => {
@@ -52,7 +58,7 @@ export function spotlight(target) {
   target.dataset.spotlight = 'true';
   if (target.tabIndex < 0) target.tabIndex = -1;
   target.focus({ preventScroll:true });
-  target.scrollIntoView({ block:'center', inline:'nearest' });
+  target.scrollIntoView({ block:'nearest', inline:'nearest' });
   target.addEventListener('blur', () => target.removeAttribute('data-spotlight'), { once:true });
 }
 

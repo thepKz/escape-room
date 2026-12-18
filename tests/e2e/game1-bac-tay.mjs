@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { cases } from '../../src/game1/game.js';
 import { route, settings } from '../game1-route2.mjs';
+import { checkGuide } from './guide.mjs';
 
 export default async function playShore({ result, page, hit, find, choose, fill, reload, saved }) {
   const { points, layout, dossier } = cases['bac-tay'];
@@ -64,6 +65,7 @@ export default async function playShore({ result, page, hit, find, choose, fill,
     for (const name of focus.overlays) {
       await hit('#panel .body > details:first-of-type > summary');
       await hit(`[data-layer="${name}"]`);
+      await checkGuide({ hit,find });
       await hit('[data-source] >> nth=0');
       await hit('#message .row button:last-child');
       for (const [key,value] of Object.entries(settings[name])) await select(key,value);
@@ -71,6 +73,7 @@ export default async function playShore({ result, page, hit, find, choose, fill,
       assert.deepEqual((await state()).proofs[name],settings[name]);
     }
     await nav('thread');
+    await checkGuide({ hit,find });
     for (const [from,relation,to] of route[index].threads) {
       await select('from',from);
       await select('relation',relation);
@@ -89,6 +92,7 @@ export default async function playShore({ result, page, hit, find, choose, fill,
       assert.deepEqual((await state()).sheets,savedState.sheets);
     }
     await hit('#panel .body > details:nth-of-type(2) > summary');
+    await checkGuide({ hit,find });
     for (const [key,value] of Object.entries(route[index].answer)) {
       if (focus.fields[key].input === 'time') await fill(`input[name=${key}]`,value);
       else await select(key,value);

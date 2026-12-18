@@ -7,6 +7,9 @@
 [data-guide=true] { outline: 3px solid var(--action); outline-offset: 2px; }
 [data-spotlight=true]:focus { outline: 3px solid var(--action) !important; outline-offset: 3px; box-shadow: 0 4px 18px #ffa83455; }
 .task-hint p + p { color: #ffdaa1; }
+.task-hint summary { color:var(--action); min-height:44px; padding:10px 0; cursor:pointer; }
+.task-hint details { margin-block:8px; }
+.task-hint details[open] + form { margin-top:12px; }
 .guide-line { color: var(--action); padding-block: 5px; }
 dialog.story[open] { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; display: grid; grid-template-rows: minmax(155px, 1fr) auto auto; color: var(--ink); background: var(--bg-1); }
 .story img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 45%; }

@@ -39,7 +39,7 @@ function look() {
     };
     const ring = parseFloat(style.outlineWidth) >= 2 && !node.matches(':focus') && light(style.outlineColor);
     const primary = light(style.backgroundColor) && !node.matches('[aria-pressed]');
-    buttons.push({ point, label, field, selected:node.matches('[aria-pressed=true]'), input:node.matches('input'), value:field ? (node.selectedOptions?.[0]?.label ?? node.value) : '',
+    buttons.push({ point, label, field, expanded:node.matches('details[open] > summary'), selected:node.matches('[aria-pressed=true]'), input:node.matches('input'), value:field ? (node.selectedOptions?.[0]?.label ?? node.value) : '',
       score:(ring ? 2 : 0) + (primary ? 4 : 0) + Math.min(1,rect.width/400) });
   }
   return { text:lines.join(' ').replace(/\s+/g,' '), buttons:buttons.sort((first,second) => second.score-first.score), dialog:scope !== document.body };
@@ -49,6 +49,8 @@ function decide({ text, buttons, dialog }, memory) {
   const match = pattern => buttons.find(item => pattern.test(item.label));
   const best = buttons.find(item => !item.field && item.score >= 2 && !/^(Trả lời )?\d+\//.test(item.label));
   if (dialog) {
+    const example = match(/^Xem mẫu$/);
+    if (example && !example.expanded) return example;
     if (match(/Nhìn vào đâu/)) memory.clue = text;
     return match(/^Chơi yên tĩnh$/) ?? best ?? match(/^(Tiếp theo|Vào chơi|Tiếp tục|Nhìn vào đâu|Quay lại)$/);
   }

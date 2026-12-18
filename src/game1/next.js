@@ -10,18 +10,19 @@ export function nextStep(ui) {
   const { game, state } = ui.store;
   const focus = game.current(state);
   if (!focus) return { label: 'Xem kết quả', act: () => ui.go('report') };
-  const goal = jobs[state.done];
+  const goal = ui.store.active === 'bac-tay' ? focus.title : jobs[state.done];
   const points = new Set([...focus.evidence.flat(2), ...focus.overlays.flatMap(name => game.dossier.overlays[name].points)]);
   const point = [...points].find(id => game.points.has(id) && !state.opened.includes(id));
   const layer = focus.overlays.find(name => !state.proofs[name]);
   const hint = focus.hints[0];
-  if (point) {
+  const full = game.sheet(state).threads.length >= game.dossier.scoring.threadsPerFocus;
+  if (point && (!full || layer)) {
     const doc = game.points.get(point).doc.id;
     const action = game.nextAction(state, point);
     return { goal, hint, point, action, doc, label: 'Đọc ' + point, act: () => ui.openDoc(doc, point) };
   }
   if (layer) return { goal, hint, label:'So hai tờ', act: () => ui.go('overlay', { name: layer }) };
-  if (game.sheet(state).threads.length < game.dossier.scoring.threadsPerFocus) {
+  if (!full) {
     return { goal, hint, label: 'Nối ý', act: () => ui.go('thread') };
   }
   return { goal, hint, label: 'Trả lời', act: () => ui.go('focus', { answer: true }) };
@@ -60,7 +61,7 @@ function overview(ui, step) {
     } else return;
     event.preventDefault();
   };
-  const tip = step.doc ? 'Đọc ' + captions[Number(step.doc.slice(1)) - 1] : step.label;
+  const tip = step.doc ? (game.watch.has(step.doc) ? 'Đọc lời ' : 'Đọc ') + captions[Number(step.doc.slice(1)) - 1] : step.label;
   const action = button(tip, step.act, 'primary');
   const arrange = button('Xếp giấy', () => {
     root.remove();
@@ -77,7 +78,7 @@ function instructions(ui, page, step) {
   const focus = game.current(state);
   const panel = selector => document.querySelector('#panel ' + selector);
   const hit = () => panel(`[data-hit="${step.point}"]`);
-  const firstField = () => [...document.querySelectorAll('#panel select, #panel input:not([type=hidden])')].find(field => !field.value);
+  const firstField = () => [...document.querySelectorAll('#panel select, #panel input:not([type=hidden],[name=trial])')].find(field => !field.value);
   if (!focus) return { goal:'người sẽ nhận bản tin', task:'Bạn chọn ai được nghe chuyện này nhé.',
     hint:'Dù bạn chọn ai, bằng chứng và điểm vẫn giữ nguyên.', act:page === 'report' ? null : step.act,
     target:() => panel('#recipient') };
@@ -89,7 +90,8 @@ function instructions(ui, page, step) {
       target:() => panel(`[data-source="${unread}"]`) };
     const carbon = name === 'carbon';
     return { goal:step.goal, task:carbon ? 'Bạn lật tờ giấy than rồi đọc hai lỗ trên phiếu 06 nhé.' : 'Bạn thử so các dấu trên hai bản nhé.',
-      hint:carbon ? 'Theo D10.c, bạn cần đảo tờ than. Mặt đặt lên trên: Soi gương trái phải. Sổ D09.b, phiếu 06. Lỗ trái: 5, Lỗ phải: 8.' : spec.instruction,
+      hint:carbon ? 'Đưa răng sứt sang phải. Đếm cột từ trái sang.' : spec.instruction,
+      example:carbon && 'D10.c, Mặt đặt lên trên: Soi gương trái phải. D09.b, Lỗ trái: 5, Lỗ phải: 8.',
       target:() => carbon && panel('[name=mirror]').value === 'false' ? panel('[name=mirror]') :
         firstField() ?? panel('.event, .apparatus select, #checkLayer') };
   }
@@ -100,12 +102,14 @@ function instructions(ui, page, step) {
     const verbs = { khớp:'xác nhận', bác:'bác', trước:'xảy ra trước' };
     const example = focus.id === 'F1' && [from,to].every(id => state.opened.includes(id));
     return { goal:step.goal, task:'Bạn chọn hai dòng rồi nói xem chúng có khớp nhau không nhé.',
-      hint:example ? `${focus.slots[index]}. Từ: ${from}, Quan hệ: ${verbs[relation]}, Đến: ${to}. Đọc hai dòng trước khi nối nhé.` : `Thử tìm cặp này: ${focus.slots[index]}.`,
+      hint:`Thử tìm cặp này: ${focus.slots[index]}.`,
+      example:example && `Từ: ${from}, Quan hệ: ${verbs[relation]}, Đến: ${to}.`,
       target:() => firstField() ?? panel('#connect') };
   }
   if (page === 'focus' && step.label === 'Trả lời') {
     return { goal:step.goal, task:'Bạn điền kết luận theo đúng thứ tự trên phiếu nhé.',
-      hint:focus.id === 'F1' ? 'Dấu nhận ở D09.c ghi thế này. Người nhận: Bùi Viễn, Giờ nhận: 22:16, Lệnh: GIỮ TIN.' : focus.hints[0],
+      hint:focus.id === 'F1' ? 'So dấu nhận ở D09.c với lời của Mộc.' : focus.hints[0],
+      example:focus.id === 'F1' && 'Người nhận: Bùi Viễn, Giờ nhận: 22:16, Lệnh: GIỮ TIN.',
       target:() => firstField() ?? panel('#submit') };
   }
   if (step.point) {
@@ -118,13 +122,12 @@ function instructions(ui, page, step) {
 }
 
 export function direct(ui, strip, page) {
-  const { state, game, active } = ui.store;
+  const { state, game } = ui.store;
   document.querySelector('.overview-desk')?.remove();
   guide(null);
   const step = nextStep(ui);
-  if (active === 'bac-tay' && step.goal) step.goal = game.current(state).title;
   strip.update(instructions(ui, page, step));
-  if (page === 'desk' && active === 'lam-dao') overview(ui, step);
+  if (page === 'desk' && ui.store.active === 'lam-dao') overview(ui, step);
   if (page === 'reader') {
     const hit = document.querySelector('[data-hit="' + step.point + '"]');
     if (hit) {

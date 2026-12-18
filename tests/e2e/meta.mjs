@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkGuide } from './guide.mjs';
 import { tape, offset, checkChart, cells, people, checkRoster, copyMinute } from '../../src/meta/puzzles.js';
 
 async function prepareOtherGames(page) {
@@ -26,6 +27,7 @@ export default async function play({ page, open, hit, find, key, choose, fill, s
   await hit('dialog[open] [data-turn="-1"]');
   await hit('dialog[open] [data-close]');
   await hit('[href="#A"]');
+  await checkGuide({ hit,find });
   const minute = tape.alongside + tape.delay;
   await fill('[name=fast]', offset);
   await fill('[name=minute]', minute);
@@ -34,6 +36,7 @@ export default async function play({ page, open, hit, find, key, choose, fill, s
   await hit('#desk .action[href="#bang"]');
   await hit('[href="#B"]');
   await reload('#puzzle');
+  await checkGuide({ hit,find });
   assert.equal((await session()).solved, 1);
   const cell = cells.find(item => checkChart({ cell:item.id }));
   await hit(`[value=${cell.id}]`);
@@ -41,6 +44,7 @@ export default async function play({ page, open, hit, find, key, choose, fill, s
   await submit();
   await hit('#desk .action[href="#bang"]');
   await hit('[href="#C"]');
+  await checkGuide({ hit,find });
   const objects = ['Ổ khoá hầm', 'Chìa tháp', 'Máy ảnh', 'Thước triều', 'Ống thiếc', 'Bát'];
   const stamps = [5,4,2,3,6,1];
   const duplicate = people[stamps.indexOf(copyMinute - offset)];

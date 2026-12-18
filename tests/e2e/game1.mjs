@@ -3,6 +3,7 @@ import { dossier, points } from '../../src/game1/game.js';
 import board from '../../data/game1/board.json' with { type:'json' };
 import { route, settings } from '../game1-route.mjs';
 import playShore from './game1-bac-tay.mjs';
+import { checkGuide } from './guide.mjs';
 
 export default async function play(ui) {
   const { open, hit, find, choose, fill, reload, shot, saved, firstLoad } = ui;
@@ -42,6 +43,7 @@ export default async function play(ui) {
     for (const name of focus.overlays) {
       await hit('#panel .body > details:first-of-type > summary');
       await hit(`[data-layer="${name}"]`);
+      await checkGuide(ui);
       if (name === 'clocks') {
         await hit('[data-event="D11.a"]');
         await hit('[data-event="D12.a"]');
@@ -56,6 +58,7 @@ export default async function play(ui) {
       assert.ok((await state()).proofs[name]);
     }
     await nav('thread');
+    await checkGuide(ui);
     for (const [from, relation, to] of route[index].threads) {
       await field('from', from);
       await field('relation', relation);
@@ -70,6 +73,7 @@ export default async function play(ui) {
       await shot('giua');
     }
     await hit('#panel .body > details:nth-of-type(2) > summary');
+    await checkGuide(ui);
     for (const [key, value] of Object.entries(route[index].answer)) await field(key, value);
     await hit('#submit');
     assert.equal((await state()).done, index + 1, focus.id);

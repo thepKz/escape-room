@@ -3,6 +3,7 @@ import { derive } from '../../src/game4/logic.js';
 import data from '../../data/game4/frames.json' with { type:'json' };
 import { route } from '../game4-shore-route.mjs';
 import { playBench } from './game4-bench.mjs';
+import { checkGuide } from './guide.mjs';
 
 export default async function play(ui) {
   const { open, hit, find, reload, shot, touch, saved } = ui;
@@ -18,6 +19,7 @@ export default async function play(ui) {
       await hit('.g4-picker summary');
       await click('lv', level.id);
     }
+    await checkGuide(ui);
     if (level.id === 'M1') {
       for (const frame of answer) await click('piece', frame);
     } else if (level.bell) {
@@ -81,6 +83,6 @@ export default async function play(ui) {
   assert.deepEqual((await saved('game4:state')).flags.scares, {S1:true, S2:true, S3:true});
   assert.deepEqual((await saved('scare:game4'))?.fired ?? [], [], 'Chế độ yên tĩnh không phát hiệu ứng');
   await shot('ket');
-  await playBench(ui, 'game4', route);
+  await playBench(ui, 'game4', route, () => checkGuide(ui));
   assert.equal((await saved('game4:state')).ending, ending);
 }

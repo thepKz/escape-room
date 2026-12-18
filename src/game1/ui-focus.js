@@ -142,7 +142,7 @@ export function focusPanel(ui) {
     button([ico('thread'), 'Nối ý'], () => ui.go('thread')),
     store.active === 'bac-tay' ? button('Đọc thêm', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Gỡ dây trong Nối ý.')], [['Trở lại']])) :
-    fold('Đọc thêm', text(focus.question), text('Bạn nối mỗi ý với một cặp dòng nhé.', 'dim'),
+    fold('Các cặp', text(focus.question), text('Bạn nối mỗi ý với một cặp dòng nhé.', 'dim'),
       el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
       dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} / Đã ký`, text(item.explanation)))));
   const conclusion = fold('Trả lời', fields(ui, focus),

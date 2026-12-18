@@ -378,4 +378,13 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-app .g4-side .g4-ctl, .g4-app .g4-picker .g4-lvs { gap:8px; }
 .g4-app:has([data-answer][open]) .g4-zg > button:disabled { display:none; }
 .g4-app .g4-brief .g4-task { line-height:1.56; }
+.g4-side:has(.g4-tray) { position:relative; }
+.g4-side:has(.g4-tray) .g4-brief { grid-template-columns:1fr; padding-right:54px; min-height:48px; }
+.g4-side:has(.g4-tray) .g4-brief .g4-ph { display:none; }
+.g4-side:has(.g4-tray) .g4-tools { position:absolute; top:6px; right:12px; }
+.g4-panel:has(.g4-tray) .g4-opts { padding:5px; }
+@media (max-width:600px) {
+  .g4-app:has(.g4-tray) .g4-view { width:min(100%, 32dvh); }
+  .g4-app:has(.g4-tray) .g4-rot .g4-ph { aspect-ratio:2; }
+}
 .g4-app :is(.g4-edge,.g4-lbl,.g4-badge,.g4-strip-h,.g4-picker summary span) { font-size:max(.813rem,13px); }

@@ -16,7 +16,7 @@ export function rays(level) {
 
 export function shadowReading(shadow) {
   const { ratio, angle } = readShadow(shadow);
-  return `${shadow.label}: ${ratio.toFixed(2)} × cao · ${angle.toFixed(1)}°`;
+  return `${shadow.label}: ${ratio.toFixed(2)} × cao / ${angle.toFixed(1)}°`;
 }
 
 export const filmBase = frame => frame.pinhole ? 'I13' : frame.img;

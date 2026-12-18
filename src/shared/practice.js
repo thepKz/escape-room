@@ -64,7 +64,7 @@ export function practice(desk, step, done, signal, muted) {
   }
   switch (step.successEvent) {
     case 'paper:opened':
-      button('Giấy tập · Gấp đôi', done, icons.note).dataset.practice = 'paper'; break;
+      button('Giấy tập / Gấp đôi', done, icons.note).dataset.practice = 'paper'; break;
     case 'paper:zoomed':
     case 'stamp:zoomed': {
       const paper = step.successEvent === 'paper:zoomed';
@@ -108,7 +108,7 @@ export function practice(desk, step, done, signal, muted) {
       group.dataset.practice = 'room';
       button('Trái', done, icons.back); button('Phải', done, icons.arrow);
       gesture(group, done, signal); break;
-    case 'wicks:shown': button('Đèn dầu · 3 bấc').dataset.practice = 'hint-lamp'; break;
+    case 'wicks:shown': button('Đèn dầu / 3 bấc').dataset.practice = 'hint-lamp'; break;
     case 'dial:aligned': group.dataset.practice = 'dial'; rotate(89, 1, ''); break;
     case 'morse:dot-dash': {
       group.dataset.practice = 'morse';

@@ -201,7 +201,7 @@ function signed(focus) {
   history.length = 0;
   draw();
   if (store.game.ended(store.state)) return;
-  const heading = `${focus.id} · Đã ký${store.saved ? ' và lưu' : ''}`;
+  const heading = `${focus.id} / Đã ký${store.saved ? ' và lưu' : ''}`;
   feedback(heading);
   message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
     ['Mở nhật ký', () => go('book')], ['Câu tiếp theo', null, true],
@@ -239,9 +239,9 @@ function pageTitle(view) {
   const { current, documents, dossier } = store.game;
   const focus = current(store.state);
   return {
-    list: `Hồ sơ · ${documents.size} tài liệu`, reader: `${view.doc} · ${documents.get(view.doc)?.title}`,
-    book: 'Đã tìm thấy', layers: 'So hai tờ', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
-    focus: `${focus?.id} · ${focus?.title}`, thread: 'Nối ý', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
+    list: `Hồ sơ / ${documents.size} tài liệu`, reader: documents.get(view.doc)?.title,
+    book: 'Đã thấy', layers: 'So hai tờ', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
+    focus: `${focus?.id} / ${focus?.title}`, thread: 'Nối ý', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
   }[view.page];
 }
 
@@ -257,7 +257,7 @@ function draw(keep) {
   if (app.dataset.case !== store.active) {
     app.dataset.case = store.active;
     switcher.textContent = dossier.title;
-    document.title = `${dossier.title} · Mật Thất Lam`;
+    document.title = `${dossier.title} / Mật Thất Lam`;
     document.querySelector('.registry').textContent = store.active === 'lam-dao' ? 'LD / 1999' : 'BT / 1999';
   }
   const page = state.intro ? view.page : 'intro';

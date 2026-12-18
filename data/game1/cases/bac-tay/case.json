@@ -39,8 +39,8 @@
       {"id":"B05.b", "location":"Áo khô", "actions":["unfold","hands"], "text":"Ba đứa tôi cùng kéo. Tôi lôi áo khô vá hình thoi trùm cho người vừa vớt."},
       {"id":"B05.c", "location":"Hộp khô", "actions":["flip","lens"], "text":"Qua nửa đêm, người mặc chiếc áo vá tìm thấy máy dự phòng. Tôi cấp pin, cầu chì chỉ đủ gửi một lần."}
     ]},
-    {"id":"B06", "title":"Phiếu mua cá", "type":"Liên than", "author":"Bàn cân", "time":"14/11", "points":[
-      {"id":"B06.a", "location":"Mép than", "actions":["tear","uv","lens"], "text":"Tên tàu nhòe. Liên than khía trái. Tám ô, lỗ ở 3 và 7. Chỉ hai mép của cùng phiếu mới khít.", "facts":{"notch":"trái","width":8,"holes":[3,7]}},
+    {"id":"B06", "title":"Phiếu mua cá", "type":"Bản in than", "author":"Bàn cân", "time":"14/11", "points":[
+      {"id":"B06.a", "location":"Mép than", "actions":["tear","uv","lens"], "text":"Tên tàu nhòe. Bản in than khía trái. Tám ô, lỗ ở 3 và 7. Chỉ hai mép của cùng phiếu mới khít.", "facts":{"notch":"trái","width":8,"holes":[3,7]}},
       {"id":"B06.b", "location":"Cân cả bì", "actions":["flip","read"], "text":"Tạm ứng chuyến 14/11: cá cả sọt 88 kg. Sọt rỗng 8 kg. Đã chia hết.", "facts":{"gross":88,"tare":8}}
     ]},
     {"id":"B07", "title":"Lệ chia cá", "type":"Thẻ hợp tác xã", "author":"Tổ thu mua", "time":"Tháng 11", "points":[
@@ -102,14 +102,14 @@
   ],
   "overlays": {
     "ticket": {
-      "title":"Cuống và liên", "points":["B02.a","B06.a"], "instrument":"register",
+      "title":"Hai nửa phiếu", "points":["B02.a","B06.a"], "instrument":"register",
       "instruction":"Đưa khía than về khía cuống. Đọc hai lỗ kim từ trái qua phải.",
-      "controls":{"face":["Liên than","Giữ nguyên","Lật ngang"],"left":["Lỗ trái",1,2,3,4,5,6,7,8],"right":["Lỗ phải",1,2,3,4,5,6,7,8]},
+      "controls":{"face":["Bản in than","Giữ nguyên","Lật ngang"],"left":["Lỗ trái",1,2,3,4,5,6,7,8],"right":["Lỗ phải",1,2,3,4,5,6,7,8]},
       "expected":{"face":"Lật ngang","left":2,"right":6}
     },
     "shares": {
       "title":"Cân và lệ", "points":["B06.b","B07.a","B07.b"], "instrument":"scale",
-      "instruction":"Trừ bì. Áp lệ đúng tháng cho mẻ cá trên liên vừa ghép.",
+      "instruction":"Trừ cân nặng của sọt. Tìm cách chia cá đúng tháng trên phiếu vừa ghép.",
       "controls":{"net":["Cá tịnh (kg)",68,72,80,88,96],"crew":["Suất người",2,3,4,5]},
       "expected":{"net":80,"crew":3}
     },
@@ -164,64 +164,64 @@
   },
   "focuses": [
     {
-      "id":"B1", "title":"Suất cá", "difficulty":3, "scene":"wharf", "requires":[], "overlays":["ticket","shares"],
-      "question":"Bốn suất có phải bốn người?",
+      "id":"B1", "title":"Suất cá trên tàu", "difficulty":3, "scene":"wharf", "requires":[], "overlays":["ticket","shares"],
+      "question":"Bốn suất cá có nghĩa là bốn người không?",
       "slots":["Cuống và mép than", "Cân và lệ còn hiệu lực", "Hải và sổ qua cầu", "Điện đàm bác số người của bờ"],
       "evidence":[[["B02.a","khớp","B06.a"]],[["B06.b","khớp","B07.a"]],[["B03.a","khớp","B02.b"]],[["B09.a","bác","B01.a"]]],
       "fields":{"shares":{"label":"Tổng suất","options":[2,3,4,5]},"crew":{"label":"Người ra khơi","options":[2,3,4,5]},"extra":{"label":"Phần chênh","options":["Không có","Máy tàu","Khách"]}},
       "answer":{"shares":4,"crew":3,"extra":"Máy tàu"},
-      "hints":["Đối khía trước khi tin tên tàu.","Lệ cũ đã gạch. Cân cả sọt không phải cá tịnh.","Lấy (88 − 8) chia 20 rồi trừ suất dầu."],
-      "retry":"So tháng trên lệ chia.", "explanation":"Mép lật khớp lỗ 2 và 6. Bốn suất có một suất máy. Chỉ Hải, Lựu, Rền qua cầu."
+      "hints":["Tên tàu đã nhòe. So hai chỗ khía trước nhé.","Cân cả sọt thì nặng hơn cá. Trừ cái sọt rồi xem cách chia còn hiệu lực.","Lấy 88 trừ 8, chia 20 rồi bớt một suất dầu."],
+      "retry":"Bạn thử xem lại tháng áp dụng nhé.", "explanation":"Mép lật khớp lỗ 2 và 6. Bốn suất có một suất máy. Chỉ Hải, Lựu, Rền qua cầu."
     },
     {
-      "id":"B2", "title":"Hai lần 23:47", "difficulty":3, "scene":"boat-deck", "requires":["B1"], "overlays":["bell","break"],
-      "question":"Khi tàu im, ngọn cao còn sáng không?",
+      "id":"B2", "title":"Hai đồng hồ", "difficulty":3, "scene":"boat-deck", "requires":["B1"], "overlays":["bell","break"],
+      "question":"Khi tàu im, đèn trên tháp còn sáng không?",
       "slots":["Hai vết chuông", "Rền và tiếng cuối", "Khung sau và màn", "Nhật ký bác thứ tự của bờ"],
       "evidence":[[["B09.b","khớp","B10.a"]],[["B05.a","khớp","B09.c"]],[["B11.a","khớp","B10.b"]],[["B08.a","bác","B01.b"]]],
       "fields":{"time":{"label":"Tàu im (giờ tháp)","input":"time"},"light":{"label":"Ngọn cao","options":["Vừa tắt","Đã tắt","Còn sáng"]},"cause":{"label":"Mất tiếng vì","options":["Hết pin","Màn kín","Gãy giàn phát"]}},
       "answer":{"time":"23:43","light":"Còn sáng","cause":"Gãy giàn phát"},
-      "hints":["Hai số in giống nhau có cùng đồng hồ?", "Căn cả ảnh sau, không chỉ chuông.", "Giờ đỏ nhanh bốn phút. Dùng câu Rền nghe chính mình nói."],
-      "retry":"Xem màu giờ.", "explanation":"23:47 đỏ là 23:43 tháp. Giàn phát gãy trước lúc kéo màn bốn phút."
+      "hints":["Hai chỗ cùng ghi 23:47. Có phải cùng một đồng hồ không?", "Bạn thử so cả ảnh sau lẫn lúc chuông reo.", "Giờ đỏ nhanh bốn phút. Để ý câu Rền nghe chính mình nói."],
+      "retry":"Xem lại giờ nào in màu đỏ.", "explanation":"23:47 đỏ là 23:43 tháp. Giàn phát gãy trước lúc kéo màn bốn phút."
     },
     {
-      "id":"B3", "title":"Cặp trắng", "difficulty":4, "scene":"boat-bow", "requires":["B2"], "overlays":["reef"],
-      "question":"Cứ chập hai đốm thì tàu đi đâu?",
+      "id":"B3", "title":"Hướng tàu đi", "difficulty":4, "scene":"boat-bow", "requires":["B2"], "overlays":["reef"],
+      "question":"Đi theo hai đốm trắng thì tàu sẽ tới đâu?",
       "slots":["Lựu và khung đầu", "Hai trục và phao trôi", "Hàng bốn và lệnh cấm", "Hải và khung sau"],
       "evidence":[[["B04.a","khớp","B11.b"]],[["B12.a","khớp","B13.a"]],[["B12.b","khớp","B08.b"]],[["B03.b","khớp","B11.a"]]],
       "fields":{"safe":{"label":"Tuyến cũ","options":["Bãi Cạn","Bến Trong","Đá Răng Lược"]},"hazard":{"label":"Tuyến mới","options":["Bãi Cạn","Bến Trong","Đá Răng Lược"]},"left":{"label":"Sau màn còn","options":["Ngọn cao","Phao thấp","Không đốm nào"]}},
       "answer":{"safe":"Bến Trong","hazard":"Đá Răng Lược","left":"Phao thấp"},
-      "hints":["Đừng dừng tia ở phao.","Từ hàng 2 tới hàng 4, cột cũng tăng gấp đôi.","Đọc địa danh tại 2 và 6. Khung sau còn một đốm."],
-      "retry":"Kéo tia đến hàng bốn.", "explanation":"Thẳng phao cũ là Bến Trong. Thẳng phao trôi là đá Răng Lược. Màn che ngọn cao, phá đường ngắm sai."
+      "hints":["Thử kéo đường dài thêm qua phao xem sao.","Từ hàng hai đến hàng bốn, số cột cũng tăng gấp đôi.","Đọc tên chỗ ở cột 2 và 6. Ảnh sau chỉ còn một đốm."],
+      "retry":"Bạn kéo đường tới hàng bốn nhé.", "explanation":"Thẳng phao cũ là Bến Trong. Thẳng phao trôi là đá Răng Lược. Màn che ngọn cao, phá đường ngắm sai."
     },
     {
-      "id":"B4", "title":"Bóng đi đôi", "difficulty":4, "scene":"shore-night", "requires":["B3"], "overlays":["pulse","sight"],
-      "question":"Sáo Nâu bẻ theo ngọn nào?",
+      "id":"B4", "title":"Ánh đèn rời bến", "difficulty":4, "scene":"shore-night", "requires":["B3"], "overlays":["pulse","sight"],
+      "question":"Sáo Nâu rẽ theo đèn nào?",
       "slots":["Lựu và bảng nhịp", "Cọc chuẩn và dấu đứng", "Vệt rời và lời Hải", "Nhật ký ghềnh trước cú rẽ"],
       "evidence":[[["B04.b","khớp","B13.b"]],[["B13.c","khớp","B14.a"]],[["B14.b","khớp","B03.c"]],[["B08.c","trước","B15.a"]]],
       "fields":{"code":{"label":"Nhịp gốc","options":["2–3–1","1–2–3","3–1–2"]},"guide":{"label":"Dẫn tàu","options":["Phao","Đèn tay","Đèn đứng"]},"time":{"label":"Đổi hướng","input":"time"}},
       "answer":{"code":"3–1–2","guide":"Đèn tay","time":"23:54"},
-      "hints":["Hai đèn cùng nhịp. Chỉ một đèn rời cột.","Bắt đầu ngay sau quãng tối dài, không theo lời kể từ đầu.","Lật bản dập: 3 thành 5, 6 thành 2. Phút thấy chưa phải phút rẽ."],
-      "retry":"Kiểm lại cọc khía.", "explanation":"Đèn bậc chớp 3–1–2 từ 23:48. Đèn tay rời bậc 23:52, nhắc nhịp tại ghềnh 23:53. Tàu bẻ theo lúc 23:54."
+      "hints":["Cả hai đèn đều chớp cùng nhịp. Đèn nào rời cột?","Hãy đếm ngay sau lúc tối lâu nhất.","Lật bản dập lại. Số 3 thành 5, số 6 thành 2. Thấy đèn rồi tàu mới rẽ."],
+      "retry":"Kiểm tra các khía trên cọc nhé.", "explanation":"Đèn bậc chớp 3–1–2 từ 23:48. Đèn tay rời bậc 23:52, nhắc nhịp tại ghềnh 23:53. Tàu bẻ theo lúc 23:54."
     },
     {
-      "id":"B5", "title":"Qua lan can", "difficulty":5, "scene":"hook-a", "completeBonus":6, "requires":["B1","B4"], "overlays":["rail","return"],
-      "question":"Có kịp trả người lên bậc không?",
+      "id":"B5", "title":"Người lên tàu", "difficulty":5, "scene":"hook-a", "completeBonus":6, "requires":["B1","B4"], "overlays":["rail","return"],
+      "question":"Tàu có kịp đưa người ấy về bậc đá không?",
       "slots":["Áp mạn và kim bấm", "Rền và đồ cấp", "Lựu và dòng chót", "Dải lái bác trả khách"],
       "evidence":[[["B15.b","khớp","B16.a"]],[["B05.b","khớp","B16.b"]],[["B04.c","khớp","B08.d"]],[["B15.c","bác","B01.c"]]],
       "fields":{"time":{"label":"Vớt xong","input":"time"},"count":{"label":"Người trên tàu","options":[2,3,4,5]},"earliest":{"label":"Sớm nhất nếu quay ngay khi áp mạn","input":"time"},"land":{"label":"Đã ghé đảo?","options":["Có","Không"]}},
       "answer":{"time":"23:58","count":4,"earliest":"00:21","land":"Không"},
-      "hints":["Đừng tính giờ vớt theo phút mất nan.","Lấy số ở phiếu đầu cộng số qua lan can. Cộng thời gian đường về từ khi áp mạn.","23:57 cộng một phút là giờ vớt. Cộng sáu lần bốn phút từ 23:57 để thử lời bờ."],
-      "retry":"Phân biệt hai mốc cộng.", "explanation":"23:58 vớt thêm một, thành bốn. Sớm nhất 00:21 mới tới bậc, nhưng 00:14 tàu đã khuất, đi xa dần."
+      "hints":["Thuyền nan tuột và người được kéo lên có cùng lúc không?","Cộng số người vừa lên vào số trên phiếu. Tính đường về từ lúc hai thuyền sát nhau.","Cộng một phút vào 23:57 để biết lúc vớt. Cũng từ 23:57, cộng sáu lần bốn phút để tính đường về."],
+      "retry":"Hai phép cộng bắt đầu từ hai lúc khác nhau.", "explanation":"23:58 vớt thêm một, thành bốn. Sớm nhất 00:21 mới tới bậc, nhưng 00:14 tàu đã khuất, đi xa dần."
     },
     {
-      "id":"B6", "title":"Áo vá", "difficulty":5, "scene":"dusk-sky", "completeBonus":6, "requires":["B2","B4","B5"], "overlays":["burst"],
-      "question":"Ai nói sau dấu thứ tư?",
+      "id":"B6", "title":"Chiếc áo vá", "difficulty":5, "scene":"dusk-sky", "completeBonus":6, "requires":["B2","B4","B5"], "overlays":["burst"],
+      "question":"Bạn nghe giọng ai sau dấu thứ tư?",
       "slots":["Rền và nguồn phát", "Đầu gửi và đầu thu", "Người cầm máy và lời xưng tên", "Sơ tán trước khung gửi"],
       "evidence":[[["B05.c","khớp","B17.a"]],[["B17.b","khớp","B18.a"]],[["B17.c","khớp","B18.b"]],[["B18.c","trước","B17.b"]]],
       "fields":{"name":{"label":"Người được vớt","options":["Phạm Hải","Tạ Quang Minh","Bùi Viễn","Trần Rền"]},"time":{"label":"Phút chứa dấu cuối (giờ tháp)","input":"time"},"radio":{"label":"Máy gửi","options":["Máy chính","Máy dự phòng"]},"heard":{"label":"Đảo nghe khi nào?","options":["Trước khi ký","Lúc sơ tán","Sau bão"]}},
       "answer":{"name":"Tạ Quang Minh","time":"00:13","radio":"Máy dự phòng","heard":"Sau bão"},
-      "hints":["Lần theo chiếc áo, không đếm lại suất cá.","Dùng giờ phiếu hai, nhịp phiếu bốn. Có ba khoảng nhưng bốn dấu.","Từ giây 56, cộng 3 rồi 1 rồi 2. Đài không có loa ở chỗ trú."],
-      "retry":"Kiểm dấu qua phút.", "explanation":"Máy dự phòng gửi lúc 00:12:56 ngày 15/11. Sau 00:13:02, người mặc áo vá tự xưng Minh. Đài đã trống."
+      "hints":["Đừng đếm suất cá nữa. Hãy tìm người mặc áo vá.","Dùng giờ ở phiếu hai và nhịp ở phiếu bốn. Giữa bốn dấu chỉ có ba khoảng.","Từ giây 56, cộng 3 rồi 1 rồi 2. Chỗ trú không có loa của đài."],
+      "retry":"Nhớ đổi phút khi đếm qua giây 59.", "explanation":"Máy dự phòng gửi lúc 00:12:56 ngày 15/11. Sau 00:13:02, người mặc áo vá tự xưng Minh. Đài đã trống."
     }
   ],
   "chills": [

@@ -18,7 +18,7 @@ function trail(ui, index = 0) {
 const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
 const traces = {
   tear: 'Đã tách góc.', uv: 'Lật lại để đọc chữ ngược.',
-  unfold: 'Mở tiếp lớp dưới.', flip: 'Soi vết mảnh.',
+  unfold: 'Mở tiếp lớp dưới.', flip: 'Soi vết.',
 };
 const faceNames = { front: 'Trước', back: 'Sau', fold: 'Nếp', page: 'Kẹp' };
 const verbs = { lens:'Soi kính', read:'Đọc', uv:'Soi đèn tím', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };
@@ -33,7 +33,7 @@ export function pinButton(ui, id) {
   const { pin } = ui.store.state;
   if (ui.store.game.ended(ui.store.state)) return null;
   if (pin && pin !== id) return button([ico('thread'), `Nối với ${pin}`], () => ui.go('thread', { to: id }), 'minor');
-  return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim dòng'], () => {
+  return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim'], () => {
     ui.store.send('pin', { id: pin ? '' : id });
     ui.refresh();
     ui.toast(pin ? 'Đã bỏ ghim.' : `Đã ghim ${id}. Chọn đầu kia trong sổ hoặc Nối ý.`);
@@ -70,7 +70,7 @@ function region(ui, id) {
   }
   const writing = actions.includes('hands') || id.startsWith('D01') ? 'hand' : 'typed';
   const reading = fold(marked ? 'Đã gạch' : 'Đọc', text(point.text, `${writing}${marked ? ' marked' : ''}`));
-  if (!ended(state)) reading.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch dòng', () => {
+  if (!ended(state)) reading.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch', () => {
     store.send('mark', { id });
     ui.refresh(id);
   }, 'minor', { 'aria-pressed': marked })));
@@ -90,10 +90,10 @@ export function reader(ui, view) {
   const person = face.id === 'front' && watch.get(doc.id);
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
     person && el('header', {}, portrait(person, true)),
-    fold('Đọc thêm', el('strong', {}, face.label), text(doc.date ? `${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} · ${doc.time}`, 'byline'),
+    fold('Đọc thêm', el('strong', {}, face.label), text(doc.date ? `${doc.author} / ${doc.date.split('-').reverse().join('/')} / ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} / ${doc.time}`, 'byline'),
       el('small', {}, doc.type), face.id === 'front' && text(doc.summary, 'hand')),
     (photo || (doc.id === 'D13' && face.id === 'front')) && el('div', { className:'print-frame' },
-      el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' })),
+      el('img', { src: art, alt: `${doc.title} / ${face.label}`, loading: 'lazy', decoding: 'async' })),
     face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>
       el('img', { src: image(imageId), alt, decoding: 'async' }))),
     doc.id === 'D14' && button('Theo vết máu', () => trail(ui), 'operate', { 'data-trail':true }),

@@ -19,10 +19,10 @@ function chronometer(board, stage) {
     '<p>Đổi đầu băng về giờ tháp. Tính số phút từ đó đến khi đóng ngăn rồi vặn lùi bảng chữ cái từng ấy nấc.</p>',
   ])}
     <dl class="ticks">
-      <dt>Chuông · tháp</dt><dd>23:${tape.bell}</dd>
-      <dt>Chuông · đỏ</dt><dd>23:${tape.redBell}</dd>
-      <dt>Đầu băng · đỏ</dt><dd>23:${tape.redStart}</dd>
-      <dt>Áp sát · tháp</dt><dd>23:${tape.alongside}</dd>
+      <dt>Chuông / tháp</dt><dd>23:${tape.bell}</dd>
+      <dt>Chuông / đỏ</dt><dd>23:${tape.redBell}</dd>
+      <dt>Đầu băng / đỏ</dt><dd>23:${tape.redStart}</dd>
+      <dt>Áp sát / tháp</dt><dd>23:${tape.alongside}</dd>
     </dl>
   </section>
   <section>
@@ -41,7 +41,7 @@ function chart(board, stage) {
     '<p>Chọn một ô bằng ba mảnh giấy can. Mỗi khối bốn ô có cùng cách bố trí hiệu đèn. Chạm ô hoặc dùng phím mũi tên để di chuyển.</p>', ...clues,
   ])}
     <h2>Hải đồ CL-1</h2>
-    <div class="key">${signals.map((signal, index) => `<span>${['Tây bắc', 'Đông bắc', 'Tây nam', 'Đông nam'][index]} · ${signal}</span>`).join('')}</div>
+    <div class="key">${signals.map((signal, index) => `<span>${['Tây bắc', 'Đông bắc', 'Tây nam', 'Đông nam'][index]} / ${signal}</span>`).join('')}</div>
     <label>Cột<select required name="column">${optionList([...columns])}</select></label>
     <label>Hàng<select required name="row">${optionList(Array.from({length: 8}, (_, index) => index + 1))}</select></label>
     <output id="plot" aria-live="polite">Chưa chọn ô</output>
@@ -51,7 +51,7 @@ function chart(board, stage) {
         <div aria-hidden="true"><span></span>${Array.from(columns, col => `<span>${col}</span>`).join('')}</div>
         ${Array.from(columns, (_, row) => `<div role="row"><span aria-hidden="true">${row + 1}</span>
           ${cells.slice(row * 8, row * 8 + 8).map(({ col, id, signal }) => `<data role="gridcell" id="cell-${id}" data-cell="${id}" value="${id}"
-            class="${row % 2 ? 'south' : ''} ${col % 2 ? 'east' : ''}" aria-label="${id} · ${signal}" title="${id} · ${signal}"></data>`).join('')}</div>`).join('')}
+            class="${row % 2 ? 'south' : ''} ${col % 2 ? 'east' : ''}" aria-label="${id} / ${signal}" title="${id} / ${signal}"></data>`).join('')}</div>`).join('')}
       </div>
     </section>`;
 }
@@ -68,7 +68,7 @@ function roster() {
         <label>Giờ tháp<select name="stamp" aria-label="Giờ của ${person}">${optionList(minutes, value => `20:${pad(value)}`)}</select></label></div>`).join('')}
     </section>
     <section>
-      <dl class="ticks" id="ledger">${people.map(person => `<dt>${person}</dt><dd><span>—</span><span>—</span></dd>`).join('')}</dl>
+      <dl class="ticks" id="ledger">${people.map(person => `<dt>${person}</dt><dd><span>–</span><span>–</span></dd>`).join('')}</dl>
       <label>Ai bị đếm hai lần? <select name="duplicate">${optionList(people)}</select></label>
     </section>`;
 }
@@ -120,7 +120,7 @@ function bindChart(form) {
   };
   return () => {
     const selected = cells.find(cell => cell.id === fields.column.value + fields.row.value);
-    fields.plot.value = selected ? `${selected.id} · ${selected.signal}` : 'Chưa chọn ô';
+    fields.plot.value = selected ? `${selected.id} / ${selected.signal}` : 'Chưa chọn ô';
     grid.setAttribute('aria-activedescendant', `cell-${selected?.id ?? 'A1'}`);
     for (const node of grid.querySelectorAll('[data-cell]')) {
       const active = node.dataset.cell === selected?.id;
@@ -151,8 +151,8 @@ export function bindPuzzle(form, stage, onHint, onSubmit) {
       const index = fields.person.selectedIndex;
       showPerson(index);
       const stamp = fields.stamp[index].value;
-      ledger[index].firstElementChild.textContent = fields.object[index].value || '—';
-      ledger[index].lastElementChild.textContent = stamp ? pad(stamp) : '—';
+      ledger[index].firstElementChild.textContent = fields.object[index].value || '–';
+      ledger[index].lastElementChild.textContent = stamp ? pad(stamp) : '–';
     }
   };
   let stepping = false;

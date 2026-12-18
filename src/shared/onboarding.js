@@ -41,7 +41,7 @@ export async function onboarding(game) {
   dialog.dataset.screen = flow.screen;
   dialog.className = 'practice';
   dialog.setAttribute('aria-labelledby', 'practice-title');
-  dialog.innerHTML = `<div class="practice-top" data-safety-slot><h2 id="practice-title">${document.title.split(' · ')[0]}</h2>
+  dialog.innerHTML = `<div class="practice-top" data-safety-slot><h2 id="practice-title">${document.title.split(' / ')[0]}</h2>
     <button type="button" data-skip>${guide.skip.label}</button></div>
     <div class="practice-body"><p class="practice-count"></p>
     <p id="practice-task" aria-live="polite" aria-atomic="true"></p>
@@ -59,7 +59,7 @@ export async function onboarding(game) {
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
-    dialog.querySelector('.practice-count').textContent = `Thử thao tác · ${flow.number}/${flow.count}`;
+    dialog.querySelector('.practice-count').textContent = `Thử thao tác / ${flow.number}/${flow.count}`;
     const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
     task.textContent = instruction(step, mouse ? 'mouse' : guide.defaultInput);
     const offerButtons = () => { task.textContent = instruction(step, 'buttons'); };

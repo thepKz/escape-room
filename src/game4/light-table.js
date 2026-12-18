@@ -26,19 +26,19 @@ export function lightTable(first, reel) {
   function reading(level, values) {
     switch (level.kind) {
       case 'sync': return table([['Tháp','Mộc','Bờ'], [bell.time, pairs[0].moc, pairs[0].shore], ['Màn', pairs[1].moc, pairs[1].shore]]);
-      case 'teeth': return `B${level.start} · ${level.stamp} bờ · ${level.step} lỗ/khung/${level.cadence} phút<br>Màn +${level.holes[0]} lỗ · Rời +${level.holes[1]} lỗ`;
+      case 'teeth': return `B${level.start} / ${level.stamp} bờ / ${level.step} lỗ/khung/${level.cadence} phút<br>Màn +${level.holes[0]} lỗ / Rời +${level.holes[1]} lỗ`;
       case 'seam': return `<div class="g4-seams">${Object.entries(level.pieces).map(([key, edges]) =>
         `<b>${key}<br>${(key === values.reverse ? [...edges].reverse() : edges).join(' : ')}</b>`).join('')}</div>`;
-      case 'register': return 'Tâm: gốc · Vòng: bản in';
-      case 'track': return `Tâm B${level.edges[0]} · Vòng B${level.edges[1]} · B19 lúc 23:52`;
+      case 'register': return 'Tâm: gốc / Vòng: bản in';
+      case 'track': return `Tâm B${level.edges[0]} / Vòng B${level.edges[1]} / B19 lúc 23:52`;
       case 'expose': {
         const patch = level.patches.find(([seconds]) => seconds === Number(values.seconds));
-        return `Nền ${level.fog} · Giữ từ ${level.min} tới ${level.max}<br>Kho ${patch?.[1] ?? '…'} · Tháp ${patch?.[2] ?? '…'}`;
+        return `Nền ${level.fog} / Giữ từ ${level.min} tới ${level.max}<br>Kho ${patch?.[1] ?? '…'} / Tháp ${patch?.[2] ?? '…'}`;
       }
       case 'pulse': return `Từ ${level.split} mm: tách nhóm${table([['Chớp', ...level.gaps.map((gap,index) => index + 1)], ['Tối sau (mm)', ...level.gaps]])}`;
-      case 'receipt': return `B14 · Mộc ${pairs[1].moc} · 1′/cạnh${table([['','Cạnh','Mộc','Dấu'], ...Object.entries(level.rows).map(([key,row]) => [key,...row])])}`;
-      case 'midnight': return `Bờ ${level.date}/11 ${level.stamp} · Ngâm ${level.rinse} phút<br>${level.frame} ${stamp(level.frame).date} ${stamp(level.frame).time}`;
-      case 'audit': return `Im: đỏ ${level.red} · Màn: B14<br>Rời: B${level.edge} · Mộc = đỏ`;
+      case 'receipt': return `B14 / Mộc ${pairs[1].moc} / 1′/cạnh${table([['','Cạnh','Mộc','Dấu'], ...Object.entries(level.rows).map(([key,row]) => [key,...row])])}`;
+      case 'midnight': return `Bờ ${level.date}/11 ${level.stamp} / Ngâm ${level.rinse} phút<br>${level.frame} ${stamp(level.frame).date} ${stamp(level.frame).time}`;
+      case 'audit': return `Im: đỏ ${level.red} / Màn: B14<br>Rời: B${level.edge} / Mộc = đỏ`;
     }
   }
   return (level, values) => {

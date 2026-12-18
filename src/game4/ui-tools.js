@@ -38,7 +38,7 @@ export function measure(mode, m) {
   if (mode === 'shadowRuler') {
     if (m.length < 2) return 'Chạm hai điểm: chân vật và đầu bóng.';
     const v = vec(m[0], m[1]);
-    return `Dài ${(Math.hypot(v[0], v[1]) * 100).toFixed(1)} đơn vị · góc ${deg(v).toFixed(1)} độ`;
+    return `Dài ${(Math.hypot(v[0], v[1]) * 100).toFixed(1)} đơn vị / góc ${deg(v).toFixed(1)} độ`;
   }
   if (mode === 'angleRuler') {
     if (m.length < 3) return 'Chạm 3 điểm: tâm, rồi hai vạch kề.';
@@ -52,7 +52,7 @@ export function measure(mode, m) {
 // Khớp tịnh tiến M5: khung chồng phải dời ngược lại độ lệch tay của nó.
 export function alignInfo(lv, off, frames) {
   const t = frames.get(lv.frames?.[1])?.transform;
-  const txt = `dx ${off[0].toFixed(3)} · dy ${off[1].toFixed(3)}`;
+  const txt = `dx ${off[0].toFixed(3)} / dy ${off[1].toFixed(3)}`;
   if (!t) return { ok: true, txt };
   const tol = (lv.alignTolerance ?? 0.004) + 1e-9;
   const ok = Math.abs(-t.dx - off[0]) <= tol && Math.abs(-t.dy - off[1]) <= tol;

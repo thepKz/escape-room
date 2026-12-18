@@ -41,8 +41,8 @@
         },
         {
           "trigger": "ink:revealed", "durationSec": 12,
-          "text": "Chạm ghim A rồi ghim B để nối chỉ.",
-          "mouseText": "Nhấp ghim A rồi ghim B để nối chỉ.",
+          "text": "Chạm ghim A rồi ghim B để nối hai ý.",
+          "mouseText": "Nhấp ghim A rồi ghim B để nối hai ý.",
           "highlightSelector": "[data-practice='pins']",
           "successEvent": "pins:linked"
         },

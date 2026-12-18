@@ -118,7 +118,7 @@ async function render() {
     }
   }
   const heading = desk.querySelector('h1');
-  document.title = `${heading.textContent} · Mật Thất Lam`;
+  document.title = `${heading.textContent} / Mật Thất Lam`;
   if (current > 1) {
     window.scrollTo(0, 0);
     heading.focus({ preventScroll: true });

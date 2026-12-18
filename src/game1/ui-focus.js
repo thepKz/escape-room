@@ -3,7 +3,7 @@ import { layerNames } from './ui-overlay.js';
 
 const verbs = { 'khớp': 'xác nhận', 'bác': 'bác', 'trước': 'xảy ra trước' };
 const edgeText = ([from, relation, to]) => `${from} ${verbs[relation]} ${to}`;
-const fieldValues = (focus, answer) => Object.keys(focus.fields).map(name => answer[name]).join(' · ');
+const fieldValues = (focus, answer) => Object.keys(focus.fields).map(name => answer[name]).join(' / ');
 
 function threadList(ui) {
   return ui.store.game.sheet(ui.store.state).threads.map((edge, index) => el('div', { className: 'wire' },
@@ -18,14 +18,14 @@ export function thread(ui, view) {
   const { current, points, dossier, sheet, threadError } = ui.store.game;
   const { store } = ui, { state } = store;
   const focus = current(state);
-  const options = [...state.opened].sort().map(id => [id, `${id} · ${points.get(id).point.location}`]);
+  const options = [...state.opened].sort().map(id => [id, `${id} / ${points.get(id).point.location}`]);
   const preview = el('div', { className: 'comparison' });
   function compare() {
     preview.replaceChildren();
     for (const id of [from.value, to.value]) {
       if (!id) continue;
       const { doc, point } = points.get(id);
-      preview.append(button([el('strong', {}, `${id} · ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
+      preview.append(button([el('strong', {}, `${id} / ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
         () => ui.openDoc(doc.id, id), 'jump'));
     }
     store.send('view', { value: { page: 'thread', from: from.value, relation: relation.value, to: to.value } });
@@ -43,12 +43,12 @@ export function thread(ui, view) {
   }
   compare();
   const count = sheet(state).threads.length;
-  return [title(`${focus.id} · ${focus.title}`),
+  return [title(`${focus.id} / ${focus.title}`),
     store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :
     fold('Mục cần nối', text(focus.question), el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
       text('Chọn hai dòng rồi cho biết dòng đầu có khớp với dòng sau không. Chỉ khi chúng khớp nhau mới được đổi chỗ.'),
-      text('Nối một dây cho mỗi mục, không cần đúng thứ tự. Chỉ kiểm khi nộp.')),
+      text('Mỗi ý cần một cặp. Bạn nối theo thứ tự nào cũng được.')),
     count > 0 && fold(`Đã nối ${count}/${dossier.scoring.threadsPerFocus}`, threadList(ui)),
     options.length < 2 ? [text('Bạn cần đọc ít nhất hai dòng rồi mới nối được.'), button('Mở hồ sơ', () => ui.go('list'))] :
       sheet(state).threads.length < dossier.scoring.threadsPerFocus && [
@@ -76,7 +76,7 @@ function hints(ui, focus) {
   const { store } = ui;
   const { hints: level } = sheet(store.state);
   const price = dossier.scoring.hintCosts[level];
-  const area = el('section', { id: 'hints', tabIndex: -1 }, title(`Gợi ý · ${level}/3`),
+  const area = el('section', { id: 'hints', tabIndex: -1 }, title(`Gợi ý / ${level}/3`),
     focus.hints.slice(0, level).map((hint, index) => store.active === 'bac-tay' ?
       button(`Đọc bậc ${index + 1}`, () => ui.message(focus.title, [text(hint)], [['Trở lại']])) : text(`${index + 1}. ${hint}`)));
   if (level === focus.hints.length) {
@@ -134,21 +134,19 @@ export function focusPanel(ui) {
     }
     ui.signed(focus);
   }
-  const short = ['Ai nhận phiếu báo trôi 06 đầu tiên?', 'Tàu im trước hay sau khi đèn tắt?',
-    'Vì sao ngọn cao biến mất?', 'Ai gọi, từ đâu và lúc nào?', 'Vì sao người trực khép màn?'];
-  const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`,
+  const wires = fold(`Chứng cứ / ${form.threads.length}/${dossier.scoring.threadsPerFocus}`,
     row(focus.overlays.map(name => ui.layerButton(name))),
     button([ico('thread'), 'Nối ý'], () => ui.go('thread')),
-    store.active === 'bac-tay' ? button('Xem yêu cầu', () => ui.message(focus.title,
+    store.active === 'bac-tay' ? button('Đọc thêm', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Gỡ dây trong Nối ý.')], [['Trở lại']])) :
-    fold('Xem yêu cầu', text(focus.question), text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
+    fold('Đọc thêm', text(focus.question), text('Bạn nối mỗi ý với một cặp dòng nhé.', 'dim'),
       el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
-      dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation)))));
-  const conclusion = fold('Kết luận', fields(ui, focus),
+      dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} / Đã ký`, text(item.explanation)))));
+  const conclusion = fold('Trả lời', fields(ui, focus),
     form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'));
   return [
-    text(focus.scene ? focus.question : short[state.done], 'question'), wires, conclusion,
-    fold(`Gợi ý · ${form.hints}/3`, hints(ui, focus)),
+    text(focus.question, 'question'), wires, conclusion,
+    fold(`Gợi ý / ${form.hints}/3`, hints(ui, focus)),
     button('Kiểm tra', submit, 'primary', { id: 'submit' }),
   ];
 }
@@ -158,7 +156,7 @@ function evidence(ui, edge) {
   const [from, , to] = edge;
   return fold(edgeText(edge), [from, to].map(id => {
     const { doc, point } = points.get(id);
-    return button(`${id} · ${point.text}`, () => ui.openDoc(doc.id, id), 'jump');
+    return button(`${id} / ${point.text}`, () => ui.openDoc(doc.id, id), 'jump');
   }));
 }
 
@@ -168,12 +166,12 @@ export function report(ui) {
   if (!ended(state)) return focusPanel(ui);
   const score = total(state);
   const rank = score === 100 ? 'S' : score >= 90 ? 'A' : score >= 80 ? 'B' : 'C';
-  const summary = el('div', { className:'finale' }, title(`${score}/${dossier.scoring.max} điểm · Hạng ${rank}`), text(dossier.ending, 'question'));
+  const summary = el('div', { className:'finale' }, title(`${score}/${dossier.scoring.max} điểm / Hạng ${rank}`), text(dossier.ending, 'question'));
   if (ui.store.active === 'bac-tay') return [summary,
     button('Chọn hồ sơ', ui.chooseCase, 'primary', { id:'next-case' }),
-    fold('Sáu bản sửa', dossier.focuses.map((focus, index) => button(`${focus.id} · ${focus.title}`, () => {
+    fold('Sáu bản sửa', dossier.focuses.map((focus, index) => button(`${focus.id} / ${focus.title}`, () => {
       const form = state.sheets[index];
-      ui.message(focus.title, [text(`${grade(state,index).score - cost(form)} điểm · Sai ${form.errors} lần · ${form.hints} gợi ý`),
+      ui.message(focus.title, [text(`${grade(state,index).score - cost(form)} điểm / Sai ${form.errors} lần / ${form.hints} gợi ý`),
         text(focus.explanation)], [['Xem dây', () => ui.message(focus.title, form.threads.map(edge => text(edgeText(edge))), [['Trở lại']])], ['Trở lại']]);
     },'jump'))),
     row(button('Xem lại bàn', () => ui.go('desk')), el('a', { className:'control', href:'./index.html' }, 'Về trang chủ'))];
@@ -181,23 +179,23 @@ export function report(ui) {
   const lies = [['Bùi Viễn', 'D04.a', 0], ['Đỗ Kha', 'D05.a', 2], ['Tạ Thu Yên', 'D03.a', 3]];
   return [
     summary, button(['Mở Bậc Tây', ico('arrow')], ui.chooseCase, 'primary', { id:'next-case' }),
-    fold('Chi tiết', title('Kết quả từng trọng điểm'),
+    fold('Chi tiết', title('Kết quả từng câu'),
     dossier.focuses.map((focus, index) => {
       const form = state.sheets[index];
       const result = grade(state, index);
       const misses = form.first?.missing.map(item => item.field ? focus.fields[item.field].label : focus.slots[item.group]);
-      return fold(`${focus.id} · ${focus.title} · ${result.score - cost(form)} điểm`,
+      return fold(`${focus.id} / ${focus.title} / ${result.score - cost(form)} điểm`,
         text(`Đúng: ${fieldValues(focus, form.answer)}`),
         text(form.first ? `Sai ${form.errors} lần. Lần đầu: ${fieldValues(focus, form.first.answer)}. Chưa khớp: ${misses.join(', ')}.` : 'Đúng ngay lần đầu.'),
-        text(`${form.hints} gợi ý · trừ ${cost(form)} điểm.`));
+        text(`${form.hints} gợi ý / trừ ${cost(form)} điểm.`));
     }),
     title('Chuỗi bằng chứng'),
-    dossier.focuses.map((focus, index) => fold(`${focus.id} · ${focus.overlays.map(name => layerNames[name]).join(', ')}`,
+    dossier.focuses.map((focus, index) => fold(`${focus.id} / ${focus.overlays.map(name => layerNames[name]).join(', ')}`,
       grade(state, index).matched.map(edge => evidence(ui, edge)), text(focus.explanation))),
     title('Ba lời nói dối'),
     lies.map(([name, id, index]) => [el('strong', {}, name), text(`“${points.get(id).point.text}”`), text(dossier.focuses[index].explanation, 'dim')]),
     title('Thứ bỏ sót'),
-    missed.length ? missed.map(id => fold(`${id} · ${points.get(id).doc.title}`, text(points.get(id).point.text))) : text('Bạn đã mở cả 38 vị trí.'),
+    missed.length ? missed.map(id => fold(`${id} / ${points.get(id).doc.title}`, text(points.get(id).point.text))) : text('Bạn đã mở cả 38 vị trí.'),
     title('Câu chuyện thật'), text(dossier.focuses[1].explanation), text(dossier.focuses[4].explanation),
     row(button('Xem lại bàn', () => ui.go('desk')), el('a', { className: 'control', href: './index.html' }, 'Về trang chủ'))),
   ];

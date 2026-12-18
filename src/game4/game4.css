@@ -1,4 +1,4 @@
-/* Game 4 · dark-luxe xanh. Biến màu lấy từ theme.css. */
+/* Game 4 / dark-luxe xanh. Biến màu lấy từ theme.css. */
 body { background: #050d1c; color: #e8f0ff; }
 .g4-app {
   --g4-bg: #050d1c; --g4-film: #0d1830; --g4-ink: #e8f0ff; --g4-acc: #5ad1ff;
@@ -363,3 +363,10 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-app:has([data-answer][open]) :is(.g4-brand, .g4-brief),
 .case-bench:has(form) :is(.bench-bar h1, .bench-sheet h2) { display:none; }
 .case-bench .bench-bar { justify-content:space-between; }
+
+.g4-app:has([data-answer][open]) .g4-zg,
+.g4-app:has([data-answer][open]) .g4-log:empty,
+.g4-app:has([data-answer][open]) .g4-strip,
+.case-bench:has(form) .sf-btn span,
+.case-bench:has(form) .bench-rank,
+.case-bench:has(form) [data-bench=prev] span { display:none; }

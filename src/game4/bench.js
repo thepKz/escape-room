@@ -42,7 +42,7 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   function finish() {
     const { done, total } = campaign.progress();
     const { hints, mistakes } = campaign.state;
-    page(`${done}/${total} màn`, `${book.ending}</p><p>${sum(hints)} gợi ý · ${sum(mistakes)} lần sai`,
+    page(`${done}/${total} màn`, `${book.ending}</p><p>${sum(hints)} gợi ý / ${sum(mistakes)} lần sai`,
       button('review', 'Xem lại') + '<a class="btn primary" href="index.html">Về trang chính</a>');
   }
   const progress = () => `<div class="bench-progress">${book.levels.map((level, index) =>
@@ -59,7 +59,7 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
        <div class="bench-fields">${level.fields.map(field => control(field, values[field[0]])).join('')}</div>
        <div class="bench-row">${previous}${button('hints', `${icons.bulb}Gợi ý ${used}/3`)}<button class="btn primary" type="submit">Kiểm tra</button></div></form>`;
     mount(`<div class="bench-layout"><div class="bench-evidence">${evidence(level, values)}</div>
-      <div class="bench-sheet">${progress()}<div class="bench-rank">${state.index + 1}/${book.levels.length} · D${level.difficulty}${notes}</div>${heading()}${sheet}</div></div>`);
+      <div class="bench-sheet">${progress()}<div class="bench-rank">${state.index + 1}/${book.levels.length} / D${level.difficulty}${notes}</div>${heading()}${sheet}</div></div>`);
   }
 
   function showHint(number) {

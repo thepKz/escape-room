@@ -343,8 +343,8 @@
       "alignTolerance": 0.004,
       "outline": {"round":[0.36,0.54],"sharp":[0.47,0.55],"cuts":[["sharp","round"]],"scale":[0.19,0.84],"stud":[0.74,0.66]},
       "options": [
-        {"id":"round-newer","label":"A · Mép tròn in sau"},
-        {"id":"sharp-newer","label":"B · Mép sắc in sau"},
+        {"id":"round-newer","label":"A / Mép tròn in sau"},
+        {"id":"sharp-newer","label":"B / Mép sắc in sau"},
         {"id":"unknown","label":"Không rõ thứ tự"}
       ],
       "people": [{"id":"one","label":"Một người"},{"id":"two","label":"Hai người"},{"id":"unseen","label":"Không rõ số người"}],

@@ -75,10 +75,10 @@ export function createGame(dossier, layout) {
     const [from, relation, to] = edge;
     if (ended(state)) return 'Hồ sơ đã khép.';
     if (sheet(state).threads.length >= scoring.threadsPerFocus) return 'Đã đủ bốn dây. Gỡ một dây để thử lại.';
-    if (![from, to].every(id => state.opened.includes(id))) return 'Chọn hai vị trí đã mở.';
-    if (from === to) return 'Hai đầu chỉ phải khác nhau.';
-    if (!scoring.relations.includes(relation)) return 'Chọn quan hệ giữa hai đầu chỉ.';
-    if (sheet(state).threads.some(old => threadKey(scoring, old) === threadKey(scoring, edge))) return 'Dây này đã có.';
+    if (![from, to].every(id => state.opened.includes(id))) return 'Chọn hai dòng bạn đã đọc.';
+    if (from === to) return 'Bạn cần chọn hai dòng khác nhau.';
+    if (!scoring.relations.includes(relation)) return 'Hai dòng này có khớp nhau không?';
+    if (sheet(state).threads.some(old => threadKey(scoring, old) === threadKey(scoring, edge))) return 'Bạn đã nối hai dòng này rồi.';
     return '';
   }
 
@@ -86,9 +86,9 @@ export function createGame(dossier, layout) {
     const focus = current(state), form = sheet(state);
     if (!focus) return 'Đã ký hết.';
     if (form.wait) return `Thử lại sau ${form.wait} giây.`;
-    if (focus.overlays.some(name => !state.proofs[name])) return 'Chưa kiểm đủ các phép chồng.';
-    if (form.threads.length !== scoring.threadsPerFocus) return 'Còn bằng chứng chưa nối. Mỗi mục cần một dây.';
-    if (Object.keys(focus.fields).some(key => !String(form.answer[key] ?? '').trim())) return 'Vẫn còn ô trống.';
+    if (focus.overlays.some(name => !state.proofs[name])) return 'Bạn cần so hai tờ trước.';
+    if (form.threads.length !== scoring.threadsPerFocus) return 'Chọn Nối ý rồi ghép đủ bốn cặp.';
+    if (Object.keys(focus.fields).some(key => !String(form.answer[key] ?? '').trim())) return 'Bạn còn bỏ trống một câu.';
     return '';
   }
 

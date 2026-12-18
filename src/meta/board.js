@@ -34,7 +34,7 @@ export function reference(end) {
   const extra = [null, [/^B/, 'Hồ Sơ Bậc Tây'], [/^W/, 'Hầm nước'], [/^T1[0-5]$/, 'Băng thứ hai'],
     [/^C/, 'Cuộn thứ hai'], [/^H/, 'Hải đồ thứ hai']][end.game];
   const title = extra[0].test(end.id) ? extra[1] : gameNames[end.game - 1];
-  return `<a href="./game${end.game}.html">${title} · ${place}</a>`;
+  return `<a href="./game${end.game}.html">${title} / ${place}</a>`;
 }
 
 function threads(links) {
@@ -52,7 +52,7 @@ function threads(links) {
 function drawer({ id, title: name, solved, open, missing, threshold }) {
   const state = solved ? 'Đã giải' : open ? 'Sẵn sàng' : `${threshold} mối nối${id === 'C' ? ' và đủ năm trò' : ''}`;
   const label = `<span class="symbol">${drawerIcons[id]}</span>${id}`;
-  const description = `Ngăn ${id} · ${name}, ${state}`;
+  const description = `Ngăn ${id} / ${name}, ${state}`;
   if (open) return `<a class="drawer ready" href="#${id}" title="${description}" aria-label="${description}">${label}${solved ? icons.check : arrow}</a>`;
   return information(`${description}, đang khoá`, missing.map(line => `<p>${line}</p>`), {
     style: 'drawer', face: `${label}<small>${threshold} mối nối</small>${lock}`,

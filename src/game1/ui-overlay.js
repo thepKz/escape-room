@@ -10,7 +10,7 @@ export const layerNames = {
 export function layerButton(ui, name) {
   const proof = ui.store.state.proofs[name];
   const title = ui.store.game.dossier.overlays[name].title;
-  return button([ico(proof ? 'check' : 'layers'), title ?? layerNames[name], proof && !title && ' · Đã kiểm'],
+  return button([ico(proof ? 'check' : 'layers'), title ?? layerNames[name], proof && !title && ' / Đã kiểm'],
     () => ui.go('overlay', { name }), proof ? 'control ok' : 'control', { 'data-layer': name });
 }
 
@@ -18,7 +18,7 @@ export function layers(ui) {
   const { state } = ui.store;
   const { dossier } = ui.store.game;
   if (ui.store.active === 'bac-tay') return dossier.focuses.map(focus =>
-    fold(`${focus.id} · ${focus.title}`, focus.overlays.map(name => layerButton(ui, name))));
+    fold(`${focus.id} / ${focus.title}`, focus.overlays.map(name => layerButton(ui, name))));
   return [text('Chọn hai lớp để đối chiếu. Mở các vị trí trên giấy trước khi kiểm. Thước giờ đỏ dùng chung cho cả bàn.'),
     ...Object.entries(dossier.overlays).map(([name, overlay]) => {
       const opened = overlay.points.filter(id => state.opened.includes(id)).length;
@@ -123,7 +123,7 @@ function clockStrip(ui, name, values, tune) {
     }
     const result = redToTower(time, state.shift);
     const day = result.day === 0 ? 'cùng ngày' : result.day < 0 ? 'ngày hôm trước' : 'ngày hôm sau';
-    conversion.textContent = `${result.time} tháp · ${day}`;
+    conversion.textContent = `${result.time} tháp / ${day}`;
   }
   convert(values.trial);
   const trial = timeInput('trial', values.trial, trialTime => {
@@ -131,12 +131,12 @@ function clockStrip(ui, name, values, tune) {
     convert(trialTime);
   });
   return [clockTable,
-    name === 'clocks' && !state.opened.includes('D12.b') && button('Xem thêm rãnh trên dải đỏ', () => ui.openDoc('D12', 'D12.b')),
+    name === 'clocks' && !state.opened.includes('D12.b') && button('Đọc giờ đỏ', () => ui.openDoc('D12', 'D12.b')),
     el('div', { className: 'adjust' },
       button(ico('minus'), () => shift(state.shift - 1), 'control', { disabled: state.shift === low, 'aria-label': 'Lùi một phút' }),
       el('strong', {}, `Đỏ ${state.shift < 0 ? '−' : '+'} ${Math.abs(state.shift)} phút`),
       button(ico('plus'), () => shift(state.shift + 1), 'control', { disabled: state.shift === high, 'aria-label': 'Tiến một phút' })),
-    fold('Đổi thử giờ khác', ruler, label('Giờ đỏ', trial), conversion),
+    el('div', { className:'try-clock' }, ruler, label('Giờ đỏ', trial), conversion),
     name !== 'clocks' && label(name === 'photo' ? 'Giờ tháp của ảnh sau' : 'Dòng nhận cùng phút', timeInput('time', values.time, time => tune({ time }, false)))];
 }
 
@@ -150,14 +150,14 @@ export function overlay(ui, { name }) {
     const open = state.opened.includes(id);
     if (spec.instrument) return button([ico(open ? 'check' : 'book'), id], () => {
       if (!open) return ui.openDoc(doc.id,id);
-      ui.message(`${id} · ${doc.title}`, [text(point.text)], [['Mở tờ', () => ui.openDoc(doc.id,id)], ['Trở lại']]);
-    }, 'control', { 'data-source':id, 'aria-label':`${id} · ${point.location}` });
-    return button([el('strong', {}, `${id} · ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở · ${point.location}`)],
+      ui.message(`${id} / ${doc.title}`, [text(point.text)], [['Mở tờ', () => ui.openDoc(doc.id,id)], ['Trở lại']]);
+    }, 'control', { 'data-source':id, 'aria-label':`${id} / ${point.location}` });
+    return button([el('strong', {}, `${id} / ${doc.title}`), el('small', {}, open ? point.text : `Chưa mở / ${point.location}`)],
       () => ui.openDoc(doc.id, id), 'jump', { 'data-source': id });
   });
   const clock = ['clocks', 'photo', 'call'].includes(name);
   const body = spec.instrument ? [text(spec.instruction), row(sources), !ready && text('Mở các dòng chưa có dấu kiểm.')] :
-    ready ? [fold('Cách căn và nguồn', text(spec.instruction), clock && [text(dossier.clocks.rule),
+    ready ? [fold('Cách so', text(spec.instruction), clock && [text(dossier.clocks.rule),
     text('Chạm mốc để ghim hoặc bỏ ghim. Các mốc cùng hàng là cùng phút theo cách căn đang thử.')], sources)] :
     [text(spec.instruction), text('Cần mở những vị trí sau trước khi kiểm:'), sources];
   if (!ready || ended(state)) return body;
@@ -169,14 +169,16 @@ export function overlay(ui, { name }) {
   }
   function check() {
     if (defaults[name]) store.send('tune', { name, value: values });
-    if (!store.send('check', { name })) return ui.toast('Hai lớp chưa khớp. Thử kiểm lại các mốc trên giấy.');
-    ui.toast('Đã lưu cách căn vào phiếu.');
+    if (!store.send('check', { name })) return ui.toast('Chưa khớp. Bạn thử so lại các dấu nhé.');
     ui.go('focus');
+    ui.toast('Hai tờ khớp rồi.');
   }
   const render = { carbon, chart, sole }[name];
   body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :
     render ? render(values, tune, points) : clockStrip(ui, name, values, tune)),
     state.proofs[name] && text(spec.instrument ? 'Đã lưu phép căn.' : 'Cách căn đã kiểm được giữ trong phiếu, kể cả khi bạn thử lại.', 'ok'),
     button('Kiểm hai lớp', check, 'primary', { id: 'checkLayer' }));
+  const extra = body[1].querySelector('.try-clock');
+  if (extra && body[0].matches('details')) body[0].append(extra);
   return body;
 }

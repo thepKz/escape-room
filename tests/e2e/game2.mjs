@@ -61,7 +61,7 @@ export default async function play({ page, open, hit, find, key, fill, touch, sh
   await page.clock.install();
   await open('.g2-spot');
   await hit('.mission14 [data-next]');
-  await hit('.guide14 [data-close]');
+  await hit('.task-hint .sf-primary');
   await hit('.g2-tools [aria-label="Chỉ chỗ chạm"]');
   assert.equal(await find('.g2-stage.reveal').count(), 1);
   await page.clock.fastForward(2100);

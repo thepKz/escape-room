@@ -4,46 +4,26 @@ import { prefs } from '../shared/prefs.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 
-const softKey = 'matthat:soften-blood';
-let soft = false;
+let createMission;
 
 function syncBlood() {
-  const setting = prefs.get().softenBlood;
-  if (typeof setting === 'boolean') soft = setting;
-  else {
-    try { soft = ['1', 'true'].includes(localStorage.getItem(softKey)); } catch {}
-  }
-  document.documentElement.dataset.softBlood = String(soft);
+  const soft = prefs.get().softenBlood;
   for (const button of document.querySelectorAll('[data-soften]')) {
     button.setAttribute('aria-pressed', String(soft));
     button.textContent = soft ? 'Hiện màu' : 'Làm dịu';
   }
 }
 
-function toggleBlood() {
-  soft = !soft;
-  if ('softenBlood' in prefs.get()) prefs.set({ softenBlood: soft });
-  else {
-    try { localStorage.setItem(softKey, String(soft)); } catch {}
-  }
-  syncBlood();
-}
-
 export async function mountSafety() {
   const { mountSafety: safety } = await import('../shared/safety.js');
-  const ready = safety();
-  const warning = document.querySelector('#sf-content');
-  if (warning?.textContent.includes('Không có máu me')) {
-    warning.textContent = 'Có vài tiếng động bất ngờ và vết máu khô. Bạn có thể làm dịu ảnh mà vẫn thấy đủ manh mối.';
-  }
+  createMission = (await import('../shared/mission.js')).mission;
+  await safety();
   syncBlood();
   prefs.onChange(syncBlood);
-  window.addEventListener('storage', event => { if (!event.key || event.key === softKey) syncBlood(); });
   document.addEventListener('click', event => {
-    if (event.target.closest('[data-soften]')) toggleBlood();
+    if (event.target.closest('[data-soften]')) prefs.set({ softenBlood:!prefs.get().softenBlood });
     if (audio.on && !prefs.get().quiet && event.target.closest('button:not(.sf-btn),summary')) audio.tone(780, .045, 'sine', .045);
   });
-  return ready;
 }
 
 export async function onboarding(game) {
@@ -118,7 +98,7 @@ export function showTrace(trace) {
   const dialog = sheet(trace.title, `<img alt="${trace.observation}" src="${asset(`img/${trace.image}`)}">
     <button data-soften aria-label="Làm dịu hình ảnh máu"></button>
     <p>${trace.observation} ${trace.question}</p><div class="choices14"></div><p role="status"></p>`);
-  dialog.dataset.blood = String(trace.blood);
+  dialog.querySelector('img').dataset.blood = String(trace.blood);
   syncBlood();
   const choices = dialog.querySelector('.choices14');
   trace.options.forEach((choice, index) => {
@@ -139,16 +119,21 @@ export function showTrace(trace) {
 }
 
 export function mission(game, { help = true, delegatedHint = false } = {}) {
-  const bar = document.createElement('section');
-  bar.className = 'mission14';
-  bar.innerHTML = `<p aria-live="polite"><span>Bạn đang tìm: </span><strong></strong></p>
-    <button data-next>Làm gì tiếp?</button><button data-terms aria-label="Giải nghĩa">?</button>`;
-  const terms = bar.querySelector('[data-terms]');
-  if (help) terms.onclick = () => sheet('Giải nghĩa', guides[game].terms.map(term => `<p>${term}</p>`).join(''));
-  else terms.remove();
+  const { strip:bar, update } = createMission();
+  bar.classList.add('mission14');
+  const next = bar.querySelector('button');
+  next.dataset.next = '';
+  if (help) {
+    const terms = document.createElement('button');
+    terms.dataset.terms = '';
+    terms.setAttribute('aria-label', 'Giải nghĩa');
+    terms.textContent = '?';
+    terms.onclick = () => sheet('Giải nghĩa', guides[game].terms.map(term => `<p>${term}</p>`).join(''));
+    bar.append(terms);
+  }
   bar.update = ({ goal, nextHint }) => {
-    bar.querySelector('strong').textContent = goal;
-    if (!delegatedHint) bar.querySelector('[data-next]').onclick = () => sheet('Thử xem nhé', `<p>${nextHint}</p>`);
+    update({ goal, hint:nextHint });
+    if (delegatedHint) next.onclick = null;
   };
   return bar;
 }

@@ -6,4 +6,4 @@
 
 ## Vòng 14, game 2, 3, 5
 
-Xin thêm `prefs.softenBlood`, nút Làm dịu hình ảnh máu và bỏ câu “Không có máu me” trong cảnh báo chung, kể cả trang chủ. Bản cục bộ `src/game2/mission.js` ưu tiên cờ boolean ấy, tạm lưu `matthat:soften-blood` nếu chưa có. Khi có thanh chung, nối `{goal, nextHint}`. Giữ truyện thay bài tập thao tác riêng.
+Đã nhận `prefs.softenBlood`, công tắc chung và `src/shared/mission.js` từ `0500ca3`. `src/game2/mission.js` nối `{goal, nextHint}` vào `{goal, hint}` và không dùng khoá tạm nữa. Giữ truyện riêng có lưu từng ảnh.

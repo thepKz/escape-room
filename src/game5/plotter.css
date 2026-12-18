@@ -1,3 +1,8 @@
+.case-bench:has(.watch-plot):has(.bench-sheet form) {
+  & .bench-bar { justify-content:space-between; }
+  & .bench-bar h1, & .bench-bar .sf-btn span, & .bench-sheet h2 { display:none; }
+  & .bench-task { font:600 1rem/1.55 var(--font-ui); }
+}
 .watch-plot {
   --chart: url('/img/g5-tex-sea.webp');
   --veil: #05132985;

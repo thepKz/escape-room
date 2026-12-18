@@ -77,21 +77,21 @@ header [data-action="sound"] { border-color: var(--edge); }
 #volatile { background: #442719; color: var(--cream); margin: 0; padding: .25rem; text-align: center; }
 main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station { width: min(92%, 800px); padding-block: 14px; }
-.mission, .submit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.mission h1 { margin-right: auto; font-size: clamp(1.15rem, 5.1vw, 2rem); }
-.mission img, .station-link img { width: 44px; height: 44px; object-fit: contain; }
+.station-head, .submit { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.station-head h1 { margin-right: auto; font-size: clamp(1.15rem, 5.1vw, 2rem); }
+.station-head img, .station-link img { width: 44px; height: 44px; object-fit: contain; }
 .station-link img { width: 32px; height: 32px; }
 .station { position: relative; isolation: isolate; }
 .station::before { content: ''; position: absolute; z-index: -1; inset: 0 -5vw; background: linear-gradient(90deg, transparent, #031020c9 7% 93%, transparent); }
-.mission button { padding: 0; border-radius: 50%; color: var(--ice); }
-.station .mission { flex-wrap:wrap; margin-bottom:10px; }
-.station .mission :is([data-tape],[data-mode]) { padding:7px 12px; border-radius:8px; font-size:.84rem; }
-.station .mission .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
+.station-head button { padding: 0; border-radius: 50%; color: var(--ice); }
+.station .station-head { flex-wrap:wrap; margin-bottom:10px; }
+.station .station-head :is([data-tape],[data-mode]) { padding:7px 12px; border-radius:8px; font-size:.84rem; }
+.station .station-head .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
 .station .out14, #app:has(.station) header [data-action=sound] { display:none; }
 #app:has(.station) > header :is(strong, [data-action=log],.sf-btn span) { display:none; }
 #app:has(.station) > header { position:absolute; top:0; right:0; gap:8px; padding:6px 10px 6px 0; background:none; border:none; z-index:6; }
 #app:has(.station) .mission14 { padding-right:156px; }
-.station .mission [data-action=info] { font-size:1.1rem; }
+.station .station-head [data-action=info] { font-size:1.1rem; }
 @media(max-width:680px) {
   #app:has(.station) .mission14 { padding-right:116px; }
   #app:has(.station) .mission14 [data-next] { padding-inline:6px; }
@@ -102,12 +102,12 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station #feedback,.station .target,dialog p { font-size:1rem; line-height:1.55; max-width:62ch; }
 .station .actions { gap:8px; }
 @media(max-width:680px) {
-  .station .mission .lead14,.station #feedback,.station .target,dialog p { font-size:.9375rem; }
+  .station .station-head .lead14,.station #feedback,.station .target,dialog p { font-size:.9375rem; }
   #app .station { margin:auto auto 0; padding:18px 0 max(20px,env(safe-area-inset-bottom)); }
-  #app .station .mission { justify-content:flex-start; }
-  .station .mission [data-action=info] { margin-left:auto; }
+  #app .station .station-head { justify-content:flex-start; }
+  .station .station-head [data-action=info] { margin-left:auto; }
   #app .station.tune .bench { padding:16px 12px; }
-  .station .mission .lead14 { flex-basis:100%; }
+  .station .station-head .lead14 { flex-basis:100%; }
 }
 .target, #pin { color: var(--lamp); font-weight: 600; padding-bottom: 10px; }
 .target:empty { display: none; }
@@ -195,7 +195,7 @@ dialog > section { padding: 0 24px 24px; }
 .entry strong { margin: .5rem 0; font-size: 1rem; }
 @media (max-width: 899px) {
   .station::before { inset:-20px -5vw 0; background:linear-gradient(transparent,#031020ed 5% 100%); }
-  .mission img { width: 36px; height: 36px; }
+  .station-head img { width: 36px; height: 36px; }
   .ending { margin-block: auto 0; padding-top: 30svh; }
   #app:has(.ending)::before { top: 54px; background: linear-gradient(transparent 20%, var(--navy) 55%), var(--scene) var(--focus, center) top / auto 52% no-repeat; }
   #app:has(.ending.air) { --focus: right; }

@@ -35,7 +35,7 @@ async function review(game, width, height) {
   }
   await page.clock.install();
   await page.goto(`${base}game${game}.html`);
-  await press('.sf-notice [value=quiet]');
+  await press('.sf-notice [value=ok]');
   await target('.story14').waitFor();
   await shot('01-truyen');
   const frames = guides[game].frames;
@@ -71,13 +71,15 @@ async function review(game, width, height) {
   await target('dialog[open]').waitFor();
   assert.equal(await page.locator('dialog[open]').count(), 1);
   await shot('04-goi-y');
-  await press(game === 3 ? '.sheet-head [data-action=close]' : '.guide14 [data-close]');
+  await press(game === 3 ? '.sheet-head [data-action=close]' : '.task-hint .sf-primary');
   await press({ 2:'[aria-label="Xem dấu"]',3:'[data-tape]',5:'[data-trace]' }[game]);
-  await target('.guide14[data-blood=true] img').waitFor();
+  await target('.guide14 img[data-blood=true]').waitFor();
   const filter = () => target('.guide14 img').evaluate(image => getComputedStyle(image).filter);
   assert.equal(await filter(),'none');
   await shot('05-dau');
-  await press('.guide14 [data-soften]');
+  await press('.guide14 .sf-btn');
+  await press('#sf-blood');
+  await press('#safety-root dialog[open] .sf-primary');
   assert.match(await filter(),/grayscale/);
   await shot('06-diu');
   const trace = Object.values(guides[game].traces)[0];
@@ -86,7 +88,7 @@ async function review(game, width, height) {
   await press('.guide14 [data-close]');
   await page.reload();
   await target('.mission14').waitFor();
-  assert.equal(await target('html').getAttribute('data-soft-blood'), 'true');
+  assert.equal(await target('html').getAttribute('data-soften-blood'), '1');
   assert.equal(await page.locator('.story14').count(), 0);
   assert.deepEqual(errors, []);
   for (const [index, name] of [[7,'giua'],[8,'ket']]) {

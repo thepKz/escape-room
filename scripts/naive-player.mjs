@@ -36,7 +36,7 @@ function look() {
     const style = getComputedStyle(node);
     const light = color => {
       const [red,green,blue,alpha=1] = color.match(/[\d.]+/g)?.map(Number) ?? [];
-      return alpha > 0 && red > 200 && green > 140 && blue < 194;
+      return alpha > 0 && red > 240 && green > 195 && blue < 170;
     };
     const ring = parseFloat(style.outlineWidth) >= 2 && !node.matches(':focus') && light(style.outlineColor);
     const primary = light(style.backgroundColor) && !node.matches('[aria-pressed]');

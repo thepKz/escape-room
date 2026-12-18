@@ -47,7 +47,7 @@
           "text": "[Dưới nét mực cũ, chữ chì của người trực.] Đừng cho họ nhìn thấy hai chấm cùng một lúc. Phao rời chỗ, phải bỏ một chấm. Ngoài ấy có với tay ra được đâu."
         },
         {
-          "id": "D01.d", "location": "Bìa sau, bản dập trên vôi", "actions": ["flip", "lens"],
+          "id": "D01.d", "location": "Bìa sau, dấu giày trên vôi", "actions": ["flip", "lens"],
           "text": "Gót trái, giày của Tạ Quang Minh. Mũi ↑. Khuyết bán nguyệt mé ngoài, đinh số 2 thấp hơn đinh số 1. [Không đôi nào khác trong sổ cấp giày có cả ba dấu.]",
           "facts": {"owner": "Tạ Quang Minh", "sole": ["trái", "khuyết ngoài", "đinh 2 thấp"]}
         }

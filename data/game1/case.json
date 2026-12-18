@@ -64,8 +64,8 @@
         },
         {
           "id": "D02.b", "location": "Dưới mép bản báo chèn / tàu cá", "actions": ["unfold"],
-          "text": "Sáo Nâu. Ba người đi tàu, không tính vào sáu người trên trạm. Tin cuối kênh chính, dấu thẻ SN, hai vạch xiên: “Giàn phát gãy”. [Chữ “chìm” gạch bỏ.] Sửa: mất liên lạc. Không ghi giờ tháp ở đây.",
-          "facts": {"signal": "SN//"}
+          "text": "Sáo Nâu. Ba người đi tàu, không tính vào sáu người trên trạm. Thẻ SN có hai vạch xiên, răng dưới mẻ hình chữ V. Tin cuối: “Giàn phát gãy”. [Chữ “chìm” gạch bỏ.] Sửa: mất liên lạc. Không ghi giờ tháp ở đây.",
+          "facts": {"signal": "SN//", "notch": "V"}
         },
         {
           "id": "D02.c", "location": "Ô thứ sáu / mép dưới", "actions": ["lens"],
@@ -83,8 +83,9 @@
           "text": "Tôi không hề gọi ba xuống bậc."
         },
         {
-          "id": "D03.b", "location": "Chân tờ / nét nhỏ bên chữ Mộc", "actions": ["hands"],
-          "text": "[Yên tự chú.] Hồi thử tôi đọc “hai, không, ba, không”. Mỗi số một tiếng. Trên dải giấy, ô MIỆNG có dấu Y hai gạch là giọng tôi, Tạ Thu Yên; ô TAY ghi người bấm. Đừng chép ngược hai cột.",
+          "id": "D03.b", "location": "Chân tờ / nét nhỏ bên chữ Mộc", "actions": ["uv"],
+          "detail": {"tool": "uv", "surface": "Một vệt nước loang. Dưới nét bút chì còn một lớp mực không màu."},
+          "text": "[Mực hiện dưới đèn tím, cạnh chữ ký thử giọng.] MIỆNG: Y= / Tạ Thu Yên. Hai gạch song song ăn qua đuôi chữ Y. Ô TAY chỉ ghi người bấm nút.",
           "facts": {"voiceMark": "Y=", "speaker": "Tạ Thu Yên"}
         },
         {
@@ -253,12 +254,13 @@
         },
         {
           "id": "D12.b", "location": "Kênh chính / dòng thẻ tàu", "actions": ["lens"],
-          "text": "23:47. SN // … Giàn phát gãy. [Kênh chính im. Dải nhiễu trước đó còn giữ hai mép, không có vết cắt.]",
-          "facts": {"time": "23:47", "signal": "SN//"}
+          "detail": {"tool": "lens", "surface": "… Giàn phát gãy. [Kênh chính im. Một vết lõm nhỏ che mất số phút.]"},
+          "text": "23:47. SN // … Giàn phát gãy. [Kênh chính im. Sát hai vạch xiên có vết răng mẻ hình chữ V. Dải nhiễu còn nguyên hai mép.]",
+          "facts": {"time": "23:47", "signal": "SN//", "notch": "V"}
         },
         {
           "id": "D12.c", "location": "Rãnh nội thoại / hai cột hẹp", "actions": ["unfold", "hands"],
-          "text": "23:49. Đầu gọi: ĐÀI. Đầu nhận: THÁP. TAY: Mộc. MIỆNG: Y= (hai gạch). [Chép nhanh: Ba … Bậc Tây … đi. Hết lượt.]",
+          "text": "23:49. Đầu gọi: ĐÀI. Đầu nhận: THÁP. TAY: Mộc. MIỆNG: Y= (hai gạch qua đuôi chữ). [Chép nhanh: Ba … Bậc Tây … đi. Hết lượt.]",
           "facts": {"time": "23:49", "voiceMark": "Y=", "receiver": "Tháp"}
         },
         {

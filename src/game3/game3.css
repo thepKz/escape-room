@@ -98,7 +98,7 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
   .station .station-head :is([data-tape],[data-mode],[data-look]) { padding-inline:6px; }
   .station .station-head { gap:5px; }
 }
-.station .station-head .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
+.station .station-head .lead14 { font:700 1rem/1.55 var(--font-serif); max-width:49ch; flex:1 1 22rem; }
 .station .out14, #app:has(.station) header [data-action=sound] { display:none; }
 #app:has(.station) > header :is(strong, [data-action=log],.sf-btn span) { display:none; }
 #app:has(.station) > header { position:absolute; top:0; right:0; gap:8px; padding:6px 10px 6px 0; background:none; border:none; z-index:6; }
@@ -130,15 +130,17 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .home { display: inline-flex; align-items: center; min-height: 44px; color: var(--ice); }
 .submit .actions { margin: 0; flex-shrink: 0; }
 .paper {
-  color: #282316;
+  color: var(--paper-ink);
   background: linear-gradient(#f2e6cdd9, #eee0c3db), url('/img/g3-chart-sea.webp') center / cover;
   padding: 14px 18px;
   font-size: .92rem;
   box-shadow: 0 6px 14px #0004;
-  border-radius: 2px;
+  outline: var(--paper-rule);
+  outline-offset: -6px;
+  border-radius: var(--paper-corner);
 }
 .paper p { margin: .25rem 0; }
-.paper b, .paper strong { color: #3d2f24; }
+.paper b, .paper strong { color: var(--seal); }
 .paper strong, .entry strong { font: 700 1.14rem var(--font-serif); }
 .ticket div { display: flex; gap: .4rem; justify-content: space-between; border-block: 1px dashed #82765a; margin: 8px 0; padding: 6px 0; }
 #feedback { color: var(--ice); display: flex; align-items: center; min-height: 56px; padding-block: 6px; line-height: 1.45; }
@@ -195,7 +197,7 @@ dialog > section { padding: 0 24px 24px; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; padding: 14px 0; background: var(--navy); z-index: 1; }
 .sheet-head button { padding: 6px; }
 .map { margin: 0 0 18px; padding: 0; list-style: none; }
-.map li, .entry { border-top: 1px solid var(--edge); padding: 9px 0; scroll-margin-block: 6rem; }
+.map li, .entry { border-top: var(--brass-rule); padding: 8px 0; scroll-margin-block: 6rem; }
 .map li.marked { background: var(--panel); }
 .map li > button { width: 100%; justify-content: space-between; text-align: left; }
 .map li > div { display: flex; align-items: center; gap: 6px; color: var(--silver); }
@@ -222,7 +224,7 @@ dialog > section { padding: 0 24px 24px; }
   h1 { font-size: 1.45rem; }
   .submit { flex-direction: column; align-items: stretch; gap: 0; }
   .paper { padding: 8px 12px; font-size: .85rem; }
-  .ticket strong { font: 700 .89rem var(--font-ui); display: block; margin: 0 0 4px; }
+  .ticket strong { font: 700 .89rem var(--font-serif); display: block; margin: 0 0 4px; }
   .ticket div { margin: 0 0 4px; padding: 0 0 4px; border-top: none; }
   .bench { width: 100%; padding: 12px 8px; min-height: 0; margin-top: 10px; border-radius: 11px; box-shadow: inset 0 1px #a19382, inset 0 0 0 3px #1e1710, 0 6px 15px #0006; }
   .bench button { padding-inline: 8px; font-size: .84rem; }

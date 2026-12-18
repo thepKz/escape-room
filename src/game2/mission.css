@@ -4,11 +4,16 @@
   --ok: #e2c99b;
   --danger: #ffab94;
   --patina: #b09068;
+  --seal: #782735;
+  --paper-ink: #372416;
+  --paper-rule: 3px double #8e6740;
+  --paper-corner: 3px;
+  --brass-rule: 3px double #a58959;
   accent-color: var(--lamp);
   caret-color: var(--lamp);
   scrollbar-color: var(--patina) var(--bg-1);
 }
-::selection { color: var(--ink); background: #722735; }
+::selection { color: var(--ink); background: var(--seal); }
 body .task-hint :is(p + p, summary), body .guide-line { color: var(--lamp); }
 :where(.story14 > img, .guide14 img, .g2-bg, .g2-item img, #brief img, #adjust img) { filter: sepia(.32); }
 body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hidden; }
@@ -19,7 +24,11 @@ body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hid
 .story14 article { max-width:54ch; margin-top:12vh; }
 .story14 nav,.story14 footer,.guide14 [data-safety-slot],.choices14 { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 .story14 a,.guide14 h2 { margin:0 auto 0 0; }
-.story14 small { color:var(--lamp); font-size:1rem; white-space:pre-wrap; }
+.story14 small {
+  display:inline-block; transform:rotate(-1deg); padding:2px 10px; white-space:pre-wrap;
+  font:700 1rem/1.55 var(--font-serif); color:var(--ink); background:var(--seal);
+  border:3px double var(--blue-soft); border-radius:var(--paper-corner);
+}
 .story14 h1 { margin:10px 0; font:600 clamp(2rem,5vw,4rem)/1.22 var(--font-serif); }
 .story14 p { margin:0 0 24px; min-height:4.8em; font-size:1.18rem; }
 .story14 :is(button,a), dialog.guide14 button,#app .mission14 button {
@@ -29,16 +38,19 @@ body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hid
 .story14 [data-forward],dialog.guide14 button[data-close] { background:var(--action); color:#1e1607; border-color:transparent; }
 .story14 [data-forward] { padding-inline:26px; }
 .story14 button:hover,dialog.guide14 button:hover,#app .mission14 button:hover { border-color:white; filter:brightness(1.2); }
-dialog.guide14 { margin:auto; padding:18px; width:min(94vw,32rem); max-height:94dvh; background:#221911; border:1px solid #887662; border-radius:14px; }
+dialog.guide14 {
+  margin:auto; padding:18px; width:min(94vw,32rem); max-height:94dvh;
+  background:#efdfbd; color:var(--paper-ink); border:var(--paper-rule); border-radius:var(--paper-corner);
+}
 dialog.guide14::backdrop { background:#100b07ed; }
-dialog.guide14 h2 { font:600 1.25rem/1.55 var(--font-serif); }
+dialog.guide14 h2 { font:700 1.25rem/1.55 var(--font-serif); color:var(--seal); }
 .guide14 img { display:block; width:100%; max-height:44dvh; object-fit:contain; margin:14px 0 10px; }
 .guide14 p { margin-block:14px 0; }
 .choices14 { margin-top:14px; }
 html[data-soften-blood="1"] .guide14 img[data-blood=true] { filter:grayscale(1) blur(1.6px); opacity:.68; }
-#app .mission14 { z-index:5; display:flex; align-items:center; gap:8px; padding:6px max(14px,3vw); background:#2d2117; border-bottom:1px solid #645441; position:sticky; top:0; }
+#app .mission14 { z-index:5; display:flex; align-items:center; gap:8px; padding:6px max(14px,3vw) 4px; background:#2d2117; border-bottom:var(--brass-rule); position:sticky; top:0; }
 #app .mission14 p { margin:0 auto 0 0; font:inherit; color:inherit; max-width:62ch; }
-#app .mission14 strong { color:var(--lamp); font-weight:600; }
+#app .mission14 strong { color:var(--lamp); font:700 1em/1.55 var(--font-serif); }
 #app .mission14 [data-terms] { border-radius:50%; font-size:1.15rem; padding:6px; }
 @media(max-width:680px){
   .story14,dialog.guide14,#app .mission14 { font-size:.9375rem; }
@@ -46,7 +58,7 @@ html[data-soften-blood="1"] .guide14 img[data-blood=true] { filter:grayscale(1) 
   .story14 p { font-size:1rem; }
   .story14 button.sf-btn span { display:none; }
   .story14 :is(button,a),#app .mission14 button,dialog.guide14 button { padding:8px 10px; font-size:.84rem; }
-  #app .mission14 { padding:6px 10px; }
+  #app .mission14 { padding-inline:10px; }
   #app .mission14 span { display:block; font-size:.8125rem; }
   .story14 [data-forward] { padding-inline:14px; }
 }

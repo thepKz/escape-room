@@ -5,7 +5,7 @@
 .case-bench:has(.watch-plot):has(.bench-sheet form) {
   & .bench-bar { justify-content:space-between; }
   & .bench-bar h1, & .bench-bar .sf-btn span, & .bench-sheet h2 { display:none; }
-  & .bench-task { font:600 1rem/1.55 var(--font-ui); }
+  & .bench-task { font:700 1rem/1.55 var(--font-serif); }
   & .mission p span { display:none; }
 }
 .watch-plot {
@@ -39,6 +39,6 @@
 .watch-plot .guide { stroke: #f9f3edba; stroke-width: 1.6px; stroke-dasharray: 4 5; }
 .watch-plot #net path, .watch-plot .net { stroke: var(--danger); stroke-width: 2px; }
 .watch-plot .net { fill: url(#net); }
-.watch-plot figcaption { text-align: center; border-top: 1px solid var(--line); }
+.watch-plot figcaption { text-align: center; border-top: var(--brass-rule); }
 .watch-plot [data-look] { display:block; margin:6px auto; min-height:44px; }
 .case-bench:not(:has(.bench-sheet form)) .watch-plot [data-look] { display:none; }

@@ -76,7 +76,7 @@
 .piece b { color: var(--lamp); }
 .piece span { background: var(--cream); color: var(--navy); border-radius: 2px; }
 
-.axes { position: relative; background: #e5dbbe; color: #2f251d; padding: 10px 46px; font-size: .8rem; font-weight: 600; border-radius: 4px; }
+.axes { position: relative; background: #e5dbbe; color: var(--paper-ink); padding: 10px 46px; font-size: .8rem; font-weight: 600; border-radius: var(--paper-corner); outline: var(--paper-rule); outline-offset: -5px; }
 .fixed-axis, .red-strip { height: 90px; position: relative; background: repeating-linear-gradient(90deg, #4c4a443b 0 1px, transparent 1px calc(100% / 24)); }
 .red-strip { color: #892819; background-color: #dca7826e; border-block: 1px solid currentColor; }
 .axes span { position: absolute; top: 0; left: var(--pos); height: 100%; white-space: nowrap; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }

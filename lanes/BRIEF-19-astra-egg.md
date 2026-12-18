@@ -1,0 +1,16 @@
+# Brief vòng 19 · làn astra-egg (gpt-6.3-astra ultra) · BỘ KHUNG CỔ ĐIỂN VÀO TRONG TRÒ: hết ô chữ nhật
+Không hỏi chờ người, làm rồi báo trong docs/astra/result-19.md. Chỉ sửa: src/game1, src/game4, src/meta, src/hub, src/shared (trừ ornament.css: chỉ thêm, không đổi chỗ đã có), data/shared.
+## Yêu cầu của người dùng (nguyên văn ý)
+"Lấy astra để tạo ảnh element khung... nhìn trông nó xịn đi, đừng hình chữ nhật hình vuông nữa", "cả background trước khi vào", "chữ cấm màu xám".
+## Đã có sẵn trên main (đọc src/shared/ornament.css và public/img/ui/orn-*.webp, đừng sinh lại)
+14 ảnh thật nền trong suốt: orn-frame-oval / -arch / -round (khung ảnh, có ô trống), orn-rope (khung dây thừng), orn-corner (góc đồng), orn-banner (biển đồng dải lụa), orn-plate-btn (nút oval đồng), orn-seal (dấu sáp đỏ), orn-tag-paper (thẻ giấy rách), orn-parchment (giấy da rách), orn-ticket (vé), orn-divider (đường kẻ hoa văn), orn-tape (băng dính), orn-plaque (huy hiệu khiên). Lớp CSS dùng chung: .orn-frame + .orn-oval/.orn-arch/.orn-round (ảnh tự cắt theo lỗ), .orn-paper, .orn-tag, .orn-ticket, .orn-banner, .orn-plaque, .orn-rule, .orn-corners, .orn-seal, .orn-tape. Mẫu đã áp: trang chủ (thẻ game trong khung), hộp báo và cài đặt (giấy da, nút dạng lá), lời mở đầu (src/shared/mission.css và src/game2/mission.css). Mẫu nút "dạng lá": border-radius 14px 999px 14px 999px, viền 2px đồng #b8924a.
+## Việc phải làm
+1. Rà MỌI màn của bạn ở 390x844 và 1366x768: liệt kê chỗ còn ô chữ nhật/vuông trơ (thẻ, ô nhập, bảng, nhãn, ô vật phẩm, thanh tiêu đề, khung ảnh vật chứng, tab). Chụp ảnh trước.
+2. Thay bằng khung thật theo vai: ảnh vật chứng/chân dung/khung phim → khung oval/vòm/cửa sổ tàu hoặc giấy rách có băng dính; tiêu đề màn → orn-banner hoặc đường kẻ hoa văn; ô vật phẩm → huy hiệu/khiên/đĩa đồng; nút chính → dạng lá, nút phụ giữ gọn; vé, nhãn ghi chú → orn-ticket / orn-tag; bảng chữ → giấy da rách. Mỗi game một "giọng" khung riêng: Game1 giấy da + băng dính + góc đồng, Game2 gỗ óc chó/đồng thau (vòm), Game3 đài vô tuyến (biển đồng, huy hiệu), Game4 khung phim + vé, Game5 dây thừng + cửa sổ tàu, meta tổng hợp.
+3. Nền các màn TRƯỚC KHI VÀO (hộp báo, lời mở đầu, hướng dẫn, màn chọn hồ sơ, màn kết/credit) cũng phải có nền cảnh thật (ảnh trong public/img, đã nhuộm sepia) phủ tối nhẹ, không nền đặc phẳng.
+4. TUYỆT ĐỐI không dùng chữ màu xám trung tính (cổng kiểm scripts/check-gray.mjs bắt mọi khai báo color: xám trong CSS; màu chữ phải ấm: kem #f1e6d0, đồng #d1a95a, nâu mực #3a2a18 trên giấy).
+5. Chữ trên giấy da dùng mực nâu (var(--orn-ink)); chữ trên nhãn tối giữ kem. Bộ đo tương phản đã biết ảnh giấy da (scripts/check-readability.mjs và src/game2/g235-contrast.test.mjs); đừng đặt chữ sáng lên giấy da.
+6. Giữ nguyên màu --action vàng (#ffd58a) cho nút chính để máy chơi người mới nhận ra; nút chính dạng lá màu vàng hoặc rượu vang chỉ trong hộp báo. Thêm cảnh báo vào result nếu đổi cách nhận nút.
+7. Hiệu năng: ảnh khung nạp trước, không làm trang giật (<50 ms/khung); thêm tên ảnh mới vào danh sách cache sẵn trong public/sw.js.
+## Ép buộc
+Ảnh mới cần sinh: ghi prompt vào assets-src/manifest.d/lane-extra.json (nền xanh lục phẳng #00FF00, chroma:true, neutral:true như ui-ornaments.json), tôi sẽ sinh và trim. Gate xanh (node scripts/gate.mjs), e2e 12/12 trước khi báo xong; ảnh chụp trước/sau trong docs/astra/. Commit từng chặng.

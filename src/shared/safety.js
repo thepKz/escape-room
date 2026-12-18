@@ -3,6 +3,10 @@ import { audio } from './audio.js';
 import { icons } from './icons.js';
 import { clearScareFx } from './scare-fx.js';
 import './safety.css';
+import { asset } from './assets.js';
+
+// Nạp trước giấy da và đường kẻ để hộp báo, lời mở đầu không chớp nền trống lúc đầu.
+for (const name of ['orn-parchment', 'orn-divider']) new Image().src = asset('img/ui/' + name + '.webp');
 
 let ready, trigger, settings, home;
 

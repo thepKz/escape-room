@@ -23,6 +23,8 @@ function collect(icon) {
   const samples = [];
   function add(element, label, boxes, type) {
     if (element.closest('script,style,option,title,:disabled,[inert]') || !element.checkVisibility({ opacityProperty:true, visibilityProperty:true })) return;
+    // Nội dung nằm sau hộp thoại modal bị phủ nền tối và không tương tác được: không đo như chữ đang đọc.
+    if (document.querySelector('dialog:modal') && !element.closest('dialog:modal')) return;
     const style = getComputedStyle(element, type === 'placeholder' ? '::placeholder' : null);
     const svg = element instanceof SVGElement;
     const fill = !svg ? style.color : element.matches('svg') ? style.stroke : style.fill;
@@ -94,6 +96,9 @@ async function check(browser, base, game, total, width, height) {
   const minima = { normal:Infinity, large:Infinity, icon:Infinity };
   async function inspect() {
     await page.evaluate(() => document.fonts.ready);
+    // Ảnh nền giấy da do CSS gọi: chờ nạp xong để ảnh chụp đo đúng nền, không đo lúc nền còn trống.
+    await page.evaluate(() => Promise.all(['orn-parchment', 'orn-divider'].map(name => new Promise(done => { const image = new Image(); image.onload = image.onerror = done; image.src = new URL('img/ui/' + name + '.webp', document.baseURI).href; }))));
+    await page.waitForTimeout(120);
     const { board, view, samples } = await page.evaluate(collect, icon);
     const fresh = samples.filter(sample => !seen.has(sample.key));
     if (!fresh.length) return;

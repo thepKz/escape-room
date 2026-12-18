@@ -1,7 +1,7 @@
 import data from '../../data/game3/puzzles.json';
 import { Shell } from './shell.js';
-import { mountSafety, dockSafety } from '../shared/safety.js';
-import { onboarding } from '../shared/onboarding.js';
+import { dockSafety } from '../shared/safety.js';
+import { mountSafety, onboarding } from '../game2/mission.js';
 import { registerPwa } from '../shared/pwa.js';
 import '../shared/density.js';
 

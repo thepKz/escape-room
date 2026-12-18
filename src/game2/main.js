@@ -8,8 +8,8 @@ import { GameUI } from './ui.js';
 import { withWater as story } from '../../data/game2/game2.js';
 import layout from '../../data/game2/layout.json';
 import { registerPwa } from '../shared/pwa.js';
-import { mountSafety, dockSafety } from '../shared/safety.js';
-import { onboarding } from '../shared/onboarding.js';
+import { dockSafety } from '../shared/safety.js';
+import { mountSafety, onboarding } from '../game2/mission.js';
 
 registerPwa();
 await mountSafety();

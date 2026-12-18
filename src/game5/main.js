@@ -2,8 +2,8 @@ import '../shared/theme.css';
 import '../shared/density.js';
 import './game5.css';
 import { registerPwa } from '../shared/pwa.js';
-import { mountSafety, dockSafety } from '../shared/safety.js';
-import { onboarding } from '../shared/onboarding.js';
+import { dockSafety } from '../shared/safety.js';
+import { mountSafety, onboarding } from '../game2/mission.js';
 
 document.head.append(Object.assign(document.createElement('link'), { rel:'icon', href:'./icons/icon-192.png' }));
 registerPwa();

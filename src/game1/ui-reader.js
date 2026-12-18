@@ -17,8 +17,8 @@ function trail(ui, index = 0) {
 
 const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
 const traces = {
-  tear: 'Góc giấy đã tách khỏi bìa.', uv: 'Lớp than hiện ngược dưới đèn. Mũi tên chỉ sang mặt bên kia.',
-  unfold: 'Đã mở nếp. Còn một lớp bên dưới.', flip: 'Mặt sau có vệt rất mảnh.',
+  tear: 'Đã tách góc.', uv: 'Lật lại để đọc chữ ngược.',
+  unfold: 'Mở tiếp lớp dưới.', flip: 'Soi vết mảnh.',
 };
 const faceNames = { front: 'Trước', back: 'Sau', fold: 'Nếp', page: 'Kẹp' };
 const verbs = { lens:'Soi kính', read:'Đọc', uv:'Soi đèn tím', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };

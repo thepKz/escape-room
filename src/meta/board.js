@@ -19,7 +19,7 @@ export const pad = number => String(number).padStart(2, '0');
 
 function gameStrip(games) {
   return `<nav class="games" aria-label="Tiến độ năm trò chơi">${games.map(({ game, name, done, total, finished }, index) => `
-    <a class="game" href="./game${game}.html" aria-label="${name}, ${done}/${total} ${units[index]}${finished ? ', đã khép' : ', chưa khép'}">
+    <a class="game" href="./game${game}.html" aria-label="${name}, ${done}/${total} ${units[index]}${finished ? ', đã xong' : ', chưa xong'}">
       <img src="./img/${covers[index]}" alt="">
       <span class="serial" aria-hidden="true">${pad(game)}</span>
       <span class="game-name">${name}</span>
@@ -41,8 +41,8 @@ function threads(links) {
   const pages = links.map(link => `<h3>${icons.thread}${link.title}</h3>
       <div class="pair">${reference(link.from)} ${arrow} ${reference(link.to)}</div>
       <p>${link.opens}</p>`);
-  if (!pages.length) pages.push('<p>Tìm cùng một dấu vết trong hai trò chơi. Khi có đủ hai đầu, hồ sơ sẽ tự nối chúng ở đây.</p>');
-  return information(links.length ? 'Đối chiếu mối nối' : 'Cách nối', pages, {
+  if (!pages.length) pages.push('<p>Khi bạn thấy cùng một dấu vết trong hai trò, cả hai sẽ hiện ở đây.</p>');
+  return information(links.length ? 'So dấu vết' : 'Cách nối', pages, {
     style: links.length ? 'connections thread' : 'connections',
     shortcuts: links.map(link => ({ title: link.title, icon: icons.thread })),
     face: `${icons.thread}<span><strong>${links.length}</strong> / ${linkCount}</span>${icons.arrow}`,
@@ -65,7 +65,7 @@ export function boardView({ games, links }, status, session) {
     ${gameStrip(games)}
     <div class="investigation">
       <section class="connect">
-        <h2>Mối nối</h2>
+        <h2>Dấu trùng nhau</h2>
         ${threads(links)}
       </section>
       <section class="drawers">

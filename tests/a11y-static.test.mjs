@@ -48,7 +48,7 @@ test('CSS · không hạ đích chạm dưới 44 px hoặc bỏ vòng tiêu đi
   }
 });
 
-test('Năm điểm vào có vùng an toàn, điều hướng phím và màn tập', () => {
+test('Năm điểm vào có vùng an toàn, điều hướng phím và mở đầu', () => {
   styles.forEach((css,index) => {
     const game = `game${index+1}`;
     assert.match(css,/100dvh/);
@@ -57,7 +57,10 @@ test('Năm điểm vào có vùng an toàn, điều hướng phím và màn tậ
     assert.match(html,/viewport-fit=cover/);
     assert.doesNotMatch(html,/user-scalable=no|maximum-scale=1/);
     const main = read(`src/${game}/main.js`);
-    assert.match(main,new RegExp(`await mountSafety\\(\\);\\s*await onboarding\\(${index+1}\\);`));
+    if ([0,3].includes(index)) {
+      assert.match(main,/await mountSafety\(\);[^]*await story\(/);
+      assert.doesNotMatch(main,/await onboarding\(/);
+    } else assert.match(main,new RegExp(`await mountSafety\\(\\);\\s*await onboarding\\(${index+1}\\);`));
     assert.match(main,/dockSafety\(/);
     assert.doesNotMatch(html+main,/tabindex=["'][1-9]/i);
   });

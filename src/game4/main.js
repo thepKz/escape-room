@@ -13,7 +13,7 @@ import { registerPwa } from '../shared/pwa.js';
 import { audio } from '../shared/audio.js';
 import { icons } from '../shared/icons.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
-import { story, mission, feedback, guide } from '../shared/mission.js';
+import { story } from '../shared/mission.js';
 import stories from '../../data/shared/stories.json' with { type:'json' };
 
 document.head.append(Object.assign(document.createElement('link'), { rel:'icon', href:'./icons/icon-192.png' }));
@@ -49,7 +49,7 @@ let timer = 0;
 restart.addEventListener('click', () => {
   if (!armed) {
     armed = true;
-    restart.textContent = 'Bấm lại để xoá tiến độ';
+    restart.textContent = 'Xác nhận xoá';
     timer = setTimeout(() => { armed = false; restart.textContent = 'Chơi lại'; }, 3500);
     return;
   }

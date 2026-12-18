@@ -31,7 +31,7 @@ if (store.active === 'lam-dao' && !store.state.intro) {
 }
 const strip = mission();
 document.querySelector('.top').after(strip.strip);
-const labels = ['Xem hết', 'Đọc', 'Đã thấy', 'So tờ', 'Nối ý'];
+const labels = ['Xem hết', 'Đọc', 'Đã thấy', 'So hai tờ', 'Nối ý'];
 document.querySelectorAll('#dock button').forEach((tab, index) => {
   tab.replaceChildren(tab.querySelector('i'), labels[index]);
   tab.setAttribute('aria-label', labels[index]);

@@ -96,7 +96,7 @@ export function direct(ui, strip, page) {
   }
   if (page === 'overlay') {
     const field = document.querySelector('#panel :is(select,input:not([type=hidden]))');
-    if (field && !state.proofs[state.view.name]) guide(field, 'Chỉnh để hai dấu khớp nhau');
+    if (field && !state.proofs[state.view.name]) guide(field);
   }
   if (page === 'focus' && state.view.answer) document.querySelector('#panel .body > details:nth-of-type(2)').open = true;
 }

@@ -28,7 +28,7 @@
 #toast[data-result=retry] { border-left:5px solid #ffac99; }
 #toast[data-result=saved] { border-left:5px solid #71dbb1; }
 @media(max-width: 760px) {
-  #app #dock button { min-width:0; padding-inline:1px; flex:1; font-size: .813rem; }
+  #app #dock button { min-width:44px; padding-inline:1px; flex:1; font-size: .813rem; }
   #app .top { padding-inline: 8px; }
   .all-docs { grid-template-columns:repeat(4,minmax(0,1fr)); gap: 14px 12px; }
   .all-docs [role=option] { height:min(100%,32vw); }
@@ -40,3 +40,23 @@
 
 #message.trail { width: min(44rem, 94vw); }
 .trace { width: 100%; max-height: 48dvh; margin-block: 12px; display: block; object-fit: contain; }
+
+#app .sf-btn span, #app .registry { display:none; }
+#app:not([data-page=desk]) .top :is(h1,a,[data-page=settings]),
+#app:is([data-page=reader],[data-page=focus],[data-page=thread]) #dock [data-page=book],
+#app[data-page=thread] #dock [data-page=layers],
+#app[data-page=reader] #dock [data-page=thread],
+#app[data-page=thread] #dock [data-page=thread] { display:none; }
+#app:not([data-page=desk]) .top { justify-content:flex-end; }
+#app[data-page=reader] #table[inert] { display:none; }
+#app[data-page=reader] #panel { flex:1; max-width:52rem; margin-inline:auto; }
+#app .point h4, #app .point h4 b { font-size: max(.875rem,13px); line-height:1.55; }
+
+#app[data-page=book] #dock, #app[data-page=overlay] .guide-line,
+#app[data-case=bac-tay][data-page=desk] .top .stretch,
+#app[data-case=bac-tay][data-page=desk] #dock [data-page=desk],
+#app[data-page=reader] .body:has(.point details[open]) :is(.continue-case, .point h4, .tabs),
+#app[data-page=reader] .paper:has([data-hit]) > header { display:none; }
+#app[data-page=reader] .point:has([data-hit]) h4 b { flex-shrink:0; }
+#app[data-page=overlay] .panel-head h2 { margin-inline:0; }
+#app[data-page=reader] .body:has([data-hit]) .paper > details:first-of-type:not([open]) summary { font-size:.875rem; }

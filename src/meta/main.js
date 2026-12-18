@@ -1,5 +1,6 @@
 import '../shared/density.js';
 import { prefs } from '../shared/prefs.js';
+import { mission, feedback } from '../shared/mission.js';
 import { mountSafety } from '../shared/safety.js';
 import { icons } from '../shared/icons.js';
 import { load, save } from '../shared/storage.js';
@@ -12,6 +13,8 @@ import { journal } from './journal.js';
 import { bindReader } from './reader.js';
 
 const desk = document.querySelector('#desk');
+const help = mission();
+desk.before(help.strip);
 const warning = document.querySelector('#warning');
 const quiet = document.querySelector('#quiet');
 let session = restoreSession(load(sessionKey, null));
@@ -60,7 +63,8 @@ function mountPuzzle(board, stage) {
     persist();
   }, answer => {
     const next = submit(crossref(readGames()), session, stage.id, answer);
-    if (next === session) return false;
+    if (next === session) { feedback('Thử lại', false); return false; }
+    feedback('Đã mở ngăn');
     session = next;
     if (timerOrigin === null) persist();
     render();
@@ -81,6 +85,17 @@ async function render() {
   const finale = ['ket', 'bao-cao'].includes(route) && status.every(entry => entry.solved);
   const home = !stage && !finale && route !== 'nhat-ky';
   document.body.dataset.view = home ? 'board' : finale ? 'finale' : 'work';
+  const next = status.find(entry => !entry.solved);
+  const active = stage || next;
+  const unlocked = active?.open && !active.solved;
+  const tasks = { A: 'hai mốc giờ', B: 'ô trên bản đồ', C: 'người ký hai lần' };
+  const game = board.games.find(entry => !entry.finished);
+  help.update({
+    goal: (home || stage) && active && !active.solved ? (unlocked ? tasks[active.id] : 'dấu vết chung') : '',
+    hint: unlocked ? active.hint : active?.missing[0] || 'Chơi hai trò rồi quay lại so các dấu vết nhé.',
+    label: stage ? 'Quay lại' : unlocked ? 'Mở ngăn ' + active.id : 'Vào chơi',
+    act: stage ? null : () => { location.href = unlocked ? '#' + active.id : './game' + (game?.game ?? 1) + '.html'; },
+  });
   if (home) desk.innerHTML = boardView(board, status, session);
   else if (stage) mountPuzzle(board, stage);
   else if (route === 'nhat-ky') refreshJournal = journal(desk);

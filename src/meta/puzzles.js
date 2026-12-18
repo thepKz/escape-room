@@ -4,7 +4,7 @@ export const stages = [
     sources: [
       { label: 'Mốc đồng bộ', links: ['chuong-thu', 'tiep-diem', 'ban-sao'], help: 'Đối chiếu giờ trong Hồ Sơ và cuộn phim, hoặc ghép dải thu với một trong hai trò đầu.' },
     ],
-    hint: 'Cùng một chuông, dấu đỏ mang số phút lớn hơn. Trừ phần dư ấy trước khi tính thời gian trôi qua.',
+    hint: 'Chuông chỉ reo một lần. Giờ đỏ chạy nhanh bao nhiêu phút thì bạn trừ đi bấy nhiêu.',
   },
   {
     id: 'B', title: 'Chìa Ba Mảnh', threshold: 6,
@@ -13,11 +13,11 @@ export const stages = [
       { label: 'Kinh tuyến', links: ['cuon-phu', 'nut-noi'], help: 'So cuộn thu với hải đồ hoặc phiếu gọi trong Hồ Sơ.' },
       { label: 'Hiệu đèn', links: ['nhip', 'lien-giay'], help: 'Đối chiếu Phòng Đèn và Tín Hiệu Cuối qua trống chớp hoặc điện văn.' },
     ],
-    hint: 'Tìm giao của hai dải trước. Trong bốn ô ở đó, đọc nhóm từ chỗ nghỉ dài nhất rồi so với bảng hiệu đèn.',
+    hint: 'Tìm bốn ô mà hai dải cùng đi qua. Đếm số chớp sau lần nghỉ lâu nhất rồi so với bảng.',
   },
   {
     id: 'C', title: 'Người Thứ Bảy', threshold: 10, sources: [],
-    hint: 'Xếp sáu vật theo phút rồi gắn tên. Đổi dấu đỏ của phiếu rời về giờ tháp bằng chuông thử ở ngăn A.',
+    hint: 'Bạn nhớ tiếng chuông ở ngăn A chứ? Đổi giờ đỏ thành giờ tháp rồi xếp sáu vật theo thời gian.',
   },
 ];
 

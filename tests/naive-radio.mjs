@@ -44,6 +44,13 @@ export async function secondTape({ page, text, hit, look, numbers, unique, shot,
   const tape = (await station(5)).at(-1).match(/[A-Z][+−]/g);
   const pieces = keys('.piece');
   assert.equal(tape.length, await pieces.count());
+  const original = await pieces.allInnerTexts();
+  await hit(pieces.first());
+  await hit(pieces.last());
+  assert.notDeepEqual(await pieces.allInnerTexts(), original);
+  await hit(main.getByRole('button', { name:'Cách chơi' }));
+  await hit(text('Đặt lại', sheet));
+  assert.deepEqual(await pieces.allInnerTexts(), original);
   for (const [index, token] of tape.entries()) {
     const labels = await pieces.locator('b').allInnerTexts();
     const source = labels.findIndex(label => label[0] === token[0]);
@@ -132,8 +139,9 @@ export async function secondTape({ page, text, hit, look, numbers, unique, shot,
   await submit();
 
   const shuttle = (await station(13)).at(-1);
-  assert.match(shuttle, /hàng dưới.*Lùi ba/);
-  await set([numbers(shuttle)[0], 'Dưới', 3]);
+  const [, row, slot, stride] = shuttle.match(/hàng (trên|dưới) ô (\d+)\. Lùi (\S+),/);
+  const steps = ['không','một','hai','ba','bốn','năm','sáu','bảy'];
+  await set([slot, row[0].toUpperCase()+row.slice(1), steps.indexOf(stride)]);
   await submit();
 
   const [, direction, chart] = await station(14);

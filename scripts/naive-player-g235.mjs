@@ -137,6 +137,11 @@ async function tower(player) {
     } else if (/đĩa trái/.test(task)) {
       const [sum, diff] = numbers(task);
       const weights = await words('.weight');
+      const pans = await words('.balance button');
+      await hit(weights[0]);
+      assert.notDeepEqual(await words('.balance button'), pans);
+      await hit('Đặt lại');
+      assert.deepEqual(await words('.balance button'), pans);
       for (const [index,mass] of [(sum - diff)/2, (sum + diff)/2].entries()) {
         const label = unique(weights.filter(label => numbers(label)[0] === mass), 'Quả cân');
         if (touch) await player.drag(text(label, dialog), dialog.locator('.balance button').nth(index));

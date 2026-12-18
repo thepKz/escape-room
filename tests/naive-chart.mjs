@@ -57,6 +57,11 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   };
 
   const direction = await start(4);
+  const original = await read();
+  await measure(direction);
+  await hit(page.getByRole('button', { name:'Cách đo' }));
+  await hit('Đặt lại dụng cụ');
+  assert.equal(await read(),original);
   const [first] = await measure(direction);
   if (touch) {
     const mark = name => page.locator(`.markers [data-mark="${name}"] .beacon`);
@@ -70,9 +75,15 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   await record(/T đến B/, first);
   for (let depth = 0; depth < 3; depth++) await hit(sheet.getByRole('button', { name:`Gợi ý ${depth}/3` }));
   const clue = await sheet.locator('ol').innerText();
-  assert.match(clue, /thứ năm từ nam/);
+  const [,ordinal,side] = clue.match(/thứ (\S+) từ (nam|bắc)/);
+  const rank = ['nhất','hai','ba','tư','năm','sáu','bảy','tám','chín'].indexOf(ordinal);
+  assert.ok(rank >= 0);
   const rocks = await sheet.locator('option').allTextContents();
-  await record(/Răng/, rocks.filter(name => /^R\d+$/.test(name))[4]);
+  const order = rocks.filter(name => /^R\d+$/.test(name));
+  const north = async id => (await page.locator(`.markers [data-mark="${id}"] .rock`).boundingBox()).y;
+  const northFirst = await north(order[0]) < await north(order.at(-1));
+  if (northFirst !== (side === 'bắc')) order.reverse();
+  await record(/Răng/, order[rank]);
   const [drift, distance] = await measure(await task());
   if (touch) await shot('g5-phao');
   await record(/m\)/,distance);
@@ -145,10 +156,12 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
 
   await start(8);
   const { paper:lights } = await info();
-  const [,group,single] = lights.match(/Bậc Tây: ([\d–]+)\. Phao: (chớp đơn)/);
-  assert.ok(lights.includes(`A chớp ${group}`) && lights.includes(`B ${single}`));
-  await record(/Đèn A/,'Bậc Tây');
-  await record(/Đèn B/,'Phao');
+  const patterns = [...lights.matchAll(/(Bậc Tây|Phao|Kho): ([^.]+)\./g)];
+  for (const letter of ['A','B']) {
+    const [,name] = unique(patterns.filter(([, , pattern]) =>
+      lights.includes(`${letter} chớp ${pattern.replace(/^chớp /, '')}`)), `Nhịp ${letter}`);
+    await record(new RegExp(`Đèn ${letter}`), name);
+  }
   const angles = [];
   for (const letter of ['A','B']) {
     const [angle,variation] = values(await task());

@@ -24,15 +24,15 @@ async function card(lines) {
   canvas.width = 1200;
   canvas.height = 720;
   const pen = canvas.getContext('2d');
-  pen.fillStyle = '#071327';
+  pen.fillStyle = '#1f160f';
   pen.fillRect(0, 0, canvas.width, canvas.height);
-  pen.strokeStyle = '#526a8e';
+  pen.strokeStyle = '#817160';
   pen.lineWidth = 2;
   pen.strokeRect(38, 38, 1124, 644);
   pen.textAlign = 'center';
   const baselines = [140, 268, 354, 422, 478, 610];
   lines.forEach((text, index) => {
-    pen.fillStyle = [0, 3].includes(index) ? '#ffd27a' : '#e8f0ff';
+    pen.fillStyle = [0, 3].includes(index) ? '#ffd27a' : '#f9f4ee';
     pen.font = index === 1 ? '700 90px Lora, serif' : '34px "Be Vietnam Pro", sans-serif';
     pen.fillText(text, 600, baselines[index], 1040);
   });

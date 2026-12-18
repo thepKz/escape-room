@@ -1,10 +1,10 @@
 /* Game 4 / dark-luxe xanh. Biến màu lấy từ theme.css. */
-body { background: #050d1c; color: #e8f0ff; }
+body { background: #16100b; color: #f9f4ee; }
 .g4-app {
-  --g4-bg: #050d1c; --g4-film: #0d1830; --g4-ink: #e8f0ff; --g4-acc: #5ad1ff;
+  --g4-bg: #16100b; --g4-film: #271e16; --g4-ink: #f9f4ee; --g4-acc: #dbba77;
   min-height: 100dvh; padding: env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
   display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr);
-  background: radial-gradient(120% 60% at 50% 0%, #0b1d3a 0%, #050d1c 60%);
+  background: radial-gradient(120% 60% at 50% 0%, #2e2217 0%, #16100b 60%);
   font-family: var(--font-ui);
 }
 
@@ -95,26 +95,26 @@ body { background: #050d1c; color: #e8f0ff; }
 /* khung lớn */
 .g4-view {
   position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px;
-  border: 1px solid var(--line); background: #02060f; touch-action: manipulation; cursor: zoom-in;
+  border: 1px solid var(--line); background: #0c0805; touch-action: manipulation; cursor: zoom-in;
 }
 .g4-view.drag { touch-action: none; cursor: move; }
 .g4-zoom, .g4-layer, .g4-ov { position: absolute; inset: 0; }
 .g4-zoom { transition: transform .2s; }
 .g4-layer { transition: filter .25s; }
 .g4-ov { mix-blend-mode: normal; }
-.g4-ph { position: relative; display: block; width: 100%; height: 100%; background: #08142a; overflow: hidden; }
+.g4-ph { position: relative; display: block; width: 100%; height: 100%; background: #211810; overflow: hidden; }
 .g4-ph img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 .g4-ph em {
   display: none; position: absolute; inset: 0; align-items: center; justify-content: center; padding: 4px; text-align: center;
   font: normal max(.813rem,13px)/1.2 var(--font-mono); color: var(--ink-dim); letter-spacing: .04em;
-  background: repeating-linear-gradient(135deg, #0a1730 0 8px, #08122a 8px 16px);
+  background: repeating-linear-gradient(135deg, #271c14 0 8px, #211810 8px 16px);
 }
 .g4-ph.miss img { display: none; }
 .g4-ph.miss em { display: flex; }
 .g4-base { position: absolute; inset: 0; }
 .g4-badge, .g4-stamp {
   position: absolute; bottom: 8px; padding: 3px 8px; border-radius: 6px; font: max(.813rem,13px) var(--font-mono);
-  background: rgba(5, 13, 28, .82); border: 1px solid var(--line); pointer-events: none;
+  background: rgba(22, 16, 11, .82); border: 1px solid var(--line); pointer-events: none;
 }
 .g4-badge { left: 8px; color: var(--g4-acc); }
 .g4-stamp { right: 8px; color: var(--lamp); }
@@ -123,7 +123,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-ln polyline { fill: none; stroke: var(--g4-acc); stroke-width: 2; }
 .g4-mk {
   position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid var(--g4-acc);
-  background: rgba(5, 13, 28, .5); transform: scale(calc(1 / var(--z, 1))); pointer-events: none;
+  background: rgba(22, 16, 11, .5); transform: scale(calc(1 / var(--z, 1))); pointer-events: none;
   display: grid; place-items: center;
 }
 .g4-mk b { font: 700 max(.813rem,13px) var(--font-ui); color: var(--g4-acc); }
@@ -139,16 +139,16 @@ body { background: #050d1c; color: #e8f0ff; }
 }
 .g4-reel::before, .g4-reel::after {
   content: ""; position: absolute; left: 0; right: 0; height: 7px;
-  background: repeating-linear-gradient(90deg, #050d1c 0 9px, transparent 9px 18px);
+  background: repeating-linear-gradient(90deg, #16100b 0 9px, transparent 9px 18px);
   -webkit-mask: linear-gradient(#000, #000); opacity: .95;
 }
 .g4-reel::before { top: 5px; }
 .g4-reel::after { bottom: 5px; }
 .g4-fr {
-  position: relative; flex: 0 0 auto; width: 78px; height: 52px; padding: 0; border: 2px solid #1a2d52; border-radius: 3px;
-  background: #02060f; overflow: hidden; color: var(--ink);
+  position: relative; flex: 0 0 auto; width: 78px; height: 52px; padding: 0; border: 2px solid #453727; border-radius: 3px;
+  background: #0c0805; overflow: hidden; color: var(--ink);
 }
-.g4-fr.lv { border-color: #2f5f8f; }
+.g4-fr.lv { border-color: #7a6740; }
 .g4-fr.cur { border-color: var(--g4-acc); }
 .g4-fr:not(.seen):not(.cur) .g4-ph img { filter: brightness(.7); }
 .g4-edge {
@@ -208,7 +208,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-row b { font: 700 .85rem var(--font-mono); }
 .g4-in {
   min-height: 44px; width: 100%; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line);
-  background: #02060f; color: var(--ink); font: 1rem var(--font-mono);
+  background: #0c0805; color: var(--ink); font: 1rem var(--font-mono);
 }
 .g4-in:focus { border-color: var(--g4-acc); }
 .g4-hints { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .88rem; color: var(--blue-soft); }
@@ -221,7 +221,7 @@ body { background: #050d1c; color: #e8f0ff; }
 
 /* màn kết */
 .g4-end { color: var(--ink); padding: 0; border: 0; width: min(560px,94vw); background: var(--bg-1); max-height: 94dvh; overflow-y: auto; }
-.g4-end::backdrop { background: rgba(2, 6, 15, .92); }
+.g4-end::backdrop { background: rgba(12, 8, 5, .92); }
 .g4-endbox { width: min(560px, 100%); display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
 .g4-endbox h2 { margin: 0; font: 600 1.3rem var(--font-serif); color: var(--g4-acc); }
 .g4-endbox p { margin: 0; color: var(--ink-dim); }

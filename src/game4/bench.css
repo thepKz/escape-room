@@ -11,7 +11,7 @@
 .case-bench .btn { border-radius: 10px; font-size: .93rem; font-weight: 600; padding: 8px 14px; gap: 4px; }
 .case-bench .btn.primary { color: var(--bg-0); background: var(--cyan); border-color: transparent; }
 .case-bench .btn:hover { border-color: var(--cyan); }
-.case-bench .btn.primary:hover { background: #96e4ff; }
+.case-bench .btn.primary:hover { background: #e7d1a6; }
 .bench-body { max-width: 1360px; margin: auto; }
 .bench-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(365px, 1fr); gap: clamp(20px, 4vw, 70px); align-items: center; padding-block: clamp(24px, 6vh, 60px); }
 .bench-page { max-width: 38rem; margin: 14vh auto 0; padding-top: 24px; border-top: 2px solid var(--cyan); }
@@ -33,7 +33,7 @@
 .bench-fields :is(input, select) { display: block; width: 100%; font: 600 1rem var(--font-ui); color: var(--ink); background: var(--bg-2); padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
 .bench-evidence { min-width: 0; }
 :root[data-quiet="0"][data-reduce-motion="0"] .bench-evidence {
-  --corners: radial-gradient(ellipse at 52% 45%, transparent 55%, #05091599);
+  --corners: radial-gradient(ellipse at 52% 45%, transparent 55%, #110d0999);
 }
 .bench-photo { position:relative; }
 .bench-photo::after { content:''; position:absolute; inset:0; pointer-events:none; background:var(--corners, transparent); }

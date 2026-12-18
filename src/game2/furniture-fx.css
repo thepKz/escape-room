@@ -7,7 +7,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse closest-side at 51% 48%, transparent 58%, #0206103d 99%, #00030ae8 144%);
+  background: radial-gradient(ellipse closest-side at 51% 48%, transparent 58%, #0d09063d 99%, #070503e8 144%);
   opacity: calc(.36 + var(--strength) * .108);
   transition: opacity 3s ease-in-out;
 }
@@ -52,7 +52,7 @@
   border-radius: 14% / 17%;
   overflow: hidden;
   transform: rotate(3deg);
-  box-shadow: 0 2px 14px #cae7ef47;
+  box-shadow: 0 2px 14px #e7ddd247;
   animation-name: g2-tube;
 }
 .room-fx[data-fx="crt"] canvas { width: 240%; height: 240%; animation: g2-static .64s steps(8) infinite alternate; }
@@ -60,12 +60,12 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse, transparent 38%, #14252594), repeating-linear-gradient(transparent 0 2px, #0b11234d 2px 3px);
+  background: radial-gradient(ellipse, transparent 38%, #211c1894), repeating-linear-gradient(transparent 0 2px, #1d17114d 2px 3px);
 }
 @keyframes g2-static { to { transform: translate(-55%, -48%); } }
 @keyframes g2-tube { 0%, 89%, 100% { opacity: 0; } 14%, 38%, 65% { opacity: .77; } 24%, 51% { opacity: .36; } }
 .room-fx[data-fx="ripple"] > div {
-  background: radial-gradient(ellipse 34% 4% at 51% 36%, #dceceba3, transparent), radial-gradient(ellipse 23% 6% at 42% 45%, #a7dae580, transparent);
+  background: radial-gradient(ellipse 34% 4% at 51% 36%, #e8e4e0a3, transparent), radial-gradient(ellipse 23% 6% at 42% 45%, #d7c9ad80, transparent);
   animation-name: g2-water;
 }
 @keyframes g2-water { from { transform: scaleX(.38); } to { transform: translateY(42%) scaleX(1.3); } }

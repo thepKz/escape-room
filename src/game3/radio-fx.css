@@ -20,14 +20,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(#0311229c, #02112230 56%, #041120b8);
+  background: linear-gradient(#1a120b9c, #1a110a30 56%, #19120bb8);
 }
 :root[data-quiet="0"][data-reduce-motion="0"] .g3-field::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(ellipse closest-side at 54% 47%, transparent 69%, #00030a40 104%, #01030bd9 154%);
+  background: radial-gradient(ellipse closest-side at 54% 47%, transparent 69%, #07050340 104%, #090604d9 154%);
 }
 #app:has(.ending) .g3-field::after, #app:has(.ending) .g3-field::before { content: none; }
 
@@ -35,11 +35,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 45% 54% at var(--source-x) 8%, #cbe9ff35, transparent);
+  background: radial-gradient(ellipse 45% 54% at var(--source-x) 8%, #f2e6d835, transparent);
   animation: room-fade 3s ease-in-out both;
 }
 .g3-field > div:has([data-fx="shadow"])::before {
-  background: radial-gradient(ellipse 51% 75% at var(--source-x) 22%, #0007178c, transparent);
+  background: radial-gradient(ellipse 51% 75% at var(--source-x) 22%, #100b078c, transparent);
   animation-name: g3-overcast;
 }
 .g3-field > div:has(:is([data-fx="echo"], [data-fx="dial"]))::before { content: none; }
@@ -65,7 +65,7 @@
 .room-fx[data-fx="echo"] > div { animation-name: none; }
 @keyframes g3-echo { 0%, 64%, 71%, 79%, 88%, 100% { opacity: 0; } 66%, 74%, 83% { opacity: 1; } }
 .room-fx[data-fx="rewind"] > div {
-  background: radial-gradient(ellipse closest-side, #c1f6ffd4, #6cbaff66 28%, transparent);
+  background: radial-gradient(ellipse closest-side, #f0e1d1d4, #dfc18566 28%, transparent);
   animation-name: room-cross;
   animation-direction: reverse;
 }

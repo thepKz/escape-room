@@ -5,10 +5,10 @@
 }
 .watch-plot {
   --chart: url('/img/g5-tex-sea.webp');
-  --veil: #05132985;
+  --veil: #20160e85;
 }
-.watch-plot.compass { --chart: url('/img/g5-l02-compass.webp'); --veil: #051329aa; }
-.watch-plot.rollover { --chart: url('/img/g5-l06-fishing.webp'); --veil: #05132988; }
+.watch-plot.compass { --chart: url('/img/g5-l02-compass.webp'); --veil: #20160eaa; }
+.watch-plot.rollover { --chart: url('/img/g5-l06-fishing.webp'); --veil: #20160e88; }
 .watch-plot svg {
   display: block;
   width: 100%;
@@ -24,14 +24,14 @@
   stroke-width: 4px;
   paint-order: stroke;
 }
-.watch-plot #grid path { stroke: #addaf83d; }
+.watch-plot #grid path { stroke: #e7d4be3d; }
 .watch-plot .ticks { stroke: var(--lamp); stroke-width: 2px; }
 .watch-plot .pin { stroke: var(--bg-0); fill: var(--ink); stroke-width: 2px; }
 .watch-plot .target { stroke: var(--cyan); stroke-width: 3px; }
 .watch-plot .course { stroke: var(--lamp); stroke-width: 4px; stroke-linejoin: round; }
 .watch-plot .flow { stroke: var(--cyan); stroke-width: 4px; stroke-dasharray: 9 5; marker-end: url(#flow); }
 .watch-plot #flow path { fill: var(--cyan); }
-.watch-plot .guide { stroke: #e7f2ffba; stroke-width: 1.6px; stroke-dasharray: 4 5; }
+.watch-plot .guide { stroke: #f9f3edba; stroke-width: 1.6px; stroke-dasharray: 4 5; }
 .watch-plot .rock { fill: var(--danger); stroke: var(--bg-0); stroke-width: 2px; }
 .watch-plot #net path, .watch-plot .net { stroke: var(--danger); stroke-width: 2px; }
 .watch-plot .net { fill: url(#net); }

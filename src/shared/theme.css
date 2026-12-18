@@ -1,18 +1,18 @@
 @import './fonts.css';
 :root {
-  --bg-0: #040a16;
-  --bg-1: #071327;
-  --bg-2: #0b1d3a;
-  --bg-3: #122a50;
-  --line: #1d3a6b;
-  --blue: #3b82f6;
-  --blue-soft: #7fb2ff;
-  --cyan: #5ad1ff;
-  --ink: #e8f0ff;
-  --ink-dim: #9fb3d6;
+  --bg-0: #120d09;
+  --bg-1: #1f160f;
+  --bg-2: #2e2217;
+  --bg-3: #413021;
+  --line: #59452f;
+  --blue: #d1a95a;
+  --blue-soft: #e3c894;
+  --cyan: #dbba77;
+  --ink: #f1e6d0;
+  --ink-dim: #c4b497;
   --lamp: #ffd27a;
-  --danger: #ff7a8a;
-  --ok: #6ee7b7;
+  --danger: #e0715f;
+  --ok: #9bc58a;
   --radius: 14px;
   --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-serif: Lora, Georgia, serif;
@@ -32,14 +32,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 600;
 }
 .btn:hover { border-color: var(--blue-soft); }
-.btn.primary { background: linear-gradient(180deg, #265fc9, #204fb0); border-color: #7fb2ff; color: #fff; }
+.btn.primary { background: linear-gradient(180deg, #8a2f3a, #6b222d); border-color: #d6b36a; color: #fff6e0; }
 .btn.ghost { background: transparent; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [hidden] { display: none !important; }
 :root[data-reduce-motion="1"] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 :root[data-reduce-motion="1"] *::before, :root[data-reduce-motion="1"] *::after { animation: none !important; transition: none !important; }
 html :is(button, a[href], [role=button], input, select, textarea, summary) { min-width: 44px; min-height: 44px; }
-html :focus-visible { outline: 3px solid #ffd84d !important; outline-offset: 2px; box-shadow: 0 0 0 3px #050b14 !important; }
+html :focus-visible { outline: 3px solid #ffd84d !important; outline-offset: 2px; box-shadow: 0 0 0 3px #100c09 !important; }
 button[aria-pressed=true]:not(:has(svg:only-child)), button[aria-current=step] { text-decoration: underline; text-underline-offset: .22em; }
 button[aria-pressed=true]:has(svg:only-child) { border-style: double; border-width: 3px; }
 body:has(dialog[open]) { overflow: hidden; }

@@ -4,26 +4,26 @@ a { color:inherit; text-decoration:none; }
 .mast, footer { display:flex; align-items:center; gap:16px; padding:12px 5%; }
 .mast h1 { display:flex; align-items:center; gap:12px; margin:0 auto 0 0; font:700 1.4rem/1.3 var(--font-serif); }
 .mast a, footer button { display:grid; place-items:center; font-weight:600; }
-.arrival { display:grid; grid-template-columns: 47% 53%; min-height: max(490px,71dvh); background:#071326; position:relative; isolation:isolate; }
+.arrival { display:grid; grid-template-columns: 47% 53%; min-height: max(490px,71dvh); background:#1e160f; position:relative; isolation:isolate; }
 .arrival img { position:absolute; inset:0 0 0 auto; width:76%; height:100%; object-fit:cover; z-index:-1; mask-image:linear-gradient(to right, transparent, black 42%); }
 .arrival div { padding: 36px 0 40px 11vw; align-self:center; }
 h2,h3 { font-family: var(--font-serif); margin:0; line-height:1.21; }
 .arrival h2 { font-size:clamp(2.5rem,5vw,5.25rem); }
-.arrival p { max-width:32ch; font-size:clamp(1rem,1.5vw,1.25rem); margin:20px 0 30px; text-shadow:0 2px 5px #03091a; }
+.arrival p { max-width:32ch; font-size:clamp(1rem,1.5vw,1.25rem); margin:20px 0 30px; text-shadow:0 2px 5px #140e09; }
 .cta { display:inline-flex; align-items:center; gap:28px; background:var(--action); color:var(--on-action); font-weight:700; border-radius:8px; padding:14px 22px; }
 .cta::after { content:'→'; font-size:1.25rem; }
 .cta:hover { background:#ffe5b5; }
-small { display:block; color:#c5d7ef; font-size:.92rem; margin-top:12px; }
+small { display:block; color:#e6dbce; font-size:.92rem; margin-top:12px; }
 main span { color:var(--action); font-weight:600; margin-left:12px; }
 .library,footer { max-width: 70rem; margin:auto; padding:44px 5%; }
 .library h2 { font-size:clamp(1.65rem,3vw,2.5rem); padding-bottom:24px; }
-.game { border-top:1px solid #394966; display:grid; grid-template-columns:32% 1fr; align-items:center; gap:5%; padding:28px 0; }
+.game { border-top:1px solid #5c5043; display:grid; grid-template-columns:32% 1fr; align-items:center; gap:5%; padding:28px 0; }
 .game img { width:100%; aspect-ratio:1.6; object-fit:cover; }
 .game h3 { font-size:1.55rem; }
 .game p { margin:.5em 0; max-width:56ch; }
 .game small { display:inline-block; }
 .game:hover h3,.mast a:hover { color:var(--action); }
-footer { justify-content:space-between; color: #bccde7; font-size:.9rem; }
+footer { justify-content:space-between; color: #ddd2c6; font-size:.9rem; }
 footer button { border:0; background:none; }
 @media(max-width:760px) {
   .mast { gap:8px; font-size:.86rem; padding:10px 12px; }

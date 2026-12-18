@@ -29,26 +29,26 @@ export function trace(frame, level, state, draft) {
   const background = print ? 'I02' : frame.base ?? filmBase(frame);
   let layer = '';
   if (pair) {
-    layer += `<rect width="150" height="100" fill="#061b35" opacity=".23"/>`;
-    if (dark) layer += `<g transform="${at(frame.tower)}"><path fill="#08192a" d="M-5 3V-2Q0 -5 5 -2V3Z"/><path stroke="#344355" stroke-width=".45" d="M-3 3V-2M0 3V-2M3 3V-2"/></g>`;
+    layer += `<rect width="150" height="100" fill="#291d12" opacity=".23"/>`;
+    if (dark) layer += `<g transform="${at(frame.tower)}"><path fill="#211810" d="M-5 3V-2Q0 -5 5 -2V3Z"/><path stroke="#4e453b" stroke-width=".45" d="M-3 3V-2M0 3V-2M3 3V-2"/></g>`;
     else layer += `<g stroke="#fdd595" stroke-width=".4" fill="none" opacity=".75" transform="${at([.46,.33])}"><path d="M-6 3Q-8 0 -6 -3M6 -3Q8 0 6 3M8 -4Q10 0 8 4"/></g>`;
-    layer += `<path fill="#182c31" d="M48 64Q51 57 55 61L57 71L51 74L46 71Z"/>`;
-    layer += `<g stroke="#addbf2" stroke-width=".16" opacity=".39">${Array.from({ length: 134 }, (_, index) =>
+    layer += `<path fill="#2b241e" d="M48 64Q51 57 55 61L57 71L51 74L46 71Z"/>`;
+    layer += `<g stroke="#e3d3b4" stroke-width=".16" opacity=".39">${Array.from({ length: 134 }, (_, index) =>
       `<path d="M${(index * 73 + (dark ? 7 : 1)) % 153} ${(index * index * 19 + (dark ? 12 : 5)) % 101}l-1.1 5"/>`).join('')}</g>`;
   }
   if (frame.window && level.id === 'M3' && state.z >= 3) {
-    layer += `<g transform="${at(frame.window)}"><path stroke="#131b28" stroke-width=".9" d="M0 -14V14M-13 0H13"/></g>`;
+    layer += `<g transform="${at(frame.window)}"><path stroke="#231d18" stroke-width=".9" d="M0 -14V14M-13 0H13"/></g>`;
   }
   if (state.overlay && level.anchors) {
     const base = level.frames[0];
-    layer += level.anchors.map(point => `<g transform="${at(point[base])}" stroke="${dark ? '#ffcf69' : '#83ffff'}" stroke-width=".38" fill="none"><path d="M-4 0H4M0 -4V4"/><circle r="2.1"/></g>`).join('');
-    if (!dark) layer += level.diffs.map(diff => `<circle transform="${at(diff.at)}" r="${diff.r * 100}" fill="none" stroke="${draft.mark === diff.id ? '#ffcb67' : '#abcdee'}" stroke-width=".55" stroke-dasharray="${draft.mark === diff.id ? 'none' : '1 1'}"/>`).join('');
+    layer += level.anchors.map(point => `<g transform="${at(point[base])}" stroke="${dark ? '#ffcf69' : '#e3ca97'}" stroke-width=".38" fill="none"><path d="M-4 0H4M0 -4V4"/><circle r="2.1"/></g>`).join('');
+    if (!dark) layer += level.diffs.map(diff => `<circle transform="${at(diff.at)}" r="${diff.r * 100}" fill="none" stroke="${draft.mark === diff.id ? '#ffcb67' : '#dfd0b2'}" stroke-width=".55" stroke-dasharray="${draft.mark === diff.id ? 'none' : '1 1'}"/>`).join('');
   }
   if (print) {
     const { scale, stud, round, sharp } = level.outline;
     layer += `<g stroke="#fff0b9" fill="none" stroke-width=".55">${[scale,stud].map(point => `<path transform="${at(point)}" d="M-4 0H4M0 -4V4"/>`).join('')}
-      <g transform="${at(round)}" stroke="#9ee4ff"><path d="M-4 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="-16" fill="#9ee4ff" stroke="none">A</text></g>
-      ${id === 'F17' ? `<g transform="${at(sharp)}"><path fill="#121c31" fill-opacity=".87" d="M-5 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="14" fill="#ffdb81" stroke="none">B</text></g>` : ''}</g>`;
+      <g transform="${at(round)}" stroke="#e9d5ac"><path d="M-4 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="-16" fill="#e9d5ac" stroke="none">A</text></g>
+      ${id === 'F17' ? `<g transform="${at(sharp)}"><path fill="#29211a" fill-opacity=".87" d="M-5 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="14" fill="#ffdb81" stroke="none">B</text></g>` : ''}</g>`;
   }
   if (level.shadows?.[id]) layer += level.shadows[id].map(shadow =>
     `<g stroke="#ffcf71" stroke-width=".5" fill="#ffcf71">${line(shadow.start, shadow.end)}${dot(shadow.start)}${dot(shadow.end)}</g>`).join('');

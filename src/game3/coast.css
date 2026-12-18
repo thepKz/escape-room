@@ -7,11 +7,11 @@
 }
 .coast-scope, .coast-chart, .coast-tape, .coast-film {
   background: var(--slot);
-  box-shadow: inset 0 2px 5px #000c, 0 1px #45667d;
+  box-shadow: inset 0 2px 5px #000c, 0 1px #706252;
   border-radius: 6px;
 }
 .coast .bench svg { stroke: var(--edge); stroke-width: .6; fill: none; }
-.coast-scope .band { fill: #518fa5; }
+.coast-scope .band { fill: #927d64; }
 .coast .bench .active { fill: var(--lamp); stroke: none; }
 .coast-scope polyline, .coast-chart .ray { stroke: var(--lamp); stroke-width: 2; }
 .coast-chart .ray { stroke-dasharray: 6 3; }
@@ -24,10 +24,10 @@
 .coast-bank { padding-left: 58px; text-align: center; }
 .coast-bank button { padding: 0; margin-top: 5px; width: 100%; position: relative; }
 .coast-bank strong { position: absolute; right: 100%; width: 58px; color: var(--cream); }
-.coast-bank i { justify-self: center; border-radius: 50%; width: 14px; height: 14px; border: 1px solid #7698a6; }
+.coast-bank i { justify-self: center; border-radius: 50%; width: 14px; height: 14px; border: 1px solid #9b8f81; }
 .coast-bank i.connected { border: 2px solid var(--slot); background: var(--lamp); box-shadow: 0 0 0 1px var(--lamp); }
 .coast-lamps b, .coast .match { background: var(--slot); color: var(--silver); }
-.coast .match { background: #215366; color: #fff; box-shadow: inset 0 -2px var(--ice); }
+.coast .match { background: #564531; color: #fff; box-shadow: inset 0 -2px var(--ice); }
 .coast-counters { display: flex; justify-content: space-around; text-align: center; font-size: .95rem; }
 .coast-counters > div { width: min(30%, 155px); }
 .coast-counters circle, .coast-chart circle { fill: var(--slot); stroke: var(--ice); }

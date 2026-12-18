@@ -1,8 +1,8 @@
 body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hidden; }
-.story14, dialog.guide14, #app .mission14 { font: 400 1rem/1.6 var(--font-ui); color:#f5f7fc; }
-.story14 { position:fixed; inset:0; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; overflow:auto; padding:max(22px,env(safe-area-inset-top)) 6vw max(6vh,env(safe-area-inset-bottom)); background:#061225; }
+.story14, dialog.guide14, #app .mission14 { font: 400 1rem/1.6 var(--font-ui); color:#faf9f7; }
+.story14 { position:fixed; inset:0; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; overflow:auto; padding:max(22px,env(safe-area-inset-top)) 6vw max(6vh,env(safe-area-inset-bottom)); background:#1d150e; }
 .story14 > img,.story14::before { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
-.story14::before { content:''; z-index:-1; background:linear-gradient(0deg,#030913 0%,#030913de 24%,transparent 78%),linear-gradient(90deg,#020918aa,transparent 88%); }
+.story14::before { content:''; z-index:-1; background:linear-gradient(0deg,#0f0b07 0%,#0f0b07de 24%,transparent 78%),linear-gradient(90deg,#120d08aa,transparent 88%); }
 .story14 article { max-width:54ch; margin-top:12vh; }
 .story14 nav,.story14 footer,.guide14 [data-safety-slot],.choices14 { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 .story14 a,.guide14 h2 { margin:0 auto 0 0; }
@@ -10,26 +10,26 @@ body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hid
 .story14 h1 { margin:10px 0; font:600 clamp(2rem,5vw,4rem)/1.22 var(--font-serif); }
 .story14 p { margin:0 0 24px; min-height:4.8em; font-size:1.18rem; }
 .story14 :is(button,a), dialog.guide14 button,#app .mission14 button {
-  min-height:44px; min-width:44px; padding:8px 14px; color:#f2f6ff; background:#0c1e36; border:1px solid #537497;
+  min-height:44px; min-width:44px; padding:8px 14px; color:#fcf9f5; background:#2c2016; border:1px solid #887662;
   border-radius:8px; font:600 .92rem/1.55 var(--font-ui); text-decoration:none; white-space:nowrap; cursor:pointer;
 }
 .story14 [data-forward],dialog.guide14 button[data-close] { background:var(--lamp); color:#1e1607; border-color:transparent; }
 .story14 [data-forward] { padding-inline:26px; }
 .story14 button:hover,dialog.guide14 button:hover,#app .mission14 button:hover { border-color:white; filter:brightness(1.2); }
-dialog.guide14 { margin:auto; padding:18px; width:min(94vw,32rem); max-height:94dvh; background:#08172b; border:1px solid #537497; border-radius:14px; }
-dialog.guide14::backdrop { background:#020915ed; }
+dialog.guide14 { margin:auto; padding:18px; width:min(94vw,32rem); max-height:94dvh; background:#221911; border:1px solid #887662; border-radius:14px; }
+dialog.guide14::backdrop { background:#100b07ed; }
 dialog.guide14 h2 { font:600 1.25rem/1.55 var(--font-serif); }
 .guide14 img { display:block; width:100%; max-height:44dvh; object-fit:contain; margin:14px 0 10px; }
 .guide14 p { margin-block:14px 0; }
 .choices14 { margin-top:14px; }
 html[data-soften-blood="1"] .guide14 img[data-blood=true] { filter:grayscale(1) blur(1.6px); opacity:.68; }
-#app .mission14 { z-index:5; display:flex; align-items:center; gap:8px; padding:6px max(14px,3vw); background:#0c2038; border-bottom:1px solid #335072; position:sticky; top:0; }
+#app .mission14 { z-index:5; display:flex; align-items:center; gap:8px; padding:6px max(14px,3vw); background:#2d2117; border-bottom:1px solid #645441; position:sticky; top:0; }
 #app .mission14 p { margin:0 auto 0 0; font:inherit; color:inherit; max-width:62ch; }
 #app .mission14 strong { color:var(--lamp); font-weight:600; }
 #app .mission14 [data-terms] { border-radius:50%; font-size:1.15rem; padding:6px; }
 @media(max-width:680px){
   .story14,dialog.guide14,#app .mission14 { font-size:.9375rem; }
-  .story14::before { background:linear-gradient(0deg,#030913 8%,#030913e6 35%,transparent 77%); }
+  .story14::before { background:linear-gradient(0deg,#0f0b07 8%,#0f0b07e6 35%,transparent 77%); }
   .story14 p { font-size:1rem; }
   .story14 button.sf-btn span { display:none; }
   .story14 :is(button,a),#app .mission14 button,dialog.guide14 button { padding:8px 10px; font-size:.84rem; }

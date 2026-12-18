@@ -380,7 +380,8 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
     zm.querySelector('.g4-layer').style.filter = f.join(' ');
     const ov = zm.querySelector('.g4-ov');
     if (ov) {
-      ov.style.opacity = S.alpha;
+      ov.style.visibility = S.alpha === 0 ? 'hidden' : 'visible';
+      ov.querySelector('.g4-emulsion').style.opacity = S.alpha;
       ov.style.transform = `translate(${S.off[0] * 100}%,${S.off[1] * 100}%)`;
     }
     const parts = [];

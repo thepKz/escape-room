@@ -58,20 +58,25 @@ export function mountSafety() {
     <button type="button" class="sf-btn" aria-label="Tôi thấy không ổn" title="Tôi thấy không ổn (Shift + H)" aria-haspopup="dialog">${icons.hand}<span>Tôi thấy không ổn</span></button>
     <dialog class="sf-dlg" data-screen="S22" aria-labelledby="sf-t" aria-describedby="sf-info">
       <h2 id="sf-t">Bạn ổn chứ?</h2>
-      <p id="sf-info">Đã tạm dừng và tắt tiếng. Chế độ yên tĩnh giữ lại manh mối, bỏ hiệu ứng gây giật mình.</p>
+      <p id="sf-info">Bạn có thể chơi yên tĩnh mà vẫn tìm đủ manh mối.</p>
       <form method="dialog" class="sf-row">
-        <button type="button" data-pref="quiet">Chế độ yên tĩnh <span></span></button>
+        <button type="button" data-pref="quiet">Yên tĩnh <span></span></button>
         <button type="button" data-pref="reduceMotion">Giảm chuyển động <span></span></button>
+        <label for="sf-blood">Làm dịu hình ảnh máu <button type="button" id="sf-blood" data-pref="softenBlood"><span></span></button></label>
         <button type="button" data-pref="sound">Âm thanh <span></span></button>
         <label>Cỡ chữ <select><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
         <button class="sf-primary">Chơi tiếp</button>
       </form>
     </dialog>
     <dialog class="sf-dlg sf-notice" data-screen="S02" aria-labelledby="sf-n" aria-describedby="sf-content">
-      <h2 id="sf-n">Trước khi bắt đầu</h2>
-      <p id="sf-content">Mật Thất Lam kể về một đêm bão trên đảo. Một vài hình ảnh và tiếng động có thể làm bạn giật mình. Không có máu me.</p>
-      <p>Không cần âm thanh để giải đố. Nút bàn tay giúp bạn tạm dừng, chỉnh chữ và giảm chuyển động.</p>
-      <form method="dialog" class="sf-row"><button value="ok" class="sf-primary">Tôi hiểu, vào chơi</button><button value="quiet">Vào chế độ yên tĩnh</button></form>
+      <h2 id="sf-n">Đêm bão trên đảo</h2>
+      <p id="sf-content">Có vết máu và cảnh rợn nhẹ, không có cảnh giết người.</p>
+      <p>Chọn làm dịu để xem vết máu bằng ảnh đen trắng. Bạn có thể đổi ở nút bàn tay.</p>
+      <form method="dialog" class="sf-row">
+        <button value="soft" autofocus class="sf-primary">Làm dịu</button>
+        <button value="ok">Giữ nguyên</button>
+        <button value="quiet">Chơi yên tĩnh</button>
+      </form>
     </dialog>`;
   document.body.append(root);
   trigger = root.querySelector('.sf-btn');
@@ -86,7 +91,10 @@ export function mountSafety() {
     if (!key) return;
     if (key === 'sound') {
       if (audio.on) audio.hush();
-      else audio.setOn(true);
+      else {
+        if (prefs.get().quiet) prefs.set({ quiet: false });
+        audio.setOn(true);
+      }
       sync();
       document.dispatchEvent(new Event('safety:change'));
     } else prefs.set({ [key]: !prefs.get()[key] });
@@ -111,7 +119,7 @@ export function mountSafety() {
     notice.addEventListener('cancel', (event) => event.preventDefault());
     notice.onclose = () => {
       if (notice.returnValue === 'quiet') audio.hush();
-      prefs.set({ seenNotice: true, quiet: notice.returnValue === 'quiet' || prefs.get().quiet });
+      prefs.set({ seenNotice: true, softenBlood: notice.returnValue !== 'ok', quiet: notice.returnValue === 'quiet' || prefs.get().quiet });
       resolve();
     };
     notice.showModal();

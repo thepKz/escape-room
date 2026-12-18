@@ -5,6 +5,9 @@ const { prefs } = await import('../src/shared/prefs.js');
 
 test('mặc định và lưu', () => {
   assert.equal(prefs.get().quiet, false);
+  assert.equal(prefs.get().softenBlood, true);
+  prefs.set({ softenBlood: false });
+  assert.equal(JSON.parse(localStorage.getItem('matthat-lam:prefs')).softenBlood, false);
   let seen = 0; prefs.onChange(() => { seen++; });
   prefs.set({ quiet: true, textScale: 1.25 });
   assert.equal(prefs.get().quiet, true);

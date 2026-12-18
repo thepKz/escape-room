@@ -52,3 +52,8 @@ dialog.practice[open] { display: flex; flex-direction: column; overflow: hidden;
   #practice-task { min-height: 0; margin-bottom: .5rem; }
   .practice-desk { padding-block: .5rem; }
 }
+
+:root { --action: #ffd58a; --on-action: #152039; }
+.sf-row button.sf-primary, .sf-row button.sf-primary:hover { color: var(--on-action); background: var(--action); border-color: var(--action); }
+#sf-blood { min-width: 4.5rem; justify-content: center; }
+html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) contrast(.87); }

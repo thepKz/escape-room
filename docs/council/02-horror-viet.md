@@ -2,7 +2,7 @@
 
 Người viết: chuyên gia kinh dị tâm lý / văn hoá dân gian Việt (hội đồng thiết kế).
 Đối tượng đọc: đội dựng (kịch bản, âm thanh, đồ hoạ, lập trình). Đây là đặc tả để làm, không phải bài luận.
-Ràng buộc từ concept: hư cấu hoàn toàn, tông xanh, không máu me, 3 game (Hồ Sơ Lam Đảo 60-90 phút, Phòng Đèn 60-80 phút, Tín Hiệu Cuối 45-70 phút), đêm bão 14/11/1999, hải đăng Cát Lam, người gác đèn Tạ Quang Minh mất tích, đèn tắt 23:47.
+Ràng buộc từ concept: hư cấu hoàn toàn, tông xanh, máu nhẹ có kiểm soát, 3 game (Hồ Sơ Lam Đảo 60-90 phút, Phòng Đèn 60-80 phút, Tín Hiệu Cuối 45-70 phút), đêm bão 14/11/1999, hải đăng Cát Lam, người gác đèn Tạ Quang Minh mất tích, đèn tắt 23:47.
 
 Quy ước nhãn độ tin cậy dùng trong tài liệu:
 - [Phổ biến] tập tục/niềm tin được kể rộng rãi ở nhiều vùng biển miền Trung và Nam.
@@ -49,7 +49,7 @@ Nguyên tắc thêm cho cả bảng:
 
 ---
 
-## 3. 15 khoảnh khắc rợn (không máu me)
+## 3. 15 khoảnh khắc rợn (máu nhẹ có kiểm soát)
 
 Thang cấp độ dùng chung (xem mục 4): L1 chi tiết lệch, L2 dị thường nghe/thấy, L3 cú giật (jolt), L4 hồi hộp tột độ không có jolt (khoảng lặng, phát hiện).
 Mốc "phút" là phút chơi thực (đồng hồ chơi, không tính tạm dừng, không tính khi tab bị ẩn). [M] = một trong 3 hiện tượng giữ mơ hồ có chủ ý.
@@ -307,7 +307,7 @@ Quy tắc đồng hồ:
 Nội dung cảnh báo (ngắn, rõ):
 - Có nhắc tới mất tích, chết đuối, tang lễ.
 - Có tiếng động đột ngột (ở 2 chỗ), có khoảng lặng dài, có giọng gọi tên.
-- Không có máu, không bạo lực trực diện, không hình ảnh xác chết, không nội dung với trẻ em bị hại.
+- Chỉ có vết máu nhẹ trên đồ vật giúp suy luận. Cảnh báo trước, cho đổi sang ảnh xám và tắt hiệu ứng đỏ (mặc định bật làm dịu). Khi yên tĩnh hoặc giảm chuyển động, bỏ hiệu ứng. Không có án mạng, không bạo lực trực diện, không hình ảnh xác chết, không nội dung với trẻ em bị hại.
 - Gợi ý: nghe bằng tai nghe âm lượng vừa phải; chơi nơi sáng; dừng bất cứ lúc nào.
 Hai nút lớn (>= 44 px): "Chơi bình thường" và "Chơi yên tĩnh".
 
@@ -343,7 +343,7 @@ Hai nút lớn (>= 44 px): "Chơi bình thường" và "Chơi yên tĩnh".
 ## 7. Duyệt văn hoá và nội dung (trước phát hành)
 
 1. **Người duyệt**: nhờ 2-3 người sống/lớn lên ở làng chài (miền Trung và Nam) đọc các mục 2 và 3. Hỏi: có điều gì sai, mạo phạm, hoặc nghe "giả"? Kiểm tra riêng nhãn [Biến thể].
-2. **Lệnh cấm nội dung**: không có máu, nội tạng, xác người, bạo hành, trẻ em bị hại; không dùng sự kiện thảm hoạ có thật; không dùng tên người thật, tên tàu thật, tên đài thật.
+2. **Lệnh cấm nội dung**: không có máu ngoài dấu vết nhỏ có lý do, không có nội tạng, xác người, bạo hành, trẻ em bị hại; không dùng sự kiện thảm hoạ có thật; không dùng tên người thật, tên tàu thật, tên đài thật.
 3. **Ngôn ngữ**: dùng từ ngư dân (Ông, đi xa, canh, ráng, mống), tiếng Việt có dấu, giọng miền Trung nhẹ (ngữ điệu, không bắt chước giễu).
 4. **Âm nhạc/lời ru**: tự soạn, không mượn bài hát có bản quyền.
 5. **Ghi chú trong game**: một trang "Lời tác giả" cuối game: cảm ơn văn hoá ngư dân, nói rõ nhân vật và vụ việc là hư cấu, một số niềm tin do game đặt riêng ([Hư cấu Lam Đảo]).

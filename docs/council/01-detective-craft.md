@@ -70,9 +70,9 @@ Kiểm tra: mỗi vùng ẩn có `cue` (dấu hiệu có thể thấy bằng m�
 Với mỗi trọng điểm, liệt kê 2-3 giả thuyết đối thủ và chỉ ra tài liệu bác chúng. Đáp án chỉ chấm ĐÚNG khi người chơi nối ĐỦ bằng chứng chính (không chấm bằng gõ chữ).
 Kiểm tra: bảng `alt_hypotheses`; viết test tìm tổ hợp đáp án khác cũng khớp mọi bằng chứng (nếu có thì lỗi).
 
-**Luật 11. Cảm xúc dựa trên con người, không máu me.**
+**Luật 11. Cảm xúc dựa trên con người, máu nhẹ có kiểm soát.**
 Nỗi sợ = cô đơn, phản bội, mặc cảm, nợ ân nghĩa, nỗi sợ làm liên luỵ gia đình. Không mô tả thi thể, không cảnh tra tấn. "Đáng sợ" nằm ở khoảng lặng giữa hai dòng khai.
-Kiểm tra: duyệt bản thảo, cấm từ khoá "máu me", "cắt xẻo"; ảnh vật chứng chỉ chụp vật dụng, không chụp thương tích.
+Chỉ dùng vệt máu nhỏ trên vật chứng giúp kiểm tra một lập luận. Không chụp thương tích, không có thi thể hay cảnh giết người. Minh sống. Đặt `blood: true`, báo trước, mặc định làm dịu. Lời mô tả phải đủ để suy luận khi bỏ màu.
 
 **Luật 12. Người chơi chịu trách nhiệm kết luận; game không nói hộ.**
 Không có "thám tử NPC" giải thích; chỉ có phần "Biên bản kết luận của bạn" được game kiểm chứng. Sau cùng mới có tài liệu "Báo cáo bổ sung" (đóng vai hồ sơ chính thức) đối chiếu từng bước với suy luận của người chơi, giải thích vì sao mỗi lời nói dối xảy ra.

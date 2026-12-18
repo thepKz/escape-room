@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { feedback } from './feedback.js';
 import { save } from '../shared/storage.js';
 import { mechanisms } from './mech/index.js';
 import { tasks } from '../../data/game2/tasks.js';
@@ -68,8 +69,8 @@ export function openLock(ui, id) {
       const ok = effects.some((effect) => effect.kind === 'lockResult' && effect.ok) && flags[`lock:${id}`];
       if (ok) {
         dismiss();
-        ui.solved(id, effects.find((effect) => effect.kind === 'say').text);
-      } else audio.fail();
+        ui.solved(id, effects.find((effect) => effect.kind === 'say').text, effects.some(effect => effect.kind === 'giveItem'));
+      } else feedback('wrong');
       return { ok, wrong: counters[`wrong:${id}`] };
     },
   });

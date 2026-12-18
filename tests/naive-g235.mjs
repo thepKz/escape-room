@@ -1,5 +1,46 @@
 import assert from 'node:assert/strict';
 
+export function sense() {
+  const events = window.senses = { tones:[], pulses:[] };
+  const start = OscillatorNode.prototype.start;
+  OscillatorNode.prototype.start = function(...args) {
+    events.tones.push(this.frequency.value);
+    return start.apply(this,args);
+  };
+  Object.defineProperty(navigator, 'vibrate', { value:pulse => { events.pulses.push(pulse); return true; } });
+}
+
+export async function checkSafety(page, hit) {
+  const settings = page.locator('.sf-dlg[open]');
+  const testTrace = async audible => {
+    await hit(page.getByRole('button', { name:/^Xem (dấu|băng)$/ }));
+    const trace = page.locator('.guide14[open]');
+    const soft = trace.locator('[data-soften]');
+    const filter = () => trace.locator('img').evaluate(node => getComputedStyle(node).filter);
+    assert.match(await filter(), /grayscale/);
+    await hit(soft);
+    assert.doesNotMatch(await filter(), /grayscale/);
+    await hit(soft);
+    assert.match(await filter(), /grayscale/);
+    await page.evaluate(() => { window.senses.tones.length = window.senses.pulses.length = 0; });
+    await hit(trace.locator('.choices14 button').first());
+    const { tones, pulses } = await page.evaluate(() => window.senses);
+    assert.equal(tones.length > 0, audible, 'Tiếng phản hồi');
+    assert.equal(pulses.length, Number(audible), 'Rung phản hồi');
+    await hit(trace.locator('[data-close]'));
+  };
+  await hit(page.locator('.sf-btn'));
+  await hit(settings.locator('[data-pref=sound]'));
+  await hit('Chơi tiếp');
+  await testTrace(true);
+  await hit(page.locator('.sf-btn'));
+  await hit(settings.locator('[data-pref=sound]'));
+  await hit(settings.locator('[data-pref=quiet]'));
+  assert.equal(await settings.locator('[data-pref=sound]').getAttribute('aria-pressed'), 'false');
+  await hit('Chơi tiếp');
+  await testTrace(false);
+}
+
 export function inspect() {
   const root = document.querySelector('dialog[open]') || document.body;
   const problems = [];

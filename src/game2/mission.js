@@ -2,6 +2,7 @@ import { guides, frameMs } from '../../data/game2/guide.js';
 import { load, save } from '../shared/storage.js';
 import { prefs } from '../shared/prefs.js';
 import { audio } from '../shared/audio.js';
+import { feedback, muteIfQuiet } from './feedback.js';
 import { asset } from '../shared/assets.js';
 
 let createMission;
@@ -15,6 +16,8 @@ function syncBlood() {
 }
 
 export async function mountSafety() {
+  muteIfQuiet();
+  prefs.onChange(muteIfQuiet);
   const { mountSafety: safety } = await import('../shared/safety.js');
   createMission = (await import('../shared/mission.js')).mission;
   await safety();
@@ -22,7 +25,8 @@ export async function mountSafety() {
   prefs.onChange(syncBlood);
   document.addEventListener('click', event => {
     if (event.target.closest('[data-soften]')) prefs.set({ softenBlood:!prefs.get().softenBlood });
-    if (audio.on && !prefs.get().quiet && event.target.closest('button:not(.sf-btn),summary')) audio.tone(780, .045, 'sine', .045);
+    const button = event.target.closest('button:not(.sf-btn),summary');
+    if (button && !button.matches('.primary, [data-act], [data-action=submit], .slot, .g2-spot, .choices14 button') && audio.on && !prefs.get().quiet) audio.tone(780, .045, 'sine', .045);
   });
 }
 
@@ -106,6 +110,7 @@ export function showTrace(trace) {
     button.textContent = choice;
     button.onclick = () => {
       const correct = index === trace.answer;
+      feedback(correct ? 'ok' : 'wrong');
       dialog.querySelector('[role=status]').textContent = correct ? trace.inference : 'Dấu này chưa đủ để nói thế. Bạn nhìn lại nhé.';
       if (correct) {
         save(`trace:${trace.image}`, true);

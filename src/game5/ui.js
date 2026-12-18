@@ -4,6 +4,7 @@ import { guides } from '../../data/game2/guide.js';
 import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide } from '../../data/game5/questions.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
+import { feedback as respond } from '../game2/feedback.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save, reset } from '../shared/storage.js';
@@ -333,6 +334,7 @@ function submit(event) {
   const {checks}=game.L[state.level.id];
   const entry=find('#sheet [data-field]');
   if (!entry.value.trim()) {
+    respond('wrong');
     entry.setAttribute('aria-invalid','true');
     find('#feedback').textContent='Điền ô này trước khi tiếp tục.';
     entry.focus(); return;
@@ -363,12 +365,12 @@ function submit(event) {
       ? 'Bạn ghi độ vào ô mét.' : corrections[state.level.n-1][failedStep];
     feedback.textContent=`${label}: ${slip}`;
     feedback.scrollIntoView({block:'nearest'});
-    if (!state.quiet) audio.fail();
+    respond('wrong');
     return;
   }
   if (!game.state.done[state.level.id]) return;
   drafts.delete(state.level.id); persist();
-  if (!state.quiet) audio.success();
+  respond('ok');
   feedback.textContent='';
   header(); renderSheet();
   if (game.state.won) report();
@@ -412,7 +414,9 @@ function changeTool(tool) {
 function action(name,id) {
   state.error='';
   switch(name) {
-    case 'audio': audio.setOn(!audio.on).then(()=>{if(audio.on) audio.ambience('quiet'); header();}); break;
+    case 'audio':
+      if (!audio.on && state.quiet) prefs.set({quiet:false});
+      audio.setOn(!audio.on).then(()=>{if(audio.on) audio.ambience('quiet'); header();}); break;
     case 'quiet': prefs.set({quiet:!state.quiet}); break;
     case 'restart': find('#reset').showModal();break;
     case 'cancel': find('#reset').close();break;
@@ -453,6 +457,8 @@ function action(name,id) {
     case 'close': find('#result').close();break;
     default:
       if (execute(name,state,chartMap)) {
+        if (state.error) respond('wrong');
+        else if (['leg','locate','intersection','sail','closest'].includes(name)) respond('ok');
         if (['leg','locate','intersection'].includes(name) && !state.error) savePoint();
         if (name==='clearLeg' && state.level.fields.fix) {
           draft().fix=''; persist();
@@ -554,6 +560,7 @@ bench.addEventListener('click', event => {
 });
 bench.addEventListener('submit', () => {
   const message = bench.querySelector('.bench-task.wrong');
+  respond(message ? 'wrong' : 'ok', false);
   if (!message) return;
   const field = firstMismatch(campaign.level, campaign.values, data, offshore);
   if (!field) return;

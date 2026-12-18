@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
-import { water, inspect } from '../tests/naive-g235.mjs';
+import { water, inspect, sense, checkSafety } from '../tests/naive-g235.mjs';
 import { secondTape } from '../tests/naive-radio.mjs';
 import { storm } from '../tests/naive-chart.mjs';
 
@@ -54,13 +54,16 @@ async function play(width, height, title, solve) {
   };
   let level = 1;
   try {
+    await page.addInitScript(sense);
     await page.clock.install();
     await page.goto(server.resolvedUrls.local[0]);
     await hit('Chơi yên tĩnh');
     await hit(page.getByRole('link').filter({ hasText:title }));
     await hit('Bỏ qua');
     await page.getByText('Bạn đang tìm:', { exact:true }).first().waitFor();
+    if (touch) await checkSafety(page,hit);
     const result = await solve({ page, hit, text, body, look, audit, shot, touch, numbers, unique, seconds, clock });
+    assert.deepEqual(await page.evaluate(() => window.senses), { tones:[], pulses:[] }, 'Yên tĩnh còn tiếng hoặc rung');
     console.log(`${name}: ${result}`);
   } catch (error) {
     await page.clock.fastForward(20000);

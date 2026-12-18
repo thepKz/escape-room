@@ -1,5 +1,6 @@
 import { icons } from '../shared/icons.js';
 import { audio } from '../shared/audio.js';
+import { feedback as respond } from '../game2/feedback.js';
 import { asset } from '../shared/assets.js';
 import { prefs } from '../shared/prefs.js';
 import { restore } from './session.js';
@@ -105,7 +106,7 @@ export class Shell {
       this.soundLabel();
       if (!document.querySelector('.sf-dlg[open]')) this.ambience();
     }, options);
-    this.unsubscribe = prefs.onChange(() => { this.stop(); this.ambience(); });
+    this.unsubscribe = prefs.onChange(() => { this.stop(); this.soundLabel(); this.ambience(); });
     root.addEventListener('click', event => this.action(event.target.closest('[data-action]')), options);
     this.dialog.onclick = event => { if (event.target === this.dialog) this.dialog.close(); };
     this.dialog.addEventListener('close', () => { this.radio.sync(); this.save(); }, options);
@@ -113,7 +114,7 @@ export class Shell {
       if (this.awake || document.hidden) return;
       this.awake = true;
       this.radio.sync();
-      if (load('audio', {}).on) this.sound(true);
+      if (load('audio', {}).on && !prefs.get().quiet) this.sound(true);
     };
     window.addEventListener('pointerdown', wake, options);
     window.addEventListener('keydown', wake, options);
@@ -156,6 +157,7 @@ export class Shell {
   }
 
   sound(on) {
+    if (on && prefs.get().quiet) prefs.set({ quiet:false });
     if (!on) this.stop();
     audio.setOn(on);
     if (on) this.ambience();
@@ -274,12 +276,12 @@ export class Shell {
       const candidate = active.read();
       const reason = copy ? active.check(puzzle, results()) : this.game.submit(id, candidate);
       if (reason) {
-        if (audio.on) audio.fail();
+        respond('wrong');
         report(reason, true);
         feedback.scrollIntoView({ block: 'nearest' });
         return;
       }
-      if (audio.on) audio.success();
+      respond('ok');
       this.select(!copy && id === this.data.decision.after ? 'decision' : id);
       if (!copy && id === 'T2') this.radio.cue('morse:entered', { lastLetter: true });
       if (!copy && id === 'T9') this.radio.cue('radio:filtered', { frequencyKHz: 4620 });

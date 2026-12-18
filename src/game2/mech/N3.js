@@ -20,8 +20,8 @@ export default instrument({
       ${Object.entries(land).map(([id, [position, name]]) => key(id, id, `class="land" style="left:${position / 6 * 100}%" aria-label="${name}" data-drop="${id}"`)).join('')}
       ${buoys.map((label, index) => key(index, label, `class="buoy" style="left:${(1 + index * 2) / 6 * 100}%" data-drag ${pressed(active === index)}`)).join('')}</div>
       <output>${rays.map((port, index) => `${buoys[index]}: ${land[port]?.[1] || '…'}`).join(' / ')}</output>
-      <small>Chọn phao rồi chọn bến, hoặc kéo phao đến chữ trên bờ.</small>`;
+      `;
   },
   encode: ({ rays }) => rays.every(Boolean) ? rays.join('') : null,
-  submit: 'Đánh dấu luồng', miss: 'Thước đang lệch phao. Mỗi tia đều phải đi từ chân tháp.',
+  submit: 'Đánh dấu luồng', miss: ({ rays }) => `Tia ${rays[0] === 'B' ? 'Mới' : 'Cũ'} lệch phao. Nối từ tháp qua giữa phao nhé.`,
 });

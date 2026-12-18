@@ -37,3 +37,9 @@ html[data-soften-blood="1"] .guide14 img[data-blood=true] { filter:grayscale(1) 
   #app .mission14 span { display:block; font-size:.8125rem; }
   .story14 [data-forward] { padding-inline:14px; }
 }
+.reading15 {
+  outline: 3px solid #ffdc89 !important;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 18px #ffc86045;
+}
+svg .reading15 { stroke: #ffdc89; stroke-width: 3px; }

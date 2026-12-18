@@ -17,11 +17,15 @@ export default instrument({
       const stamp = `${art(`dau-${item}`)}${name}<br>${hour}`;
       return slots.includes(name) ? `<span>${stamp}</span>` : key(name, stamp, 'data-drag');
     }).join('')}</div>
-      <small>Chạm hoặc kéo dấu. Chạm lại để nhấc.</small>
+      <small>Chạm lại để nhấc dấu.</small>
       <div class="ledger"><div class="rack">${slots.map((name, index) => name ? socket(index, name, `Vị trí ${index + 1} ${name}`) : `<span data-drop="${index}">…</span>`).join('')}</div>
       <div class="rack gaps">${gaps.map((value, index) => `<label><input type="number" data-act="gap${index}" inputmode="numeric" min="0" max="99" value="${value ?? ''}" aria-label="Khoảng phút ${index + 1}">phút</label>`).join('')}</div></div>`;
   },
   encode: ({ slots, gaps }) => slots.every(Boolean) && gaps.every((gap) => Number.isInteger(gap) && gap >= 0 && gap < 100)
     ? slots.join('') + gaps.map(two).join('') : null,
-  submit: 'Đóng dấu', miss: 'Gáy sổ chưa nhả. Kiểm tra thứ tự và khoảng phút qua mốc 23 giờ.',
+  submit: 'Đóng dấu', miss({ slots, gaps }) {
+    const times = slots.map(name => seals[name][1].split(':').map(Number)).map(([hour, minute]) => hour * 60 + minute);
+    const wrong = gaps.findIndex((gap, index) => gap !== times[index + 1] - times[index]);
+    return times.some((time, index) => time < times[index - 1]) ? 'Giờ muộn phải ở bên phải.' : `Đếm lại phút từ ${slots[wrong]} đến ${slots[wrong + 1]}.`;
+  },
 });

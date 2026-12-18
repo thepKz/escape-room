@@ -26,5 +26,6 @@ export default instrument({
       <div class="rack score" data-drop="score">${series(4, (index) => `<b>${notes[struck[index]] || '…'}</b>`)}${key('undo', 'Lùi')}</div>`}`;
   },
   encode: ({ struck }) => struck.length === 4 ? struck : null,
-  submit: 'Thử nhịp', miss: 'Đáy chuông chưa mở. Ô có hai tiếng vẫn có thể chứa một tiếng gốc.',
+  submit: 'Thử nhịp', miss: ({ struck }) => struck[2] === 'C' ? 'Cao ở ô 3 là tiếng dội của ô 1.'
+    : struck[2] === 'T' ? 'Ô 4 chỉ có Trầm là tiếng dội.' : 'Đọc từ ô 1, giữ cả tiếng gốc ở ô 4.',
 });

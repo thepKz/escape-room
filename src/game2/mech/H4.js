@@ -13,8 +13,10 @@ export default instrument({
         return socket(index, name ? weight(name) : pan, name ? `${pan}, nhấc ${name}` : pan);
       }).join('')}</div><output>Tổng ${left + right} / Chênh ${Math.abs(left - right)}</output>
       <div class="rack">${['A', 'B', 'C', 'D'].map((name) => key(name, weight(name), `data-drag ${slots.includes(name) ? 'disabled' : ''}`)).join('')}</div>
-      <small>Chạm lần lượt hoặc kéo lên đĩa. Chạm quả đã đặt để nhấc ra.</small>`;
+      <small>Chạm lại để nhấc quả cân.</small>`;
   },
   encode: (slots) => slots.every(Boolean) ? slots.join('') : null,
-  submit: 'Thử chốt tải', miss: 'Chốt còn kẹt. So cả độ lệch và bên đặt quả nhẹ.',
+  submit: 'Thử chốt tải', miss: ([left, right]) => mass[left] + mass[right] !== 8
+    ? 'Tổng chưa bằng 8. Đổi một quả nhé.' : mass[left] > mass[right]
+      ? 'Quả nhẹ phải bên trái.' : 'Hai đĩa chênh quá 2.',
 });

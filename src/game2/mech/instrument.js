@@ -80,7 +80,7 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
         const value = encode(state);
         if (value == null) return;
         const result = onSubmit(value);
-        if (!result.ok) failure.textContent = `Lần thử ${result.wrong}: ${typeof miss === 'function' ? miss(state) : miss}`;
+        if (!result.ok) failure.textContent = typeof miss === 'function' ? miss(state) : miss;
         return;
       }
       state = action === 'reset' ? structuredClone(initial) : move(state, action, target, swipe);
@@ -89,7 +89,7 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
       paint(live);
     }
     el.addEventListener('click', (event) => {
-      const control = event.target.closest('button[data-act], [data-step]');
+      const control = event.target.closest('button[data-act], output[data-swipe], [data-step]');
       if (control) apply(control.dataset.act ?? control.dataset.step);
     }, { signal });
     el.addEventListener('input', ({ target }) => {

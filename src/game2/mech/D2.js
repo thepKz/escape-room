@@ -18,8 +18,8 @@ export default instrument({
     }).join('')}</div>${key('pin', `${art('chot-dau')}${pinned ? 'Nhấc chốt' : 'Gài chốt đầu vòng'}`, 'class="pin" data-drag')}
       <div class="rack bearings">${slots.map((name, index) => socket(index, name ? cam(name) : '…', `Ổ cam ${index + 1} ${name}`)).join('')}</div>
       <div class="rack">${['1', '2', '3'].map((name) => key(name, cam(name), `aria-label="Cam ${name}" data-drag ${slots.includes(name) ? 'disabled' : ''}`)).join('')}</div>
-      <small>Gài chốt, đặt cam từ trái qua phải. Chạm cam đã đặt để nhấc.</small>`;
+      <small>Chạm lại để nhấc cam.</small>`;
   },
   encode: ({ pinned, slots }) => pinned && slots.every(Boolean) ? slots.join('') : null,
-  submit: 'Chốt trống', miss: 'Nhịp lệch đầu vòng. Đếm lại từ chốt, không từ mép tờ dập.',
+  submit: 'Chốt trống', miss: ({ slots }) => slots[0] !== '3' ? 'Đếm chấm từ ô 6 đến gạch đầu.' : 'Sau ô 9, vòng về ô 1 rồi đếm tiếp.',
 });

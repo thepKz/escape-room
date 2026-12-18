@@ -20,7 +20,7 @@ export const W3 = instrument({
       ${jars[index]}<strong>${level} / ${sizes[index]}</strong>`, pressed(index === source))).join('');
     return `<div class="rack water-jars">${row}</div><output>${source === -1 ? 'Chọn bình cho' : 'Chọn bình nhận'}</output>${reset()}`;
   },
-  encode: ({ levels }) => levels.join(''), submit: 'Thả bầu', miss: 'Bình bé phải cạn, hai bình kia bằng nhau.',
+  encode: ({ levels }) => levels.join(''), submit: 'Thả bầu', miss: ({ levels }) => levels[2] ? 'Bình Bé vẫn còn nước.' : `Bình ${levels[0] > levels[1] ? 'Lớn' : 'Vừa'} còn quá nửa.`,
 });
 
 const advance = period => (state, action) => state.map((value, index) => index === Number(action) ? (value + 1) % period : value);
@@ -37,7 +37,7 @@ export const W4 = instrument({
       ${levels[index]} / ${valveTarget[index]}`, `aria-label="Van ${index + 1}, nấc ${value}, mực ${levels[index]} trên ${valveTarget[index]}"`)).join('')}</div>
       <small>Thêm một ở đây, hai bên phải. Sau 3 về 0.</small>${reset()}`;
   },
-  encode: state => state.join(''), submit: 'Mở chốt', miss: 'So mực nước với vạch đồng.',
+  encode: state => state.join(''), submit: 'Mở chốt', miss: state => discrepancy(valveLevels(state), valveTarget),
 });
 
 const rows = ['11000','10100','10011','10110'];
@@ -57,5 +57,11 @@ export const W6 = instrument({
     return `<div class="wax-print">${strips.join('')}<output>${counts.map((value, index) => `<b>${value} / ${stampTarget[index]}</b>`).join('')}</output></div>
       <small>Chạm hàng để dịch sang phải. Đếm theo cột.</small>${reset()}`;
   },
-  encode: state => state.join(''), submit: 'Ép sáp', miss: 'Có cột chưa khớp số dấu.',
+  encode: state => state.join(''), submit: 'Ép sáp', miss: state => discrepancy(stampCounts(state), stampTarget),
 });
+
+function discrepancy(values, targets) {
+  const index = values.findIndex((value, column) => value !== targets[column]);
+  const delta = values[index] - targets[index];
+  return `Cột ${index + 1} còn ${delta < 0 ? 'thiếu' : 'thừa'} ${Math.abs(delta)}.`;
+}

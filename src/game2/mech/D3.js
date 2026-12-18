@@ -29,7 +29,10 @@ export default instrument({
   view: (state) => `<div class="trial">${state.map(frame).join('')}</div>`,
   encode: (state) => state.map(([power, closed, low]) => `${+power}${closed ? 'K' : 'M'}${+low}`).join(''),
   submit: 'Chạy thử',
-  miss: (state) => state.some(([power]) => !power)
-    ? 'Kim hầm vừa về 0. Vệt giấy có chỗ nào xuống 0 không?'
-    : 'Ảnh từ tàu chưa khớp. Xem lại thời điểm màn hạ và lúc bắt đầu nhịp thấp.',
+  miss(state) {
+    const index = state.findIndex(([power]) => !power);
+    if (index >= 0) return `${times[index]}: kim về 0.`;
+    if (state.some(([,closed], frame) => closed !== (frame > 0))) return 'Màn phải khép từ 23:47.';
+    return 'Đèn thấp bật sau màn một phút.';
+  },
 });

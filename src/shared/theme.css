@@ -20,6 +20,12 @@
   --developed: #fae8bc;
   --print-filter: sepia(.68);
   --negative-filter: invert(1) sepia(.72);
+  --safelight-filter: sepia(1) hue-rotate(-30deg) saturate(3.5) contrast(1.25) brightness(.84);
+  --flame: #edb35b;
+  --lamplight: #d88c311a;
+  --wine-shadow: #481119a6;
+  --stain: #65111c;
+  --after-dark: #1b0d08;
   --danger: #e0715f;
   --ok: #e5cfa0;
   --radius: 14px;

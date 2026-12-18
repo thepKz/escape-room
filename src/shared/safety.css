@@ -56,4 +56,4 @@ dialog.practice[open] { display: flex; flex-direction: column; overflow: hidden;
 :root { --action: #ffd58a; --on-action: #30261e; }
 .sf-row button.sf-primary, .sf-row button.sf-primary:hover { color: var(--on-action); background: var(--action); border-color: var(--action); }
 #sf-blood { min-width: 4.5rem; justify-content: center; }
-html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) contrast(.87); }
+html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) sepia(.34) contrast(.87); }

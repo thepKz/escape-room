@@ -70,17 +70,17 @@ body { background: #16100b; color: #f9f4ee; }
 :root[data-quiet="0"][data-reduce-motion="0"] {
   & .g4-view::after {
     content:''; position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at 52% 48%, transparent 62%, #0d080a9c);
+    background:radial-gradient(ellipse at 52% 48%, transparent 62%, #240e0a9c);
   }
   & .g4-app.safelight {
-    background:radial-gradient(ellipse at 15% 0, #7d241a66, transparent 62%);
+    background:radial-gradient(ellipse at 15% 0, var(--wine-shadow), transparent 62%);
   }
-  & .safelight .g4-view { border-color:#be694c; box-shadow:0 10px 45px #76160c55; }
+  & .safelight .g4-view { border-color:#be694c; box-shadow:0 10px 45px var(--wine-shadow); }
   & .safelight .g4-view[data-haunt="S3"]::before {
     content:''; position:absolute; pointer-events:none; z-index:1;
     right:5%; top:12%; width:2px; height:52%; opacity:0;
-    background:linear-gradient(transparent,#f9bf89 40%,#d67552 76%,transparent);
-    box-shadow:4px 7px 2px #e5815066; transform-origin:top;
+    background:linear-gradient(transparent,var(--flame) 40%,#c45d3d 76%,transparent);
+    box-shadow:4px 7px 3px var(--wine-shadow); transform-origin:top;
     animation:silver-trace 2.7s ease-out;
   }
 }
@@ -89,8 +89,12 @@ body { background: #16100b; color: #f9f4ee; }
   48% { transform:skewX(4deg) scaleY(1); opacity:.55; }
   100% { transform:skewX(4deg); opacity:0; }
 }
-@keyframes develop { 0% { opacity: .25; } 34% { filter: brightness(2); } 80% { filter: brightness(.5); } }
-@keyframes eye { 25% { filter: invert(1) contrast(1.8); } }
+@keyframes develop {
+  0% { opacity: .38; }
+  34% { filter: sepia(.64) brightness(1.32); }
+  80% { filter: sepia(.25) brightness(.74); }
+}
+@keyframes eye { 25% { filter: sepia(.86) brightness(.68) contrast(1.42); } }
 .g4-count { margin: 0; font-size: .75rem; color: var(--ink-dim); }
 
 /* khung lớn */

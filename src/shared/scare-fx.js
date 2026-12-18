@@ -7,7 +7,7 @@ function ensureVeil() {
   if (veil) return veil;
   veil = document.createElement('div');
   veil.setAttribute('aria-hidden', 'true');
-  veil.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 35%,#000 100%);opacity:0;transition:opacity .6s ease';
+  veil.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .6s ease';
   document.body.appendChild(veil);
   return veil;
 }
@@ -24,8 +24,8 @@ export function playScareFx(moment, { quiet = false, handlers = {} } = {}) {
   if (handlers[moment.id]) return handlers[moment.id](moment, { quiet });
   const lv = Number(moment.level.slice(1));
   const v = ensureVeil();
-  const tint = moment.blood && !prefs.get().softenBlood ? '#650e19' : '#000';
-  v.style.background = `radial-gradient(ellipse at center,transparent 35%,${tint} 100%)`;
+  const tint = moment.blood && !prefs.get().softenBlood ? 'var(--stain)' : 'var(--after-dark)';
+  v.style.background = `radial-gradient(ellipse at 48% 42%,var(--lamplight),transparent 34%,${tint} 100%)`;
   v.style.transitionDuration = '.6s';
   const peak = [0.35, 0.6, 0.85][lv - 1];
   const hold = [1200, 1800, 2600][lv - 1];

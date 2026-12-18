@@ -55,7 +55,7 @@ export function trace(frame, level, state, draft) {
   if (level.streaks && dark) {
     layer += `<g fill="var(--developed)" stroke="var(--developed)" stroke-width=".72">${dot(level.center)}${rays(level).map(point => line(level.center, point) + dot(point)).join('')}</g>`;
   }
-  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="#370f12"/><g fill="#ca8b64">${frame.dust.map(dot).join('')}</g>`;
+  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="var(--wine-dark)"/><g fill="var(--flame)">${frame.dust.map(dot).join('')}</g>`;
   return `<div class="g4-registered" style="transform:translate(${(transform?.dx ?? 0)*100}%,${(transform?.dy ?? 0)*100}%)"><img draggable="false" alt="" src="${asset(`img/g4-${background}.webp`)}"><svg viewBox="0 0 150 100" aria-hidden="true">${layer}</svg></div>`;
 }
 

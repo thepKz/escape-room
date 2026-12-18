@@ -374,7 +374,7 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
     zm.style.transform = `scale(${S.z})`;
     const f = [];
     if (S.negative) f.push('var(--negative-filter)');
-    if (S.redlight) f.push('sepia(1) hue-rotate(-50deg) saturate(4) contrast(1.3) brightness(.8)');
+    if (S.redlight) f.push('var(--safelight-filter)');
     const lv = L();
     if (lv.strips && S.strip && S.cur === 'F11') f.push(`brightness(${(0.5 + S.strip * 0.04).toFixed(2)}) contrast(1.1)`);
     zm.querySelector('.g4-layer').style.filter = f.join(' ');

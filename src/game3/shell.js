@@ -243,7 +243,7 @@ export class Shell {
         <div role="status" id="feedback"></div>
         <div class="actions">
           ${copy ? `<button data-action="visit" data-id="${esc(id)}">Về bản gốc</button>` : ''}
-          <button data-back>Bước trước</button><button class="primary" data-stage>Bước tiếp</button>
+          <button data-back>Bước trước</button><button data-reset>Đặt lại</button><button class="primary" data-stage>Bước tiếp</button>
           <button class="primary" data-action="submit">${esc(label)}</button>
         </div>
       </div>`;
@@ -267,6 +267,7 @@ export class Shell {
       },
     });
     this.instrument = active;
+    this.main.querySelector('[data-reset]').onclick = () => active.reset();
     refresh(state.drafts[id] || device.initial);
     this.submit = () => {
       if (this.instrument !== active || state.current !== id) return;

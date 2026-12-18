@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 import { water, inspect } from '../tests/naive-g235.mjs';
+import { secondTape } from '../tests/naive-radio.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const start = Date.now();
@@ -225,7 +226,8 @@ function permutations(items) {
   return items.flatMap(item => permutations(items.filter(other => other !== item)).map(rest => [item, ...rest]));
 }
 
-async function radio({ page, hit, text, body, look }) {
+async function radio(player) {
+  const { page, hit, text, body, look } = player;
   const main = page.locator('main');
   const button = name => main.getByRole('button', { name, exact:true });
   const menu = caption => main.locator('select:visible').filter({ hasText:caption });
@@ -303,7 +305,7 @@ async function radio({ page, hit, text, body, look }) {
   }
   await hit('Thử mạch');
   await text('T4', main).waitFor();
-  return 'T1–T3';
+  return secondTape(player, main);
 }
 
 async function chart({ page, hit, text, look }) {

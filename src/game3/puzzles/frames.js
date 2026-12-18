@@ -15,7 +15,7 @@ export function frames({ input, results }) {
     initial: { slot: 0, time: times[0], frames: Array(slots).fill(null) },
     valid: ({ slot, time, frames: ids }) => valid(slot, 0, slots - 1) && times.includes(time) &&
       Array.isArray(ids) && ids.length === slots && ids.every(id => id === null || lookup(id)),
-    clue: `Tháp ${startTower} / ${results.T7.pulse.join(' / ')} giây`,
+    clue: `Tháp ${startTower}, đỏ ${signed(results.T6.offset)} phút / ${results.T7.pulse.join(' / ')} giây`,
     reference: `<div class="paper"><b>15/11 / Tháp ${esc(startTower)}</b><p>Đỏ ${esc(signed(results.T6.offset))} phút / Khoảng giây ${esc(results.T7.pulse.join(' / '))}</p>Đầu vào ${esc(firstHole)} / Cuối ra ${esc(lastHole)}</div>
       <p>Chọn giờ đỏ để lọc khung. Chạm lại kẹp đang chọn để tháo khung.</p>`,
     render({ time, slot, frames: ids }) {

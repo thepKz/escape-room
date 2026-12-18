@@ -1,4 +1,5 @@
-import { button, el, text } from './dom.js';
+import { button, el, fold, text } from './dom.js';
+import { lessonFor, lessons } from './instructions.js';
 import { faceImage, image } from './board.js';
 import { spotlight } from '../shared/mission.js';
 import { layerNames } from './ui-overlay.js';
@@ -16,27 +17,28 @@ function suggest(ui, level = 1) {
   const layer = focus.overlays.find(name => !state.proofs[name]);
   const full = game.sheet(state).threads.length === game.dossier.scoring.threadsPerFocus;
   const actions = [['Để sau']];
-  const body = [text(focus.hints[level - 1])];
-  if (level < 3) actions.push([`Gợi ý ${level + 1}/3`, () => suggest(ui, level + 1), true]);
+  const lesson = level === 1 && lessonFor(game, state.view);
+  const body = lesson ? [text(lesson.task), fold('Xem mẫu', text(lesson.example))] : [text(focus.hints[level - 1])];
+  if (level < 3) actions.push([`Gợi ý ${level + 1}`, () => suggest(ui, level + 1), true]);
   if (level >= 2 && missing) {
     const index = missing.group;
     const [first, , second] = focus.evidence[index][0];
     const lines = [first, second];
     const docs = lines.map(id => game.points.get(id).doc.id);
     if (level === 2) {
-      body.push(text(`Đặt hai tờ ${docs.map(caption).join(' và ')} cạnh nhau.`));
+      body.push(text(`Đọc hai tờ ${docs.map(caption).join(' và ')}.`));
     } else {
       body.push(text(`${focus.slots[index]}: ${first} và ${second}.`));
       for (const id of lines) {
         const { doc, point } = game.points.get(id);
         const tool = { uv:'Soi đèn UV', lens:'Phóng to' }[point.detail?.tool];
         if (tool) body.push(text(`${tool} ở ${point.location}.`));
-        actions.push([`${id} / ${caption(doc.id)}`, () => {
+        actions.push([`${id}: ${caption(doc.id)}`, () => {
           ui.openDoc(doc.id, id);
           spotlight(document.querySelector(`[data-point="${id}"]`));
         }]);
       }
-      body.push(text(full ? 'Gỡ dây chưa hợp lý trong Nối ý.' : 'Chạm một dòng để ghim, rồi chạm dòng trên tờ kia. Tự chọn quan hệ.'));
+      body.push(text(full ? 'Gỡ cặp chưa hợp lý trong Nối ý.' : 'Chạm một dòng trên mỗi tờ rồi so hai lời kể.'));
     }
   } else if (level >= 2 && layer) {
     body.push(text(`So hai tờ: ${layerNames[layer]}.`));
@@ -46,7 +48,7 @@ function suggest(ui, level = 1) {
     body.push(text('Đã đủ chứng cứ. Hãy tự viết kết luận.'));
     actions.push(['Trả lời', () => ui.go('focus', { answer:true })]);
   }
-  ui.message(`Gợi ý ${level}/3`, body, actions, 'task-hint');
+  ui.message(lesson ? 'Việc của bạn' : `Gợi ý ${level}`, body, actions, 'task-hint');
 }
 
 function dragPapers(grid, pair) {
@@ -91,7 +93,7 @@ function overview(ui) {
   for (const [id, doc] of game.documents) {
     const person = game.watch.get(id);
     const art = person ? image(person.portrait) : faceImage(id, game.positions.get(id).faces[0]);
-    const tile = el('div', { role:'option', id:'tile-' + id, 'data-paper-id':id, 'aria-label':`${caption(id)} / ${doc.title}`,
+    const tile = el('div', { role:'option', id:'tile-' + id, 'data-paper-id':id, 'aria-label':`${caption(id)}: ${doc.title}`,
       onclick:() => ui.openDoc(id) }, el('img', { src:art, alt:'', draggable:false }), el('strong', {}, caption(id)));
     if (state.pin.startsWith(id)) tile.className = 'pinned';
     grid.append(tile);
@@ -141,8 +143,8 @@ function shoreGuide(ui, page, focus) {
   const name = state.view.name;
   const spec = game.dossier.overlays[name];
   const unread = spec?.points.find(id => !state.opened.includes(id));
-  return { goal:shoreQuestions[state.done], hint:spec?.instruction ?? focus.hints[0],
-    task:page === 'thread' ? 'Chọn hai dòng và cho biết chúng có khớp nhau không.' : 'Đối chiếu các dòng đã mở trên hai tờ.',
+  return { goal:shoreQuestions[state.done], hint:unread ? 'Mở dòng chưa có dấu kiểm trước nhé.' : focus.hints[0],
+    ...(lessonFor(game,state.view) ?? lessons.read),
     target:() => unread ? panel(`[data-source="${unread}"]`) :
       panel('details[open] select, details[open] input, .apparatus select, [name=from], #checkLayer, #submit, .passage') ?? panel('.body button') };
 }

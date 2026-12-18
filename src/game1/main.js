@@ -199,7 +199,7 @@ function pair(first, second) {
     [first, second].every(doc => spec.points.some(id => id.startsWith(doc))));
   if (matches.length === 1) return go('overlay', { name: matches[0][0] });
   if (store.active === 'lam-dao') return go('reader', { doc:first, other:second });
-  toast('Chọn hai lớp trong khay đối chiếu.');
+  toast('Mở So hai tờ rồi chọn thứ bạn muốn so.');
   go('layers');
 }
 

@@ -1,5 +1,4 @@
 :root {
-  --action: #ffd58a;
   --action-hover: #ffe0a3;
   --lamp: #edc37d;
   --ok: #e2c99b;
@@ -10,6 +9,7 @@
   scrollbar-color: var(--patina) var(--bg-1);
 }
 ::selection { color: var(--ink); background: #722735; }
+body .task-hint :is(p + p, summary), body .guide-line { color: var(--lamp); }
 :where(.story14 > img, .guide14 img, .g2-bg, .g2-item img, #brief img, #adjust img) { filter: sepia(.32); }
 body:has(.guide14[open]) #app, body:has(.sf-dlg[open]) .story14 { visibility:hidden; }
 .story14, dialog.guide14, #app .mission14 { font: 400 1rem/1.6 var(--font-ui); color:#faf9f7; }

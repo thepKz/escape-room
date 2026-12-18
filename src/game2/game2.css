@@ -105,7 +105,7 @@
 .g2-spot i { position: relative; display: grid; place-items: center; width: 23px; height: 23px; background: #1d150ea6; border: 1px solid currentColor; border-radius: 50%; transition: transform .18s ease-out; pointer-events: none; }
 .g2-spot i:empty::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .g2-spot.travel i { width: 37px; height: 37px; color: var(--cyan); }
-.g2-spot.locked i, .g2-spot.done i { color: #e7e0d9; opacity: .62; }
+.g2-spot.locked i, .g2-spot.done i { color: var(--dim); background: var(--night); }
 .g2-spot.done svg { width: 15px; }
 .g2-spot.locked i { border-style: dashed; border-width: 2px; }
 .g2-spot span { visibility: hidden; position: absolute; z-index: 3; pointer-events: none; top: calc(50% + 20px); left: 50%; transform: translateX(-50%); background: #19120cf5; padding: 6px 12px; border-radius: 6px; font-size: .85rem; color: var(--ink); width: max-content; max-width: min(220px, 45vw); }

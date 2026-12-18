@@ -31,7 +31,7 @@
 .pulses i { height: 28px; border-top: 3px solid var(--lamp); }
 .pulses i.quiet { border: 1px solid var(--ice); border-width: 0 1px 3px; }
 .pulses i.here, .pulses i.boundary { background: #71603d; }
-.pulses i.playing { background: #ffdd88; }
+.pulses i.playing { background: var(--lamp); }
 .strip input { width: 60px; text-align: center; text-transform: uppercase; }
 .pencil { font: 700 1.2rem monospace; letter-spacing: .06em; text-align: center; overflow-wrap: anywhere; color: var(--lamp); }
 
@@ -52,6 +52,8 @@
 .patchboard > div { position: relative; z-index: 1; }
 .patchboard path { cursor: pointer; stroke: #090604; vector-effect: non-scaling-stroke; stroke-width: 10; }
 .patchboard path + path { stroke-width: 5; }
+.patchboard g[data-key='remove:B'] path + path { stroke-dasharray: 14 4; }
+.patchboard g[data-key='remove:D'] path + path { stroke-dasharray: 5 3; }
 .patchboard .active path + path, .patchboard g:hover path + path { stroke-dasharray: 8 3; }
 .plugs { margin-top: 14px; }
 .plugs span { width: 52px; text-align: center; color: var(--silver); }
@@ -96,12 +98,13 @@
 .disc-plate circle { fill: #17110c; }
 .disc-plate .lit, .disc-plate .metal { fill: var(--lamp); }
 .disc-plate .film { fill: var(--cyan); }
+.disc-plate :is(.lit, .metal, .film) { stroke: var(--ink); stroke-dasharray: 4 3; stroke-width: 3; }
 .disc-plate text { font-size: 16px; }
 .sectors { display: flex; justify-content: space-evenly; gap: 3px; }
 .sectors div { text-align: center; }
 .sectors span { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; background: var(--slot); color: var(--silver); font-size: .82rem; }
 .sectors b { display: block; margin-top: 4px; }
-.sectors .lit { background: var(--lamp); color: var(--navy); }
+.sectors .lit { background: var(--lamp); color: var(--navy); border-radius: 3px; font-weight: 700; }
 
 .timescale, .film, .clips { display: grid; gap: 6px; }
 .film { grid-auto-flow: column; grid-auto-columns: 1fr; background: #120d09; border-block: 5px dashed #957f5d; padding: 10px; margin: 8px 0; }

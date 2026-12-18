@@ -1,3 +1,7 @@
+.case-bench button.btn.primary { background: var(--action); }
+.case-bench button.btn.primary:hover { background: var(--action-hover); }
+.case-bench .bench-progress .signed { border-radius: 4px; }
+.case-bench .bench-progress .current { transform: scaleY(2); outline: 1px solid var(--lamp); outline-offset: 1px; }
 .case-bench:has(.watch-plot):has(.bench-sheet form) {
   & .bench-bar { justify-content:space-between; }
   & .bench-bar h1, & .bench-bar .sf-btn span, & .bench-sheet h2 { display:none; }
@@ -33,7 +37,6 @@
 .watch-plot .flow { stroke: var(--cyan); stroke-width: 4px; stroke-dasharray: 9 5; marker-end: url(#flow); }
 .watch-plot #flow path { fill: var(--cyan); }
 .watch-plot .guide { stroke: #f9f3edba; stroke-width: 1.6px; stroke-dasharray: 4 5; }
-.watch-plot .rock { fill: var(--danger); stroke: var(--bg-0); stroke-width: 2px; }
 .watch-plot #net path, .watch-plot .net { stroke: var(--danger); stroke-width: 2px; }
 .watch-plot .net { fill: url(#net); }
 .watch-plot figcaption { text-align: center; border-top: 1px solid var(--line); }

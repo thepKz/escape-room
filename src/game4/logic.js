@@ -405,7 +405,7 @@ export class Game4Engine {
     if (explained) return;
     if (lv.pieces && Array.isArray(value)) {
       const wrong = lv.answer.value.findIndex((frame,index) => value[index] !== frame);
-      return say(`Xem lại vị trí ${wrong+1}. Đọc cạnh ngược theo mũi tên, đừng nhầm ngày 15.`);
+      return say(`Xem lại ảnh thứ ${wrong+1}. Số ở mép trái phải đọc ngược nhé.`);
     }
     if (lv.bell && Array.isArray(value)) {
       const wrong = lv.answer.value.findIndex((stamp,index) => value[index] !== stamp);
@@ -413,7 +413,7 @@ export class Game4Engine {
     }
     const retry = {
       M3:'Tìm bốn ô có thanh ngang. Vũng nước không có thanh chia.',
-      M4:'So cả hai số nhé. Quá 15% cháy sáng thì mất vạch.',
+      M4:'So cả hai số nhé. Trắng quá 15% thì mất chi tiết.',
       M5:'Bạn cần ba mốc đứng yên và một vệt thật.',
       M6:'So cả bên chân và chỗ sứt ở gót, đừng chỉ nhìn vết sứt.',
       M7:'Yên cần hai ảnh. Cặp vòng tròn ở F07 là bánh xe.',

@@ -189,8 +189,10 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-txt { padding: 10px 12px; }
 .g4-choice { grid-template-columns: 1fr; }
 .g4-rot.up .g4-ph { transform: rotate(180deg); }
-.g4-rot + b::after { content: ''; display: inline-block; margin-left: 8px; border: 5px solid transparent; border-left-color: var(--lamp); }
-.g4-rot.up + b::after { transform: rotate(180deg); }
+.g4-rot + b { color:var(--lamp); }
+.g4-panel:has(.g4-tray) .g4-opts, .g4-opts:has([data-act=pick]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.g4-app .g4-chip { padding-inline:5px; white-space:nowrap; }
+.g4-opt[aria-pressed=true] b { text-decoration:underline; text-underline-offset:3px; }
 .g4-mini {
   min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;
   border: 1px dashed var(--line); background: transparent; color: var(--lamp); font: max(.813rem,13px) var(--font-mono);

@@ -17,12 +17,27 @@ export const MARK_MAX = { shadowRuler: 2, angleRuler: 3, counter: 99 };
 export const levelTools = level => level.tools.filter(tool => TOOL_META[tool]);
 
 export const prompts = {
-  M1:'Chạm ảnh chụp trước tiên.', M2:'Đổi giờ trên dấu in sang giờ tháp.',
-  M3:'Cửa sổ kho sáng ở khung nào?', M4:'Giữ 70% vùng tối, để trắng tối đa 15%.',
+  M1:'Xếp cạnh tăng dần. Đọc ngược mảnh ←.', M2:'Căn giờ máy theo chuông tháp.',
+  M3:'Soi cửa sổ rồi chọn khung có bốn ô tối.', M4:'Giữ 70% vùng tối, để trắng tối đa 15%.',
   M5:'So ba mốc, xem chỗ nào lệch.', M6:'So vòm chân và mép gót giày.',
-  M7:'Yên muốn rửa chung hai ảnh nào?', M8:'Gót nào in sau?',
+  M7:'Tìm hai ảnh Yên muốn rửa chung.', M8:'Tìm dấu gót in sau.',
   M9:'Đo góc giữa hai vạch kề.', M10:'So bóng hai vật ở hai khung.',
   M11:'Soi F12 đến F16 dưới đèn đỏ.', M12:'Chọn bốn ảnh rồi kiểm tra.',
+};
+
+export const assignments = {
+  M1:'Bạn xếp từng mảnh từ số cạnh nhỏ đến lớn nhé.',
+  M2:'Bạn chỉnh phút để dấu in trên ảnh trùng với giờ chuông nhé.',
+  M3:'Bạn soi cửa sổ ở mức 3× rồi chọn mọi ảnh có cửa sáng nhé.',
+  M4:'Bạn thử các mức phơi rồi giữ bản còn rõ cả vạch sáng lẫn vùng tối nhé.',
+  M5:'Bạn căn ba mốc cố định rồi tìm vệt không phải do chuông hay mưa nhé.',
+  M6:'Bạn so vòm chân và gót rồi chọn bản dập trùng cả hai nhé.',
+  M7:'Bạn tìm hai tấm Yên dặn rửa chung lúc 00:38 nhé.',
+  M8:'Bạn căn hai bản can để xem vết nào đè lên vết nào nhé.',
+  M9:'Bạn chấm tâm rồi chấm hai vạch kề nhau để đo góc nhé.',
+  M10:'Bạn đo cả hai bóng trên mỗi ảnh rồi so với chiều cao của vật nhé.',
+  M11:'Bạn bật đèn đỏ rồi xem chấm sáng có di chuyển qua năm khung không nhé.',
+  M12:'Bạn ghim bốn dấu về giờ, vị trí và hai nguồn sáng rồi ký nhé.',
 };
 
 export function gameLinks(links = []) {

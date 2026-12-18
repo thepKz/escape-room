@@ -6,7 +6,7 @@ import reel from '../../data/game4/shore.json';
 import { Campaign } from './campaign.js';
 import { mountBench } from './bench.js';
 import { lightTable } from './light-table.js';
-import { checkShore } from './shore.js';
+import { checkShore, wrongField } from './shore.js';
 import { Game4Engine } from './logic.js';
 import { createUI } from './ui.js';
 import { registerPwa } from '../shared/pwa.js';
@@ -63,4 +63,5 @@ restart.addEventListener('click', () => {
 slot.append(back, restart);
 const firstHeader = document.querySelector('.g4-top');
 dockSafety(firstHeader);
-mountBench(campaign, { firstTitle:'Cuộn I', firstHeader, evidence:lightTable(data, reel), report:ui.report });
+mountBench(campaign, { firstTitle:'Cuộn I', firstHeader, evidence:lightTable(data, reel), report:ui.report,
+  diagnose:(level, values) => wrongField(level, values, data, reel) });

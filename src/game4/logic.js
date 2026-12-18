@@ -391,17 +391,38 @@ export class Game4Engine {
   }
 
   #wrongFx(lv, value, say) {
-    const n = this.#s.wrong[lv.id];
+    let explained = false;
     if (lv.anchors && Array.isArray(value?.anchors)) {
       for (const id of value.anchors) {
         const a = lv.anchors.find((x) => x.id === id);
-        if (a && !a.fixed && a.reject) say(a.reject);
+        if (a && !a.fixed && a.reject) { say(a.reject); explained = true; }
       }
     }
     if (lv.diffs && value?.mark) {
       const d = lv.diffs.find((x) => x.id === value.mark);
-      if (d && !d.real && d.explain) say(d.explain);
+      if (d && !d.real && d.explain) return say(d.explain);
     }
-    say(`Chưa khớp (lần ${n}). Xem lại bằng chứng hoặc xin gợi ý.`);
+    if (explained) return;
+    if (lv.pieces && Array.isArray(value)) {
+      const wrong = lv.answer.value.findIndex((frame,index) => value[index] !== frame);
+      return say(`Xem lại vị trí ${wrong+1}. Đọc cạnh ngược theo mũi tên, đừng nhầm ngày 15.`);
+    }
+    if (lv.bell && Array.isArray(value)) {
+      const wrong = lv.answer.value.findIndex((stamp,index) => value[index] !== stamp);
+      return say(`Giờ ${lv.frames[wrong]} lệch. Máy nhanh hơn tháp, bạn lùi phút rồi đặt lại nhé.`);
+    }
+    const retry = {
+      M3:'Tìm bốn ô có thanh ngang. Vũng nước không có thanh chia.',
+      M4:'So cả hai số nhé. Quá 15% cháy sáng thì mất vạch.',
+      M5:'Bạn cần ba mốc đứng yên và một vệt thật.',
+      M6:'So cả bên chân và chỗ sứt ở gót, đừng chỉ nhìn vết sứt.',
+      M7:'Yên cần hai ảnh. Cặp vòng tròn ở F07 là bánh xe.',
+      M8:'Vết đè cho biết thứ tự, chưa cho biết số người.',
+      M9:'Đặt tâm ở lăng kính, đừng đo từ đỉnh mái.',
+      M10:'Bóng đèn tay ở F04 có nguồn riêng. So từng vật với chiều cao của nó.',
+      M11:'Đèn tàu có đứng yên qua cả năm khung trắng không?',
+      M12:'Bạn cần bốn dấu về giờ, vị trí và hai nguồn sáng. Ảnh không nói được động cơ.',
+    };
+    say(retry[lv.id] ?? lv.hints[0]);
   }
 }

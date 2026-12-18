@@ -25,7 +25,7 @@ export function lightTable(first, reel) {
   const { pairs, stamp, bell } = clockTable(first, reel);
   function reading(level, values) {
     switch (level.kind) {
-      case 'sync': return table([['Tháp','Mộc','Bờ'], [bell.time, pairs[0].moc, pairs[0].shore], ['Màn', pairs[1].moc, pairs[1].shore]]);
+      case 'sync': return table([['Bờ','Mộc','Tháp'], [pairs[0].shore,pairs[0].moc,bell.time], [pairs[1].shore,pairs[1].moc,'Màn']]);
       case 'teeth': return `B${level.start} / ${level.stamp} bờ / ${level.step} lỗ/khung/${level.cadence} phút<br>Màn +${level.holes[0]} lỗ / Rời +${level.holes[1]} lỗ`;
       case 'seam': return `<div class="g4-seams">${Object.entries(level.pieces).map(([key, edges]) =>
         `<b>${key}<br>${(key === values.reverse ? [...edges].reverse() : edges).join(' : ')}</b>`).join('')}</div>`;

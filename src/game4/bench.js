@@ -15,7 +15,7 @@ function control([name, label, spec], value = '') {
 const button = (name, label, primary = false) => `<button class="btn ${primary ? 'primary' : ''}" type="button" data-bench="${name}">${label}</button>`;
 const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
 
-export function mountBench(campaign, { firstTitle, firstHeader, evidence, report }) {
+export function mountBench(campaign, { firstTitle, firstHeader, evidence, report, diagnose }) {
   const book = campaign.book;
   const app = document.querySelector('#app');
   const desk = document.createElement('section');
@@ -31,7 +31,8 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   const mount = html => {
     content.innerHTML = html;
     const level = campaign.level;
-    help.update({ goal: content.querySelector('form') ? level.title.toLocaleLowerCase('vi') : '', hint: level?.hints?.[0] });
+    help.update({ goal: content.querySelector('form') ? level.title.toLocaleLowerCase('vi') : '', hint: level?.hints?.[0],
+      task:diagnose && 'Bạn đọc bảng bên cạnh rồi điền các ô theo thứ tự nhé.', target:diagnose && (() => content.querySelector('.bench-evidence')) });
     desk.scrollTop = 0;
     const target = content.querySelector('form') ? content.querySelector('[data-entry]') : content.querySelector('h2');
     target?.focus({ preventScroll:true });
@@ -125,10 +126,11 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
     if (campaign.submit()) { feedback('Đúng rồi'); render(); }
     else {
       const task = content.querySelector('.bench-task');
-      task.textContent = campaign.level.trap;
+      const wrong = diagnose?.(campaign.level, campaign.values);
+      task.textContent = (wrong ? `Xem lại ô “${wrong[1]}”. ` : '') + campaign.level.trap;
       feedback(task.textContent, false);
       task.classList.add('wrong');
-      content.querySelector('[data-entry]').focus();
+      content.querySelector(wrong ? `[data-entry="${wrong[0]}"]` : '[data-entry]').focus();
     }
   });
   app.addEventListener('click', event => {

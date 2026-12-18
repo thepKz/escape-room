@@ -95,14 +95,18 @@ export function shoreCandidates(level, first, reel) {
   }
 }
 
-export function checkShore(level, answer, first, reel) {
+export function wrongField(level, answer, first, reel) {
   const choices = shoreCandidates(level, first, reel);
-  if (choices.length !== 1 || !answer || Object.keys(answer).length !== level.fields.length) return false;
-  return level.fields.every(([key]) => {
+  if (choices.length !== 1 || !answer) return level.fields[0];
+  return level.fields.find(([key]) => {
     const value = answer[key];
     const expected = choices[0][key];
-    if (typeof value !== 'string' && typeof value !== 'number') return false;
-    if (typeof expected === 'number') return /^-?\d+$/.test(value) && Number(value) === expected;
-    return String(value).toUpperCase() === expected;
+    if (typeof value !== 'string' && typeof value !== 'number') return true;
+    if (typeof expected === 'number') return !/^-?\d+$/.test(value) || Number(value) !== expected;
+    return String(value).toUpperCase() !== expected;
   });
+}
+
+export function checkShore(level, answer, first, reel) {
+  return !!answer && Object.keys(answer).length === level.fields.length && !wrongField(level, answer, first, reel);
 }

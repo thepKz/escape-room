@@ -39,7 +39,7 @@ function look() {
     };
     const ring = parseFloat(style.outlineWidth) >= 2 && !node.matches(':focus') && light(style.outlineColor);
     const primary = light(style.backgroundColor) && !node.matches('[aria-pressed]');
-    buttons.push({ point, label, field, input:node.matches('input'), value:field ? (node.selectedOptions?.[0]?.label ?? node.value) : '',
+    buttons.push({ point, label, field, selected:node.matches('[aria-pressed=true]'), input:node.matches('input'), value:field ? (node.selectedOptions?.[0]?.label ?? node.value) : '',
       score:(ring ? 2 : 0) + (primary ? 4 : 0) + Math.min(1,rect.width/400) });
   }
   return { text:lines.join(' ').replace(/\s+/g,' '), buttons:buttons.sort((first,second) => second.score-first.score), dialog:scope !== document.body };
@@ -57,10 +57,25 @@ function decide({ text, buttons, dialog }, memory) {
     if (game) memory.entered = true;
     return game;
   }
-  if (best && !/Kiểm|Nối hai dòng/.test(best.label)) return best;
+  if (best && !best.selected && !/Kiểm|Nối hai dòng|^[+−]$|^Cạnh /.test(best.label)) return best;
   const help = match(/Làm gì tiếp|Nhìn vào đâu/);
+  const times = text.match(/(\d\d:\d\d) → chuông (\d\d:\d\d).*?([+-]?\d+) phút/);
+  if (times && match(/Đặt đồng hồ/i)) {
+    const minutes = stamp => Number(stamp.slice(0,2))*60 + Number(stamp.slice(-2));
+    const delta = minutes(times[2]) - minutes(times[1]) - Number(times[3]);
+    if (delta) return match(delta > 0 ? /^\+$/ : /^−$/);
+    return match(/Đặt đồng hồ/i);
+  }
+  if (/Soi cửa sổ rồi chọn/i.test(text)) {
+    memory.detail = text.match(/chọn khung có ([^.]+)/i)?.[1];
+    return match(/^Soi cửa sổ$/);
+  }
+  if (memory.detail) {
+    const candidate = buttons.find(item => item.label.endsWith(memory.detail) && !item.selected);
+    if (candidate) return candidate;
+    if (match(/^Kiểm tra/)) return match(/^Kiểm tra/);
+  }
   const goal = text.split('Bạn đang tìm:').at(-1).split(/Làm gì tiếp|Nhìn vào đâu/)[0].trim();
-  if (goal && help && !memory.clue && (!best || buttons.some(item => item.field && /^Chọn|^$/.test(item.value)))) return help;
   const clue = memory.clue || '';
   const pieces = buttons.filter(item => /^Cạnh \d+/.test(item.label));
   if (pieces.length && /tăng dần|nhỏ đến lớn/i.test(clue + text)) {
@@ -70,6 +85,7 @@ function decide({ text, buttons, dialog }, memory) {
     };
     return pieces.sort((first,second) => edge(first)-edge(second))[0];
   }
+  if (goal && help && !memory.clue && (!best || buttons.some(item => item.field && /^Chọn|^$/.test(item.value)))) return help;
   const stated = buttons.find(item => !item.field && clue.includes(`“${item.label}”`));
   if (stated) return stated;
   for (const field of buttons.filter(item => item.field)) {
@@ -103,7 +119,7 @@ async function play(width,height,title,goal) {
       }
     }
     const action = decide(screen,memory);
-    const signature = JSON.stringify([text,buttons.map(item => [item.label,item.value]),action?.label,action?.target]);
+    const signature = JSON.stringify([text,buttons.map(item => [item.label,item.value,item.selected]),action?.label,action?.target]);
     if (process.env.TRACE) console.log(name,text,'=>',action?.label,action?.target ?? '',buttons.filter(item=>item.score>=2).map(item=>[item.label,item.score]));
     if (!action || visited.has(signature)) {
       idle += 5;

@@ -85,6 +85,7 @@ export async function story(key, scenes) {
   document.addEventListener('safety:change', tick);
   next();
   dialog.showModal();
+  get('[data-next]').focus({ preventScroll:true });
   await new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
   clearTimeout(timer);
   document.removeEventListener('visibilitychange', tick);

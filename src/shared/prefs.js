@@ -15,7 +15,7 @@ const normalize = (raw) => {
   softenBlood: v.softenBlood !== false,
   textScale: SCALES.has(v.textScale) ? v.textScale : DEFAULTS.textScale,
   reduceMotion: v.reduceMotion === true,
-  seenNotice: v.seenNotice === true,
+  seenNotice: v.seenNotice === true && typeof v.softenBlood === 'boolean',
   };
 };
 let cur = normalize(stored);

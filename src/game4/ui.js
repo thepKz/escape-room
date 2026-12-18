@@ -333,6 +333,8 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   }
 
   function applyView() {
+    const shrink = root.querySelector('[data-act="zout"]');
+    if (shrink) shrink.disabled = S.z <= 1;
     const zm = root.querySelector('.g4-zoom');
     if (!zm) return;
     zm.style.setProperty('--z', S.z);

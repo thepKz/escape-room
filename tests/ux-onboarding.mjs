@@ -68,6 +68,17 @@ export async function firstVisit(browser, base, width, height, audit, capture = 
     await shot('soft');
     assert.match(await find('.trace').evaluate(node => getComputedStyle(node).filter), /grayscale/);
     assert.equal(await find('.trail p').textContent(), caption);
+    for (let index = 1; index < 6; index++) {
+      await hit('.trail .primary');
+      await find('.trace').evaluate(image => image.decode());
+      assert.match(await find('.trace').evaluate(node => getComputedStyle(node).filter), /grayscale/);
+    }
+    await hit('.trail .primary');
+    await hit('#message button:text-is("Trên tàu")');
+    assert.match(await find('#message-title').innerText(), /Chưa chắc/);
+    await hit('#message .primary');
+    await hit('#message button:text-is("Ở Bậc Tây")');
+    assert.match(await find('#message-title').innerText(), /Đúng rồi/);
     await page.reload();
     await find('#app[data-page=reader]').waitFor();
     assert.equal(await page.getAttribute('html','data-soften-blood'),'1');

@@ -4,12 +4,20 @@ import { faceImage, image, portrait } from './board.js';
 import { nextStep } from './next.js';
 import trailPhotos from '../../data/game1/traces.json' with { type:'json' };
 
+function followTrail(ui) {
+  ui.message('Dấu vết dừng ở đâu?', [text('Nhìn lại ba cặp ảnh: xích và tay vịn, hai bậc có dấu giày, xích bến và mảnh vải.')], [
+    ['Xem lại', () => trail(ui)],
+    ['Trên tàu', () => ui.message('Chưa chắc đâu', [text('Ảnh chỉ cho thấy chiếc thuyền ở bến. Bạn chưa thấy ai bước lên cả.')], [['Thử lại', () => followTrail(ui), true]])],
+    ['Ở Bậc Tây', () => ui.message('Đúng rồi', [text('Bạn lần được đường ra bến. So hai dấu gót để biết đôi giày ấy có phải của Minh không.')], [['So đế giày', () => ui.openDoc('D01', 'D01.d'), true]])],
+  ]);
+}
+
 function trail(ui, index = 0) {
   const item = trailPhotos[index];
   const actions = [['Đóng ảnh']];
   if (index) actions.push(['Ảnh trước', () => trail(ui, index - 1)]);
   actions.push(index < trailPhotos.length - 1 ? ['Ảnh tiếp', () => trail(ui, index + 1), true] :
-    ['So đế giày', () => ui.openDoc('D01', 'D01.d'), true]);
+    ['Lần theo dấu', () => followTrail(ui), true]);
   ui.message(item.title + ' (' + (index + 1) + '/6)', [
     el('img', { className:'trace', 'data-blood':item.blood, src:image(item.photo), alt:item.title }),
     text(item.caption),

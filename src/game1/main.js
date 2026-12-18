@@ -96,7 +96,8 @@ function toast(copy) {
 
 function message(heading, body, actions, kind = '') {
   modal.className = kind;
-  if (heading.startsWith('Đã lưu')) feedback(heading);
+  if (heading.startsWith('Đã lưu') || heading === 'Đúng rồi') feedback(heading);
+  if (heading === 'Chưa chắc đâu') feedback(heading, false);
   const label = el('h2', { id:'message-title', tabIndex:-1 }, heading);
   modal.replaceChildren(label, ...body,
     row(actions.map(([copy, action, primary]) => button(copy, () => {
@@ -205,7 +206,7 @@ function signed(focus) {
   const heading = `${focus.id} / Đã ký${store.saved ? ' và lưu' : ''}`;
   feedback(heading);
   message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
-    ['Mở nhật ký', () => go('book')], ['Câu tiếp theo', null, true],
+    ['Mở nhật ký', () => go('book')], ['Câu tiếp theo', () => go('desk'), true],
   ]);
 }
 

@@ -55,11 +55,11 @@ const items = {
   'rang-lat': { name: 'Thanh răng đã lật', desc: 'Mặt ăn khớp đã quay lên. Ghép với sống chìa.' },
   chia: { name: 'Chìa ba rãnh', desc: 'Xoay ở cửa phòng nhật ký, mũi tên lên trên.' },
   'can-phao': { name: 'Giấy can phao', desc: 'Lỗ kim ở chân tháp. Phao mới ở (3,2). Bìa ghi số lô xích phao.' },
-  'dau-nhan': { name: 'Dấu nhận', desc: 'N · Viễn nhận phiếu lúc 22:16, giờ tháp.' },
-  'dau-im': { name: 'Dấu tàu im', desc: 'I · Kênh chính của Sáo Nâu im lúc 23:43, giờ tháp.' },
-  'dau-man': { name: 'Dấu màn', desc: 'M · Tiếp điểm màn khép lúc 23:47, giờ tháp. Kim vẫn 8.' },
+  'dau-nhan': { name: 'Dấu nhận', desc: 'N / Viễn nhận phiếu lúc 22:16, giờ tháp.' },
+  'dau-im': { name: 'Dấu tàu im', desc: 'I / Kênh chính của Sáo Nâu im lúc 23:43, giờ tháp.' },
+  'dau-man': { name: 'Dấu màn', desc: 'M / Tiếp điểm màn khép lúc 23:47, giờ tháp. Kim vẫn 8.' },
   'la-che': { name: 'Lá che hình đá', desc: 'Đường qua phao trôi dẫn vào Răng Lược. Phải phá cặp chấm trắng.' },
-  'dau-troi': { name: 'Dấu trôi', desc: 'T · Sương thấy phao lệch trên lưới ngắm lúc 22:03, giờ tháp.' },
+  'dau-troi': { name: 'Dấu trôi', desc: 'T / Sương thấy phao lệch trên lưới ngắm lúc 22:03, giờ tháp.' },
   'tay-keo': { name: 'Tay kéo', desc: 'Bốn nấc từ 0 đến 3, cùng một hành trình của màn sắt.' },
   'chot-dau': { name: 'Chốt đầu chu kỳ', desc: 'Vạch gài ở ô thứ sáu, tính từ trái sang, ô đầu mang số 1.' },
   'lay-man': { name: 'Lẫy màn', desc: 'Giữ đúng nấc đã thử, không cắt nguồn.' },
@@ -79,19 +79,19 @@ const combine = [
 const numberWheel = '0123456789';
 const nodes = {
   H1: {
-    scene: 'ham-may', label: 'Tủ ba bánh số', rect: rect(73, 16, 21, 36), after: [],
+    scene: 'ham-may', label: 'Tủ ba số', rect: rect(73, 16, 21, 36), after: [],
     text: 'Mở tủ theo vệt muối', mechanism: 'số', lock: digits('315'),
-    prompt: 'Ống giọt: muối cũ 2, nước mới 7. Neo: 4 → 7. Cá: 5 → 6. Trên nắp: “Chỉ phần dâng. Neo – cá – giọt.”',
+    prompt: 'Bạn nhìn vệt muối cũ dưới mỗi ống nhé. Nước dâng từ 4 lên 7 ở neo, 5 lên 6 ở cá, 2 lên 7 ở giọt. Từng ống dâng bao nhiêu?',
     give: ['dau-but', 'dai-do'],
-    reveal: 'Tủ nhả một đầu bút và dải vải dài có đánh số bậc. Thân bút đâu rồi?',
+    reveal: 'Đúng rồi! Trong tủ có đầu bút và dải vải. Bạn thử tìm thân bút dưới máng nhé.',
     hints: [
-      'Có những vòng muối khô nằm dưới mặt nước.',
-      'Mỗi ống chỉ cần một số: phần nước cao hơn vệt cũ.',
-      'Lấy mức mới trừ mức cũ trên từng ống, rồi đọc theo hình khắc trên nắp.',
+      'Bạn nhìn vệt muối ngay dưới mặt nước nhé.',
+      'Ở mỗi ống, bạn chỉ cần đếm từ vệt muối lên mặt nước.',
+      'Neo tăng 3, cá tăng 1, giọt tăng 5. Bạn thử xoay thành 315 nhé.',
     ],
   },
   H2: {
-    scene: 'ham-may', label: 'Máng dầu và giá móc', rect: rect(27, 69, 35, 22), after: [],
+    scene: 'ham-may', label: 'Máng dầu', rect: rect(27, 69, 35, 22), after: [],
     text: 'Vớt vật sáng dưới máng', mechanism: 'cơ khí', lock: dial('7', '247'),
     prompt: 'Vật sáng ở khấc 6 tính từ mép. Vành chặn giữ lại một khấc. Nam châm kẹp ngang không nối dài móc. Chọn móc vừa chạm đáy khe: 2, 4 hay 7 khấc?',
     fit: { parts: ['moc-7', 'nam-cham'], result: 'can-hut', instruction: 'Ghép móc với nam châm trong túi, rồi hạ cần hút xuống máng.' },
@@ -100,7 +100,7 @@ const nodes = {
     hints: [
       'Vật sáng vẫn ở nguyên đó. Nhìn vành chặn trên mép máng.',
       'Thử tính phần móc thực sự lọt xuống dưới vành.',
-      'Bớt một khấc ở mỗi móc. Chọn cái vừa tới vệt sáng, kẹp nam châm rồi hạ vào khe.',
+      'Bạn chọn móc 7, ghép với nam châm rồi hạ xuống máng nhé.',
     ],
   },
   H3: {
@@ -118,7 +118,7 @@ const nodes = {
     ],
   },
   H4: {
-    scene: 'ham-may', label: 'Hai đĩa trên cửa sắt', rect: rect(43, 10, 21, 35), after: ['H3'],
+    scene: 'ham-may', label: 'Cân cửa sắt', rect: rect(43, 10, 21, 35), after: ['H3'],
     text: 'Cân tải để mở thang', mechanism: 'cơ khí', lock: dial('BC', 'ABCD', 'ABCD'),
     tools: ['dai-dong'], missing: 'Khe trên cân vừa một dải giấy ghi dòng điện.',
     prompt: 'Nét bút chỉ 8. Hai đĩa phải có tổng bằng nét bút, chênh nhau đúng 2. Đặt hai quả khác nhau, nhẹ bên trái.',
@@ -157,7 +157,7 @@ const nodes = {
     ],
   },
   S3: {
-    scene: 'thang-xoan', label: 'Ổ nổi ba rãnh', rect: rect(47, 9, 22, 29), after: ['S1', 'S2'],
+    scene: 'thang-xoan', label: 'Ổ ba rãnh', rect: rect(47, 9, 22, 29), after: ['S1', 'S2'],
     text: 'Ghép chìa và mở cửa phòng nhật ký', mechanism: 'cơ khí', lock: digits('312'),
     tools: ['nua-rang'], consume: ['nua-rang'], missing: 'Đặt nửa chìa có răng lên miệng ổ, chưa ép vào sống.',
     prompt: 'Mũi tên sống hướng lên: 1, 3, 2. Thanh răng: 2, 1, 3. Có thể lật cả thanh trước khi ép. Ba tổng phải đều bằng 4.',
@@ -209,7 +209,7 @@ const nodes = {
     ],
   },
   N4: {
-    scene: 'phong-nhat-ky', label: 'Ổ dấu bên gáy sổ', rect: rect(72, 33, 21, 28), after: ['N2', 'N3'],
+    scene: 'phong-nhat-ky', label: 'Gáy sổ', rect: rect(72, 33, 21, 28), after: ['N2', 'N3'],
     text: 'Đóng dấu theo giờ thật và mở buồng đèn', mechanism: 'số',
     lock: dial('TNIM138704', 'IMNT', 'IMNT', 'IMNT', 'IMNT', ...Array(6).fill(numberWheel)),
     tools: ['dau-nhan', 'dau-im', 'dau-man', 'dau-troi'],
@@ -252,7 +252,7 @@ const nodes = {
     ],
   },
   D3: {
-    scene: 'buong-den', label: 'Bàn thử ba thời điểm', rect: rect(32, 46, 30, 30), after: ['D1', 'D2'],
+    scene: 'buong-den', label: 'Bàn thử đèn', rect: rect(32, 46, 30, 30), after: ['D1', 'D2'],
     text: 'Chạy thử rồi xoay chìa ở cửa thang ngoài', mechanism: 'ánh sáng',
     lock: dial('1M01K01K1', ...Array(3).fill(['01', 'MK', '01']).flat()),
     tools: ['cap-lay'], consume: ['cap-lay'],
@@ -377,30 +377,30 @@ function connect(from, to, gate, up, down) {
 }
 
 connect('ham-may', 'thang-xoan', 'H4', rect(44, 47, 21, 18), rect(5, 78, 22, 18));
-addSpot('len-ham-nuoc', 'ham-may', 'Hầm nước · tùy chọn', rect(26, 3, 19, 18), [done('H4')], [{ goto: 'ham-nuoc' }]);
+addSpot('len-ham-nuoc', 'ham-may', 'Hầm nước', rect(26, 3, 19, 18), [done('H4')], [{ goto: 'ham-nuoc' }]);
 addSpot('ve-may', 'ham-nuoc', 'Về Hầm máy', rect(4, 41, 18, 47), [], [{ goto: 'ham-may' }]);
 connect('thang-xoan', 'phong-nhat-ky', 'S3', rect(75, 8, 20, 26), rect(4, 75, 21, 19));
 connect('phong-nhat-ky', 'buong-den', 'N4', rect(76, 5, 20, 25), rect(4, 78, 22, 18));
 
-addSpot('kim', 'ham-may', 'Kim đồng hồ và lời Kha', rect(7, 68, 16, 18), [], [
+addSpot('kim', 'ham-may', 'Kim đồng hồ', rect(7, 68, 16, 18), [], [
   say('Mùi dầu. Một tiếng gõ đều. Kha bảo cả đảo mất điện lúc đèn tắt. Làm sao cho biển tối mà kim vẫn chỉ tám?'),
 ]);
 addSpot('lan-can', 'thang-xoan', 'Lan can thang xoắn', rect(75, 41, 19, 39), [done('H4')], [
   say('Một nét phấn đi lên. Duỗi thẳng thang từ chân đến đỉnh: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24.'),
 ]);
-addSpot('bat-up', 'phong-nhat-ky', 'Bát úp bên sổ giao ca', rect(73, 68, 20, 22), [done('S3')], [
+addSpot('bat-up', 'phong-nhat-ky', 'Bát úp', rect(73, 68, 20, 22), [done('S3')], [
   say('Sáu chiếc bát. Một cái úp. Lời giao ca của Minh: “Bậc trơn. Xuống thì bám tay vịn. Nhớ nghe con gọi.”'),
 ]);
 
 const endings = {
   'got-khuyet': {
     image: '/img/end-ben-sang.jpg', alt: 'Bậc bến ướt trong ánh bình minh',
-    label: 'Xoay chìa, nhìn xuống bậc vôi', rect: rect(42, 11, 22, 27),
+    label: 'Nhìn bậc vôi', rect: rect(42, 11, 22, 27),
     text: 'Cửa mở. Máy vẫn gõ đều dưới hầm. Dấu gót khuyết của Minh in trên vôi, chỉ có chiều đi xuống. Khăn trên tay vịn vừa xổ, để lộ số lô xích phao trên hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao.',
   },
   'khan-xo': {
     image: '/img/end-giong-noi.jpg', alt: 'Máy thu và cuộn băng bên cửa sổ nhìn ra tháp',
-    label: 'Xoay chìa, nhìn dọc tay vịn', rect: rect(70, 12, 23, 29),
+    label: 'Nhìn tay vịn', rect: rect(70, 12, 23, 29),
     text: 'Cửa mở. Nhìn xuống cuối thang, thấy một đầu khăn đang bay trên tay vịn. Dưới khăn, số lô trên mắt xích trùng với lô xích phao ở hoá đơn. Ông xuống bằng thứ đáng lẽ phải giữ phao. Máy vẫn gõ. Trên bậc vôi, gót khuyết của Minh không có dấu trở lên.',
   },
 };

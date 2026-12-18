@@ -95,7 +95,7 @@ export function attachFurniture(ui, picture, spots, viewport) {
     const box = spots.getBoundingClientRect();
     const name = furnitureAt(ui.engine.state.scene, (event.clientX - box.left) * 100 / box.width,
       (event.clientY - box.top) * 100 / box.height, ui.spotIds());
-    if (!name) return;
+    if (!name) return ui.tell('Gió lùa qua khe cửa. Bạn thử chỗ có vòng sáng nhé.');
     const lines = remarks[name].filter(line => line !== previous);
     previous = lines[Math.floor(Math.random() * lines.length)];
     ui.tell(previous);

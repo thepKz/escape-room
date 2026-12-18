@@ -2,6 +2,7 @@ import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { element, button, image, icon } from './controls.js';
 import { attachFurniture } from './furniture-fx.js';
+import { load, save } from '../shared/storage.js';
 
 const rooms = {
   'ham-nuoc': { light: [52.4, 11.8], ambience: 'quiet' },
@@ -34,17 +35,20 @@ export function createScene(ui) {
   }, icon.fit, 'zoom-scene');
   const edgeL = element('div', 'g2-edge l');
   const edgeR = element('div', 'g2-edge r');
+  let target;
   const edges = () => {
     const room = viewport.scrollWidth - viewport.clientWidth;
     stage.dataset.l = viewport.scrollLeft > 4 ? '1' : '0';
     stage.dataset.r = viewport.scrollLeft < room - 4 ? '1' : '0';
+    const center = target?.offsetLeft - viewport.scrollLeft;
+    stage.dataset.toward = center < 22 ? 'left' : center > viewport.clientWidth - 22 ? 'right' : '';
   };
   const center = () => requestAnimationFrame(() => {
     viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
     edges();
   });
   viewport.addEventListener('scroll', edges, { passive: true });
-  addEventListener('resize', center);
+  addEventListener('resize', center, { signal: ui.controller.signal });
   stage.append(viewport, edgeL, edgeR, zoom);
 
   function ambience() {
@@ -88,7 +92,11 @@ export function createScene(ui) {
     const focused = document.activeElement?.dataset.id;
     spots.replaceChildren(...ui.spotIds().map((id) => {
       const { label, rect, requires } = ui.data.hotspots[id];
-      const spot = button(label, () => ui.onSpot(id), '', 'g2-spot');
+      const spot = button(label, () => {
+        if (id === 'H1') save('game2:firstTouch', true);
+        spot.classList.remove('teach');
+        ui.onSpot(id);
+      }, '', 'g2-spot');
       spot.dataset.id = id;
       spot.dataset.drop = id;
       const done = flags[`done:${id}`];
@@ -112,7 +120,8 @@ export function createScene(ui) {
 
   const press = () => {
     stage.classList.add('reveal');
-    ui.after('reveal', () => stage.classList.remove('reveal'), 2500);
+    ui.tell('Bạn có thể chạm vào từng vòng sáng nhé.');
+    ui.after('reveal', () => stage.classList.remove('reveal'), 2000);
   };
   view.addEventListener('pointerdown', () => ui.after('press', press, 580));
   for (const type of ['pointerup', 'pointerleave', 'pointercancel']) view.addEventListener(type, () => clearTimeout(ui.timers.press));
@@ -124,5 +133,28 @@ export function createScene(ui) {
       stage.classList.toggle('still', centered);
     }
   });
-  return { stage, render, ambience, furniture };
+  let lastTap = 0;
+  spots.addEventListener('click', event => {
+    if (event.target !== spots || !zoom.offsetWidth) return;
+    if (event.timeStamp - lastTap < 340 && lastTap) zoom.click();
+    lastTap = event.timeStamp;
+  });
+  function aim() {
+    if (!target || ui.engine.state.flags.won) return;
+    if (document.hidden || document.querySelector('dialog[open]')) {
+      ui.after('aim', aim, 5000);
+      return;
+    }
+    viewport.scrollTo({ left:target.offsetLeft - viewport.clientWidth / 2, behavior:ui.reduced() ? 'instant' : 'smooth' });
+    target.classList.add('teach');
+    ui.tell(ui.direction);
+  }
+  function guide(id) {
+    target = spots.querySelector(`[data-id="${id}"]`);
+    target?.classList.add('target');
+    if (id === 'H1' && !load('game2:firstTouch', false)) target?.classList.add('teach');
+    requestAnimationFrame(edges);
+    ui.after('aim', aim, 90000);
+  }
+  return { stage, render, ambience, furniture, guide, reveal:press };
 }

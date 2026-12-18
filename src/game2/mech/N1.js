@@ -11,7 +11,7 @@ export default instrument({
     return `<div class="trace" data-drop="paper">
       <div class="carbon ${mirror ? 'reflected' : ''}"><strong>GIỮ TIN</strong>${holes(pair)}</div>
       ${key('mirror', `${art('guong')}${mirror ? 'Cất gương' : 'Soi gương'}`, `data-drag ${pressed(mirror)}`)}</div>
-      <output>${mirror ? 'Ảnh trong gương' : 'Tờ than'} · Lỗ ${pair.join(' và ')}</output>
+      <output>${mirror ? 'Ảnh trong gương' : 'Tờ than'} / Lỗ ${pair.join(' và ')}</output>
       <div class="slips">${Object.entries(receipts).map(([id, marks]) =>
         key(id, `Liên ${id}${holes(marks)}`, `${pressed(id === slip)} aria-label="Liên ${id}, lỗ ${marks.join(' và ')}" data-drag`)).join('')}</div>
       <small>Liên vừa kẹp sẽ nhả chìa cơ trên giá để mở hộc.</small>`;

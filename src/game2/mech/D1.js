@@ -10,7 +10,7 @@ export default instrument({
       const covered = blocked[position].includes(index);
       return `<div class="${covered ? 'covered' : ''}">${label}<i></i>${covered ? 'Chắn' : 'Thông'}</div>`;
     }).join('')}</div><div class="seaward" aria-hidden="true"><i></i>${position === 0 ? '<i></i>' : ''}</div>
-    <output>Nấc ${position} · Từ tàu: ${position ? 'chỉ còn phao' : 'hai chấm trắng'}</output></div>
+    <output>Nấc ${position} / Từ tàu: ${position ? 'chỉ còn phao' : 'hai chấm trắng'}</output></div>
     ${slide('handle', 'Tay kéo', position, 0, 3)}
     <div class="ticks">${series(4, (index) => `<span>${index}</span>`)}</div>`,
   encode: (position) => String(position),

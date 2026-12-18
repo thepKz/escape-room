@@ -50,20 +50,20 @@ function note(label, text) {
 }
 
 const cues = {
-  H1: 'Chỉ phần dâng · Neo – cá – giọt',
-  H2: 'Khấc 6 · Vành chặn 1 khấc',
-  H3: 'Lỗ 1, 4, 9, 11 · Hai dấu nối',
-  H4: 'Tổng 8 · Chênh 2 · Trái nhẹ',
-  S1: 'Vôi 2 + 5 · Dầu 5 + 6',
-  S2: 'Tiếng dội · Sau 2 ô',
-  S3: 'Ba rãnh · Mỗi rãnh 4',
-  N1: 'Góc rách trên phải · Lỗ 1, 4',
-  N2: 'Chuông 23:30 · Màn 23:47',
+  H1: 'Nước dâng bao nhiêu ở neo, cá, giọt?',
+  H2: 'Móc nào chạm vạch 6 nếu vành giữ mất 1?',
+  H3: 'Hai dấu cùng lọt cặp lỗ nào?',
+  H4: 'Tổng là 8. Bên trái nhẹ hơn 2 nhé.',
+  S1: 'Bậc nào dính cả vôi lẫn dầu?',
+  S2: 'Tiếng nào dội lại sau 2 ô?',
+  S3: 'Làm sao cho mỗi rãnh đủ 4?',
+  N1: 'Soi gương rồi tìm tờ khớp hai lỗ nhé.',
+  N2: 'Chuông kêu lúc 23:30. Màn khép lúc nào?',
   N3: 'Phao cũ → Phao mới',
   N4: 'Sớm nhất bên trái',
-  D1: 'Kho sáng · Bậc sáng',
-  D2: 'Đầu vòng · Ô 6',
-  D3: 'Kim 8 · Màn 23:47',
+  D1: 'Che đèn cao, giữ sáng kho và bậc nhé.',
+  D2: 'Bạn đếm từ ô 6 thử xem.',
+  D3: 'Kim chỉ 8. Kéo màn lúc 23:47 nhé.',
   W3: 'Chia đều cho bình lớn và vừa',
   W4: 'Mực nước / vạch đồng',
   W6: 'Dấu nổi / số cần dập',
@@ -130,7 +130,7 @@ export function openZoom(ui, id, text, target) {
     if (!owned) slot.classList.add('missing');
     body.append(slot);
     if (assemble) {
-      const join = button(`Ghép ${ui.data.items[recipe.a].name.toLowerCase()} và ${ui.data.items[recipe.b].name.toLowerCase()}`, () => {
+      const join = button(`Ghép hai món`, () => {
         dismiss();
         const result = ui.combine(recipe.a, recipe.b);
         if (result) ui.onSpot(id, result);
@@ -144,7 +144,7 @@ export function openZoom(ui, id, text, target) {
 }
 
 export function offering(ui, text) {
-  const { body, dismiss } = panel(ui, 'Bát úp bên sổ giao ca', 'offering');
+  const { body, dismiss } = panel(ui, 'Bát úp', 'offering');
   const choices = { 'hương': '/img/g2-item-incense.webp', 'cháo': '/img/g2-item-bowl-porridge.webp', 'nước': '/img/g2-item-cup.webp', 'gạo muối': '/img/g2-item-dish-salt-rice.webp' };
   const order = [];
   const tray = element('div', 'tray');
@@ -157,7 +157,7 @@ export function offering(ui, text) {
     const choice = button(name, () => {
       order.push(name);
       choice.disabled = true;
-      status.textContent = order.join(' · ');
+      status.textContent = order.join(' / ');
       if (order.length !== 4) return;
       const moment = ui.scares.emit(ui.engine.state.scene, 'offering:arranged', { order });
       if (moment) dismiss();
@@ -179,7 +179,7 @@ export function chooseExit(ui, text) {
     const frame = element('div', 'seaward');
     frame.append(element('span', '', time));
     for (let index = 0; index < lamps; index++) frame.append(element('i'));
-    if (time === '23:48') frame.append(element('b', '', '3 · 1 · 2'));
+    if (time === '23:48') frame.append(element('b', '', '3 / 1 / 2'));
     replay.append(frame);
   }
   const door = note('Dấu trên cửa', text);
@@ -224,7 +224,7 @@ export function showEnding(ui) {
     check.body.querySelector('button').focus();
   });
   body.append(image(ending.image, ending.alt, 'ending-photo'), note('Chuyện cuối tháp', ending.text),
-    element('p', 'totals', `${ui.engine.progress().done} chốt · ${Math.floor(seconds / 60)} phút ${seconds % 60} giây · ${wrong} lần sai · ${totalHints} gợi ý`),
+    element('p', 'totals', `${ui.engine.progress().done} chốt / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
     report(ui), link('Tiếp đến Tín Hiệu Cuối', './game3.html'), replay, link('Về trang chính', './index.html'));
   body.querySelector('summary').focus({ preventScroll: true });
 }

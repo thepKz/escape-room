@@ -9,7 +9,7 @@ function frame(settings, index) {
   const lit = power && low;
   const status = `${high ? 'Hai chấm' : 'Một chấm'}${lit ? ', nhịp 3, 1, 2' : ''}`;
   return `<div><strong>${times[index]}</strong>
-    <div class="seaward" role="img" aria-label="${status}"><i></i>${high ? '<i></i>' : ''}${lit ? '<b>3 · 1 · 2</b>' : ''}</div>
+    <div class="seaward" role="img" aria-label="${status}"><i></i>${high ? '<i></i>' : ''}${lit ? '<b>3 / 1 / 2</b>' : ''}</div>
     <output>Kim ${power ? '8' : '0'}</output>
     ${settings.map((active, lever) => {
       const label = lever === 1 ? (active ? 'Kín' : 'Mở') : (active ? 'Bật' : 'Tắt');

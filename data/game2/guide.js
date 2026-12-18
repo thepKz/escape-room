@@ -5,7 +5,7 @@ export const guides = {
       ['g2-bac-tay.jpg', 'Bạn theo đội tìm kiếm lên đảo sau bão. Minh, người gác đèn, chưa về.'],
       ['g2-buong-den.jpg', 'Kha bảo cả đảo mất điện. Nhưng người dưới bến vẫn thấy ánh sáng hắt ra từ cửa kho.'],
       ['g2-tu-dien.jpg', 'Cây kim nhỏ trên mặt đồng hồ cho biết đèn còn ăn điện không. Sao nó vẫn chỉ số tám?'],
-      ['g2h-ham-may-a.webp', 'Muốn kiểm tra đường điện, bạn phải vào hầm máy. Thử nhìn dưới gầm bàn xem có gì nhé.'],
+      ['g2h-ham-may-a.webp', 'Muốn kiểm tra đường điện, bạn phải vào hầm máy. Thử mở cái tủ sắt bên phải nhé.'],
     ],
     terms: ['Kim là cây chỉ số trên đồng hồ đo điện.', 'Phao là vật nổi đánh dấu lối đi cho tàu.', 'Màn sắt kéo qua đèn để che ánh sáng.', 'Liên là một bản của cùng tờ giấy.', 'Cam là miếng điều khiển số lần đèn chớp.'],
     traces: {

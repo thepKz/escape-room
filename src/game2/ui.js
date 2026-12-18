@@ -4,17 +4,27 @@ import { load, save } from '../shared/storage.js';
 import scareData from '../../data/shared/scares.json' with { type: 'json' };
 import { createScares, createScareStage } from './scares.js';
 import { createScene } from './scene.js';
+import { mission, showTrace } from './mission.js';
+import { guides } from '../../data/game2/guide.js';
 import { playClock } from './clock.js';
 import { bindDrag } from './drag.js';
 import { element, button, link, itemImage, icon, panel } from './controls.js';
 import { openLock, openZoom, offering, chooseExit, showEnding } from './workshop.js';
 
 const rooms = {
-  'ham-nuoc': 'Hầm phụ. Tìm ống rút nước. Có thể về Hầm máy bất cứ lúc nào.',
-  'ham-may': 'Kha nói cả đảo mất điện. Sao biển tối mà kim vẫn chỉ tám?',
-  'thang-xoan': 'Một vệt phấn đi lên. Có tiếng chân ngay trên đầu.',
-  'phong-nhat-ky': 'Mùi giấy ướt. Sáu chiếc bát, một cái úp.',
-  'buong-den': 'Nhìn từ tàu, hai chấm trắng chỉ đường vào bến nào?',
+  'ham-nuoc': 'Tìm ống rút nước nhé. Bạn có thể quay về bất cứ lúc nào.',
+  'ham-may': 'Chạm vòng vàng trên tủ sắt bên phải nhé.',
+  'thang-xoan': 'Bạn nhìn xem bậc nào dính cả dầu lẫn vôi nhé.',
+  'phong-nhat-ky': 'Hộc tủ hơi hé. Thử kéo ra xem ai nhận giấy báo nhé.',
+  'buong-den': 'Bạn thử che đèn cao mà không tắt đèn kho nhé.',
+};
+
+const tasks = {
+  H1:'mã tủ sắt', H2:'vật sáng dưới máng', H3:'vệt ghi dòng điện', H4:'cách mở cửa thang',
+  S1:'bậc dính dầu và vôi', S2:'tiếng chuông thật', S3:'cách mở ổ khóa',
+  N1:'tờ giấy nhận', N2:'giờ trên tháp', N3:'lối phao chỉ', N4:'thứ tự các dấu',
+  D1:'cách che đèn', D2:'nhịp chớp ở bậc', D3:'lối ra thang ngoài',
+  W1:'ống đồng', W2:'vòng da', W3:'cách chia nước', W4:'cách vặn van', W5:'giấy khô', W6:'cách mở hòm',
 };
 
 export class GameUI {
@@ -54,7 +64,7 @@ export class GameUI {
     };
     signal.addEventListener('abort', prefs.onChange(sync));
     document.addEventListener('safety:change', sync, { signal });
-    this.tell(rooms[this.engine.state.scene]);
+    this.tell(this.direction);
     const first = () => {
       if (this.started) return;
       this.started = true;
@@ -62,6 +72,7 @@ export class GameUI {
     };
     this.root.addEventListener('pointerdown', first, { signal, capture: true });
     document.addEventListener('keydown', (event) => {
+      if (event.target.closest('.guide14')) return;
       first();
       if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || this.engine.state.flags.won) return;
       const key = event.key.toLowerCase();
@@ -130,13 +141,18 @@ export class GameUI {
     journal.append(this.title, this.message);
     const tools = element('nav', 'g2-tools');
     this.bag = button('Túi đồ', () => this.openInventory(), icon.bag);
-    tools.append(this.bag, button('Tìm vật', () => this.find(), icon.lens), button('Gợi ý', () => this.hint(), icon.bulb));
+    this.mission = mission(2);
+    this.trace = button('Xem dấu', () => showTrace(guides[2].traces[this.engine.state.scene]), icon.lens);
+    this.list = button('Tìm vật', () => this.find(), icon.lens);
+    const reveal = button('Chỉ chỗ chạm', () => this.scene.reveal(), icon.bulb);
+    reveal.title = 'Cho tôi thấy chỗ chạm được';
+    tools.append(this.bag, this.trace, this.list, reveal);
     this.inventory = element('div', 'g2-inv');
     this.inventory.setAttribute('role', 'group');
     this.inventory.setAttribute('aria-label', 'Vật đang mang');
     const bar = element('footer', 'g2-bar');
     bar.append(journal, tools, this.inventory);
-    this.root.replaceChildren(top, this.scene.stage, bar);
+    this.root.replaceChildren(top, this.mission, this.scene.stage, bar);
     bindDrag(this.root, (source, over) => {
       const id = source.dataset.item;
       if (!id || !over || this.current) return;
@@ -187,6 +203,21 @@ export class GameUI {
     this.root.classList.toggle('quiet', this.scares.quiet);
   }
 
+  updateGoal() {
+    const { scene, flags } = this.engine.state;
+    const optional = !!this.data.scenes[scene].optional;
+    const active = this.data.goals.find(goal => !!goal.optional === optional && !flags[`done:${goal.id}`] &&
+      goal.after.every(id => flags[`done:${id}`]) && this.data.hotspots[goal.id].scene === scene);
+    const door = this.spotIds().find(id => id.startsWith('len-') && id !== 'len-ham-nuoc');
+    const id = active?.id || door || (optional ? 've-may' : 'D3');
+    const spot = this.data.hotspots[id];
+    this.trace.hidden = optional;
+    this.list.hidden = !optional;
+    this.direction = active && ['H1','S1','N1','D1','W1'].includes(id) ? rooms[scene] : `Thử chạm vào đây nhé: ${spot.label.toLowerCase()}.`;
+    this.mission.update({ goal: tasks[id] || spot.label.toLowerCase(), nextHint: `${this.direction} ${active?.hints[0] || 'Nhìn mũi tên trong phòng nhé.'}` });
+    this.scene.guide(id);
+  }
+
   render() {
     const { scene } = this.engine.state;
     const { done, total } = this.engine.progress(!!this.data.scenes[scene].optional);
@@ -194,6 +225,7 @@ export class GameUI {
     this.progress.textContent = `${done}/${total}`;
     this.progress.title = `Đã hoàn thành ${done} trong ${total} chốt`;
     this.scene.render();
+    this.updateGoal();
     this.renderInventory();
     this.renderSound();
   }
@@ -221,7 +253,7 @@ export class GameUI {
     const focused = this.inventory.contains(document.activeElement);
     this.inventory.hidden = !inventory.length;
     this.bag.setAttribute('aria-label', `Túi đồ, ${inventory.length} vật`);
-    this.bag.lastChild.textContent = inventory.length ? `Túi đồ · ${inventory.length}` : 'Túi đồ';
+    this.bag.lastChild.textContent = inventory.length ? `Túi đồ / ${inventory.length}` : 'Túi đồ';
     const id = this.selected || preferred || inventory.at(-1);
     this.inventory.replaceChildren();
     if (id) {
@@ -241,7 +273,7 @@ export class GameUI {
     if (this.selected && this.selected !== id) return this.combine(this.selected, id);
     this.selected = this.selected ? null : id;
     const item = this.data.items[id];
-    this.tell(this.selected ? `${item.name}. ${item.desc} Chạm đích hoặc vật để ghép.` : rooms[this.engine.state.scene]);
+    this.tell(this.selected ? `${item.name}. ${item.desc} Chọn vật muốn ghép nhé.` : this.direction);
     this.renderInventory();
     audio.click();
   }
@@ -318,14 +350,14 @@ export class GameUI {
     if (has('win')) { this.syncClock(); showEnding(this); return; }
     if (has('locked')) {
       const missing = spot.requires.filter(({ flag }) => !flags[flag]).map(({ flag }) => this.data.hotspots[flag.split(':')[1]].label);
-      this.tell(`Chưa mở được. Kiểm tra trước: ${missing.join(', ')}.`);
+      this.tell(`Bạn thử ${missing[0].toLowerCase()} trước nhé.`);
       audio.tone(140, .12, 'triangle');
       return;
     }
     if (has('gotoScene')) {
       this.render();
       this.title.focus({ preventScroll: true });
-      this.tell(`${rooms[this.engine.state.scene]} Đã lưu.`);
+      this.tell(this.direction);
       if (!this.scares.quiet && !this.reduced()) audio.creak();
       return;
     }
@@ -385,10 +417,10 @@ export class GameUI {
       const goal = goals.find(({ id }) => id === focus.value);
       const spot = this.data.hotspots[goal.id];
       const shown = this.engine.state.hints[goal.id] || 0;
-      location.textContent = `${this.data.scenes[spot.scene].name} · ${spot.label}`;
+      location.textContent = `${this.data.scenes[spot.scene].name} / ${spot.label}`;
       list.replaceChildren(...goal.hints.slice(0, shown).map((text) => element('li', '', text)));
       next.hidden = shown >= goal.hints.length;
-      next.lastChild.textContent = `Mở gợi ý ${shown + 1}/${goal.hints.length}`;
+      next.lastChild.textContent = `Gợi ý ${shown + 1}/${goal.hints.length}`;
       next.setAttribute('aria-label', next.lastChild.textContent);
     };
     focus.onchange = update;
@@ -413,7 +445,7 @@ export class GameUI {
     const guide = element('details');
     guide.append(element('summary', '', 'Cách chơi'), element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
     body.append(guide);
-    toggle('Chế độ yên tĩnh', this.scares.quiet, enabled => this.scares.setQuiet(enabled)).dataset.quietToggle = '';
+    toggle('Yên tĩnh', this.scares.quiet, enabled => this.scares.setQuiet(enabled)).dataset.quietToggle = '';
     toggle('Không thời gian', this.clock.timeless, (enabled) => { this.clock.setTimeless(enabled); this.updateWeather(); });
     body.append(element('small', '', 'Bão không làm bạn thua. Tắt thời gian để ngừng bão dâng.'),
       button('Tiếp tục', dismiss, '', 'primary'), link('Lưu và thoát', './index.html'));

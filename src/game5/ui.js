@@ -1,9 +1,10 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions, readings, offshoreTasks, corrections } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide, shortGuide } from '../../data/game5/questions.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
+import { feedback as respond } from '../game2/feedback.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save, reset } from '../shared/storage.js';
@@ -105,7 +106,8 @@ function onPlace(commit,mark) {
     state.settings.range=Math.round(distance(state.marks.T,state.ship));
     if (commit) renderTool();
   }
-  if (commit && !['sight','ruler','dividers'].includes(state.tool)) savePoint();
+  if (commit && ['ruler','dividers'].includes(state.tool) && state.level.n >= 4) renderTool();
+  if (commit && ['fix','plot'].includes(state.tool)) savePoint();
   updateReading();
 }
 
@@ -192,7 +194,7 @@ function open(id) {
   const origin=({7:'F40',9:'F54',10:'M'})[level.n]??'S';
   Object.assign(state,{
     teach:level.n === 1 && !done && !load('game5:firstMeasure', false),
-    level, marks, tool:level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
+    level, marks, tool:level.n === 4 ? 'ruler' : level.tool, startMark:origin, nextLight:'markA', selected:null, pair:[], course:0, leg:[], rays:[], notes:'', error:'',
     pin:game.state.plots[id]?.fix??null, closest:null, old:false, ship:level.n===6?[-850,150]:[-400,85],
     settings:{compass:102,minute:level.n===5?'21:44':level.n===6?'23:40':'23:47',surge:level.n>=6 ? 0.4 : 0,
       time:'23:34',face:'red',start:level.n===10?'23:58':'23:30',end:level.n===10?'00:12:56':'23:47',
@@ -221,7 +223,10 @@ function instructions() {
   const frameNote=level.n===7 && load('game4:progress',null)?.done ? '<p>F11 / Dấu in 23:51. Đỉnh tháp tối, cửa kho còn sáng.</p>':'';
   const depot=frameNote || state.tool==='fix' ? `<img class="depot" src="${asset('img/g5-depot-light.webp')}" alt="Đèn cửa kho sáng liên tục trong mưa">` : '';
   const modal=find('#instructions');
-  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2><p>${esc(questions[level.n-1][1])} ${esc(level.goal)}</p>${depot}${frameNote}
+  const field=game.L[level.id].checks[draft().step??0].input;
+  const guide=field==='fix'?fixGuide[level.n]:fieldGuide[field];
+  modal.innerHTML=`<h2 id="infoTitle">${esc(level.title)}</h2>${guide?`<p>${esc(guide)}</p>`:''}
+    ${button('resetTool','Đặt lại dụng cụ')}<p>${esc(questions[level.n-1][1])} ${esc(level.goal)}</p>${depot}${frameNote}
     ${guidance(state,data)}<h3>CL-1 / Lam Đảo / 14–15/11/1999</h3>
     <div class="legend"><span>Đèn</span><span>Răng đá</span><span>Luồng cũ</span><span>Luồng mới</span><span>Tàu</span></div>
     <p>${Object.keys(state.marks).filter(id=>markNames[id]).map(id=>`${id}: ${markNames[id]}`).join(' / ')}</p>
@@ -237,7 +242,9 @@ function renderTool(expanded=find('#adjust')?.open) {
   find('#picker14').onchange = event => changeTool(event.target.value);
   find('#instrument').innerHTML=instrument(state,data);
   if (expanded && find('#adjust')) find('#adjust').open=true;
-  for (const field of root.querySelectorAll('select[data-control]')) field.value=state.settings[field.dataset.control];
+  for (const field of root.querySelectorAll('select[data-control]')) {
+    if (field.dataset.control in state.settings) field.value=state.settings[field.dataset.control];
+  }
 }
 
 function updateReading() {
@@ -293,6 +300,7 @@ function renderSheet() {
   const id=level.id;
   const form=find('#sheet');
   if (game.state.done[id]) {
+    find('#brief p').textContent='Đã ghi xong.';
     const next=game.ids.find(target=>!game.state.done[target] && game.isUnlocked(target));
     form.innerHTML=`<details><summary>Đã ghi sổ</summary><p>${esc(level.finding)}</p>
       ${level.link?`<a href="game${level.link[0]}.html">${esc(level.link[1])}</a>`:''}</details>
@@ -302,6 +310,11 @@ function renderSheet() {
   const used=game.state.hints[id]??0;
   const {checks}=game.L[id];
   const step=draft().step??0;
+  const field=checks[step].input;
+  if (level.n >= 4 && level.n <= 8) {
+    const prompt = level.n < 6 ? fieldGuide[field] : field === 'fix' ? 'Chỉnh theo (i).' : shortGuide[field];
+    find('#brief p').textContent = prompt || questions[level.n-1][2];
+  }
   if (level.n === 3) find('#brief p').textContent = step === checks.length-1
     ? 'Giờ màn trừ giờ tàu im.' : questions[2][2];
   form.innerHTML=`${fieldMarkup(checks[step])}
@@ -326,6 +339,7 @@ function submit(event) {
   const {checks}=game.L[state.level.id];
   const entry=find('#sheet [data-field]');
   if (!entry.value.trim()) {
+    respond('wrong');
     entry.setAttribute('aria-invalid','true');
     find('#feedback').textContent='Điền ô này trước khi tiếp tục.';
     entry.focus(); return;
@@ -356,12 +370,12 @@ function submit(event) {
       ? 'Bạn ghi độ vào ô mét.' : corrections[state.level.n-1][failedStep];
     feedback.textContent=`${label}: ${slip}`;
     feedback.scrollIntoView({block:'nearest'});
-    if (!state.quiet) audio.fail();
+    respond('wrong');
     return;
   }
   if (!game.state.done[state.level.id]) return;
   drafts.delete(state.level.id); persist();
-  if (!state.quiet) audio.success();
+  respond('ok');
   feedback.textContent='';
   header(); renderSheet();
   if (game.state.won) report();
@@ -405,7 +419,9 @@ function changeTool(tool) {
 function action(name,id) {
   state.error='';
   switch(name) {
-    case 'audio': audio.setOn(!audio.on).then(()=>{if(audio.on) audio.ambience('quiet'); header();}); break;
+    case 'audio':
+      if (!audio.on && state.quiet) prefs.set({quiet:false});
+      audio.setOn(!audio.on).then(()=>{if(audio.on) audio.ambience('quiet'); header();}); break;
     case 'quiet': prefs.set({quiet:!state.quiet}); break;
     case 'restart': find('#reset').showModal();break;
     case 'cancel': find('#reset').close();break;
@@ -421,6 +437,13 @@ function action(name,id) {
     }
     case 'closeInfo': find('#instructions').close();break;
     case 'tool': changeTool(id);break;
+    case 'resetTool': {
+      const tool = state.tool;
+      find('#instructions').close();
+      open(state.level.id);
+      changeTool(tool);
+      break;
+    }
     case 'prev': find('#feedback').textContent='';stepTo(draft().step-1);break;
     case 'go':
       open(id);
@@ -440,6 +463,8 @@ function action(name,id) {
     case 'close': find('#result').close();break;
     default:
       if (execute(name,state,chartMap)) {
+        if (state.error) respond('wrong');
+        else if (['leg','locate','intersection','sail','closest'].includes(name)) respond('ok');
         if (['leg','locate','intersection'].includes(name) && !state.error) savePoint();
         if (name==='clearLeg' && state.level.fields.fix) {
           draft().fix=''; persist();
@@ -464,6 +489,17 @@ root.addEventListener('input',event=>{
   if (!name) return;
   state.error='';
   const settings=state.settings;
+  if (name==='point0' || name==='point1') {
+    const [start,end] = ['point0','point1'].map(key => state.marks[find(`[data-control="${key}"]`).value]);
+    state.pair = start ? [start] : [];
+    if (start && end) {
+      state.pair.push(end);
+      state.course=bearing(start,end);
+    }
+    chartMap.draw();
+    updateReading();
+    return;
+  }
   if (name==='clockSlider' || name==='tideSlider') {
     const clock=name==='clockSlider';
     const key=clock?'time':'minute';
@@ -530,6 +566,7 @@ bench.addEventListener('click', event => {
 });
 bench.addEventListener('submit', () => {
   const message = bench.querySelector('.bench-task.wrong');
+  respond(message ? 'wrong' : 'ok', false);
   if (!message) return;
   const field = firstMismatch(campaign.level, campaign.values, data, offshore);
   if (!field) return;

@@ -49,7 +49,7 @@ function dropTarget({ clientX, clientY }) {
 }
 
 export function mount(box, device, { draft, change, report, track }) {
-  const state = draft && device.valid(draft) ? draft : device.initial;
+  let state = draft && device.valid(draft) ? draft : structuredClone(device.initial);
   const controller = new AbortController();
   const listen = (event, handler) => box.addEventListener(event, handler, { signal: controller.signal });
   let gesture;
@@ -171,6 +171,13 @@ export function mount(box, device, { draft, change, report, track }) {
   announce();
   return {
     read,
+    reset() {
+      track.stop();
+      state = structuredClone(device.initial);
+      draw();
+      announce('Đã đặt lại máy.');
+      change(state);
+    },
     check: (puzzle, results) => judge(puzzle, read(), results),
     stop() { track.stop(); device.stop?.(box); },
     destroy() { controller.abort(); track.stop(); },

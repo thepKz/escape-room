@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { feedback } from './feedback.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
 import { load, save } from '../shared/storage.js';
 import scareData from '../../data/shared/scares.json' with { type: 'json' };
@@ -189,6 +190,7 @@ export class GameUI {
   }
 
   toggleSound() {
+    if (!audio.on && prefs.get().quiet) prefs.set({ quiet:false });
     audio.setOn(!audio.on);
     this.renderSound();
     if (!audio.on) this.scareStage.clear();
@@ -285,12 +287,12 @@ export class GameUI {
     this.renderInventory(result?.item);
     if (!result) {
       this.tell('Hai vật này không khớp. Cả hai vẫn trong túi.');
-      audio.fail();
+      feedback('wrong');
       return;
     }
     const item = this.data.items[result.item];
     this.tell(`Đã ghép: ${item.name}. ${item.desc}`);
-    audio.success();
+    feedback('item');
     return result.item;
   }
 
@@ -347,11 +349,11 @@ export class GameUI {
     const effects = this.engine.dispatch(event);
     const has = (kind) => effects.some((effect) => effect.kind === kind);
     const text = effects.find((effect) => effect.kind === 'say')?.text;
-    if (has('win')) { this.syncClock(); showEnding(this); return; }
+    if (has('win')) { feedback('ok'); this.syncClock(); showEnding(this); return; }
     if (has('locked')) {
       const missing = spot.requires.filter(({ flag }) => !flags[flag]).map(({ flag }) => this.data.hotspots[flag.split(':')[1]].label);
       this.tell(`Bạn thử ${missing[0].toLowerCase()} trước nhé.`);
-      audio.tone(140, .12, 'triangle');
+      feedback('wrong');
       return;
     }
     if (has('gotoScene')) {
@@ -361,9 +363,9 @@ export class GameUI {
       if (!this.scares.quiet && !this.reduced()) audio.creak();
       return;
     }
-    if (has('openLock')) { openLock(this, id); return; }
-    if (has('takeItem')) { this.solved(id, text); return; }
-    if (item && !spot.useWith?.[item]) { this.tell(text); audio.fail(); return; }
+    if (has('openLock')) { if (item) feedback('ok'); openLock(this, id); return; }
+    if (has('takeItem')) { this.solved(id, text, has('giveItem')); return; }
+    if (item && !spot.useWith?.[item]) { this.tell(text); feedback('wrong'); return; }
     if (id === 'bat-up') { offering(this, text); return; }
     if (id === 'D3' && flags['lock:D3']) { chooseExit(this, text); return; }
     if (spot.pickup) {
@@ -373,15 +375,16 @@ export class GameUI {
       const target = effects.find((effect) => effect.kind === 'zoom')?.target || spot.detail;
       openZoom(this, id, text, target);
     } else this.tell(text);
-    audio.click();
+    if (has('giveItem')) feedback('item');
+    else if (audio.on) audio.click();
   }
 
-  solved(id, text) {
+  solved(id, text, received) {
     const { flags, scene } = this.engine.state;
     delete this.drafts[id];
     save('game2:drafts', this.drafts);
     this.render();
-    audio.success();
+    feedback(received ? 'item' : 'ok');
     if (id === 'D3') { chooseExit(this, text); return; }
     if (!flags[`done:${id}`]) { openZoom(this, id, text); return; }
     const landing = ['S1', 'S2'].includes(id) && flags['done:S1'] && flags['done:S2'];
@@ -396,6 +399,7 @@ export class GameUI {
       !flags[`done:${goal.id}`] && goal.after.every((id) => flags[`done:${id}`]));
     const current = goals.find(({ id }) => id === goalId) || goals.find(({ id }) => this.data.hotspots[id].scene === scene) || goals[0];
     if (!current) return this.tell('Đã mở hòm. Xem lại dấu tay hoặc về Hầm máy.');
+    const resetBoard = this.current?.resetBoard;
     const { body, dismiss } = panel(this, 'Gợi ý', 'hint', { pause: true });
     const focus = element('select');
     focus.setAttribute('aria-label', 'Mục tiêu');
@@ -425,6 +429,7 @@ export class GameUI {
     };
     focus.onchange = update;
     body.append(location, list, next, back);
+    if (resetBoard) body.append(button('Đặt lại', () => { dismiss(); resetBoard(); }));
     update();
   }
 

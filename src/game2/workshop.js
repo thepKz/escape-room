@@ -1,4 +1,5 @@
 import { audio } from '../shared/audio.js';
+import { feedback } from './feedback.js';
 import { save } from '../shared/storage.js';
 import { mechanisms } from './mech/index.js';
 import { tasks } from '../../data/game2/tasks.js';
@@ -68,8 +69,8 @@ export function openLock(ui, id) {
       const ok = effects.some((effect) => effect.kind === 'lockResult' && effect.ok) && flags[`lock:${id}`];
       if (ok) {
         dismiss();
-        ui.solved(id, effects.find((effect) => effect.kind === 'say').text);
-      } else audio.fail();
+        ui.solved(id, effects.find((effect) => effect.kind === 'say').text, effects.some(effect => effect.kind === 'giveItem'));
+      } else feedback('wrong');
       return { ok, wrong: counters[`wrong:${id}`] };
     },
   });
@@ -77,7 +78,7 @@ export function openLock(ui, id) {
   const [task, sample, selector] = tasks[id];
   const guide = element('div', 'g2-task');
   const example = element('small', '', `Ví dụ: ${sample}`);
-  example.hidden = !['H1', 'H2', 'H4', 'N2', 'W3', 'W4', 'W6'].includes(id);
+  example.hidden = !['H1', 'H2', 'H4', 'N2', 'W6'].includes(id);
   guide.append(element('strong', '', 'Việc của bạn'), button('Nhìn vào đâu', () => {
     example.hidden = false;
     illuminate(instrument.el, selector);
@@ -87,10 +88,12 @@ export function openLock(ui, id) {
     const detail = panel(ui, spot.label, 'g2-zoom', { pause: true });
     detail.body.append(element('p', '', ui.data.locks[id].prompt));
     detail.body.append(detailImage(ui, id, spot.detail));
-    detail.body.append(button('Đặt lại', () => { detail.dismiss(); instrument.reset(); }));
   }, icon.info, 'icon');
   info.setAttribute('aria-haspopup', 'dialog');
-  if (id !== 'D3') head.firstChild.after(info);
+  if (id === 'D3') {
+    instrument.el.querySelector('[data-act=reset]').hidden = true;
+    dialog.resetBoard = instrument.reset;
+  } else head.firstChild.after(info);
   instrument.el.querySelector('.apparatus :is(button,input):enabled')?.focus({ preventScroll: true });
 }
 
@@ -213,8 +216,10 @@ export function showEnding(ui) {
       button('Giữ ván', check.dismiss), button('Bắt đầu lại', () => ui.reset(), '', 'primary'));
     check.body.querySelector('button').focus();
   });
-  body.append(image(ending.image, ending.alt, 'ending-photo'), note('Chuyện cuối tháp', ending.text),
-    element('p', 'totals', `${ui.engine.progress().done} chốt / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
+  const story = note('Chuyện cuối tháp', ending.text);
+  const water = ui.engine.progress(true).done;
+  body.append(image(ending.image, ending.alt, 'ending-photo'), story,
+    element('p', 'totals', `${ui.engine.progress().done} chốt${water ? ` + ${water} ở Hầm nước` : ''} / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
     report(ui), link('Đến đài', './game3.html'), replay, link('Về trang chính', './index.html'));
   body.querySelector('a').classList.add('primary');
   body.querySelector('summary').focus({ preventScroll: true });

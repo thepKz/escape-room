@@ -61,6 +61,13 @@ export function instrument(state,data) {
   switch (tool) {
     case 'ruler': case 'dividers':
       controls = tool==='ruler'?`<div class="row">${button('left','−1°')}${button('right','+1°')}${button('reverse','Đảo chiều')}</div>`:'';
+      if (level.n >= 4) {
+        const names = [['','Chọn mốc'], ...Object.keys(state.marks).map(id => [id,id])];
+        controls = `<div class="row">${['Từ mốc','Đến mốc'].map((label,index) => {
+          const selected = Object.keys(state.marks).find(id => state.marks[id] === state.pair[index]);
+          return menu(`point${index}`,label,names,selected);
+        }).join('')}</div>${controls}`;
+      }
       break;
     case 'compass':
       controls = `<div class="row">${input('compass','La bàn (°)',settings.compass)}${button('minus','−1°')}${button('plus','+1°')}</div>`;
@@ -143,7 +150,7 @@ export function execute(action,state,chartMap) {
   const {settings,marks,pair} = state;
   const read = key => number(settings[key]);
   const within = (key,max) => String(settings[key]).trim() && read(key)>=0 && read(key)<=max;
-  const invalid = () => {state.error='Kiểm tra hướng, khoảng cách và thời gian.';};
+  const invalid = (label,max) => {state.error=`${label}: nhập số từ 0 đến ${max} nhé.`; return true;};
   switch (action) {
     case 'left': case 'right': case 'reverse': {
       if (pair.length!==2) {state.error='Chạm hai điểm rồi xoay nhé.';break;}
@@ -156,14 +163,16 @@ export function execute(action,state,chartMap) {
     case 'minus': case 'plus': settings.compass=(360+Math.round(read('compass'))+(action==='minus'?-1:1))%360; break;
     case 'buoy': state.old=!state.old; break;
     case 'nearer': case 'farther': case 'sail': {
-      if (!within('heading',360) || !within('range',2000)) return invalid();
+      if (!within('heading',360)) return invalid('Hướng',360);
+      if (!within('range',2000)) return invalid('Tầm',2000);
       const adjust = action==='sail'?0:action==='nearer'?-10:10;
       settings.range=Math.max(1,Math.min(2000,read('range')+adjust));
       state.ship=geo.project(marks.T,read('heading'),settings.range); break;
     }
     case 'locate': state.pin=state.ship; break;
     case 'intersection': {
-      if (!within('angleA',360) || !within('angleB',360)) return invalid();
+      if (!within('angleA',360)) return invalid('Hướng A',360);
+      if (!within('angleB',360)) return invalid('Hướng B',360);
       state.rays=[[marks[settings.markA],read('angleA')],[marks[settings.markB],read('angleB')]];
       const point = settings.markA!==settings.markB && geo.fix2(...state.rays.flat());
       if (!point || state.rays.some(([mark,angle])=>Math.abs(geo.angleDiff(geo.bearing(point,mark),angle))>.1)) {
@@ -173,7 +182,9 @@ export function execute(action,state,chartMap) {
     }
     case 'clearLeg': state.leg=[]; state.pin=null; settings.origin=state.startMark; state.notes=''; break;
     case 'leg': {
-      if (!within('heading',360) || !within('speed',20) || !within('minutes',60)) return invalid();
+      if (!within('heading',360)) return invalid('Hướng thật',360);
+      if (!within('speed',20)) return invalid('Nút',20);
+      if (!within('minutes',60)) return invalid('Phút',60);
       if (settings.origin!=='last') state.leg=[marks[settings.origin]];
       const origin = state.leg.at(-1);
       state.pin=geo.dr(origin,read('heading'),read('speed'),read('minutes'));

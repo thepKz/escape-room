@@ -38,7 +38,7 @@ export function tuner({ input, track }) {
       <g class="needle" transform="translate(${needle},0)"><path d="M0 0V109"/><path d="M-7 1H7L0 14Z"/></g>
       ${peaks.map(([value], index) => {
         const center = 20 + (value - low) * 10;
-        return `<rect data-key="peak:${esc(value)}" data-drop="${esc(value)}" class="${index === cursor ? 'cursor' : ''}" x="${center - 54}" width="108" height="142" fill="transparent"/>`;
+        return `<rect data-key="peak:${esc(value)}" data-drop="${esc(value)}" class="${index === cursor ? 'cursor' : ''}" x="${center - 56}" width="112" height="142" fill="transparent"/>`;
       }).join('')}
     </svg></div>`;
   }

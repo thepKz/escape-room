@@ -43,12 +43,16 @@ export function createScene(ui) {
     const center = target?.offsetLeft - viewport.scrollLeft;
     stage.dataset.toward = center < 22 ? 'left' : center > viewport.clientWidth - 22 ? 'right' : '';
   };
-  const center = () => requestAnimationFrame(() => {
-    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-    if (target?.classList.contains('teach') && target.offsetLeft - viewport.scrollLeft > viewport.clientWidth - 48) {
-      viewport.scrollLeft = target.offsetLeft - viewport.clientWidth + 65;
+  function revealTarget() {
+    if (target?.offsetWidth) {
+      const x = target.offsetLeft - viewport.scrollLeft;
+      if (x < 64 || x > viewport.clientWidth - 64) viewport.scrollLeft = target.offsetLeft - viewport.clientWidth / 2;
     }
     edges();
+  }
+  const center = () => requestAnimationFrame(() => {
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    revealTarget();
   });
   viewport.addEventListener('scroll', edges, { passive: true });
   addEventListener('resize', center, { signal: ui.controller.signal });
@@ -156,7 +160,8 @@ export function createScene(ui) {
     target = spots.querySelector(`[data-id="${id}"]`);
     target?.classList.add('target');
     if (id === 'H1' && !load('game2:firstTouch', false)) target?.classList.add('teach');
-    requestAnimationFrame(edges);
+    revealTarget();
+    requestAnimationFrame(revealTarget);
     ui.after('aim', aim, 90000);
   }
   return { stage, render, ambience, furniture, guide, reveal:press };

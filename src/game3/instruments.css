@@ -63,6 +63,7 @@
 .reels { display: flex; justify-content: space-evenly; padding: 4px 0 10px; }
 .reels i { width: 82px; aspect-ratio: 1; border: 5px double #957948; border-radius: 50%; background: radial-gradient(circle, #debd8b 0 6%, #041420 7% 15%, transparent 16% 52%, #93a6a3 53% 59%, #110f0c 60%), repeating-conic-gradient(#7b9096 0 30deg, #07141b 32deg 60deg); }
 .piece { display: grid; grid-template-columns: 34px 26px 1fr 26px; text-align: center; background: #241f1a; border-block: 2px dashed #a48a64; }
+.station .bench [data-drop]:not(rect) { min-width: 56px; min-height: 56px; }
 .piece b { color: var(--lamp); }
 .piece span { background: var(--cream); color: var(--navy); border-radius: 2px; }
 
@@ -137,8 +138,8 @@
   .directory b { font-size: .8rem; }
   .strip, .decoder, .discs-unit, .mixing, .reader { gap: 5px; }
   .strip input:not([type="range"]) { width: 48px; }
-  .patchboard > div { grid-template-rows: repeat(5, 54px); }
-  .patchboard svg { height: 270px; width: calc(100% + 48px); margin-inline: -24px; }
+  .patchboard > div { grid-template-rows: repeat(5, 58px); }
+  .patchboard svg { height: 290px; width: calc(100% + 48px); margin-inline: -24px; }
   .transcript input { flex: 1; min-width: 0; max-width: 260px; }
   .piece { grid-template-columns: 32px 17px 1fr 17px; padding: 3px; gap: 3px; }
   .reels i { width: 58px; }

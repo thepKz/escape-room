@@ -53,7 +53,7 @@ export function instrument({ initial, move, view, encode, submit, miss }) {
     const { signal } = controller;
     let state = validDraft(draft, initial) ? draft : structuredClone(initial);
     el.innerHTML = `<div class="apparatus"></div><p class="miss" role="status"></p>
-      <div class="attempt">${key('submit', submit, 'class="primary"')}</div>`;
+      <div class="attempt">${key('reset', 'Đặt lại')}${key('submit', submit, 'class="primary"')}</div>`;
     const body = el.querySelector('.apparatus');
     const failure = el.querySelector('.miss');
     const tryButton = el.querySelector('[data-act="submit"]');

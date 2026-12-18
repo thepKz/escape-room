@@ -10,9 +10,9 @@ export default instrument({
     const top = teeth(flipped);
     return `<div class="keyway">${art('nua-rang')}${spine.map((height, index) =>
       `<div><b style="--h:${top[index]}">${top[index]}</b><i style="--h:${height}">${height}</i></div>`).join('')}${art('nua-song')}</div>
-      <output>Tổng từng rãnh: ${spine.map((height, index) => height + top[index]).join(' / ')}</output>
+      <output>Tổng từng rãnh: ${spine.map((height, index) => height + top[index]).join(', ')}</output>
       ${key('flip', 'Lật thanh răng', 'data-drag data-swipe')}`;
   },
   encode: (flipped) => teeth(flipped).join(''),
-  submit: 'Ép thử', miss: 'Mặt chìa chưa phẳng. Giữ sống cố định và đổi đầu thanh răng.',
+  submit: 'Thử chìa', miss: 'Mặt chìa chưa phẳng. Giữ sống cố định và đổi đầu thanh răng.',
 });

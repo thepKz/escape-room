@@ -19,7 +19,7 @@ export default instrument({
     `<div><strong>${label}</strong><div class="glass" style="--salt:${salt * 10}%;--water:${water * 10}%"><b>Nước ${water}</b><i>Muối ${salt}</i></div></div>`).join('')}</div>
     <div class="wheels">${state.map(wheel).join('')}</div>`,
   encode: (state) => state.join(''),
-  submit: 'Kéo cửa tủ',
+  submit: 'Mở cửa tủ',
   miss(state) {
     const index = gauges.findIndex(({ water, salt }, slot) => state[slot] !== water - salt);
     const { label, water, salt } = gauges[index];

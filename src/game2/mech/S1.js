@@ -17,9 +17,9 @@ export default instrument({
     });
     return `<div class="rack">${key('lime', 'Dấu vôi', `data-drag ${pressed(lime)}`)}${key('oil', 'Vệt dầu', `data-drag ${pressed(oil)}`)}</div>
       <div data-reading><div class="stairs">${steps}</div><output>${step ? `Bậc ${step}` : 'Chân thang'}</output></div>
-      ${slide('step', 'Gài dải đo', step, 0, 24)}`;
+      ${slide('step', 'Chọn bậc', step, 0, 24)}`;
   },
   encode: ({ step }) => step ? two(step) : null,
-  submit: 'Bẩy bậc', miss: ({ step }) => step % 5 === 2 ? 'Bậc này có vôi mà thiếu dầu.'
+  submit: 'Nhấc bậc', miss: ({ step }) => step % 5 === 2 ? 'Bậc này có vôi mà thiếu dầu.'
     : step % 6 === 5 ? 'Bậc này có dầu mà thiếu vôi.' : 'Bậc này không có dấu nào.',
 });

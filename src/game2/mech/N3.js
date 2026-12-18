@@ -19,8 +19,8 @@ export default instrument({
       ${lines}<circle cy="160" r="4"/><text x="6" y="156">Tháp</text></svg>
       ${Object.entries(land).map(([id, [position, name]]) => key(id, id, `class="land" style="left:${position / 6 * 100}%" aria-label="${name}" data-drop="${id}"`)).join('')}
       ${buoys.map((label, index) => key(index, label, `class="buoy" style="left:${(1 + index * 2) / 6 * 100}%" data-drag ${pressed(active === index)}`)).join('')}</div>
-      <output>${rays.map((port, index) => `${buoys[index]}: ${land[port]?.[1] || '…'}`).join(' / ')}</output>`;
+      <output>${rays.some(Boolean) ? rays.map((port, index) => `${buoys[index]}: ${land[port]?.[1] || 'chưa nối'}`).join(', ') : 'B: Bến Trong, C: Bãi Cạn, R: Răng Lược'}</output>`;
   },
   encode: ({ rays }) => rays.every(Boolean) ? rays.join('') : null,
-  submit: 'Đánh dấu luồng', miss: ({ rays }) => `Tia ${rays[0] === 'B' ? 'Mới' : 'Cũ'} lệch phao. Nối từ tháp qua giữa phao nhé.`,
+  submit: 'Kiểm tra đường', miss: ({ rays }) => `Tia ${rays[0] === 'B' ? 'Mới' : 'Cũ'} lệch phao. Nối từ tháp qua giữa phao nhé.`,
 });

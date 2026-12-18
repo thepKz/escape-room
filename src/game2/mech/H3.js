@@ -8,6 +8,6 @@ export default instrument({
     <div class="paper" style="--shift:${offset}">${series(6, (index) => `<i class="${[0, 5].includes(index) ? 'mark' : ''}"></i>`)}</div>
     <output>Dấu dưới ${2 + offset} và ${7 + offset}</output></div>${slide('paper', 'Trượt giấy', offset, -1, 4)}`,
   encode: (offset) => two(2 + offset) + two(7 + offset),
-  submit: 'Hạ bút', miss: offset => offset === -1 ? 'Dấu ở 6 chưa vào lỗ. Trượt sang phải.'
+  submit: 'In dấu', miss: offset => offset === -1 ? 'Dấu ở 6 chưa vào lỗ. Trượt sang phải.'
     : offset === 4 ? 'Dấu ở 6 chưa vào lỗ. Trượt sang trái.' : 'Hai dấu chưa vào lỗ. Nhìn các số có khoanh nhé.',
 });

@@ -29,7 +29,7 @@ export function thread(ui, view) {
       preview.append(button([el('strong', {}, `${id} / ${doc.title}`), store.active === 'lam-dao' && text(point.text)],
         () => ui.openDoc(doc.id, id), 'jump'));
     }
-    store.send('view', { value: { page: 'thread', from: from.value, relation: relation.value, to: to.value } });
+    store.send('view', { value: { page: 'thread', from: from.value, relation: relation.value, to: to.value, pair:view.pair } });
   }
   const from = select('from', options, view.from ?? state.pin, compare);
   const to = select('to', options, view.to, compare);
@@ -45,6 +45,11 @@ export function thread(ui, view) {
   compare();
   const count = sheet(state).threads.length;
   const complete = count === dossier.scoring.threadsPerFocus;
+  if (!complete && view.pair && from.value && to.value) {
+    return [row(label('Quan hệ', relation), button('Đổi chiều', () => ui.go('thread', {
+      pair:true, from:to.value, to:from.value, relation:relation.value,
+    }, true), 'minor')), preview, button([ico('thread'), 'Nối hai dòng'], connect, 'primary', { id:'connect' })];
+  }
   return [title(`${focus.id} / ${focus.title}`),
     store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :

@@ -30,8 +30,11 @@ export default async function playShore({ result, page, hit, find, choose, fill,
     await nav('list');
     await hit(`details:has([data-doc="${document.id}"]) > summary`);
     await hit(`[data-doc="${document.id}"]`);
+    if (await find('#message').isVisible()) {
+      moments.push(await find('#message-title').innerText());
+      await hit('#message .primary');
+    }
     for (const face of document.faces) {
-      await hit(`[data-face="${face.id}"]`);
       for (const id of face.pointIds) {
         const {point} = points.get(id);
         for (const action of point.actions.slice((await state()).steps[id] ?? 0)) {
@@ -42,14 +45,12 @@ export default async function playShore({ result, page, hit, find, choose, fill,
           }
         }
         assert.ok((await find(`[data-point="${id}"]`).textContent()).includes(point.text),id);
-        await hit(`[data-point="${id}"] summary`);
         assert.ok(await find(`[data-point="${id}"] p`).isVisible());
       }
     }
   }
   assert.deepEqual(moments.sort(),dossier.chills.map(item => item.title).sort());
   assert.equal((await state()).opened.length,points.size);
-  await hit('.point summary');
   await hit('.body > details > summary');
   await hit('#btnGoals');
   await nav('desk');

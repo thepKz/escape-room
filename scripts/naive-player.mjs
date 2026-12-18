@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { investigate } from '../tests/game1-investigate.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const start = Date.now();
@@ -111,6 +112,16 @@ async function play(width,height,title,goal) {
     await page.waitForTimeout(100);
     screen = await page.evaluate(look);
     const { text,buttons } = screen;
+    if (memory.entered && title === 'Lam Đảo' && buttons.some(item => item.label === 'Làm gì tiếp?')) {
+      try {
+        const signed = await investigate(page, touch, trace, goal);
+        console.log(`${name}: ${signed.join(', ')} / ${trace.length} bước / 0 kẹt`);
+      } catch (error) {
+        console.error(`${name}: KẸT sau ${trace.slice(-6).join(' > ')}: ${error.stack}`, (await page.evaluate(look)).text);
+        process.exitCode = 1;
+      } finally { await page.close(); }
+      return;
+    }
     if (memory.entered) {
       const signed = text.match(/(?:Xong|Đã xong) (M\d+)|([A-Z]\d+) \/ Đã ký/i);
       if (signed) wins.add(signed[1] ?? signed[2]);
@@ -120,6 +131,7 @@ async function play(width,height,title,goal) {
         return;
       }
     }
+    const onHome = !memory.entered;
     const action = decide(screen,memory);
     const signature = JSON.stringify([text,buttons.map(item => [item.label,item.value,item.selected]),action?.label,action?.target]);
     if (process.env.TRACE) console.log(name,text,'=>',action?.label,action?.target ?? '',buttons.filter(item=>item.score>=2).map(item=>[item.label,item.score]));
@@ -144,8 +156,10 @@ async function play(width,height,title,goal) {
       await page.keyboard.press('Escape');
       if (label) await list.selectOption({ label });
     } else {
+      const previous = page.url();
       if (touch) await page.touchscreen.tap(...action.point);
       else await page.mouse.click(...action.point);
+      if (onHome && memory.entered) await page.waitForURL(url => url.href !== previous, { timeout:10000 });
       if (action.label === 'Chơi yên tĩnh') await page.waitForTimeout(300);
       if (action.input) {
         await page.keyboard.press('Control+a');
@@ -160,7 +174,7 @@ async function play(width,height,title,goal) {
 
 try {
   console.log('Chrome', browser.version());
-  await Promise.all([[390,844],[1366,768]].flatMap(size => [play(...size,'Lam Đảo',1),play(...size,'Khung Hình Cuối',3)]));
+  await Promise.all([[390,844],[1366,768]].flatMap(size => [play(...size,'Lam Đảo',3),play(...size,'Khung Hình Cuối',3)]));
 } finally {
   await browser.close();
   await server.close();

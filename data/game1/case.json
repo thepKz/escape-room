@@ -64,8 +64,8 @@
         },
         {
           "id": "D02.b", "location": "Dưới mép bản báo chèn / tàu cá", "actions": ["unfold"],
-          "text": "Sáo Nâu. Ba người đi tàu, không tính vào sáu người trên trạm. Tin cuối kênh chính, dấu thẻ SN, hai vạch xiên: “Giàn phát gãy”. [Chữ “chìm” gạch bỏ.] Sửa: mất liên lạc. Không ghi giờ tháp ở đây.",
-          "facts": {"signal": "SN//"}
+          "text": "Sáo Nâu. Ba người đi tàu, không tính vào sáu người trên trạm. Thẻ SN có hai vạch xiên, răng dưới mẻ hình chữ V. Tin cuối: “Giàn phát gãy”. [Chữ “chìm” gạch bỏ.] Sửa: mất liên lạc. Không ghi giờ tháp ở đây.",
+          "facts": {"signal": "SN//", "notch": "V"}
         },
         {
           "id": "D02.c", "location": "Ô thứ sáu / mép dưới", "actions": ["lens"],
@@ -83,8 +83,9 @@
           "text": "Tôi không hề gọi ba xuống bậc."
         },
         {
-          "id": "D03.b", "location": "Chân tờ / nét nhỏ bên chữ Mộc", "actions": ["hands"],
-          "text": "[Yên tự chú.] Hồi thử tôi đọc “hai, không, ba, không”. Mỗi số một tiếng. Trên dải giấy, ô MIỆNG có dấu Y hai gạch là giọng tôi, Tạ Thu Yên; ô TAY ghi người bấm. Đừng chép ngược hai cột.",
+          "id": "D03.b", "location": "Chân tờ / nét nhỏ bên chữ Mộc", "actions": ["uv"],
+          "detail": {"tool": "uv", "surface": "Một vệt nước loang. Dưới nét bút chì còn một lớp mực không màu."},
+          "text": "[Mực hiện dưới đèn tím, cạnh chữ ký thử giọng.] MIỆNG: Y= / Tạ Thu Yên. Hai gạch song song ăn qua đuôi chữ Y. Ô TAY chỉ ghi người bấm nút.",
           "facts": {"voiceMark": "Y=", "speaker": "Tạ Thu Yên"}
         },
         {
@@ -253,12 +254,13 @@
         },
         {
           "id": "D12.b", "location": "Kênh chính / dòng thẻ tàu", "actions": ["lens"],
-          "text": "23:47. SN // … Giàn phát gãy. [Kênh chính im. Dải nhiễu trước đó còn giữ hai mép, không có vết cắt.]",
-          "facts": {"time": "23:47", "signal": "SN//"}
+          "detail": {"tool": "lens", "surface": "… Giàn phát gãy. [Kênh chính im. Một vết lõm nhỏ che mất số phút.]"},
+          "text": "23:47. SN // … Giàn phát gãy. [Kênh chính im. Sát hai vạch xiên có vết răng mẻ hình chữ V. Dải nhiễu còn nguyên hai mép.]",
+          "facts": {"time": "23:47", "signal": "SN//", "notch": "V"}
         },
         {
           "id": "D12.c", "location": "Rãnh nội thoại / hai cột hẹp", "actions": ["unfold", "hands"],
-          "text": "23:49. Đầu gọi: ĐÀI. Đầu nhận: THÁP. TAY: Mộc. MIỆNG: Y= (hai gạch). [Chép nhanh: Ba … Bậc Tây … đi. Hết lượt.]",
+          "text": "23:49. Đầu gọi: ĐÀI. Đầu nhận: THÁP. TAY: Mộc. MIỆNG: Y= (hai gạch qua đuôi chữ). [Chép nhanh: Ba … Bậc Tây … đi. Hết lượt.]",
           "facts": {"time": "23:49", "voiceMark": "Y=", "receiver": "Tháp"}
         },
         {
@@ -351,9 +353,9 @@
         [["D09.c", "bác", "D04.a"]]
       ],
       "hints": [
-        "Mộc nói đã đưa tờ giấy cho ai? So lời Mộc với lời Viễn.",
-        "Bạn thấy hai lỗ kẹp không? So chúng với tờ giấy than, đừng căn theo mép.",
-        "Tìm số 06, rồi đọc giờ và lệnh bên dưới chữ ký của Viễn."
+        "Để ý giờ trao và giờ nhận. Có ai đang nói về lần khác không?",
+        "Cùng một phiếu phải mang cùng số và cùng vết kẹp.",
+        "So giờ trong lời khai với dấu nhận. Đọc cả nét hằn dưới chữ ký."
       ],
       "slots": ["Hai lời về lần đầu", "Số trên giấy lót", "Vết chung của hai lớp", "Giờ nhận bác lời khai"],
       "trap": "22:16 chỉ là giờ lập phiếu, hoặc Viễn đã nhận báo trôi từ lúc nhận tập giấy trắng.",
@@ -377,8 +379,8 @@
       ],
       "hints": [
         "Tìm tiếng chuông trên cả hai tờ. Hai giờ in bên cạnh có giống nhau không?",
-        "Giờ đỏ chạy nhanh hơn. Bạn cần lùi nó lại mấy phút?",
-        "Lùi giờ đỏ bốn phút rồi so giờ tàu im với giờ kéo màn."
+        "Tìm một mốc nữa để kiểm tra độ lệch. Nhớ xem dấu thẻ tàu.",
+        "Đổi giờ trên kênh chính sang giờ tháp rồi so với lúc màn khép."
       ],
       "slots": ["Mốc âm thanh", "Mốc cơ khí", "Nhận dạng lượt tàu", "Thứ tự hai sự kiện"],
       "trap": "Hai nhãn 23:47 chỉ cùng một phút nên tắt đèn làm tàu im.",
@@ -401,9 +403,9 @@
         [["D11.c", "bác", "D05.a"]]
       ],
       "hints": [
-        "Nếu mất điện, làm sao Sương nhìn thấy vạch nước?",
+        "Có nguồn sáng nào khác để kiểm tra lời khai không?",
         "Đừng chỉ nhìn hai đầu. Xem đường mực ở giữa có đứt không.",
-        "So ảnh cửa kho với lúc kéo màn. Kim vẫn ở số 8 nghĩa là bóng đèn vẫn có điện."
+        "So ảnh cửa kho với lúc kéo màn. Tìm vạch số không trên dải mực."
       ],
       "slots": ["Hai lời về nguồn điện", "Kiểm giờ máy ảnh", "Ảnh xác nhận điều gì?", "Vệt giấy bác lời khai"],
       "trap": "Ảnh chụp khi điện đã có lại, hoặc cửa kho dùng pin.",

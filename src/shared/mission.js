@@ -11,10 +11,14 @@ export function mission() {
   const help = strip.querySelector('button');
   return {
     strip,
-    update({ goal, hint, label = 'Quay lại', act, task, target, example }) {
+    update({ goal, hint, label = 'Quay lại', act, task, target, example, onHelp }) {
       strip.hidden = !goal;
       if (!goal) return;
       goalText.textContent = goal;
+      if (onHelp) {
+        help.onclick = onHelp;
+        return;
+      }
       help.onclick = () => {
         const dialog = document.createElement('dialog');
         dialog.className = 'task-hint sf-dlg';

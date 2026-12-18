@@ -39,7 +39,26 @@ async function measure(touch) {
       if (width < 44 || height < 44) small.push(`${node.id || node.getAttribute('class') || node.tagName} ${width.toFixed(1)}x${height.toFixed(1)}`);
     }
   }
-  return { ...window.__density(), small:[...new Set(small)], quiet:document.documentElement.dataset.quiet,
+  const density = window.__density();
+  const papers = document.querySelectorAll('#panel article.folio');
+  let paperChars = 0;
+  if (papers.length && !document.querySelector('dialog[open]')) {
+    for (const paper of papers) {
+      if (paper.scrollWidth > paper.clientWidth + 1) small.push('tràn tờ giấy');
+      for (const line of paper.querySelectorAll('p, h4, header')) {
+        const box = line.getBoundingClientRect();
+        if (!box.width || !box.height || box.top > innerHeight || box.bottom < 0) continue;
+        const style = getComputedStyle(line);
+        if (parseFloat(style.fontSize) < 16 || parseFloat(style.lineHeight) < parseFloat(style.fontSize)*1.45) small.push('chữ trên giấy');
+        const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walker.nextNode());) {
+          const rect = node.parentElement.getBoundingClientRect();
+          if (rect.top <= innerHeight && rect.bottom >= 0) paperChars += node.textContent.trim().length;
+        }
+      }
+    }
+  }
+  return { ...density, paperChars, small:[...new Set(small)], quiet:document.documentElement.dataset.quiet,
     effects:[...window.quietEffects], lost:document.activeElement === document.body,
     overflow:Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) - innerWidth };
 }
@@ -63,7 +82,7 @@ export async function driver(page, game, touch, base) {
     const reading = await page.evaluate(measure, touch);
     const { chars, controls, small, overflow, lost, effects, quiet } = reading;
     result.max = [Math.max(result.max[0], chars), Math.max(result.max[1], controls)];
-    if (chars > 220 || controls > 14) issue(`mật độ ${chars}/${controls}`);
+    if (chars - reading.paperChars > 220 || controls > 14) issue(`mật độ ${chars}/${controls}`);
     if (small.length || (touch && reading.smallTargets)) issue(`nhỏ: ${small.join(', ') || reading.smallTargets}`);
     if (overflow > 0) issue(`tràn ${overflow}`);
     if (focus && lost) issue('mất focus');
@@ -122,7 +141,7 @@ export async function driver(page, game, touch, base) {
     }).map(image => image.decode())));
     result.marks[name] = [result.steps, await audit(false)];
     const image = await sharp(await page.screenshot()).png({ palette:true, colours:192, effort:3, dither:0.45 })
-      .toFile(`docs/evidence/${id}-${name}.png`);
+      .toFile(`${process.env.E2E_SHOTS || 'docs/evidence'}/${id}-${name}.png`);
     result.bytes += image.size;
   }
   return { page, touch, result, saved, step, find, hit, key, choose, fill, open, reload, shot };

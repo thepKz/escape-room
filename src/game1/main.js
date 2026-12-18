@@ -45,6 +45,7 @@ const switcher = document.querySelector('#case-switch');
 const goals = document.querySelector('#btnGoals');
 const small = matchMedia('(max-width: 760px)');
 const history = [];
+let previous;
 let board, toastTimer, ticker;
 let sawWindow = store.state.opened.includes('D08.b');
 const room = roomPacing('game1', {
@@ -74,6 +75,7 @@ function chooseCase() {
       board.disconnect();
       board = null;
       history.length = 0;
+      previous = null;
       toast('');
       home.replaceChildren(...blankTable.cloneNode(true).childNodes);
       draw();
@@ -183,7 +185,7 @@ function settings() {
       store.active === 'lam-dao' && text('Bậc Tây vẫn được lưu nhưng sẽ khoá đến khi ký lại Lam Đảo.')],
       [['Giữ lại'], ['Chơi lại', () => {
         room.reset(); sawWindow = false;
-        store.clear(); history.length = 0; draw(); board.reset();
+        store.clear(); history.length = 0; previous = null; draw(); board.reset();
       }, true]]), 'control warning')];
 }
 
@@ -196,6 +198,7 @@ function pair(first, second) {
   const matches = Object.entries(store.game.dossier.overlays).filter(([, spec]) =>
     [first, second].every(doc => spec.points.some(id => id.startsWith(doc))));
   if (matches.length === 1) return go('overlay', { name: matches[0][0] });
+  if (store.active === 'lam-dao') return go('reader', { doc:first, other:second });
   toast('Chọn hai lớp trong khay đối chiếu.');
   go('layers');
 }
@@ -231,14 +234,23 @@ function go(page, fields = {}, replace = false) {
   const { state } = store;
   if (!state.intro) store.send('start');
   if (store.game.ended(state) && ['focus', 'thread'].includes(page)) page = 'report';
-  if (page === 'desk') history.length = 0;
-  else if (!replace && state.intro && page !== state.view.page) {
+  if (page === 'desk') {
+    history.length = 0;
+    if (state.view.page === 'reader') previous = { ...state.view, scroll:panel.querySelector('.body')?.scrollTop };
+  }
+  else if (!replace && state.intro && (page !== state.view.page || (page === 'reader' && fields.doc !== state.view.doc))) {
     const query = document.querySelector('#find')?.value;
     history.push({ ...state.view, ...(query != null ? { query } : {}), scroll: panel.querySelector('.body')?.scrollTop });
+    if (page === 'reader' && state.view.page === 'desk' && previous && previous.doc !== fields.doc) history.push(previous);
     if (history.length > 30) history.shift();
+  }
+  if (page === 'reader') {
+    store.send('inspect', { id:fields.doc });
+    if (fields.other) store.send('inspect', { id:fields.other });
   }
   store.send('view', { value: { page, ...fields } });
   draw();
+  if (store.state.chills.length > state.chills.length) chill(store.state.chills.at(-1));
   if (page === 'reader' && fields.doc === 'D08' && fields.face === 'front' && state.view.doc !== 'D08') {
     const photo = panel.querySelector('[data-paper="D08"] .print-frame');
     if (sawWindow) room.cue('window', () => photo);
@@ -251,13 +263,14 @@ function back() {
   go(page, view, true);
 }
 
-const ui = { store, toast, message, go, openDoc, refresh, chill, signed, sendStory, chooseCase, layerButton: name => layerButton(ui, name) };
+const ui = { store, toast, message, go, openDoc, refresh, chill, signed, sendStory, chooseCase, pair,
+  previous:() => store.game.documents.has(previous?.doc) ? previous : null, layerButton:name => layerButton(ui, name) };
 const pages = { list: listing, reader, book: notebook, layers, overlay, focus: focusPanel, thread, report, settings };
 function pageTitle(view) {
   const { current, documents, dossier } = store.game;
   const focus = current(store.state);
   return {
-    list: `Hồ sơ / ${documents.size} tài liệu`, reader: documents.get(view.doc)?.title,
+    list: `Hồ sơ / ${documents.size} tài liệu`, reader:view.other ? 'So hai tờ' : documents.get(view.doc)?.title,
     book: 'Đã thấy', layers: 'So hai tờ', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
     focus: `${focus?.id} / ${focus?.title}`, thread: 'Nối ý', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
   }[view.page];
@@ -309,7 +322,7 @@ function draw(keep) {
   updateTimers(store);
   direct(ui, strip, page);
   body.scrollTop = keep?.scroll ?? view.scroll ?? 0;
-  const point = keep ? keep.point : view.point;
+  const point = keep ? keep.point : view.scroll == null ? view.point : null;
   const region = [...panel.querySelectorAll('[data-point]')].find(node => node.dataset.point === point);
   const target = region ?? panel.querySelectorAll('button, input, select')[keep?.index] ??
     (view.search ? document.querySelector('#find') : null) ?? heading;

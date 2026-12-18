@@ -14,7 +14,7 @@ dialog button.sf-btn span { display: none; }
 dialog.sf-dlg, dialog.practice {
   max-width: min(28rem, 94vw); width: 100%; margin: auto; color: var(--ink); background: var(--bg-1);
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  padding: clamp(16px, 4vw, 28px); border-radius: var(--radius); border: 1px solid #958069; overflow: auto;
+  padding: clamp(16px, 4vw, 28px); border-radius: var(--paper-radius); border: var(--hairlines); overflow: auto;
   font: 1rem/1.55 var(--font-ui); box-shadow: 0 18px 44px #0d090688; overscroll-behavior: contain;
 }
 dialog.sf-dlg::backdrop, dialog.practice::backdrop { background: #0d0906dc; }
@@ -56,7 +56,7 @@ dialog.practice[open] { display: flex; flex-direction: column; overflow: hidden;
 :root { --action: #ffd58a; --on-action: #30261e; }
 .sf-row button.sf-primary, .sf-row button.sf-primary:hover { color: var(--on-action); background: var(--action); border-color: var(--action); }
 #sf-blood { min-width: 4.5rem; justify-content: center; }
-html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) contrast(.87); }
+html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) sepia(.34) contrast(.87); }
 /* Cổ điển: hộp báo và cài đặt là giấy da rách trên nền phòng tối, nút dạng lá (không chữ nhật). */
 dialog.sf-dlg.sf-dlg {
   max-width: min(31rem, 96vw); border: 0; border-radius: 0; box-shadow: none; color: var(--orn-ink);

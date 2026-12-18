@@ -40,7 +40,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-lvs { position: relative; }
 .g4-app :is(button,a) { min-width: 44px; }
 .g4-app { align-content: start; scrollbar-color: var(--line) var(--bg-0); }
-.g4-top { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.g4-top { border-bottom: var(--hairlines); padding-bottom: 4px; }
 .g4-brand h1 { font-size: 1.45rem; color: var(--lamp); }
 .g4-app .btn.primary { color: var(--bg-0); background: var(--cyan); border-color: transparent; }
 .g4-opt:hover, .g4-tool:hover, .g4-lv:hover { border-color: var(--blue-soft); }
@@ -64,22 +64,23 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-app .g4-view { user-select: none; }
 .g4-registered, .g4-registered img, .g4-registered svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .g4-registered svg { font: 5px var(--font-mono); }
+.g4-registered text { stroke: var(--bg-0); stroke-width: 2; paint-order: stroke; stroke-linejoin: round; }
 .g4-layer[data-effect="S1"] { animation: develop 2.2s ease-out; }
 .g4-layer[data-effect="S2"] { animation: eye 1.65s ease-out; }
 :root[data-quiet="0"][data-reduce-motion="0"] {
   & .g4-view::after {
     content:''; position:absolute; inset:0; pointer-events:none;
-    background:radial-gradient(ellipse at 52% 48%, transparent 62%, #0d080a9c);
+    background:radial-gradient(ellipse at 52% 48%, transparent 62%, #240e0a9c);
   }
   & .g4-app.safelight {
-    background:radial-gradient(ellipse at 15% 0, #7d241a66, transparent 62%);
+    background:radial-gradient(ellipse at 15% 0, var(--wine-shadow), transparent 62%);
   }
-  & .safelight .g4-view { border-color:#be694c; box-shadow:0 10px 45px #76160c55; }
+  & .safelight .g4-view { border-color:#be694c; box-shadow:0 10px 45px var(--wine-shadow); }
   & .safelight .g4-view[data-haunt="S3"]::before {
     content:''; position:absolute; pointer-events:none; z-index:1;
     right:5%; top:12%; width:2px; height:52%; opacity:0;
-    background:linear-gradient(transparent,#f9bf89 40%,#d67552 76%,transparent);
-    box-shadow:4px 7px 2px #e5815066; transform-origin:top;
+    background:linear-gradient(transparent,var(--flame) 40%,#c45d3d 76%,transparent);
+    box-shadow:4px 7px 3px var(--wine-shadow); transform-origin:top;
     animation:silver-trace 2.7s ease-out;
   }
 }
@@ -88,8 +89,12 @@ body { background: #16100b; color: #f9f4ee; }
   48% { transform:skewX(4deg) scaleY(1); opacity:.55; }
   100% { transform:skewX(4deg); opacity:0; }
 }
-@keyframes develop { 0% { opacity: .25; } 34% { filter: brightness(2); } 80% { filter: brightness(.5); } }
-@keyframes eye { 25% { filter: invert(1) contrast(1.8); } }
+@keyframes develop {
+  0% { opacity: .38; }
+  34% { filter: sepia(.64) brightness(1.32); }
+  80% { filter: sepia(.25) brightness(.74); }
+}
+@keyframes eye { 25% { filter: sepia(.86) brightness(.68) contrast(1.42); } }
 .g4-count { margin: 0; font-size: .75rem; color: var(--ink-dim); }
 
 /* khung lớn */
@@ -118,12 +123,12 @@ body { background: #16100b; color: #f9f4ee; }
 }
 .g4-badge { left: 8px; color: var(--g4-acc); }
 .g4-stamp { right: 8px; color: var(--lamp); }
-.g4-pin { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #ffd27a; }
+.g4-pin { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 5px var(--bg-0); }
 .g4-ln { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .g4-ln polyline { fill: none; stroke: var(--g4-acc); stroke-width: 2; }
 .g4-mk {
   position: absolute; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid var(--g4-acc);
-  background: rgba(22, 16, 11, .5); transform: scale(calc(1 / var(--z, 1))); pointer-events: none;
+  background: rgba(22, 16, 11, .92); transform: scale(calc(1 / var(--z, 1))); pointer-events: none;
   display: grid; place-items: center;
 }
 .g4-mk b { font: 700 max(.813rem,13px) var(--font-ui); color: var(--g4-acc); }
@@ -149,11 +154,11 @@ body { background: #16100b; color: #f9f4ee; }
   background: #0c0805; overflow: hidden; color: var(--ink);
 }
 .g4-fr.lv { border-color: #7a6740; }
-.g4-fr.cur { border-color: var(--g4-acc); }
+.g4-fr.cur { border: 4px double var(--g4-acc); }
 .g4-fr:not(.seen):not(.cur) .g4-ph img { filter: brightness(.7); }
 .g4-edge {
   position: absolute; left: 3px; bottom: 2px; font: 700 max(.813rem,13px) var(--font-mono); color: var(--lamp);
-  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  background: #16100be6; padding-inline: 3px;
 }
 
 /* bên phải/dưới: công cụ + trả lời */
@@ -186,6 +191,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-opt b { font-size: .82rem; }
 .g4-opt small { font: .72rem var(--font-mono); color: var(--ink-dim); }
 .g4-opt[aria-pressed="true"], .g4-opt[aria-checked="true"] { border-color: var(--g4-acc); background: var(--bg-3); }
+.g4-opt[aria-checked="true"] b { text-decoration: underline; text-underline-offset: .2em; }
 .g4-txt { padding: 10px 12px; }
 .g4-choice { grid-template-columns: 1fr; }
 .g4-rot.up .g4-ph { transform: rotate(180deg); }
@@ -222,12 +228,12 @@ body { background: #16100b; color: #f9f4ee; }
 /* màn kết */
 .g4-end { color: var(--ink); padding: 0; border: 0; width: min(560px,94vw); background: var(--bg-1); max-height: 94dvh; overflow-y: auto; }
 .g4-end::backdrop { background: rgba(12, 8, 5, .92); }
-.g4-endbox { width: min(560px, 100%); display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.g4-endbox { width: min(560px, 100%); display: grid; gap: 12px; padding: 16px; border: var(--hairlines); border-radius: var(--paper-radius); background: var(--bg-1); }
 .g4-endbox h2 { margin: 0; font: 600 1.3rem var(--font-serif); color: var(--g4-acc); }
 .g4-endbox p { margin: 0; color: var(--ink-dim); }
 .g4-endopts { display: flex; flex-wrap: wrap; gap: 8px; }
 .g4-scene { display: grid; gap: 8px; }
-.g4-scene .g4-ph { aspect-ratio: 3 / 2; height: auto; max-height: 32dvh; border-radius: 8px; }
+.g4-scene .g4-ph { aspect-ratio: 3 / 2; height: auto; max-height: 32dvh; border-radius: var(--paper-radius); outline: 1px solid #efdeb898; outline-offset: -5px; }
 .g4-line { font: italic 1.05rem var(--font-serif) !important; color: var(--ink) !important; }
 
 /* chế độ yên tĩnh: bỏ chuyển động */
@@ -299,7 +305,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-picker { width:min(100%, 530px); }
 .g4-picker summary { gap:clamp(2px,1vw,14px); padding:0; justify-content:space-between; }
 .g4-picker summary span { display:grid; place-items:center; font-size:max(.813rem,13px); width:clamp(21px, 5.6vw, 29px); aspect-ratio:1; border-radius:50%; background:var(--bg-2); color:var(--ink-dim); }
-.g4-picker summary .cur { background:var(--cyan); color:var(--bg-0); font-weight:700; }
+.g4-picker summary .cur { background:var(--cyan); color:var(--bg-0); font-weight:700; text-decoration:underline; text-underline-offset:.14em; }
 .g4-picker summary .done { border:1px solid var(--ok); color:var(--ok); }
 .g4-picker .g4-lvs { left:0; display:grid; grid-template-columns:repeat(6,1fr); width:min(335px,92vw); gap:4px; }
 .g4-lv.lock { cursor:not-allowed; border:1px dashed var(--line); }

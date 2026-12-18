@@ -373,14 +373,15 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
     zm.style.transformOrigin = `${S.ox}% ${S.oy}%`;
     zm.style.transform = `scale(${S.z})`;
     const f = [];
-    if (S.negative) f.push('invert(1)');
-    if (S.redlight) f.push('sepia(1) hue-rotate(-50deg) saturate(4) contrast(1.3) brightness(.8)');
+    if (S.negative) f.push('var(--negative-filter)');
+    if (S.redlight) f.push('var(--safelight-filter)');
     const lv = L();
     if (lv.strips && S.strip && S.cur === 'F11') f.push(`brightness(${(0.5 + S.strip * 0.04).toFixed(2)}) contrast(1.1)`);
     zm.querySelector('.g4-layer').style.filter = f.join(' ');
     const ov = zm.querySelector('.g4-ov');
     if (ov) {
-      ov.style.opacity = S.alpha;
+      ov.style.visibility = S.alpha === 0 ? 'hidden' : 'visible';
+      ov.querySelector('.g4-emulsion').style.opacity = S.alpha;
       ov.style.transform = `translate(${S.off[0] * 100}%,${S.off[1] * 100}%)`;
     }
     const parts = [];

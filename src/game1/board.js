@@ -6,7 +6,7 @@ export const image = name => {
   return new URL(`${import.meta.env.BASE_URL}img/${name}.${extension}`, document.baseURI).href;
 };
 export const faceImage = (id, face) => image(id === 'D13' && face.id === 'front' ? 'g1-map-island' : face.imageId);
-const relationColor = { 'bác': '#fa7864', 'khớp': '#dbba77', 'trước': '#ffd27a' };
+const relationColor = { 'bác': 'var(--danger)', 'khớp': 'var(--ok)', 'trước': 'var(--lamp)' };
 
 export function portrait(person, archive = false) {
   return el('img', { className: 'portrait', src: image(archive && person.archive ? person.archive : person.portrait),
@@ -92,10 +92,10 @@ export function createBoard({ store, openDoc, pair, toast }) {
   }
   function draw() {
     const lines = document.createDocumentFragment();
-    function shape(tag, attributes) {
+    function shape(tag, attributes, container = lines) {
       const node = document.createElementNS(strings.namespaceURI, tag);
       for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-      lines.append(node);
+      container.append(node);
       return node;
     }
     const trail = layout.waterTrail.flatMap(({ id, path }) => {
@@ -116,7 +116,22 @@ export function createBoard({ store, openDoc, pair, toast }) {
         shape('text', { x:middle, y:center + 29, fill:color }).textContent = relation;
       }
     }
-    strings.replaceChildren(lines);
+    const mask = shape('mask', { id:'clear-tags', maskUnits:'userSpaceOnUse', x:0, y:0, width:layout.width, height:layout.height });
+    shape('rect', { width:layout.width, height:layout.height, fill:'white' }, mask);
+    for (const [id, paper] of papers) {
+      const tag = paper.querySelector('.tag');
+      if (!tag.offsetWidth) continue;
+      const original = positions.get(id);
+      const { x:left, y:top } = moved[id] ?? original;
+      shape('rect', {
+        x:tag.offsetLeft - 3, y:tag.offsetTop - 3, width:tag.offsetWidth + 6, height:tag.offsetHeight + 6,
+        transform:`translate(${left} ${top}) rotate(${original.rotation} ${original.w / 2} ${original.h / 2})`,
+      }, mask);
+    }
+    const drawing = document.createElementNS(strings.namespaceURI, 'g');
+    drawing.setAttribute('mask', 'url(#clear-tags)');
+    strings.replaceChildren(mask, drawing);
+    drawing.append(lines);
   }
   function refresh() {
     for (const [id, paper] of papers) {

@@ -27,11 +27,11 @@ export function trace(frame, level, state, draft) {
   const print = level.outline && level.frames.includes(id);
   const dark = id === 'F11';
   const background = print ? 'I02' : frame.base ?? filmBase(frame);
-  let layer = '';
+  let layer = '', labels = '';
   if (pair) {
     layer += `<rect width="150" height="100" fill="#291d12" opacity=".23"/>`;
     if (dark) layer += `<g transform="${at(frame.tower)}"><path fill="#211810" d="M-5 3V-2Q0 -5 5 -2V3Z"/><path stroke="#4e453b" stroke-width=".45" d="M-3 3V-2M0 3V-2M3 3V-2"/></g>`;
-    else layer += `<g stroke="#fdd595" stroke-width=".4" fill="none" opacity=".75" transform="${at([.46,.33])}"><path d="M-6 3Q-8 0 -6 -3M6 -3Q8 0 6 3M8 -4Q10 0 8 4"/></g>`;
+    else layer += `<g stroke="var(--brass)" stroke-width=".4" fill="none" opacity=".75" transform="${at([.46,.33])}"><path d="M-6 3Q-8 0 -6 -3M6 -3Q8 0 6 3M8 -4Q10 0 8 4"/></g>`;
     layer += `<path fill="#2b241e" d="M48 64Q51 57 55 61L57 71L51 74L46 71Z"/>`;
     layer += `<g stroke="#e3d3b4" stroke-width=".16" opacity=".39">${Array.from({ length: 134 }, (_, index) =>
       `<path d="M${(index * 73 + (dark ? 7 : 1)) % 153} ${(index * index * 19 + (dark ? 12 : 5)) % 101}l-1.1 5"/>`).join('')}</g>`;
@@ -41,22 +41,26 @@ export function trace(frame, level, state, draft) {
   }
   if (state.overlay && level.anchors) {
     const base = level.frames[0];
-    layer += level.anchors.map(point => `<g transform="${at(point[base])}" stroke="${dark ? '#ffcf69' : '#e3ca97'}" stroke-width=".38" fill="none"><path d="M-4 0H4M0 -4V4"/><circle r="2.1"/></g>`).join('');
-    if (!dark) layer += level.diffs.map(diff => `<circle transform="${at(diff.at)}" r="${diff.r * 100}" fill="none" stroke="${draft.mark === diff.id ? '#ffcb67' : '#dfd0b2'}" stroke-width=".55" stroke-dasharray="${draft.mark === diff.id ? 'none' : '1 1'}"/>`).join('');
+    layer += level.anchors.map(point => `<g transform="${at(point[base])}" stroke="${dark ? 'var(--lamp)' : '#e3ca97'}" stroke-width=".38" fill="none"><path d="M-4 0H4M0 -4V4"/><circle r="2.1"/></g>`).join('');
+    if (!dark) layer += level.diffs.map(diff => `<circle transform="${at(diff.at)}" r="${diff.r * 100}" fill="none" stroke="${draft.mark === diff.id ? 'var(--lamp)' : '#dfd0b2'}" stroke-width=".55" stroke-dasharray="${draft.mark === diff.id ? 'none' : '1 1'}"/>`).join('');
   }
   if (print) {
     const { scale, stud, round, sharp } = level.outline;
     layer += `<g stroke="#fff0b9" fill="none" stroke-width=".55">${[scale,stud].map(point => `<path transform="${at(point)}" d="M-4 0H4M0 -4V4"/>`).join('')}
-      <g transform="${at(round)}" stroke="#e9d5ac"><path d="M-4 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="-16" fill="#e9d5ac" stroke="none">A</text></g>
-      ${id === 'F17' ? `<g transform="${at(sharp)}"><path fill="#29211a" fill-opacity=".87" d="M-5 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/><text x="14" fill="#ffdb81" stroke="none">B</text></g>` : ''}</g>`;
+      <path transform="${at(round)}" stroke="#e9d5ac" d="M-4 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/>
+      ${id === 'F17' ? `<path transform="${at(sharp)}" fill="#29211a" fill-opacity=".87" d="M-5 14Q3 17 9 13Q14 8 8 -7Q1 -13 -7 -9Q-12 -4 -10 7L-5 8Z"/>` : ''}</g>`;
+    labels = `<svg viewBox="0 0 150 100" aria-hidden="true" fill="var(--developed)">
+      <text transform="${at(round)}" x="-16">A</text>
+      ${id === 'F17' ? `<text transform="${at(sharp)}" x="14">B</text>` : ''}</svg>`;
   }
   if (level.shadows?.[id]) layer += level.shadows[id].map(shadow =>
-    `<g stroke="#ffcf71" stroke-width=".5" fill="#ffcf71">${line(shadow.start, shadow.end)}${dot(shadow.start)}${dot(shadow.end)}</g>`).join('');
+    `<g stroke="var(--lamp)" stroke-width=".5" fill="var(--lamp)">${line(shadow.start, shadow.end)}${dot(shadow.start)}${dot(shadow.end)}</g>`).join('');
   if (level.streaks && dark) {
-    layer += `<g fill="#ffdea0" stroke="#ffdea0" stroke-width=".72">${dot(level.center)}${rays(level).map(point => line(level.center, point) + dot(point)).join('')}</g>`;
+    layer += `<g fill="var(--developed)" stroke="var(--developed)" stroke-width=".72">${dot(level.center)}${rays(level).map(point => line(level.center, point) + dot(point)).join('')}</g>`;
   }
-  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="#370f12"/><g fill="#ca8b64">${frame.dust.map(dot).join('')}</g>`;
-  return `<div class="g4-registered" style="transform:translate(${(transform?.dx ?? 0)*100}%,${(transform?.dy ?? 0)*100}%)"><img draggable="false" alt="" src="${asset(`img/g4-${background}.webp`)}"><svg viewBox="0 0 150 100" aria-hidden="true">${layer}</svg></div>`;
+  if (frame.pinhole && state.redlight) layer += `<rect width="150" height="100" fill="var(--wine-dark)"/><g fill="var(--flame)">${frame.dust.map(dot).join('')}</g>`;
+  return `<div class="g4-registered" style="transform:translate(${(transform?.dx ?? 0)*100}%,${(transform?.dy ?? 0)*100}%)">
+    <div class="g4-emulsion"><img draggable="false" alt="" src="${asset(`img/g4-${background}.webp`)}"><svg viewBox="0 0 150 100" aria-hidden="true">${layer}</svg></div>${labels}</div>`;
 }
 
 export function probePoints(frame, level, tool) {

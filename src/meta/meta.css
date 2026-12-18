@@ -240,3 +240,6 @@ body > .mission { position:sticky; top:0; z-index:5; margin-inline:auto; padding
 #desk .action, #desk .ready:first-of-type:not(:has(svg + svg)) { background:var(--action); color:var(--on-action); }
 .top .sf-btn span { display:none; }
 #desk .serial { display:none; }
+
+body .top, #desk .games { gap:8px; }
+.drawers .drawer ~ .drawer { margin-top:8px; }

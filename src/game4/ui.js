@@ -70,7 +70,7 @@ export function createUI(root, engine, data, campaign) {
 
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
-    `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
+    `<span class="g4-ph ${cls}"><img decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
   const ph = (frame, label) => phImg(frame.print ?? filmBase(frame), label);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
@@ -195,7 +195,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const tl = levelTools(lv);
       const tools = tl.map((t) => {
         if (t === 'zoom') {
-          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
+          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} ${S.z <= 1 ? 'disabled' : ''} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
         }
         const m = TOOL_META[t];
         const act = t === 'stampReader';

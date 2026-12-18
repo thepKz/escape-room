@@ -171,7 +171,7 @@ export function overlay(ui, { name }) {
     if (defaults[name]) store.send('tune', { name, value: values });
     if (!store.send('check', { name })) return ui.toast('Chưa khớp. Bạn thử so lại các dấu nhé.');
     ui.go('focus');
-    ui.toast('Hai tờ khớp rồi.');
+    ui.toast('Khớp rồi');
   }
   const render = { carbon, chart, sole }[name];
   body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :

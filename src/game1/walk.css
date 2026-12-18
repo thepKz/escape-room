@@ -42,7 +42,8 @@
 .trace { width: 100%; max-height: 48dvh; margin-block: 12px; display: block; object-fit: contain; }
 
 #app .sf-btn span, #app .registry { display:none; }
-#app:not([data-page=desk]) .top :is(h1,a,[data-page=settings]),
+#app:not([data-page=desk]) .top :is(a,[data-page=settings]),
+#app:not([data-page=desk],[data-page=focus]) .top h1,
 #app:is([data-page=reader],[data-page=focus],[data-page=thread]) #dock [data-page=book],
 #app[data-page=thread] #dock [data-page=layers],
 #app[data-page=reader] #dock [data-page=thread],
@@ -55,7 +56,7 @@
  #app[data-page=overlay] .guide-line,
 #app[data-case=bac-tay][data-page=desk] .top .stretch,
 #app[data-case=bac-tay][data-page=desk] #dock [data-page=desk],
-#app[data-page=reader] .body:has(.point details[open]) :is(.point h4, .point .row),
+#app[data-page=reader] .body:has(.point details[open]) .point h4,
 #app[data-page=reader] .paper:has([data-hit]) > header { display:none; }
 #app[data-page=reader] .point:has([data-hit]) h4 b { flex-shrink:0; }
 #app[data-page=overlay] .panel-head h2 { margin-inline:0; }
@@ -63,9 +64,24 @@
 
 #app[data-page=book] #dock, #app[data-page=book] .panel-head button:last-child,
 #app[data-page=reader] .body:has(.point details[open]) > .continue-case { display:none; }
-#app[data-page=reader] .paper:has(.point details[open]) .point .row { display:flex; }
+
 #app[data-page=reader] .body:has(.point details[open]) > .tabs button { font-size:.85rem; }
-#app[data-page=reader] .body:has(.point details[open]) .panel-head h2 { font-size:1rem; }
+
 #app .tabs { gap:8px; }
 #app[data-page=reader] .point details summary { font-size:.94rem; }
 #app[data-page=reader] .panel-head h2 { line-height:1.55; }
+
+#app[data-page=focus]:has(.body > details[open]) .top h1 { display:none; }
+#app .paper { background-color:#f2e2c2; }
+#app .point .guide-line { color:#45290e; }
+#app .body { scroll-padding-block:12px; }
+#app .body :is(.point,.apparatus) { scroll-margin-block:10px; }
+#app .body .tabs + .paper { margin-top:4px; }
+#app[data-page=reader] .body { padding-bottom: 72px; }
+
+@media (min-width:761px) {
+  #app[data-page=reader] .body { margin-bottom:12px; }
+  #app[data-page=reader] .prints img { max-height:148px; object-fit:cover; }
+}
+
+#message > details + .row { margin-top:12px; }

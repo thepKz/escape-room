@@ -1,6 +1,7 @@
 import { button, el, fold, ico, row, text } from './dom.js';
 import { faceImage, image, portrait } from './board.js';
 
+import { nextStep } from './next.js';
 import trailPhotos from '../../data/game1/traces.json' with { type:'json' };
 
 function trail(ui, index = 0) {
@@ -64,7 +65,17 @@ function region(ui, id) {
       store.send('act', { id, action });
       ui.refresh(id);
       if (store.state.chills.length > state.chills.length) ui.chill(store.state.chills.at(-1));
-      else if (!nextAction(store.state, id)) ui.toast(`Đã lưu dòng ${id}.`);
+      else if (!nextAction(store.state, id)) {
+        if (state.view.point === id && store.active === 'lam-dao') {
+          const next = nextStep(ui);
+          const lines = point.text.match(/[^.!?]+[.!?]*\s*/gu) ?? [point.text];
+          const full = point.text.length <= 130;
+          const excerpt = full ? point.text : lines[0];
+          const rest = point.text.slice(excerpt.length).trim();
+          ui.message('Đã lưu ' + id, [text(excerpt), ...(rest ? [fold('Đọc thêm', text(rest))] : [])],
+            [['Xem lại'], [next.label, next.act, true]]);
+        } else ui.toast('Đã lưu ' + id);
+      }
     }, 'operate', { 'data-act': action, 'data-hit': id, title:dossier.actions[action] }));
     return region;
   }

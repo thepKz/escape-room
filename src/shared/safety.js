@@ -118,6 +118,7 @@ export function mountSafety() {
     if (prefs.get().seenNotice) return resolve();
     notice.addEventListener('cancel', (event) => event.preventDefault());
     notice.onclose = () => {
+      placeTrigger();
       if (notice.returnValue === 'quiet') audio.hush();
       prefs.set({ seenNotice: true, softenBlood: notice.returnValue !== 'ok', quiet: notice.returnValue === 'quiet' || prefs.get().quiet });
       resolve();

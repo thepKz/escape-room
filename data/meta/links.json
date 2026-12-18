@@ -61,7 +61,7 @@
   },
   {
     "id": "lien-giay", "from": { "game": 2, "id": "N1" }, "to": { "game": 3, "id": "T4" },
-    "title": "Liên giấy dưới kẹp",
+    "title": "Phiếu dưới kẹp",
     "opens": "So dấu nhận trên ngăn gương với đầu điện văn để nối lại hành trình của tờ cảnh báo."
   },
   {

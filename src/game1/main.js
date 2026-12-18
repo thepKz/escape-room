@@ -96,6 +96,7 @@ function toast(copy) {
 
 function message(heading, body, actions, kind = '') {
   modal.className = kind;
+  if (heading.startsWith('Đã lưu')) feedback(heading);
   const label = el('h2', { id:'message-title', tabIndex:-1 }, heading);
   modal.replaceChildren(label, ...body,
     row(actions.map(([copy, action, primary]) => button(copy, () => {

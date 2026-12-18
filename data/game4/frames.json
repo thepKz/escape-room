@@ -459,10 +459,10 @@
       ],
       "required": ["time","place","beam","store"],
       "options": [
-        {"id":"A","label":"Cả đảo mất điện."},
-        {"id":"B","label":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."},
-        {"id":"C","label":"Có người che đèn để giấu một sai phạm."},
-        {"id":"D","label":"Bóng cao hỏng, kho dùng máy dự phòng."}
+        {"id":"A","label":"Mất điện toàn đảo"},
+        {"id":"B","label":"Đèn bị che. Chưa rõ vì sao."},
+        {"id":"C","label":"Che đèn giấu lỗi"},
+        {"id":"D","label":"Bóng đèn hỏng"}
       ],
       "hints": [
         "Dấu gót và lỗ kim không nói về điện.",
@@ -479,7 +479,7 @@
     {"id":"S3","level":"M11","trigger":"first red-light toggle on F12","rank":"L1"}
   ],
   "endings": [
-    {"id":"A","img":"I26","label":"Dán vào biên bản","line":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."},
-    {"id":"B","img":"I27","label":"Niêm vào túi khô","line":"Đèn cao bị che, không mất điện. Chưa rõ vì sao."}
+    {"id":"A","img":"I26","label":"Dán vào biên bản","line":"Đèn bị che. Chưa rõ vì sao."},
+    {"id":"B","img":"I27","label":"Niêm vào túi khô","line":"Đèn bị che. Chưa rõ vì sao."}
   ]
 }

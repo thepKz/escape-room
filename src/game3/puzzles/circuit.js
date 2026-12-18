@@ -20,7 +20,7 @@ export function circuit({ input }) {
     initial: { wires: {}, selected: null },
     valid: ({ wires, selected }) => (selected === null || sockets.includes(selected)) && wires && typeof wires === 'object' && !Array.isArray(wires) &&
       Object.entries(wires).every(([from, to]) => inputs.includes(from) && outputs.includes(to)) && new Set(Object.values(wires)).size === Object.keys(wires).length,
-    clue: `C = A + 2 / B kề D / E trên D`,
+    clue: 'C = A + 2, B kề D, E trên D',
     reference: `<div class="paper"><b>Phấn trên nỉ / ${esc(crossings)} cặp chéo</b><p>C dưới A hai ổ. B kề D. E trên D. Hai dây đảo thứ tự là một cặp chéo.</p></div>
       <p>Chọn ổ chữ rồi ổ số. Có thể kéo từ chữ tới số. Chạm dây hoặc ổ chữ đã nối để nhấc.</p>`,
     render({ wires, selected }) {
@@ -61,7 +61,7 @@ export function circuit({ input }) {
       if (busy) return `Ổ đã nối. Chạm dây ${busy}${wires[busy]} để nhấc.`;
       return selected ? `Đã chọn ${selected}. Chọn đầu còn lại.` : 'Chạm hai ổ để nối. Chạm dây hoặc ổ chữ để nhấc.';
     },
-    summary: ({ selected }) => selected ? `${selected} / Chọn số` : 'Chọn ổ chữ',
+    summary: ({ selected }) => selected ? `Nối ${selected} với số nào?` : 'C thấp hơn A hai ổ.',
     read: state => state.wires,
   };
 }

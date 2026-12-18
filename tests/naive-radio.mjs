@@ -29,7 +29,7 @@ export async function secondTape({ page, text, hit, look, numbers, unique, shot,
   };
 
   const [, paper, wheels] = await station(4);
-  await choose(menus, `Liên ${paper.match(/Chọn (\d+)/)[1]}`);
+  await choose(menus, `Tờ ${paper.match(/Chọn (\d+)/)[1]}`);
   const [odd, even] = numbers(wheels);
   await turn(odd);
   await hit(bench.getByRole('button', { name:/Đổi bánh/ }));
@@ -87,7 +87,7 @@ export async function secondTape({ page, text, hit, look, numbers, unique, shot,
   const clue = await main.locator('.target').innerText();
   const startTime = seconds(clue.match(/\d+:\d+:\d+/)[0]);
   const delay = numbers(offset)[0] * 60;
-  const intervals = numbers(clue.split('/').slice(1).join(' '));
+  const intervals = numbers(clue.split('Cộng ')[1]);
   const clips = frames.split('.')[0].match(/\b[A-Z]\b/g);
   for (const [index, second] of strip.split('.')[0].match(/\d\d/g).entries()) {
     const time = clock(startTime + delay + intervals.slice(0,index).reduce((sum, gap) => sum+gap, 0));

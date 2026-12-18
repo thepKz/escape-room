@@ -54,8 +54,8 @@ function shuttle(input, state, fields) {
   }).join(''))).join('');
   return strip('tape', scale + tape) + strip('readout', esc(telegram(input, state))) + dialRow(
     select('start', 'Ô đầu', fields.start, state.start),
-    select('head', 'Đầu đọc', fields.head, state.head, value => value ? 'Dưới' : 'Trên'),
-    select('stride', 'Lùi', fields.stride, state.stride));
+    select('head', 'Hàng đầu', fields.head, state.head, value => value ? 'Dưới' : 'Trên'),
+    select('stride', 'Lùi mấy ô', fields.stride, state.stride));
 }
 
 function bearings(input, state, fields) {
@@ -72,7 +72,7 @@ function bearings(input, state, fields) {
   return `<svg class="coast-chart" viewBox="0 0 272 272" role="img" aria-label="${description}">
     <clipPath id="chart-limit"><rect x="16" y="16" width="248" height="248"/></clipPath>${axis}
     <g clip-path="url(#chart-limit)">${lines}</g>${sites}<circle class="cursor" cx="${point(state.col)}" cy="${point(state.row)}" r="12"/></svg>` + dialRow(
-    select('offset', 'Lệch', fields.offset, state.offset, signed), select('reverse', 'Đảo', fields.reverse, state.reverse, index => labels[index]),
+    select('offset', 'Xoay', fields.offset, state.offset, signed), select('reverse', 'Đổi hướng', fields.reverse, state.reverse, index => labels[index]),
     select('col', 'Cột', fields.col, state.col), select('row', 'Hàng', fields.row, state.row));
 }
 
@@ -86,18 +86,18 @@ function echo(input, state, fields) {
       <b aria-hidden="true">${input.film[index]}</b><b aria-hidden="true" class="${trace?.[index] === input.film[index] ? 'match' : ''}">${trace?.[index] ?? '–'}</b></div>`;
   };
   return strip('film', times(input.film.length, frame)) + dialRow(
-    select('start', 'Ô đầu', fields.start, state.start), select('delay', 'Trễ', fields.delay, state.delay)) + dialRow(
+    select('start', 'Ô sáng đầu', fields.start, state.start), select('delay', 'Trễ mấy ô', fields.delay, state.delay)) + dialRow(
     ...fields.letters.map((letters, index) => select(`letters:${index}`, `Nhóm ${index + 1}`, letters, state.letters[index],
       letter => `${letter} ${input.codes[index][letter].replaceAll('.', '•').replaceAll('-', '−')}`)));
 }
 
 const panels = {
-  spectrum: [spectrum, 'Chạm từng cột. Mỗi bước lệch 1, chỉ ngoặt một lần.'],
-  filters: [filters, 'Chấm đặc tăng một nấc, qua 2 về 0. Khớp hai hàng.'],
-  counters: [counters, 'Mỗi xung quay một nấc. Ba kim cùng về đích.'],
-  shuttle: [shuttle, 'Đọc lùi xen hai hàng: VV, ba chữ, một số, K.'],
-  bearings: [bearings, 'Xoay cả ba, đảo một tia. Đặt vòng ở giao điểm.'],
-  echo: [echo, 'Phim / Đèn + bóng trễ'],
+  spectrum: [spectrum, 'Lên hoặc xuống một hàng. Chỉ đổi chiều một lần.'],
+  filters: [filters, 'Đèn ứng với chấm đặc tăng một, qua 2 về 0.'],
+  counters: [counters, 'Một tiếng gõ làm kim đi một bước.'],
+  shuttle: [shuttle, 'Tìm VV, ba chữ cái, một chữ số rồi K.'],
+  bearings: [bearings, 'Một trạm nhìn ngược. Đổi hướng trạm đó nhé.'],
+  echo: [echo, 'Một ô sáng là chấm, ba ô là gạch.'],
 };
 
 export function coastMachine({ type, input, results }) {

@@ -15,15 +15,16 @@ export function frames({ input, results }) {
     initial: { slot: 0, time: times[0], frames: Array(slots).fill(null) },
     valid: ({ slot, time, frames: ids }) => valid(slot, 0, slots - 1) && times.includes(time) &&
       Array.isArray(ids) && ids.length === slots && ids.every(id => id === null || lookup(id)),
-    clue: `Tháp ${startTower}, đỏ ${signed(results.T6.offset)} phút / ${results.T7.pulse.join(',')} s`,
+    clue: `Tháp ${startTower}, đỏ ${signed(results.T6.offset)} phút. Cộng ${results.T7.pulse.join(', ')} giây.`,
     reference: `<div class="paper"><b>15/11 / Tháp ${esc(startTower)}</b><p>Đỏ ${esc(signed(results.T6.offset))} phút / Khoảng giây ${esc(results.T7.pulse.join(' / '))}</p>Đầu vào ${esc(firstHole)} / Cuối ra ${esc(lastHole)}</div>
       <p>Chọn giờ đỏ để lọc khung. Chạm lại kẹp đang chọn để tháo khung.</p>`,
     render({ time, slot, frames: ids }) {
       const timescale = options(times.map(value => [value, value]), time);
-      const tiles = film.filter(frame => frame.red === time).map(({ id, red, holes }) => key(`frame:${id}`, `${id}\n${holes.join(' → ')}`, ids.includes(id), `Khung ${id}, ${red}, vào ${holes[0]}, ra ${holes[1]}`, { 'data-drag': id })).join('');
+      const holesText = holes => holes.join(' ra ');
+      const tiles = film.filter(frame => frame.red === time).map(({ id, red, holes }) => key(`frame:${id}`, `${id}\n${holesText(holes)}`, ids.includes(id), `Khung ${id}, ${red}, vào ${holes[0]}, ra ${holes[1]}`, { 'data-drag': id })).join('');
       const clips = ids.map((id, index) => {
         const frame = lookup(id);
-        const caption = `Kẹp ${index + 1}\n${id ?? '•'}\n${frame ? frame.holes.join(' → ') : 'Trống'}`;
+        const caption = `Kẹp ${index + 1}\n${id ? `${id}\n${holesText(frame.holes)}` : 'Trống'}`;
         return key(`slot:${index}`, caption, index === slot, index === slot && frame ? `Tháo ${caption}` : caption, { 'data-drop': index });
       }).join('');
       return `<div class="reader"><label class="row">Giờ đỏ<select data-field="time">${timescale}</select></label>

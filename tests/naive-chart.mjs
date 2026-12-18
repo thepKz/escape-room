@@ -76,17 +76,22 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
     assert.equal(await read(), before);
   }
   await record(/T đến B/, first);
-  for (let depth = 0; depth < 3; depth++) await hit(sheet.getByRole('button', { name:`Gợi ý ${depth}/3` }));
-  const clue = await sheet.locator('ol').innerText();
-  const [,ordinal,side] = clue.match(/thứ (\S+) từ (nam|bắc)/);
-  const rank = ['nhất','hai','ba','tư','năm','sáu','bảy','tám','chín'].indexOf(ordinal);
-  assert.ok(rank >= 0);
-  const rocks = await sheet.locator('option').allTextContents();
-  const order = rocks.filter(name => /^R\d+$/.test(name));
-  const north = async id => (await page.locator(`.markers [data-mark="${id}"] .rock`).boundingBox()).y;
-  const northFirst = await north(order[0]) < await north(order.at(-1));
-  if (northFirst !== (side === 'bắc')) order.reverse();
-  await record(/Răng/, order[rank]);
+  const center = async id => {
+    const box = await page.locator(`.markers [data-mark="${id}"] :is(.rock,.beacon)`).boundingBox();
+    return [box.x + box.width/2, box.y + box.height/2];
+  };
+  const [tower, buoy] = direction.match(/(?<!\p{L})[A-Z]\d?\b/gu);
+  const [west,north] = await center(tower);
+  const [east,south] = await center(buoy);
+  const rocks = (await sheet.locator('option').allTextContents()).filter(name => /^R\d+$/.test(name));
+  const line = await Promise.all(rocks.map(async id => {
+    const [across,down] = await center(id);
+    const gap = Math.abs((down-north)*(east-west) - (across-west)*(south-north)) / Math.hypot(east-west,south-north);
+    return { id, gap };
+  }));
+  const [closest,runnerUp] = line.sort((left,right) => left.gap - right.gap);
+  assert.ok(closest.gap < 6 && runnerUp.gap > 6, 'Đường ngắm chưa phân biệt được hai tảng đá');
+  await record(/Răng/, closest.id);
   const [drift, distance] = await measure(await task());
   if (touch) await shot('g5-phao');
   await record(/m\)/,distance);

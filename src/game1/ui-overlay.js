@@ -1,5 +1,6 @@
 import { button, diagram, el, fold, ico, label, row, select, text, timeInput, title } from './dom.js';
 import { instrument } from './instruments.js';
+import { layerError } from './turns.js';
 import { redToTower } from './clocks.js';
 
 export const layerNames = {
@@ -169,9 +170,9 @@ export function overlay(ui, { name }) {
   }
   function check() {
     if (defaults[name]) store.send('tune', { name, value: values });
-    if (!store.send('check', { name })) return ui.toast('Chưa khớp. Bạn thử so lại các dấu nhé.');
+    if (!store.send('check', { name })) return ui.toast(layerError(name, spec, alignment(store.state, name)));
     ui.go('focus');
-    ui.toast('Khớp rồi');
+    ui.toast('Khớp rồi: ' + (spec.title ?? layerNames[name]));
   }
   const render = { carbon, chart, sole }[name];
   body.push(el('div', { className: 'apparatus' }, spec.instrument ? instrument(store, name, values, tune) :

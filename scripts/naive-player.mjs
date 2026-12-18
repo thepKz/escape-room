@@ -57,10 +57,10 @@ function decide({ text, buttons, dialog }, memory) {
     if (game) memory.entered = true;
     return game;
   }
-  if (best && !/Kiểm tra|Nối hai dòng/.test(best.label)) return best;
+  if (best && !/Kiểm|Nối hai dòng/.test(best.label)) return best;
   const help = match(/Làm gì tiếp|Nhìn vào đâu/);
   const goal = text.split('Bạn đang tìm:').at(-1).split(/Làm gì tiếp|Nhìn vào đâu/)[0].trim();
-  if (goal && help && !memory.clue) return help;
+  if (goal && help && !memory.clue && (!best || buttons.some(item => item.field && /^Chọn|^$/.test(item.value)))) return help;
   const clue = memory.clue || '';
   const pieces = buttons.filter(item => /^Cạnh \d+/.test(item.label));
   if (pieces.length && /tăng dần|nhỏ đến lớn/i.test(clue + text)) {
@@ -73,10 +73,10 @@ function decide({ text, buttons, dialog }, memory) {
   const stated = buttons.find(item => !item.field && clue.includes(`“${item.label}”`));
   if (stated) return stated;
   for (const field of buttons.filter(item => item.field)) {
-    const target = clue.split(field.label + ': ')[1]?.split(/[,;.!?]/)[0];
+    const target = clue.split(field.label + ': ')[1]?.split(/[,;!?]|\.(?= |$)/)[0];
     if (target && !field.value.startsWith(target)) return { ...field, target };
   }
-  if (best && /Kiểm tra/.test(best.label) && !pieces.length && !buttons.some(item => item.field && /^Chọn|^$/.test(item.value))) return best;
+  if (best && !pieces.length && !buttons.some(item => item.field && /^Chọn|^$/.test(item.value))) return best;
   return help;
 }
 
@@ -114,15 +114,17 @@ async function play(width,height,title,goal) {
     visited.add(signature);
     if (!screen.dialog && !/Làm gì tiếp|Nhìn vào đâu/.test(action.label)) {
       idle = 0;
-      memory.clue = '';
+      if (!action.field) memory.clue = '';
     } else if (/Làm gì tiếp|Nhìn vào đâu/.test(action.label)) idle += 3;
     trace.push(action.label);
     if (action.label === 'Chơi yên tĩnh') visited.clear();
     if (action.field && !action.input) {
       await page.mouse.click(...action.point);
+      const list = page.locator('select:focus');
+      const choices = await list.evaluate(menu => Array.from(menu.options, option => option.label), null, { timeout:2000 });
+      const label = choices.find(option => option === action.target || option.startsWith(action.target + ' /'));
       await page.keyboard.press('Escape');
-      await page.keyboard.type(action.target);
-      await page.keyboard.press('Enter');
+      if (label) await list.selectOption({ label });
     } else {
       if (touch) await page.touchscreen.tap(...action.point);
       else await page.mouse.click(...action.point);

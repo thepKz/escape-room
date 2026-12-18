@@ -247,8 +247,9 @@ async function play(width, height, hints) {
       }
       await press('#submit');
       assert.equal((await saved()).done, index + 1, focus.id);
-      if (index < 4) await press('#message .primary');
+      await press('#message .primary');
     }
+    await press('#message .primary');
     const score = [100, 95, 85, 70][hints];
     assert.equal(await page.evaluate(()=>window.activeClock()),0);
     assert.ok(await find('#strings text').evaluateAll(labels=>labels.length===20 && labels.every(label=>['bác','khớp','trước'].includes(label.textContent))));

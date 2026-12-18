@@ -96,9 +96,13 @@ export default async function playShore({ result, page, hit, find, choose, fill,
     await hit('#submit');
     assert.equal((await state()).done,index + 1,focus.id);
     assert.deepEqual(await progress(),{done:index + 6,total:11});
-    if (index < route.length - 1) await hit('#message .primary');
+    await find('.turn-photo').waitFor();
+    await hit('#message .primary');
   }
+  await choose('[name=audience]', 'port');
+  await hit('#message .primary');
   await reload('#app[data-case="bac-tay"][data-page="report"]');
+  assert.equal((await state()).audience,'port');
   await hit('.body > details > summary');
   await hit('.body > details > summary');
   assert.match(await find('.finale h3').innerText(),/100\/100/);

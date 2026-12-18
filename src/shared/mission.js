@@ -7,31 +7,53 @@ export function mission() {
   const strip = document.createElement('section');
   strip.className = 'mission';
   strip.innerHTML = '<p aria-live="polite"><span>Bạn đang tìm: </span><strong></strong></p><button type="button" aria-haspopup="dialog">Làm gì tiếp?</button>';
-  const task = strip.querySelector('strong');
+  const goalText = strip.querySelector('strong');
   const help = strip.querySelector('button');
   return {
     strip,
-    update({ goal, hint, label = 'Quay lại', act }) {
+    update({ goal, hint, label = 'Quay lại', act, task, target }) {
       strip.hidden = !goal;
       if (!goal) return;
-      task.textContent = goal;
+      goalText.textContent = goal;
       help.onclick = () => {
         const dialog = document.createElement('dialog');
         dialog.className = 'task-hint sf-dlg';
         dialog.setAttribute('aria-label', 'Gợi ý đầu tiên');
         dialog.innerHTML = '<h2>Thử cách này nhé</h2><p></p><form method="dialog" class="sf-row"><button class="sf-primary" value="go"></button><button>Để sau</button></form>';
-        dialog.querySelector('p').textContent = typeof hint === 'function' ? hint() : hint;
-        dialog.querySelector('.sf-primary').textContent = label;
-        dialog.querySelector('button:last-child').hidden = !act;
+        if (task) {
+          dialog.setAttribute('aria-label', 'Việc của bạn');
+          dialog.querySelector('h2').textContent = 'Việc của bạn';
+          const sentence = document.createElement('p');
+          sentence.textContent = typeof task === 'function' ? task() : task;
+          dialog.querySelector('p').before(sentence);
+        }
+        dialog.querySelector('p:last-of-type').textContent = typeof hint === 'function' ? hint() : hint;
+        dialog.querySelector('.sf-primary').textContent = target ? 'Nhìn vào đâu?' : label;
+        dialog.querySelector('button:last-child').hidden = !act && !target;
         dialog.onclose = () => {
           dialog.remove();
-          if (dialog.returnValue === 'go') act?.();
+          if (dialog.returnValue !== 'go') return;
+          act?.();
+          if (target) spotlight(target());
         };
         document.body.append(dialog);
         dialog.showModal();
       };
     },
   };
+}
+
+export function spotlight(target) {
+  if (!target) return;
+  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === 'DETAILS' && parent.firstElementChild !== target) parent.open = true;
+  }
+  document.querySelector('[data-spotlight]')?.removeAttribute('data-spotlight');
+  target.dataset.spotlight = 'true';
+  if (target.tabIndex < 0) target.tabIndex = -1;
+  target.focus({ preventScroll:true });
+  target.scrollIntoView({ block:'center', inline:'nearest' });
+  target.addEventListener('blur', () => target.removeAttribute('data-spotlight'), { once:true });
 }
 
 export function guide(target, instruction) {

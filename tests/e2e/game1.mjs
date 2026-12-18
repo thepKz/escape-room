@@ -73,8 +73,13 @@ export default async function play(ui) {
     for (const [key, value] of Object.entries(route[index].answer)) await field(key, value);
     await hit('#submit');
     assert.equal((await state()).done, index + 1, focus.id);
-    if (index + 1 < route.length) await hit('#message .primary');
+    await find('.turn-photo').waitFor();
+    await hit('#message .primary');
   }
+  await choose('[name=audience]', 'family');
+  assert.match(await find('.outcome').innerText(), /Yên/);
+  await hit('#message .primary');
+  assert.equal((await state()).audience,'family');
   assert.equal(await find('.finale p').textContent(), dossier.ending);
   await shot('ket');
   await playShore(ui);

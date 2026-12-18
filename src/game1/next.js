@@ -60,8 +60,8 @@ function overview(ui, step) {
     } else return;
     event.preventDefault();
   };
-  const tip = step.doc ? 'Chạm vào tờ sáng để đọc' : step.label;
-  const action = button(tip, step.act, step.doc ? 'point-to' : 'primary');
+  const tip = step.doc ? 'Đọc ' + captions[Number(step.doc.slice(1)) - 1] : step.label;
+  const action = button(tip, step.act, 'primary');
   const arrange = button('Xếp giấy', () => {
     root.remove();
     document.querySelector('#zFit').click();
@@ -72,13 +72,58 @@ function overview(ui, step) {
   grid.focus({ preventScroll:true });
 }
 
+function instructions(ui, page, step) {
+  const { state, game } = ui.store;
+  const focus = game.current(state);
+  const panel = selector => document.querySelector('#panel ' + selector);
+  const hit = () => panel(`[data-hit="${step.point}"]`);
+  const firstField = () => [...document.querySelectorAll('#panel select, #panel input:not([type=hidden])')].find(field => !field.value);
+  if (!focus) return { goal:'người sẽ nhận bản tin', task:'Bạn chọn ai được nghe chuyện này nhé.',
+    hint:'Dù bạn chọn ai, bằng chứng và điểm vẫn giữ nguyên.', act:page === 'report' ? null : step.act,
+    target:() => panel('#recipient') };
+  if (page === 'overlay') {
+    const name = state.view.name;
+    const spec = game.dossier.overlays[name];
+    const unread = spec.points.find(id => !state.opened.includes(id));
+    if (unread) return { goal:step.goal, task:`Bạn mở dòng ${unread} để có đủ hai bên nhé.`, hint:spec.instruction,
+      target:() => panel(`[data-source="${unread}"]`) };
+    const carbon = name === 'carbon';
+    return { goal:step.goal, task:carbon ? 'Bạn lật tờ giấy than rồi đọc hai lỗ trên phiếu 06 nhé.' : 'Bạn thử so các dấu trên hai bản nhé.',
+      hint:carbon ? 'Theo D10.c, bạn cần đảo tờ than. Mặt đặt lên trên: Soi gương trái phải. Sổ D09.b, phiếu 06. Lỗ trái: 5, Lỗ phải: 8.' : spec.instruction,
+      target:() => carbon && panel('[name=mirror]').value === 'false' ? panel('[name=mirror]') :
+        firstField() ?? panel('.event, .apparatus select, #checkLayer') };
+  }
+  if (page === 'thread' && panel('#connect')) {
+    const missing = game.grade(state).missing.find(item => item.group != null);
+    const index = missing?.group ?? 0;
+    const [from, relation, to] = focus.evidence[index][0];
+    const verbs = { khớp:'xác nhận', bác:'bác', trước:'xảy ra trước' };
+    const example = focus.id === 'F1' && [from,to].every(id => state.opened.includes(id));
+    return { goal:step.goal, task:'Bạn chọn hai dòng rồi nói xem chúng có khớp nhau không nhé.',
+      hint:example ? `${focus.slots[index]}. Từ: ${from}, Quan hệ: ${verbs[relation]}, Đến: ${to}. Đọc hai dòng trước khi nối nhé.` : `Thử tìm cặp này: ${focus.slots[index]}.`,
+      target:() => firstField() ?? panel('#connect') };
+  }
+  if (page === 'focus' && step.label === 'Trả lời') {
+    return { goal:step.goal, task:'Bạn điền kết luận theo đúng thứ tự trên phiếu nhé.',
+      hint:focus.id === 'F1' ? 'Dấu nhận ở D09.c ghi thế này. Người nhận: Bùi Viễn, Giờ nhận: 22:16, Lệnh: GIỮ TIN.' : focus.hints[0],
+      target:() => firstField() ?? panel('#submit') };
+  }
+  if (step.point) {
+    return { goal:step.goal, task:`Bạn mở dòng ${step.point} để tìm thêm manh mối nhé.`,
+      hint:`${game.points.get(step.point).point.location}. ${moves[step.action] ?? game.dossier.actions[step.action]}.`,
+      act:hit() ? null : step.act, target:hit };
+  }
+  return { ...step, task:`Bạn nhấn “${step.label}” để xem tiếp nhé.`,
+    target:() => panel('.apparatus, [name=from], #submit') };
+}
+
 export function direct(ui, strip, page) {
   const { state, game, active } = ui.store;
   document.querySelector('.overview-desk')?.remove();
   guide(null);
   const step = nextStep(ui);
   if (active === 'bac-tay' && step.goal) step.goal = game.current(state).title;
-  strip.update(step);
+  strip.update(instructions(ui, page, step));
   if (page === 'desk' && active === 'lam-dao') overview(ui, step);
   if (page === 'reader') {
     const hit = document.querySelector('[data-hit="' + step.point + '"]');
@@ -98,5 +143,13 @@ export function direct(ui, strip, page) {
     const field = document.querySelector('#panel :is(select,input:not([type=hidden]))');
     if (field && !state.proofs[state.view.name]) guide(field);
   }
-  if (page === 'focus' && state.view.answer) document.querySelector('#panel .body > details:nth-of-type(2)').open = true;
+  if (page === 'focus') {
+    if (state.view.answer) document.querySelector('#panel .body > details:nth-of-type(2)').open = true;
+    if (step.label !== 'Trả lời') {
+      const submit = document.querySelector('#submit');
+      submit.textContent = step.label;
+      submit.onclick = step.act;
+      submit.removeAttribute('id');
+    }
+  }
 }

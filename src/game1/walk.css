@@ -85,3 +85,10 @@
 }
 
 #message > details + .row { margin-top:12px; }
+.turn-photo { display:block; width:100%; max-height:32dvh; object-fit:cover; margin-block:12px; }
+#message .field { margin-block:16px; }
+#app[data-page=report] :is(.mission,.top h1,#dock) { display:none; }
+#app[data-page=report] .stage { grid-row:2 / 5; }
+#app[data-page=thread] .body:has(#connect) { gap:8px; }
+#app[data-page=thread] .body > .field { flex:0 0 auto; }
+#app #connect { position:sticky; bottom:0; z-index:1; }

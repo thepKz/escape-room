@@ -1,5 +1,6 @@
 import { button, el, fold, ico, label, row, select, text, timeInput, title } from './dom.js';
 import { layerNames } from './ui-overlay.js';
+import { audience, correction } from './turns.js';
 
 const verbs = { 'khớp': 'xác nhận', 'bác': 'bác', 'trước': 'xảy ra trước' };
 const edgeText = ([from, relation, to]) => `${from} ${verbs[relation]} ${to}`;
@@ -43,6 +44,7 @@ export function thread(ui, view) {
   }
   compare();
   const count = sheet(state).threads.length;
+  const complete = count === dossier.scoring.threadsPerFocus;
   return [title(`${focus.id} / ${focus.title}`),
     store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :
@@ -50,11 +52,12 @@ export function thread(ui, view) {
       text('Chọn hai dòng rồi cho biết dòng đầu có khớp với dòng sau không. Chỉ khi chúng khớp nhau mới được đổi chỗ.'),
       text('Mỗi ý cần một cặp. Bạn nối theo thứ tự nào cũng được.')),
     count > 0 && fold(`Đã nối ${count}/${dossier.scoring.threadsPerFocus}`, threadList(ui)),
-    options.length < 2 ? [text('Bạn cần đọc ít nhất hai dòng rồi mới nối được.'), button('Mở hồ sơ', () => ui.go('list'))] :
+    options.length < 2 ? [text('Bạn cần đọc ít nhất hai dòng rồi mới nối được.'), button('Mở hồ sơ', () => ui.go('list'), 'primary')] :
       sheet(state).threads.length < dossier.scoring.threadsPerFocus && [
         label('Từ', from), label('Quan hệ', relation), label('Đến', to), fold('Đọc hai dòng', preview),
         button([ico('thread'), 'Nối hai dòng'], connect, 'primary', { id: 'connect' })],
-    button('Về phiếu', () => ui.go('focus'))];
+    complete && store.game.grade(state).extra.length > 0 && text(correction(store.game,state), 'warning'),
+    button(complete ? 'Trả lời' : 'Về phiếu', () => ui.go('focus', { answer:complete }), complete ? 'primary' : 'control')];
 }
 
 function fields(ui, focus) {
@@ -130,7 +133,7 @@ export function focusPanel(ui) {
     store.send('submit');
     if (store.state.done === state.done) {
       ui.refresh();
-      return ui.toast(`Chưa khớp. ${focus.retry}`);
+      return ui.toast(correction(store.game, store.state));
     }
     ui.signed(focus);
   }
@@ -143,7 +146,7 @@ export function focusPanel(ui) {
       el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
       dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} / Đã ký`, text(item.explanation)))));
   const conclusion = fold('Trả lời', fields(ui, focus),
-    form.errors > 0 && text(`Chưa khớp ${form.errors} lần. ${focus.retry}`, 'warning'));
+    form.errors > 0 && !store.game.grade(state).complete && text(correction(store.game,state), 'warning'));
   return [
     text(focus.question, 'question'), wires, conclusion,
     fold(`Gợi ý / ${form.hints}/3`, hints(ui, focus)),
@@ -167,7 +170,8 @@ export function report(ui) {
   const score = total(state);
   const rank = score === 100 ? 'S' : score >= 90 ? 'A' : score >= 80 ? 'B' : 'C';
   const summary = el('div', { className:'finale' }, title(`${score}/${dossier.scoring.max} điểm / Hạng ${rank}`), text(dossier.ending, 'question'));
-  if (ui.store.active === 'bac-tay') return [summary,
+  const recipient = button(state.audience ? 'Lời kết' : 'Chọn người nghe', ui.sendStory, 'minor', { id:'recipient', title:audience[state.audience]?.[1] ?? '' });
+  if (ui.store.active === 'bac-tay') return [summary, recipient,
     button('Chọn hồ sơ', ui.chooseCase, 'primary', { id:'next-case' }),
     fold('Sáu bản sửa', dossier.focuses.map((focus, index) => button(`${focus.id} / ${focus.title}`, () => {
       const form = state.sheets[index];
@@ -178,7 +182,7 @@ export function report(ui) {
   const missed = [...points.keys()].filter(id => !state.opened.includes(id));
   const lies = [['Bùi Viễn', 'D04.a', 0], ['Đỗ Kha', 'D05.a', 2], ['Tạ Thu Yên', 'D03.a', 3]];
   return [
-    summary, button(['Mở Bậc Tây', ico('arrow')], ui.chooseCase, 'primary', { id:'next-case' }),
+    summary, recipient, button(['Mở Bậc Tây', ico('arrow')], ui.chooseCase, 'primary', { id:'next-case' }),
     fold('Chi tiết', title('Kết quả từng câu'),
     dossier.focuses.map((focus, index) => {
       const form = state.sheets[index];

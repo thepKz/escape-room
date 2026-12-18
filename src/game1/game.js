@@ -5,6 +5,7 @@ import shoreBoard from '../../data/game1/cases/bac-tay/board.json' with { type:'
 import { indexPoints } from './case-loader.js';
 import { clampShift } from './clocks.js';
 import { scoreFocus, threadKey } from './focus.js';
+import { audience } from './turns.js';
 import { applyTool, dueChills } from './tools.js';
 
 export function createGame(dossier, layout) {
@@ -88,7 +89,8 @@ export function createGame(dossier, layout) {
     if (form.wait) return `Thử lại sau ${form.wait} giây.`;
     if (focus.overlays.some(name => !state.proofs[name])) return 'Bạn cần so hai tờ trước.';
     if (form.threads.length !== scoring.threadsPerFocus) return 'Chọn Nối ý rồi ghép đủ bốn cặp.';
-    if (Object.keys(focus.fields).some(key => !String(form.answer[key] ?? '').trim())) return 'Bạn còn bỏ trống một câu.';
+    const empty = Object.keys(focus.fields).find(key => !String(form.answer[key] ?? '').trim());
+    if (empty) return `Bạn còn thiếu ô “${focus.fields[empty].label}” trong Trả lời.`;
     return '';
   }
 
@@ -109,6 +111,7 @@ export function createGame(dossier, layout) {
     const { id, type, name, value } = event;
     switch (type) {
       case 'start': return { ...state, intro: true };
+      case 'audience': return ended(state) && Object.hasOwn(audience, value) ? { ...state, audience:value } : state;
       case 'quiet': return { ...state, quiet: !!value };
       case 'view': return { ...state, view: value };
       case 'desk': return { ...state, desk: value };
@@ -224,6 +227,7 @@ export function createGame(dossier, layout) {
         restored.done++;
       }
     }
+    if (!ended(restored) || !Object.hasOwn(audience, restored.audience)) delete restored.audience;
     if (ended(restored) && ['thread', 'focus'].includes(restored.view.page)) restored.view = { page:'report' };
     return restored;
   }

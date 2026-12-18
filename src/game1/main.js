@@ -6,10 +6,11 @@ import { mountSafety, dockSafety } from '../shared/safety.js';
 import { story, mission, feedback } from '../shared/mission.js';
 import stories from '../../data/shared/stories.json' with { type:'json' };
 import { direct } from './next.js';
+import { turns, audience } from './turns.js';
 import './walk.css';
 import { registerPwa } from '../shared/pwa.js';
 import { createBoard, image } from './board.js';
-import { button, el, ico, row, text, title } from './dom.js';
+import { button, el, ico, row, text, title, label, select } from './dom.js';
 import { createStore } from './store.js';
 import { focusPanel, report, thread, updateTimers } from './ui-focus.js';
 import { listing, notebook } from './ui-notebook.js';
@@ -31,7 +32,7 @@ if (store.active === 'lam-dao' && !store.state.intro) {
 }
 const strip = mission();
 document.querySelector('.top').after(strip.strip);
-const labels = ['Xem hết', 'Đọc', 'Đã thấy', 'So hai tờ', 'Nối ý'];
+const labels = ['Xem hết', 'Hồ sơ', 'Đã thấy', 'So hai tờ', 'Nối ý'];
 document.querySelectorAll('#dock button').forEach((tab, index) => {
   tab.replaceChildren(tab.querySelector('i'), labels[index]);
   tab.setAttribute('aria-label', labels[index]);
@@ -199,13 +200,28 @@ function pair(first, second) {
   go('layers');
 }
 
+function sendStory() {
+  const result = text(audience[store.state.audience]?.[1] ?? 'Không có lựa chọn đúng hay sai.', 'outcome');
+  result.setAttribute('aria-live','polite');
+  const options = Object.entries(audience).map(([id,[name]]) => [id,name]);
+  const field = select('audience', options, store.state.audience, value => {
+    if (!value) return;
+    store.send('audience', { value });
+    result.textContent = audience[value][1];
+  }, 'Ai được nghe?');
+  field.options[0].disabled = true;
+  message('Bạn sẽ làm gì với sự thật này?', [label('Chọn người nghe', field), result], [['Xem báo cáo', () => draw(), true]]);
+}
+
 function signed(focus) {
   history.length = 0;
   draw();
-  if (store.game.ended(store.state)) return;
+  const last = store.game.ended(store.state);
+  const [scene, line] = turns[focus.id];
   const heading = `${focus.id} / Đã ký${store.saved ? ' và lưu' : ''}`;
   feedback(heading);
-  message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
+  message(heading, [el('img', { className:'turn-photo', src:image(`g1-photo-${scene}`), alt:'' }), text(line),
+    el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], last ? [['Chọn người nghe', sendStory, true]] : [
     ['Mở nhật ký', () => go('book')], ['Câu tiếp theo', () => go('desk'), true],
   ]);
 }
@@ -235,7 +251,7 @@ function back() {
   go(page, view, true);
 }
 
-const ui = { store, toast, message, go, openDoc, refresh, chill, signed, chooseCase, layerButton: name => layerButton(ui, name) };
+const ui = { store, toast, message, go, openDoc, refresh, chill, signed, sendStory, chooseCase, layerButton: name => layerButton(ui, name) };
 const pages = { list: listing, reader, book: notebook, layers, overlay, focus: focusPanel, thread, report, settings };
 function pageTitle(view) {
   const { current, documents, dossier } = store.game;

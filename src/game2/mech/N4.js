@@ -23,7 +23,7 @@ export default instrument({
   },
   encode: ({ slots, gaps }) => slots.every(Boolean) && gaps.every((gap) => Number.isInteger(gap) && gap >= 0 && gap < 100)
     ? slots.join('') + gaps.map(two).join('') : null,
-  submit: 'Đóng dấu', miss({ slots, gaps }) {
+  submit: 'Kiểm tra giờ', miss({ slots, gaps }) {
     const times = slots.map(name => seals[name][1].split(':').map(Number)).map(([hour, minute]) => hour * 60 + minute);
     const wrong = gaps.findIndex((gap, index) => gap !== times[index + 1] - times[index]);
     return times.some((time, index) => time < times[index - 1]) ? 'Giờ muộn phải ở bên phải.' : `Đếm lại phút từ ${slots[wrong]} đến ${slots[wrong + 1]}.`;

@@ -51,8 +51,11 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
   const measure = async prompt => {
     const [,from,to] = prompt.match(/từ (\w+) đến (\w+)/i);
     await work('Đo hướng');
-    await tool.getByLabel('Từ mốc').selectOption({ label:from });
-    await tool.getByLabel('Đến mốc').selectOption({ label:to });
+    for (const [name, id] of [['Từ mốc',from],['Đến mốc',to]]) {
+      const menu = tool.getByLabel(name);
+      const labels = await menu.locator('option').allTextContents();
+      await menu.selectOption({ label:unique(labels.filter(label => label.startsWith(`${id}: `)), name) });
+    }
     return values(await read());
   };
 
@@ -73,17 +76,25 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
     assert.equal(await read(), before);
   }
   await record(/T đến B/, first);
-  for (let depth = 0; depth < 3; depth++) await hit(sheet.getByRole('button', { name:`Gợi ý ${depth}/3` }));
-  const clue = await sheet.locator('ol').innerText();
-  const [,ordinal,side] = clue.match(/thứ (\S+) từ (nam|bắc)/);
-  const rank = ['nhất','hai','ba','tư','năm','sáu','bảy','tám','chín'].indexOf(ordinal);
-  assert.ok(rank >= 0);
-  const rocks = await sheet.locator('option').allTextContents();
-  const order = rocks.filter(name => /^R\d+$/.test(name));
-  const north = async id => (await page.locator(`.markers [data-mark="${id}"] .rock`).boundingBox()).y;
-  const northFirst = await north(order[0]) < await north(order.at(-1));
-  if (northFirst !== (side === 'bắc')) order.reverse();
-  await record(/Răng/, order[rank]);
+  const centers = await page.locator('#chart').evaluate(chart => Object.fromEntries(
+    [...chart.querySelectorAll('.markers [data-mark]')].map(mark => {
+      const box = mark.querySelector('.rock,.beacon').getBoundingClientRect();
+      return [mark.dataset.mark, [box.x + box.width/2, box.y + box.height/2]];
+    })
+  ));
+  const [tower, buoy] = direction.match(/(?<!\p{L})[A-Z]\d?\b/gu);
+  const [west,north] = centers[tower];
+  const [east,south] = centers[buoy];
+  const rocks = (await sheet.locator('option').allTextContents()).filter(name => /^R\d+$/.test(name));
+  const line = rocks.map(id => {
+    assert.ok(centers[id], `Thiếu đá ${id} trên hải đồ`);
+    const [across,down] = centers[id];
+    const gap = Math.abs((down-north)*(east-west) - (across-west)*(south-north)) / Math.hypot(east-west,south-north);
+    return { id, gap };
+  });
+  const [closest,runnerUp] = line.sort((left,right) => left.gap - right.gap);
+  assert.ok(closest.gap < 6 && runnerUp.gap > 6, 'Đường ngắm chưa phân biệt được hai tảng đá');
+  await record(/Răng/, closest.id);
   const [drift, distance] = await measure(await task());
   if (touch) await shot('g5-phao');
   await record(/m\)/,distance);

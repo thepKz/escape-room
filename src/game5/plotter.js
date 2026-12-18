@@ -44,7 +44,7 @@ function compass(level, values, card, variation) {
     line([center, needle(level.compass)]) + (heading !== null && heading < 360 ? line([center, needle(heading)], 'flow') : '') +
     dot(center, `${level.compass}°`, 0, 38) + label([240, 24], 'B') + label([240, 270], 'N') +
     label([117, 147], 'T') + label([363, 147], 'Đ');
-  return chart(level.kind, body, `Tự sai ${marks.join(' / ')} / Lệch +${variation}°`, `La bàn chỉ ${level.compass} độ. Kim xanh là hướng thử.`);
+  return chart(level.kind, body, `Tàu sai ${marks.join(', ')}, bù +${variation}°`, `La bàn chỉ ${level.compass} độ. Kim xanh là hướng thử.`);
 }
 
 function runPlot(level, values, log) {
@@ -59,7 +59,7 @@ function runPlot(level, values, log) {
   }
   const west = reading(values.west), north = reading(values.north);
   if (west !== null && north !== null) body += ring(xy([-west, north]), 10, 'target');
-  body += dot(xy(from), `A / ${-from[0]} T, ${from[1]} B`, 56, -17);
+  body += dot(xy(from), `A: ${-from[0]} T, ${from[1]} B`, 56, -17);
   return chart(level.kind, body, `${minutes} phút / Máy ${east} Đ / Dòng ${current[0]} Đ, ${-current[1]} N (m/phút)`,
     `A cách tháp ${-from[0]} mét Tây, ${from[1]} mét Bắc. Vòng tròn là điểm bạn đặt.`);
 }
@@ -91,7 +91,7 @@ function driftPlot(level, values, { pointC, pointD }) {
     const trial = transfer(still, -west, -south, level.minutes);
     body += line([xy(still), xy(trial)], 'flow') + ring(xy(trial), 11, 'target');
   }
-  const position = (name, point) => `${name} / ${-point[0]} T, ${point[1]} B`;
+  const position = (name, point) => `${name}: ${-point[0]} T, ${point[1]} B`;
   body += dot(xy(pointC), position('C',pointC), 50, -21) + dot(xy(pointD), position('D',pointD), 0, 34);
   return chart(level.kind, body, `Máy ${level.east} m/phút Đông / ${level.minutes} phút`,
     `${position('C',pointC)}. ${position('D',pointD)}. Mũi tên từ cuối đường máy thể hiện dòng thử.`);
@@ -130,7 +130,7 @@ function tide(level, values, log) {
     const point = [across(trial), height(log.water(trial))];
     body += line([[point[0],202], point], 'flow') + ring(point, 7, 'target');
   }
-  return chart(level.kind, body, `${level.arrival} / R1 ${log.depth * 100} + dâng ${level.surge * 100} / Cần ${log.need * 100} cm`,
+  return chart(level.kind, body, `${level.arrival}, R1 ${log.depth * 100} + dâng ${level.surge * 100}, cần ${log.need * 100} cm`,
     `Triều ${start} là ${low * 100} cm, ${end} là ${high * 100} cm. Nét đứt là ngưỡng cần đạt.`);
 }
 
@@ -149,9 +149,9 @@ function steer(level, values) {
 function clocks(level, log) {
   const run = log.by('steer');
   const body = line([[52,74],[52,207]], 'guide') + dot([52,74]) + dot([52,207]) +
-    label([88,65], `Sáo Nâu / ${level.signalDate}/11`, 'start') + label([88,98], log.last.t[1], 'start') +
-    label([88,198], `Cò Biển / ${level.date}/11`, 'start') + label([88,231], `${level.departure} + ${run.minutes} phút`, 'start');
-  return chart(level.kind, body, `Điểm chờ ${-log.by('detour').to[1]} m Nam`,
+    label([88,65], `Sáo Nâu ${level.signalDate}/11`, 'start') + label([88,98], log.last.t[1], 'start') +
+    label([88,198], `Cò Biển ${level.date}/11`, 'start') + label([88,231], `${level.departure} + ${run.minutes} phút`, 'start');
+  return chart(level.kind, body, `Chờ ${-log.by('detour').to[1]} m Nam`,
     `Sáo Nâu phát ${log.last.t[1]} ngày ${level.signalDate}. Cò Biển rời lúc ${level.departure} ngày ${level.date}, đi ${run.minutes} phút.`);
 }
 
@@ -161,7 +161,7 @@ function homeward(level, log, rate) {
   const body = line([xy(meet), xy(cove)], 'guide') + line(log.path.map(xy)) +
     dot(xy(meet), 'M', -26, 5) + dot(xy(step), 'S') + dot(xy(cove), 'V', 0, 28) +
     label([92, 107], `MS ${digits(distance(meet, step))}`) + label([360, 172], `SV ${digits(distance(step, cove))} m`);
-  return chart(level.kind, body, `${log.last.t.join('–')} / ${log.last.kn} nút × ${digits(rate)} m/phút`,
+  return chart(level.kind, body, `${log.last.t.join('–')}, ${log.last.kn} nút nhân ${digits(rate)} m/phút`,
     `Thử ghé bậc. MS ${digits(distance(meet, step))} mét, SV ${digits(distance(step, cove))} mét.`);
 }
 

@@ -8,6 +8,16 @@ const browser = await chromium.launch({ channel:'chrome' });
 const server = await preview({ preview:{ host:'127.0.0.1', port:4827 }, logLevel:'error' });
 const base = server.resolvedUrls.local[0];
 const problems = new Set();
+const points = new Map([
+  ['H1','g2-ong'], ['N3','g2-phao'], ['station tune','g3-song'], ['station wheel','g3-banh'],
+  ['station discs','g3-dia'], ['M1','g5-do'], ['M4','g5-phao'], ['typing','g5-nhap'],
+]);
+
+async function capture(page, id) {
+  if (!process.argv.includes('--r17') || !points.has(id)) return;
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path:`docs/astra2/r17-${points.get(id)}.png` });
+}
 
 function measure() {
   const visible = node => !!node?.getClientRects().length && getComputedStyle(node).visibility === 'visible';
@@ -50,6 +60,22 @@ async function check(game, total) {
       for (const error of defects) problems.add(`${id}: ${error}`);
       if (!ready || found.has(id)) return;
       found.add(id);
+      if (id === 'M1') {
+        const mapFraction = () => page.locator('#chart').evaluate(map => map.getBoundingClientRect().height / innerHeight);
+        const initial = await mapFraction();
+        assert.ok(initial >= 0.55, `Bản đồ ban đầu: ${initial}`);
+        await capture(page, id);
+        const input = page.locator('#sheet input');
+        await input.tap();
+        await input.evaluate(node => node.scrollIntoView({block:'nearest'}));
+        const writing = await mapFraction();
+        assert.ok(writing < initial, `Chưa thu bản đồ: ${writing}`);
+        await capture(page, 'typing');
+        await input.blur();
+        await page.evaluate(() => scrollTo(0,0));
+        assert.equal(await mapFraction(), initial);
+        console.log(`Hải đồ: ${initial.toFixed(3)} khi đo, ${writing.toFixed(3)} khi nhập`);
+      } else await capture(page, id);
       if (!task || primary !== 1) problems.add(`${id}: việc ${task}, nút chính ${primary}`);
       await page.getByRole('button', { name:'Nhìn vào đâu', exact:true }).tap();
       const lit = page.locator('.reading15:visible');

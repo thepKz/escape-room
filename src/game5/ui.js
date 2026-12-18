@@ -1,7 +1,7 @@
 import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
-import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide, shortGuide } from '../../data/game5/questions.js';
+import { questions, readings, offshoreTasks, corrections, fieldGuide, fixGuide, chartSteps, firstMeasure } from '../../data/game5/questions.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { feedback as respond } from '../game2/feedback.js';
@@ -79,6 +79,15 @@ find('#voyage .row').append(find('[data-act=restart]'));
 find('#table').before(task);
 find('[data-trace]').onclick = () => showTrace(guides[5].traces.chart);
 const chartMap = createMap(find('#chart'),chart,state,onPlace);
+find('#desk').addEventListener('focusin', event => {
+  if (event.target.matches('[data-field]')) event.currentTarget.classList.toggle('writing', event.target.matches('input'));
+});
+find('#desk').addEventListener('focusout', event => {
+  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.classList.remove('writing');
+});
+find('#desk').addEventListener('toggle', event => {
+  if (event.target.id === 'adjust' && !event.target.open) event.currentTarget.classList.remove('writing');
+}, true);
 function onPlace(commit,mark) {
   state.error='';
   if (commit && state.tool === 'ruler' && state.level.n === 1) {
@@ -88,9 +97,9 @@ function onPlace(commit,mark) {
       save('game5:firstMeasure', true);
       state.teach = false;
       chartMap.draw();
-      find('#brief p').textContent = 'Ghi độ rồi mét.';
+      find('#brief p').textContent = firstMeasure.measured;
     } else if (state.teach) {
-      find('#brief p').textContent = !end && match(start, 'S') ? 'Giờ chạm tháp T nhé.' : 'Thử lại từ S rồi đến T nhé.';
+      find('#brief p').textContent = !end && match(start, 'S') ? firstMeasure.next : firstMeasure.retry;
       if (!match(start, 'S') || end) state.pair = [];
       chartMap.draw();
     }
@@ -98,7 +107,7 @@ function onPlace(commit,mark) {
   if (mark) {
     renderTool();
     find('#adjust').open=true;
-    find('#reading').textContent=`Mốc ${mark} / ${markNames[mark] ?? (mark.startsWith('R')?'Răng đá':'Tàu')}`;
+    find('#reading').textContent=`${mark}: ${markNames[mark] ?? (mark.startsWith('R')?'Răng đá':'Tàu')}`;
     return;
   }
   if (state.tool==='sight') {
@@ -311,17 +320,12 @@ function renderSheet() {
   const {checks}=game.L[id];
   const step=draft().step??0;
   const field=checks[step].input;
-  if (level.n >= 4 && level.n <= 8) {
-    const prompt = level.n < 6 ? fieldGuide[field] : field === 'fix' ? 'Chỉnh theo (i).' : shortGuide[field];
-    find('#brief p').textContent = prompt || questions[level.n-1][2];
-  }
-  if (level.n === 3) find('#brief p').textContent = step === checks.length-1
-    ? 'Giờ màn trừ giờ tàu im.' : questions[2][2];
+  find('#brief p').textContent = chartSteps[level.n]?.[field] ?? questions[level.n-1][2];
   form.innerHTML=`${fieldMarkup(checks[step])}
     <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
     ${button('look','Nhìn vào đâu')}
     ${button('hint',`${icons.bulb} ${used}/3`,`aria-label="Gợi ý ${used}/3" title="Gợi ý"`)}
-    <button type="submit" class="primary">${step+1<checks.length?`Ghi ${step+1}/${checks.length}`:'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
+    <button type="submit" class="primary">${step+1<checks.length?`Ghi ô ${step+1}`:'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
 }
 
 function saveDraft(field) {

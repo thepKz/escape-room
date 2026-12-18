@@ -16,10 +16,10 @@ export const W3 = instrument({
   },
   view({ levels, source }) {
     const row = levels.map((level, index) => key(index, `<span class="glass" style="--water:${100 * level / sizes[index]}%"><b></b></span>
-      ${jars[index]}<strong>${level} / ${sizes[index]}</strong>`, pressed(index === source))).join('');
-    return `<div class="rack water-jars">${row}</div><output>${source === -1 ? 'Chọn bình cho' : 'Chọn bình nhận'}</output>`;
+      ${jars[index]}<strong>${level} trên ${sizes[index]}</strong>`, pressed(index === source))).join('');
+    return `<div class="rack water-jars">${row}</div><output>${source === -1 ? 'Chọn bình' : 'Chọn bình nhận'}</output>`;
   },
-  encode: ({ levels }) => levels.join(''), submit: 'Thả bầu', miss: ({ levels }) => levels[2] ? 'Bình Bé vẫn còn nước.' : `Bình ${levels[0] > levels[1] ? 'Lớn' : 'Vừa'} còn quá nửa.`,
+  encode: ({ levels }) => levels.join(''), submit: 'Thử chia', miss: ({ levels }) => levels[2] ? 'Bé còn nước.' : `Bình ${levels[0] > levels[1] ? 'Lớn' : 'Vừa'} còn dư.`,
 });
 
 const advance = period => (state, action) => state.map((value, index) => index === Number(action) ? (value + 1) % period : value);
@@ -33,10 +33,10 @@ export const W4 = instrument({
     return `<div class="rack water-jars">${state.map((value, index) => key(index, `
       <span class="valve-wheel" style="--angle:${90 * value}deg">${value}</span>
       <span class="glass" style="--water:${100 * levels[index] / 9}%;--salt:${100 * valveTarget[index] / 9}%"><b></b><i></i></span>
-      ${levels[index]} / ${valveTarget[index]}`, `aria-label="Van ${index + 1}, nấc ${value}, mực ${levels[index]} trên ${valveTarget[index]}"`)).join('')}</div>
-      <small>Thêm một ở đây, hai bên phải. Van cuối cấp cho cột đầu. Sau 3 về 0.</small>`;
+      ${levels[index]} cần ${valveTarget[index]}`, `aria-label="Van ${index + 1}, nấc ${value}, mực ${levels[index]} trên ${valveTarget[index]}"`)).join('')}</div>
+      <small>Thêm một ở đây, hai bên phải. Cột cuối nối với cột đầu.</small>`;
   },
-  encode: state => state.join(''), submit: 'Mở chốt', miss: state => discrepancy(valveLevels(state), valveTarget),
+  encode: state => state.join(''), submit: 'Thử van', miss: state => discrepancy(valveLevels(state), valveTarget),
 });
 
 const rows = ['11000','10100','10011','10110'];
@@ -53,14 +53,14 @@ export const W6 = instrument({
     const counts = stampCounts(state);
     const strips = pattern(state).map((row, index) => key(index, row.map(bit => `<i class="${bit ? 'raised' : ''}"></i>`).join(''),
       `aria-label="Dịch hàng ${index + 1}, dấu tại cột ${row.flatMap((bit, slot) => bit ? [slot + 1] : []).join(', ')}"`));
-    return `<div class="wax-print">${strips.join('')}<output>${counts.map((value, index) => `<b>${value} / ${stampTarget[index]}</b>`).join('')}</output></div>
-      <small>Dấu cuối vòng về đầu. Đếm theo cột.</small>`;
+    return `<div class="wax-print">${strips.join('')}<output>${counts.map((value, index) => `<b>${value} cần ${stampTarget[index]}</b>`).join('')}</output></div>
+      <small>Dấu cuối về đầu hàng.</small>`;
   },
-  encode: state => state.join(''), submit: 'Ép sáp', miss: state => discrepancy(stampCounts(state), stampTarget),
+  encode: state => state.join(''), submit: 'In thử', miss: state => discrepancy(stampCounts(state), stampTarget),
 });
 
 function discrepancy(values, targets) {
   const index = values.findIndex((value, column) => value !== targets[column]);
   const delta = values[index] - targets[index];
-  return `Cột ${index + 1} còn ${delta < 0 ? 'thiếu' : 'thừa'} ${Math.abs(delta)}.`;
+  return `Cột ${index + 1} ${delta < 0 ? 'thiếu' : 'thừa'} ${Math.abs(delta)}.`;
 }

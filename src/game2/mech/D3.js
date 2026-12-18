@@ -1,6 +1,6 @@
 import { instrument, key, pressed } from './instrument.js';
 
-const times = ['Trước màn', '23:47', '23:48'];
+const times = ['Trước đó', '23:47', '23:48'];
 const levers = ['Nguồn', 'Màn', 'Đèn thấp'];
 
 function frame(settings, index) {
@@ -9,7 +9,7 @@ function frame(settings, index) {
   const lit = power && low;
   const status = `${high ? 'Hai chấm' : 'Một chấm'}${lit ? ', nhịp 3, 1, 2' : ''}`;
   return `<div><strong>${times[index]}</strong>
-    <div class="seaward" role="img" aria-label="${status}"><i></i>${high ? '<i></i>' : ''}${lit ? '<b>3 / 1 / 2</b>' : ''}</div>
+    <div class="seaward" role="img" aria-label="${status}"><i></i>${high ? '<i></i>' : ''}${lit ? '<b>3, 1, 2</b>' : ''}</div>
     <output>Kim ${power ? '8' : '0'}</output>
     ${settings.map((active, lever) => {
       const label = lever === 1 ? (active ? 'Kín' : 'Mở') : (active ? 'Bật' : 'Tắt');
@@ -28,7 +28,7 @@ export default instrument({
   },
   view: (state) => `<div class="trial">${state.map(frame).join('')}</div>`,
   encode: (state) => state.map(([power, closed, low]) => `${+power}${closed ? 'K' : 'M'}${+low}`).join(''),
-  submit: 'Chạy thử',
+  submit: 'Thử',
   miss(state) {
     const index = state.findIndex(([power]) => !power);
     if (index >= 0) return `${times[index]}: kim về 0.`;

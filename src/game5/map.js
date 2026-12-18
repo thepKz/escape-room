@@ -1,7 +1,9 @@
 import { bearing, distance, project, offsetDeg } from './geo.js';
 
 export const chartMarks = ['F40','F43','F47','F54','M','V'];
-export const markNames = { T:'Tháp Cát Lam', S:'Bậc Tây', B0:'Phao cũ', B1:'Phao trôi', MN:'Mũi Đá Nam', M:'Gặp thuyền', V:'Vũng Khuất' };
+export const markNames = { T:'Tháp Cát Lam', S:'Bậc Tây', B0:'Phao cũ', B1:'Phao trôi', MN:'Mũi Đá Nam', M:'Gặp thuyền', V:'Vũng Khuất',
+  F40:'Tàu lúc 23:40', F43:'Tàu lúc 23:43', F47:'Tàu lúc 23:47', F54:'Tàu lúc 23:54' };
+const landmarks = { 1:['S','T'], 4:['T','B1'], 6:['T','B1'], 7:['F40'], 8:['S','B1'], 9:['S','F54'], 10:['M'] };
 const clamp = (value,low,high) => Math.max(low,Math.min(high,value));
 const cross = (left,top,size) => `M${left-size} ${top}h${2*size}M${left} ${top-size}v${size*2}`;
 const positions = { T:[10,-11],S:[10,17],B0:[9,-10],B1:[8,18],M:[-12,21],V:[10,-12] };
@@ -78,12 +80,16 @@ export function createMap(svg,chart,state,changed) {
     const labels = Object.entries(state.marks).map(([id,coords]) => {
       const [left,top] = screen(coords);
       const rock = id.startsWith('R');
-      if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
-      const [dx,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
-      const label = state.teach ? ({S:'S  Bậc Tây', T:'T  Tháp'}[id] ?? id) : id;
+      if (state.level.n !== 4 && scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
+      const [offset,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
+      const name = id === 'T' ? 'Tháp' : markNames[id];
+      const label = landmarks[state.level.n]?.includes(id) ? `${id}: ${name}` : id;
+      const room = label.length * 8 + 12;
+      const dx = left + room > size.width ? -Math.abs(offset) : left < room ? Math.abs(offset) : offset;
+      const baseline = id === 'B1' && label !== id ? 37 : dy;
       const focus = state.teach && state.tool === 'ruler' && id === (state.pair.length ? 'T' : 'S');
       const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
-      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
+      return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${baseline}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;
     });
     return `<g class="markers">${labels.join('')}</g>`;
   }

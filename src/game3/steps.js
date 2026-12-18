@@ -1,5 +1,5 @@
 import { load, save } from '../shared/storage.js';
-import { listening, readings } from '../../data/game3/listening.js';
+import { listening, radioCues, readings, tunerLabels, tunerNote } from '../../data/game3/listening.js';
 import { illuminate, sample } from '../game2/reading.js';
 import { showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
@@ -11,7 +11,10 @@ export function steps(main, puzzle) {
   const saved = load(storage, -1);
   let current = Number.isInteger(saved) && stages[saved] ? saved : -1;
   const primary = main.querySelector('[data-action=submit]');
-  const line = main.querySelector('.lead14');
+  const line = main.querySelector('.lead14 span');
+  const rule = main.querySelector('.lead14 small');
+  const target = main.querySelector('.target');
+  const clue = target.textContent;
   const mode = main.querySelector('[data-mode]');
   mode.hidden = stages.length === 1;
   const next = main.querySelector('[data-stage]');
@@ -24,15 +27,22 @@ export function steps(main, puzzle) {
   let draft;
   function guidance() {
     let text = lead;
-    if (current >= 0) text = `${current + 1}/${stages.length} ${stages[current][0]}`;
+    rule.hidden = true;
+    if (current >= 0) text = stages[current][0];
     else if (id === 'T1' && draft && !draft.edges.includes(null)) {
       const [left, right] = draft.edges;
-      text = right - left !== puzzle.input.width ? 'Chọn lại hai cụm cách nhau 12 vạch.'
-        : !puzzle.input.channels.includes((left + right)/2 - 4) ? 'Cặp này không có kênh. Thử cặp khác.'
-          : draft.dial * 2 !== left + right ? 'Dùng − hoặc + đưa kim vào giữa hai số.' : 'Chọn kênh thấp hơn kim 4.';
+      const { peaks, teeth, width, channels } = puzzle.input;
+      if (draft.edges.some((edge, index) => !peaks.some(([value, count]) => edge === value && count === teeth[index]))) text = radioCues.wrongTeeth;
+      else if (right - left !== width) text = radioCues.wrongGap;
+      else if (!channels.includes((left + right)/2 - 4)) text = radioCues.missing;
+      else text = draft.dial * 2 !== left + right ? radioCues.tune : radioCues.channel;
+    } else if (id === 'T1') {
+      rule.hidden = false;
+      rule.textContent = tunerNote;
     } else if (id === 'T2' && draft?.polarity === 'im') {
-      text = draft.cuts.filter(Boolean).length < 3 ? 'Trượt tới đoạn rè để ngắt chữ và cụm.' : 'Tra Bảng mã, chép hai ký tự mỗi cụm.';
+      text = draft.cuts.filter(Boolean).length < 3 ? radioCues.cut : radioCues.write;
     }
+    if (id === 'T1') target.textContent = (text === radioCues.tune || current === 1) ? tunerLabels.middle : clue;
     line.textContent = `Việc của bạn: ${text}`;
   }
   main.querySelector('[data-look]').onclick = () => {
@@ -41,7 +51,7 @@ export function steps(main, puzzle) {
     if (id === 'T1' && current === 1) selector = '.radio-head output, .flags';
     if (id === 'T1' && current === 2) selector = '.radio-head output';
     illuminate(main, selector);
-    line.hidden = false;
+    line.parentElement.hidden = false;
     sample(line, example);
   };
 
@@ -63,8 +73,9 @@ export function steps(main, puzzle) {
     save(storage, index);
     const guided = index >= 0;
     guidance();
-    main.querySelector('.target').hidden = main.classList.contains('coast') && guided;
+    target.hidden = (main.classList.contains('coast') && guided) || (id === 'T1' && index === 2);
     mode.textContent = guided ? 'Hiện hết' : 'Từng bước';
+    next.textContent = `Sang bước ${index + 2}`;
     mode.setAttribute('aria-pressed', String(guided));
     primary.hidden = guided && index + 1 < stages.length;
     back.hidden = index <= 0;

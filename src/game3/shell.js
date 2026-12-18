@@ -234,7 +234,7 @@ export class Shell {
       <details><summary>Giải nghĩa</summary>${guides[3].terms.map(term => `<p>${esc(term)}</p>`).join('')}</details>`);
     this.main.className = `station ${type}${this.game.extra(id) ? ' coast' : ''}`;
     this.main.innerHTML = `
-      <div class="station-head"><h1 aria-live="polite" class="lead14"></h1>
+      <div class="station-head"><h1 aria-live="polite" class="lead14"><span></span><small hidden></small></h1>
         <button data-look>Nhìn vào đâu</button>
         <button data-tape>Xem băng</button><button data-mode></button>
         <button data-action="info" aria-label="Cách chơi" aria-haspopup="dialog" title="Cách chơi">

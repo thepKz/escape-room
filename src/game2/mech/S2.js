@@ -20,10 +20,10 @@ export default instrument({
       if (!marking) return `<span class="${crossed.includes(action) ? 'crossed' : ''}">${notes[note]}</span>`;
       return key(action, notes[note], `${pressed(crossed.includes(action))} aria-label="Ô ${index + 1}, gạch ${notes[note]}"`);
     }).join('') || '<span>Im</span>'}</div>`).join('');
-    return `${key('mark', marking ? 'Gõ tiếng gốc' : 'Gạch tiếng dội', !!marking)}
+    return `${key('mark', marking ? 'Gõ tiếng gốc' : 'Gạch tiếng lặp', !!marking)}
       <div class="tape">${record}</div>${marking ? '' : `<div class="bells">${Object.entries(notes).map(([note, label]) =>
         key(note, `<i></i>${label}`, 'data-drag')).join('')}</div>
-      <div class="rack score" data-drop="score">${series(4, (index) => `<b>${notes[struck[index]] || '…'}</b>`)}${key('undo', 'Lùi')}</div>`}`;
+      <div class="rack score" data-drop="score">${series(4, (index) => `<b>${notes[struck[index]] || '…'}</b>`)}${key('undo', 'Bỏ tiếng cuối')}</div>`}`;
   },
   encode: ({ struck }) => struck.length === 4 ? struck : null,
   submit: 'Thử nhịp', miss: ({ struck }) => struck[2] === 'C' ? 'Cao ở ô 3 là tiếng dội của ô 1.'

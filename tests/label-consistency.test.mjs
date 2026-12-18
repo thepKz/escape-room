@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gauges, tasks } from '../data/game2/tasks.js';
 import { withWater } from '../data/game2/game2.js';
 import { mechanisms } from '../src/game2/mech/index.js';
-import { listening, readings as radioReadings } from '../data/game3/listening.js';
+import { listening, readings as radioReadings, tunerNote } from '../data/game3/listening.js';
 import radio from '../data/game3/puzzles.json' with { type:'json' };
 import coast from '../data/game3/puzzles2.json' with { type:'json' };
 import { Game5Engine } from '../src/game5/logic.js';
@@ -34,7 +34,7 @@ test('Tủ ba số: khớp tên, số và thứ tự giữa dữ liệu, ống, 
 test('Tần số và bảng dây: quy tắc trên màn khớp thứ tự trên máy', () => {
   const [tuner,, circuit] = radio.puzzles;
   const { input } = tuner;
-  const [distance, correction] = listening.T1[1].match(/\d+/g).map(Number);
+  const [distance, correction] = tunerNote.match(/\d+/g).map(Number);
   assert.equal(distance, input.width);
   assert.equal(correction, input.reference.dial - input.reference.actual);
   const pairs = input.peaks.filter(([left, count]) => count === input.teeth[0] &&
@@ -52,7 +52,7 @@ test('Hải đồ: các ô xuất hiện theo thứ tự sổ lái, dải đỏ 
   const [route, compass, clock] = charts.levels;
   sameLabels(questions[0][2].match(/\b[A-Z]\b/g), route.data.map(point => point.split('.').at(-1)));
   sameLabels(Object.values(compass.fields).map(label => Number(label.match(/\d+/)[0])), compass.data.compass);
-  sameLabels(Object.values(clock.fields).slice(0,-1).map(label => label.toLowerCase()), clock.data.red_labels.map(entry => entry.join(' / ').toLowerCase()));
+  sameLabels(Object.values(clock.fields).slice(0,-1).map(label => label.toLowerCase()), clock.data.red_labels.map(entry => entry.join(' lúc ').toLowerCase()));
   for (const level of offshore.levels) {
     const names = level.fields.map(field => field[1]);
     assert.equal(new Set(names).size, names.length);

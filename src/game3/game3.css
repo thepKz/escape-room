@@ -89,8 +89,12 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station .station-head [data-look] { color:var(--lamp); }
 .station .station-head { gap:7px; }
 .station .station-head .lead14 { text-wrap:pretty; }
+.station.discs:has([data-key=split][aria-pressed=true]) .sectors { display:none; }
+.station.tune .ticks text:nth-of-type(even) { display:none; }
+.station .reading:empty { display:none; }
+.lead14 small:not([hidden]) { display:block; font:inherit; font-weight:400; color:var(--ice); }
 .station .flags button { flex: 1 1 0; max-width: 125px; padding-inline:3px; }
-.station .flags select { width: 115px; font-size:.85rem; }
+.station .flags select { width: min(45%, 176px); font-size:.85rem; }
 @media (max-width: 420px) {
   .station .station-head :is([data-tape],[data-mode],[data-look]) { padding-inline:6px; }
   .station .station-head { gap:5px; }

@@ -75,14 +75,16 @@ export function openLock(ui, id) {
     },
   });
   signal.addEventListener('abort', instrument.destroy, { once: true });
-  const [task, sample, selector] = tasks[id];
+  const [task, sample, selector, meaning] = tasks[id];
   const guide = element('div', 'g2-task');
   const example = element('small', '', `Ví dụ: ${sample}`);
   example.hidden = !['H1', 'H2', 'H4', 'N2', 'W6'].includes(id);
   guide.append(element('strong', '', 'Việc của bạn'), button('Nhìn vào đâu', () => {
     example.hidden = false;
     illuminate(instrument.el, selector);
-  }), element('p', 'g2-lockprompt', task), example);
+  }), element('p', 'g2-lockprompt', task));
+  if (meaning) guide.append(element('small', '', meaning));
+  guide.append(example);
   body.append(guide, instrument.el);
   const info = button('Cách chơi', () => {
     const detail = panel(ui, spot.label, 'g2-zoom', { pause: true });

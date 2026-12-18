@@ -42,7 +42,7 @@
 .coast-chart text { text-anchor: middle; fill: var(--cream); stroke: none; font: 600 12px var(--font-ui); }
 .coast-chart .cursor { fill: none; stroke: #fff; stroke-width: 2; }
 .coast-film { grid-template-columns: repeat(13, 1fr); row-gap: 12px; padding: 12px 4px; }
-.coast-film b { display: block; border-top: 1px solid var(--edge); }
+.coast-film b { display: block; min-height:1.5em; border-top: 1px solid var(--edge); }
 .coast-film small { display: block; height: 1.6em; color: var(--silver); }
 .coast-film .selected { outline: 2px solid var(--lamp); }
 @media (max-width: 360px) {

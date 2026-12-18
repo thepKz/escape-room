@@ -387,6 +387,30 @@
       "id": "g5-tool-clock", "out": "g5-tool-clock.webp", "width": 1240, "size": "1024x1024", "pri": 0,
       "force": true, "qaGroup": "g5-ban",
       "prompt": "One brass tower clock with one smaller red offset dial on its right, exactly two dials. Red hand four minute ticks ahead. Plain unnumbered tick marks. No letters or numbers. Real Vietnamese coastal radio room, 1999 flash snapshot."
+    },
+    {
+      "id":"g2s-trace-stair", "out":"g2s-trace-stair.webp", "width":1080,
+      "prompt":"1999 Vietnam lighthouse. Close-up of stone spiral stairs. Small dried rusty blood scuffs on successive steps towards an outer landing, next to a wet iron handrail. Empty place, no people."
+    },
+    {
+      "id":"g2s-trace-iron", "out":"g2s-trace-iron.webp", "width":1080,
+      "prompt":"1999 Vietnam lighthouse lantern room, close-up of an iron shutter with horizontal sliding handle. One faint rusty dried blood palm print dragged sideways across the handle. Empty room, objects only."
+    },
+    {
+      "id":"g2s-trace-gauze", "out":"g2s-trace-gauze.webp", "width":1080,
+      "prompt":"Inside a half open wooden drawer of a Vietnamese lighthouse, a crumpled white gauze bandage with a small dried blood stain on the end, an open plain tin beside it, 1999. Objects only."
+    },
+    {
+      "id":"g2s-trace-glass", "out":"g2s-trace-glass.webp", "width":1080,
+      "prompt":"Vietnam 1999 lighthouse logbook room. Detail of a glass shard on the inside of a wet wooden window sill. A small dried brown blood streak on one sharp edge. Objects only."
+    },
+    {
+      "id":"g3-bang-trace-tape", "out":"g3-bang-trace-tape.webp", "width":1080,
+      "prompt":"Vietnamese marine radio desk 1999. One black compact audio cassette with a small dried brown blood smudge on a corner of the casing. No lettering, objects only."
+    },
+    {
+      "id":"g5-moment-trace-chart", "out":"g5-moment-trace-chart.webp", "width":1080,
+      "prompt":"Vietnam 1999 coastal station, detail of a damp sea chart with pencil navigation lines. A partial faint dried brown blood palm mark at its edge across the paper and table. Objects only, no writing."
     }
   ]
 }

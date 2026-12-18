@@ -14,7 +14,7 @@ h2,h3 { font-family: var(--font-serif); margin:0; line-height:1.21; }
 .cta::after { content:'→'; font-size:1.25rem; }
 .cta:hover { background:#ffe5b5; }
 small { display:block; color:#e6dbce; font-size:.92rem; margin-top:12px; }
-main span { color:var(--action); font-weight:600; margin-left:12px; }
+main span { color:var(--brass); font-weight:600; margin-left:12px; }
 .library,footer { max-width: 70rem; margin:auto; padding:44px 5%; }
 .library h2 { font-size:clamp(1.65rem,3vw,2.5rem); padding-bottom:24px; }
 .game { border-top:1px solid #5c5043; display:grid; grid-template-columns:32% 1fr; align-items:center; gap:5%; padding:28px 0; }
@@ -22,7 +22,7 @@ main span { color:var(--action); font-weight:600; margin-left:12px; }
 .game h3 { font-size:1.55rem; }
 .game p { margin:.5em 0; max-width:56ch; }
 .game small { display:inline-block; }
-.game:hover h3,.mast a:hover { color:var(--action); }
+.game:hover h3,.mast a:hover { color:var(--lamp); }
 footer { justify-content:space-between; color: #ddd2c6; font-size:.9rem; }
 footer button { border:0; background:none; }
 @media(max-width:760px) {

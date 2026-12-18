@@ -118,7 +118,7 @@ body { background: #16100b; color: #f9f4ee; }
 }
 .g4-badge { left: 8px; color: var(--g4-acc); }
 .g4-stamp { right: 8px; color: var(--lamp); }
-.g4-pin { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #ffd27a; }
+.g4-pin { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--ink); box-shadow: 0 1px 5px var(--bg-0); }
 .g4-ln { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .g4-ln polyline { fill: none; stroke: var(--g4-acc); stroke-width: 2; }
 .g4-mk {

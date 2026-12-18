@@ -6,7 +6,7 @@ export const image = name => {
   return new URL(`${import.meta.env.BASE_URL}img/${name}.${extension}`, document.baseURI).href;
 };
 export const faceImage = (id, face) => image(id === 'D13' && face.id === 'front' ? 'g1-map-island' : face.imageId);
-const relationColor = { 'bác': '#fa7864', 'khớp': '#dbba77', 'trước': '#ffd27a' };
+const relationColor = { 'bác': 'var(--danger)', 'khớp': 'var(--ok)', 'trước': 'var(--lamp)' };
 
 export function portrait(person, archive = false) {
   return el('img', { className: 'portrait', src: image(archive && person.archive ? person.archive : person.portrait),

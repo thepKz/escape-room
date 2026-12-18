@@ -1,7 +1,6 @@
 @import '../shared/theme.css';
 
 :root {
-  --brass: #f3cf90;
   --muted: #ccc1b5;
   --rule: #4d4133;
   --paper: #221912;
@@ -41,7 +40,7 @@ button, .action, .journal, .home, .back {
 }
 button:hover, .journal:hover { border-color: var(--water); }
 button:disabled { opacity: .5; cursor: not-allowed; }
-.action { background: var(--brass); color: #221a13; font-weight: 600; border: none; }
+.action { background: var(--action); color: var(--on-action); font-weight: 600; border: none; }
 .action:hover { color: #221a13; background: #ffe2b2; }
 .top { display: flex; gap: 12px; align-items: center; padding-block: 16px; border-bottom: 1px solid #cfbc9536; position: sticky; top: 0; z-index: 5; }
 .top::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); background: #120d09ec; z-index: -1; }
@@ -91,7 +90,7 @@ main p:empty { margin: 0; }
 .investigation h2 span { color: var(--muted); font: 400 .9rem var(--font-ui); margin-left: auto; }
 .connections {
   display: flex; width: 100%; gap: 22px; justify-content: start; min-height: 184px; padding: 20px 6%;
-  background: linear-gradient(90deg, #120d09e6, #120d0955), url('/img/g5-menu-chart.webp') center / cover;
+  background: linear-gradient(90deg, #120d09e6, #3b230e80), url('/img/g5-menu-chart.webp') center / cover;
   color: var(--muted); border: 0; border-radius: 0; font-size: 1.25rem;
 }
 .connections:hover, .drawer:hover { color: var(--brass); background-color: var(--paper); }

@@ -5,14 +5,18 @@
   --bg-2: #2e2217;
   --bg-3: #413021;
   --line: #59452f;
+  --brass: #e3c894;
   --blue: #d1a95a;
-  --blue-soft: #e3c894;
+  --blue-soft: var(--brass);
   --cyan: #dbba77;
   --ink: #f1e6d0;
   --ink-dim: #c4b497;
-  --lamp: #ffd27a;
+  --lamp: #efc37b;
+  --developed: #fae8bc;
+  --print-filter: sepia(.68);
+  --negative-filter: invert(1) sepia(.72);
   --danger: #e0715f;
-  --ok: #9bc58a;
+  --ok: #e5cfa0;
   --radius: 14px;
   --font-ui: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --font-serif: Lora, Georgia, serif;
@@ -20,7 +24,10 @@
   --font-mono: "Xanh Mono", "Cascadia Mono", Consolas, monospace;
   --tap: 44px;
   color-scheme: dark;
+  accent-color: var(--brass);
 }
+::selection { background: var(--brass); color: var(--bg-0); }
+img[src$='emblem.jpg'], img[src$='emblem.webp'] { filter: var(--print-filter); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg-0); color: var(--ink); font-family: var(--font-ui); }
 body { overflow-x: hidden; }

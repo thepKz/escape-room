@@ -64,10 +64,16 @@
 .g2-stage::before { content: ''; position: absolute; inset: -25px; background: linear-gradient(#031127aa, #010711df), var(--room) center / cover; filter: blur(16px); }
 .g2-view { position: relative; width: min(100cqw, 150cqh); aspect-ratio: 3/2; }
 .g2-viewport { z-index: 0; }
+.g2-edge { display: none; position: absolute; top: 0; bottom: 0; width: 36px; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.g2-edge.l { left: 0; background: linear-gradient(90deg, #020812d9, transparent); }
+.g2-edge.r { right: 0; background: linear-gradient(270deg, #020812d9, transparent); }
+.g2-stage[data-l="1"] .g2-edge.l, .g2-stage[data-r="1"] .g2-edge.r { opacity: 1; }
 .g2 .zoom-scene { display: none; }
 @container (max-aspect-ratio: 1/1) {
   .g2-viewport { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
-  .g2-viewport.enlarged .g2-view { width: min(190cqw, calc(150cqh - 174px)); }
+  .g2-view { width: min(150cqw, 150cqh); }
+  .g2-viewport.enlarged .g2-view { width: 150cqh; }
+  .g2-edge { display: block; }
   .g2 .zoom-scene { display: flex; position: absolute; bottom: 6px; font-size: .85rem; background-color: #081522ad; }
 }
 .g2-picture, .g2-picture > img, .g2-spots, .g2-picture::after { position: absolute; inset: 0; width: 100%; height: 100%; }

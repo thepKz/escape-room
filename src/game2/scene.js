@@ -30,9 +30,22 @@ export function createScene(ui) {
     zoom.setAttribute('aria-pressed', String(enlarged));
     zoom.setAttribute('aria-label', label);
     zoom.lastChild.textContent = label;
-    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    center();
   }, icon.fit, 'zoom-scene');
-  stage.append(viewport, zoom);
+  const edgeL = element('div', 'g2-edge l');
+  const edgeR = element('div', 'g2-edge r');
+  const edges = () => {
+    const room = viewport.scrollWidth - viewport.clientWidth;
+    stage.dataset.l = viewport.scrollLeft > 4 ? '1' : '0';
+    stage.dataset.r = viewport.scrollLeft < room - 4 ? '1' : '0';
+  };
+  const center = () => requestAnimationFrame(() => {
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    edges();
+  });
+  viewport.addEventListener('scroll', edges, { passive: true });
+  addEventListener('resize', center);
+  stage.append(viewport, edgeL, edgeR, zoom);
 
   function ambience() {
     if (!audio.on || !ui.started) return;
@@ -70,6 +83,7 @@ export function createScene(ui) {
         });
       }
       ambience();
+      center();
     }
     const focused = document.activeElement?.dataset.id;
     spots.replaceChildren(...ui.spotIds().map((id) => {

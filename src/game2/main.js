@@ -10,6 +10,7 @@ import layout from '../../data/game2/layout.json';
 import { registerPwa } from '../shared/pwa.js';
 import { dockSafety } from '../shared/safety.js';
 import { mountSafety, onboarding } from '../game2/mission.js';
+import '../game2/mission.css';
 
 registerPwa();
 await mountSafety();

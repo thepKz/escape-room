@@ -4,6 +4,7 @@ import './game5.css';
 import { registerPwa } from '../shared/pwa.js';
 import { dockSafety } from '../shared/safety.js';
 import { mountSafety, onboarding } from '../game2/mission.js';
+import '../game2/mission.css';
 
 document.head.append(Object.assign(document.createElement('link'), { rel:'icon', href:'./icons/icon-192.png' }));
 registerPwa();

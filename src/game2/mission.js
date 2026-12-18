@@ -3,8 +3,6 @@ import { load, save } from '../shared/storage.js';
 import { prefs } from '../shared/prefs.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
-import { mountSafety as safety, dockSafety } from '../shared/safety.js';
-import './mission.css';
 
 const softKey = 'matthat:soften-blood';
 let soft = false;
@@ -31,7 +29,8 @@ function toggleBlood() {
   syncBlood();
 }
 
-export function mountSafety() {
+export async function mountSafety() {
+  const { mountSafety: safety } = await import('../shared/safety.js');
   const ready = safety();
   const warning = document.querySelector('#sf-content');
   if (warning?.textContent.includes('Không có máu me')) {
@@ -48,6 +47,7 @@ export function mountSafety() {
 }
 
 export async function onboarding(game) {
+  const { dockSafety } = await import('../shared/safety.js');
   document.title = guides[game].title;
   const key = `game${game}:story14`;
   const { title, frames, enter } = guides[game];

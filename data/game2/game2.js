@@ -87,7 +87,7 @@ const nodes = {
     hints: [
       'Bạn nhìn vệt muối ngay dưới mặt nước nhé.',
       'Ở mỗi ống, bạn chỉ cần đếm từ vệt muối lên mặt nước.',
-      'Neo tăng 3, cá tăng 1, giọt tăng 5. Bạn thử xoay thành 315 nhé.',
+      'Bạn lấy số mới trừ số cũ nhé. Neo tăng 3, cá tăng 1, giọt tăng 5.',
     ],
   },
   H2: {

@@ -89,12 +89,23 @@ async function render() {
   const active = stage || next;
   const unlocked = active?.open && !active.solved;
   const tasks = { A: 'hai mốc giờ', B: 'ô trên bản đồ', C: 'người ký hai lần' };
-  const game = board.games.find(entry => !entry.finished);
+  const game = board.games.find(entry => !entry.finished && entry.done) ?? board.games.find(entry => !entry.finished);
+  const assignments = {
+    A:'Bạn so hai giờ chuông rồi tìm số phút cần lùi trên bảng chữ nhé.',
+    B:'Bạn tìm ô trùng cả hàng, cột và nhịp chớp nhé.',
+    C:'Bạn ghép mỗi người với một vật và một giờ rồi tìm tên bị đếm hai lần nhé.',
+  };
+  const nextTarget = () => {
+    if (!stage) return desk.querySelector(unlocked ? `[href="#${active.id}"]` : `.games [href="./game${game?.game ?? 1}.html"]`);
+    if (!unlocked) return desk.querySelector('[data-read]');
+    return desk.querySelector({ A:'.ticks', B:'.chart', C:'.bench [data-read]' }[stage.id]);
+  };
   help.update({
     goal: (home || stage) && active && !active.solved ? (unlocked ? tasks[active.id] : 'dấu vết chung') : '',
-    hint: unlocked ? active.hint : active?.missing[0] || 'Chơi hai trò rồi quay lại so các dấu vết nhé.',
-    label: stage ? 'Quay lại' : unlocked ? 'Mở ngăn ' + active.id : 'Vào chơi',
-    act: stage ? null : () => { location.href = unlocked ? '#' + active.id : './game' + (game?.game ?? 1) + '.html'; },
+    task:stage ? (unlocked ? assignments[stage.id] : 'Bạn xem mình còn thiếu dấu nào để mở ngăn nhé.') :
+      unlocked ? `Bạn mở ngăn ${active.id} để so những gì đã tìm thấy nhé.` : 'Bạn tìm cùng một dấu vết trong hai trò rồi quay lại đây nhé.',
+    hint: unlocked ? active.hint : stage ? active?.missing[0] : `Thử ${game?.name ?? 'Hồ Sơ Lam Đảo'} trước. ${active?.missing[0] ?? ''}`,
+    target:nextTarget,
   });
   if (home) desk.innerHTML = boardView(board, status, session);
   else if (stage) mountPuzzle(board, stage);
@@ -117,6 +128,7 @@ async function render() {
       return;
     }
   }
+  if (home && active) nextTarget()?.classList.add('next-lead');
   const heading = desk.querySelector('h1');
   document.title = `${heading.textContent} / Mật Thất Lam`;
   if (current > 1) {

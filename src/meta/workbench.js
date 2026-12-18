@@ -2,7 +2,7 @@ import { icons } from '../shared/icons.js';
 import { gameNames } from '../shared/crossref.js';
 import { back, title, reference, pad, drawerIcons } from './board.js';
 import { information } from './reader.js';
-import { tape, decipher, fragments, signals, columns, cells, people, items, minutes, deductions, copyMinute } from './puzzles.js';
+import { tape, decipher, fragments, signals, columns, cells, people, items, minutes, deductions, copyMinute, correction } from './puzzles.js';
 
 function optionList(options, label = value => value) {
   return `<option value="">Chọn</option>${options.map(value => `<option value="${value}">${label(value)}</option>`).join('')}`;
@@ -30,7 +30,7 @@ function chronometer(board, stage) {
     <div class="measurements">
       <label>Đỏ nhanh (phút)<input name="fast" type="number" min="0" max="59" inputmode="numeric" required></label>
       <label>Đóng ngăn <span>23 :</span><input name="minute" aria-label="Phút đóng ngăn, giờ tháp" type="number" min="0" max="59" inputmode="numeric" required></label>
-      <label>Lùi Caesar <output id="turns" for="shift">0</output><input id="shift" name="shift" type="range" min="0" max="25" value="0"></label>
+      <label>Lùi chữ (nấc) <output id="turns" for="shift">0</output><input id="shift" name="shift" type="range" min="0" max="25" value="0"></label>
     </div>
   </section>`;
 }
@@ -77,7 +77,7 @@ const puzzles = { A: chronometer, B: chart, C: roster };
 
 export function workbench(board, stage) {
   const heading = `${back}${title(`${drawerIcons[stage.id]}${stage.title}`)}`;
-  if (!stage.open) return `${heading}<p>Ngăn đang khoá.</p>${information('Điều kiện mở', stage.missing.map(line => `<p>${line}</p>`))}`;
+  if (!stage.open) return `${heading}<p>Ngăn đang khoá.</p>${information('Điều kiện mở', stage.missing.map(line => `<p>${line}</p>`), { face:'Xem điều kiện', style:'action' })}`;
   if (stage.solved) {
     const findings = { A: 'Đầu và cuối băng đã khớp. Dấu đỏ nhanh bốn phút. Hãy giữ độ lệch này cho sổ điểm danh.', B: 'Ba mảnh cùng chỉ một ô trên lưới phụ. Tờ cuối trong ngăn là một bản sao sổ đầu ca.', C: 'Đủ sáu dòng. Phiếu rời đã tìm được dòng gốc.' };
     return `${heading}<p>${findings[stage.id]}</p><a class="action" href="${stage.id === 'C' ? '#ket' : '#bang'}">${stage.id === 'C' ? 'Đọc đoạn kết' : 'Về bảng điều tra'}</a>`;
@@ -190,8 +190,8 @@ export function bindPuzzle(form, stage, onHint, onSubmit) {
         : stage.id === 'B' ? { cell: values.get('column') + values.get('row') }
         : { objects: values.getAll('object'), stamps: values.getAll('stamp').map(Number), duplicate: values.get('duplicate') };
     if (!onSubmit(answer)) {
-      const messages = { A: 'Kiểm lại giờ tháp.', B: 'Ô chưa khớp ba mảnh.', C: 'Sổ chưa khớp.' };
-      form.querySelector('#error').textContent = messages[stage.id];
+      error.textContent = correction(stage.id, answer);
+      error.scrollIntoView({ block:'nearest' });
     }
   };
 }

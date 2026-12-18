@@ -96,14 +96,36 @@ function isPermutation(list, domain) {
   return Array.isArray(list) && list.length === domain.length && domain.every(value => list.includes(value));
 }
 
-export function checkRoster({ objects, stamps, duplicate }) {
-  if (!isPermutation(objects, items) || !isPermutation(stamps, minutes)) return false;
+export function rosterIssue({ objects, stamps, duplicate }) {
+  if (!isPermutation(objects, items)) return 'Kiểm tra cột vật nhé. Mỗi vật chỉ xuất hiện một lần.';
+  if (!isPermutation(stamps, minutes)) return 'Mỗi phút chỉ có một người. Bạn so lại cột giờ nhé.';
   const times = {}, owners = {};
   objects.forEach((item, index) => {
     times[item] = stamps[index];
     owners[item] = people[index];
   });
-  return deductions.every(rule => rule.test({ times, owners })) && duplicate === people[stamps.indexOf(copyMinute - offset)];
+  const conflict = deductions.find(rule => !rule.test({ times, owners }));
+  if (conflict) return `Sổ lệch ở đây: ${conflict.text}`;
+  if (duplicate !== people[stamps.indexOf(copyMinute - offset)]) return 'Tên bị đếm hai lần chưa khớp. Trừ độ lệch giờ đỏ trên phiếu rời nhé.';
+  return '';
+}
+
+export function checkRoster(answer) {
+  return !rosterIssue(answer);
+}
+
+export function correction(id, answer) {
+  if (id === 'C') return rosterIssue(answer);
+  if (id === 'B') {
+    const cell = cells.find(entry => entry.id === answer.cell);
+    if (!cell) return 'Bạn chọn cả cột lẫn hàng nhé.';
+    if (!fragments[0].test(cell)) return 'Hàng này lệch rồi. Đếm từng cặp từ mép bắc nhé.';
+    if (!fragments[1].test(cell)) return 'Cột này lệch rồi. Đếm từ mép đông sang trái nhé.';
+    return 'Đúng cặp hàng và cột rồi. Đếm nhịp ngay sau khoảng nghỉ dài nhé.';
+  }
+  if (answer.fast !== offset) return 'So hai dòng chuông, lấy phút đỏ trừ phút tháp nhé.';
+  if (answer.minute !== tape.alongside + tape.delay) return 'Ngăn đóng sau khi áp sát một phút, theo giờ tháp.';
+  return 'Bạn đổi đầu băng sang giờ tháp rồi đếm tới lúc đóng ngăn để lùi chữ nhé.';
 }
 
 const judges = { A: checkTape, B: checkChart, C: checkRoster };

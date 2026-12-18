@@ -237,7 +237,11 @@ body #safety-root .sf-dlg { margin: auto; }
 
 body > .mission { position:sticky; top:0; z-index:5; margin-inline:auto; padding-inline:5%; }
 #desk p { max-width:60ch; line-height:1.6; font-size:1rem; }
-#desk .action, #desk .ready:first-of-type:not(:has(svg + svg)) { background:var(--action); color:var(--on-action); }
+#desk .action, #desk .ready.next-lead { background:var(--action); color:var(--on-action); }
+#desk .game.next-lead { border-color:var(--action); color:var(--action); }
+#desk .next-lead .jump, #desk .ready.next-lead > svg { color:inherit; }
+#desk .game.next-lead .jump { align-items:center; }
+#desk .game.next-lead .jump::before { content:'Chơi'; font-weight:600; }
 .top .sf-btn span { display:none; }
 #desk .serial { display:none; }
 

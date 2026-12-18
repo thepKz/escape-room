@@ -1,0 +1,116 @@
+{
+ "images": [
+  {
+   "id": "orn-frame-oval",
+   "out": "ui/orn-frame-oval.webp",
+   "width": 1100,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "An ornate oval antique brass picture frame with fine filigree and beaded edge, the entire inside of the oval opening is the flat green background so it is empty and see-through photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-frame-arch",
+   "out": "ui/orn-frame-arch.webp",
+   "width": 1100,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "An arched-top (cathedral window shape) antique walnut and brass picture frame with carved molding and small brass corner rosettes, the whole opening inside the frame is the flat green background and empty photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-frame-round",
+   "out": "ui/orn-frame-round.webp",
+   "width": 1000,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A round antique brass porthole ship window frame with riveted bolts around the ring, thick weathered brass, the whole inner circle is the flat green background and empty photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-corner",
+   "out": "ui/orn-corner.webp",
+   "width": 700,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "One single ornate antique brass filigree corner ornament for a book or frame, curled leaf scrollwork, pointing to the top-left, small and detailed photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-banner",
+   "out": "ui/orn-banner.webp",
+   "width": 1200,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A long antique brass nameplate ribbon banner with swallowtail pointed ends and rolled scroll curls at both ends, blank face with no engraving, slightly tarnished photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-plate-btn",
+   "out": "ui/orn-plate-btn.webp",
+   "width": 900,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A small oval antique brass push-button nameplate with beveled rim and four tiny screws, blank empty face, slightly worn photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-seal",
+   "out": "ui/orn-seal.webp",
+   "width": 800,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A round deep burgundy red sealing wax stamp seal with irregular melted edge and a small blank anchor-less embossed ring, glossy, with a short dangling cut silk ribbon photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-tag-paper",
+   "out": "ui/orn-tag-paper.webp",
+   "width": 1000,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A torn aged yellowed paper note with ragged irregular torn edges and a small hole with a piece of twine string, blank, stains and creases photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-parchment",
+   "out": "ui/orn-parchment.webp",
+   "width": 1400,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A large sheet of aged parchment paper with burnt and deckle irregular wavy edges, slightly curled corners, tea stains, completely blank photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-ticket",
+   "out": "ui/orn-ticket.webp",
+   "width": 1100,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "An old cardboard ferry ticket stub with notched semicircle cut-outs on the sides, perforated edge, faded cream card, completely blank photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-divider",
+   "out": "ui/orn-divider.webp",
+   "width": 1300,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A horizontal antique brass filigree divider ornament with a small central diamond and symmetric leaf scrolls tapering at both ends, thin and elegant photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-tape",
+   "out": "ui/orn-tape.webp",
+   "width": 800,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "Two torn strips of aged masking tape stuck diagonally, translucent yellowish, ragged ends, one slightly overlapping the other photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-rope",
+   "out": "ui/orn-rope.webp",
+   "width": 1200,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A thick natural hemp rope tied in a nautical frame loop with a knot at the bottom, laid in a rounded rectangle ring, empty center that is the flat green background photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "orn-plaque",
+   "out": "ui/orn-plaque.webp",
+   "width": 1100,
+   "chroma": true,
+   "neutral": true,
+   "prompt": "A shield-shaped antique brass wall plaque with hammered texture and screw holes at the four points, blank face photographed as a real physical antique object, top-down, soft studio light, realistic wear and patina, centered, isolated on a perfectly flat solid pure bright green (#00FF00) background with no shadow on the background and no green tint on the object, no text, no letters, no numbers, no watermark"
+  }
+ ]
+}

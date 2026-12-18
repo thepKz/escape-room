@@ -22,7 +22,7 @@ function refresh() {
   document.querySelector('.cta').textContent = first ? 'Chơi tiếp Lam Đảo' : 'Chơi Lam Đảo';
   document.querySelector('#others').innerHTML = games.map(([name, photo, line, minutes, difficulty], index) =>
     `<a class="game" href="game${index + 2}.html">
-      <img src="./img/${photo}" loading="lazy" alt="">
+      <div class="orn-frame ${["orn-oval", "orn-arch", "orn-round"][index % 3]}"><img src="./img/${photo}" loading="lazy" alt=""></div>
       <div><h3>${name}</h3><p>${line}</p><small>${minutes} phút / ${difficulty}</small><span>${progress(index + 2)}</span></div>
     </a>`).join('');
 }

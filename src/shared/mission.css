@@ -26,3 +26,12 @@ dialog.story[open] { width: 100%; height: 100dvh; max-width: none; max-height: n
   .mission button { font-size: .85rem; padding: 8px; }
   .mission p span { display: block; font-size: .82rem; }
 }
+/* Cổ điển: lời mở đầu hiện trên tờ giấy rách đè lên mép ảnh; nút dạng lá. */
+.story .scene {
+  position: relative; z-index: 1; margin-top: -34px; color: var(--orn-ink); filter: var(--orn-shadow);
+  background: url('/img/ui/orn-parchment.webp') center/100% 100% no-repeat; padding: clamp(30px, 5vh, 52px) clamp(34px, 7%, 70px);
+}
+.story .scene h2 { color: #521520; }
+.story .scene p { color: var(--orn-ink); }
+.story footer { border-top: 0; }
+.mission button, .story button { border: 2px solid #b8924a; border-radius: 14px 999px 14px 999px; padding-inline: 18px; }

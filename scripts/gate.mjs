@@ -11,6 +11,7 @@ const tests = [...walk('tests', (p) => p.endsWith('.test.mjs')), ...walk('src', 
 const validators = walk('data', (p) => /\/scripts\/validate-.*\.mjs$/.test(p));
 const steps = [
   { name: 'hygiene', cmd: 'node', args: ['scripts/hygiene.mjs'] },
+  { name: 'chu-xam', cmd: 'node', args: ['scripts/check-gray.mjs'] },
   { name: 'unit tests', cmd: 'node', args: ['--test', ...tests] },
   ...validators.map((v) => ({ name: v, cmd: 'node', args: [v] })),
   { name: 'build', cmd: 'npx', args: ['vite', 'build'] },

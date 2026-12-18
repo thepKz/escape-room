@@ -1,7 +1,7 @@
 // Service worker: mã Vite có băm tên -> cache-first; trang, dữ liệu, ảnh không băm -> network-first (có bản cache dự phòng).
 // Cache có tiền tố theo phạm vi để không đụng ứng dụng khác cùng origin; đổi V khi cần buộc làm mới.
 const PREFIX = 'matthat-lam:' + new URL(self.registration.scope).pathname + ':';
-const V = PREFIX + 'v3-classic';
+const V = PREFIX + 'v4-classic';
 // Cache sẵn các trang và mã băm của chúng ngay khi cài, để lần mở sau (kể cả mất mạng) chạy được trang chủ và từng game.
 const PAGES = ['index.html', 'game1.html', 'game2.html', 'game3.html', 'game4.html', 'game5.html', 'meta.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 async function precache() {
@@ -25,6 +25,9 @@ async function precache() {
       // Ảnh bìa các game được ghép tên lúc chạy (cover-<id>.jpg) hoặc ghi là tên trơn trong dữ liệu trang chủ.
       for (const m of text.matchAll(/["']([A-Za-z0-9_-]{2,40}\.(?:webp|jpg))["']/g)) await grab(new URL('img/' + m[1], base).href);
       for (const n of ['cover-game1.jpg', 'cover-game2.jpg', 'cover-game3.jpg']) await grab(new URL('img/' + n, base).href);
+      // Họa tiết khung, giấy, biển đồng nằm trong img/ui/ và được CSS gọi bằng url(), nên cache sẵn theo danh sách.
+      for (const n of ['frame-oval', 'frame-arch', 'frame-round', 'corner', 'banner', 'plate-btn', 'seal', 'tag-paper', 'parchment', 'ticket', 'divider', 'tape', 'rope', 'plaque']) await grab(new URL('img/ui/orn-' + n + '.webp', base).href);
+      await grab(new URL('img/shared-warning-bg.webp', base).href);
     }
     const re = /\.js\b|\.css\b/.test(url) ? /["'(](\.\/[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}\.(?:js|css|woff2))["')]/g : null;
     if (!re) return;

@@ -57,3 +57,18 @@ dialog.practice[open] { display: flex; flex-direction: column; overflow: hidden;
 .sf-row button.sf-primary, .sf-row button.sf-primary:hover { color: var(--on-action); background: var(--action); border-color: var(--action); }
 #sf-blood { min-width: 4.5rem; justify-content: center; }
 html:not([data-soften-blood="0"]) [data-blood="true"] { filter: grayscale(1) contrast(.87); }
+/* Cổ điển: hộp báo và cài đặt là giấy da rách trên nền phòng tối, nút dạng lá (không chữ nhật). */
+dialog.sf-dlg.sf-dlg {
+  max-width: min(31rem, 96vw); border: 0; border-radius: 0; box-shadow: none; color: var(--orn-ink);
+  background: url('/img/ui/orn-parchment.webp') center/100% 100% no-repeat; filter: var(--orn-shadow);
+  padding: clamp(44px, 11vw, 78px) clamp(38px, 10vw, 72px);
+}
+dialog.sf-dlg::backdrop { background: linear-gradient(#0d0906cc, #0d0906ee), url('/img/shared-warning-bg.webp') center/cover; }
+.sf-dlg h2 { color: #521520; text-align: center; }
+.sf-dlg h2::after { content: ''; display: block; height: 20px; margin: 8px auto 2px; background: url('/img/ui/orn-divider.webp') center/contain no-repeat; }
+.sf-dlg p { color: var(--orn-ink); }
+.sf-dlg .sf-row button { color: #f6e9cc; background: linear-gradient(180deg, #4b3822, #2c2015); border: 2px solid #b8924a; border-radius: 16px 999px 16px 999px; }
+.sf-dlg .sf-row button.sf-primary, .sf-dlg .sf-row button.sf-primary:hover { color: var(--on-action); background: var(--action); border-color: #8a6a2a; }
+.sf-dlg.sf-notice .sf-row button.sf-primary, .sf-dlg.sf-notice .sf-row button.sf-primary:hover { color: #fff3da; background: linear-gradient(180deg, #8a2f3a, #651f2a); border-color: #d6b36a; }
+.sf-dlg .sf-row button:hover { border-color: #e3c894; background: linear-gradient(180deg, #5c4529, #392a1a); }
+.sf-dlg .sf-row [aria-pressed=true] span { color: #ffd58a; }

@@ -61,7 +61,9 @@ function inspect() {
     }
     let bg = element, background = null;
     while (bg && background == null) {
-      background = luminance(getComputedStyle(bg).backgroundColor);
+      const cs = getComputedStyle(bg);
+      // Giấy da, thẻ, biển đồng là ảnh: đo theo tông tối nhất của ảnh (trường hợp xấu), không theo màu nền phía sau.
+      background = /orn-(parchment|tag-paper|ticket|banner|plaque)/.test(cs.backgroundImage) ? luminance('rgb(190, 156, 100)') : luminance(cs.backgroundColor);
       bg = bg.parentElement;
     }
     if (background == null) continue;

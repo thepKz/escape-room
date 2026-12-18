@@ -121,7 +121,7 @@
 .ledger .rack > span { border: 1px dashed #7e5c2c; }
 .ledger { border-block: 2px solid #937958; background: #dfc9a2; padding: 12px 8px; }
 .ledger button { border: 1px dashed #985745; color: #802e1e; background-color: transparent; font: 700 1.4rem var(--font-serif); }
-.gaps { width: 75%; margin: 10px auto 0; font-size: .8rem; color: #37302a; }
+.gaps { width: 75%; margin: 10px auto 0; font-size: .8rem; color: #3f3222; }
 .gaps input { display: block; font: 600 1rem var(--font-ui); text-align: center; color: var(--ink); width: 100%; min-width: 0; height: 44px; border: none; border-radius: 4px; background: var(--void); }
 
 .shutter { display: grid; gap: 18px; padding: 20px 10px; margin-bottom: 14px; background: var(--void); }

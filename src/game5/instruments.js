@@ -103,12 +103,13 @@ export function reading(state,data) {
   switch (tool) {
     case 'ruler': case 'dividers':
       if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chạm hai mốc.';
-      return `${geo.distance(...pair).toFixed(1)} m / ${course.toFixed(1)}° thật`;
+      if (state.level.n === 1) return `${Math.round(course)}° / ${Math.round(geo.distance(...pair))} m`;
+      return `${course.toFixed(1)}° / ${geo.distance(...pair).toFixed(1)} m`;
     case 'compass': {
       const degrees = number(settings.compass);
       if (!String(settings.compass).trim() || !(degrees>=0 && degrees<=360)) return 'Nhập hướng từ 0 đến 360°.';
       const converted = geo.c2t(degrees,data.deviation_card,data.constants.variation_deg_E);
-      return `Lệch ${signed(geo.angleDiff(Math.round(degrees)+2,converted))}° / Thật ${converted}°`;
+      return `La bàn ${degrees}° / Thật ${converted}°`;
     }
     case 'clock': {
       if (![settings.time,settings.start,settings.end].every(validTime)) return 'Nhập giờ HH:MM hoặc HH:MM:SS.';

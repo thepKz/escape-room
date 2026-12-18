@@ -30,7 +30,7 @@ function chart(kind, body, caption, description) {
       <marker id="flow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z"/></marker>
     </defs>
     <rect width="480" height="280" fill="url(#grid)"/>${body}</svg>
-    <figcaption aria-live="polite">${caption}</figcaption></figure>`;
+    <figcaption aria-live="polite">${caption}</figcaption><button type="button" class="btn" data-look>Nhìn vào đâu</button></figure>`;
 }
 
 function compass(level, values, card, variation) {

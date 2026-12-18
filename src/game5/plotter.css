@@ -36,3 +36,4 @@
 .watch-plot #net path, .watch-plot .net { stroke: var(--danger); stroke-width: 2px; }
 .watch-plot .net { fill: url(#net); }
 .watch-plot figcaption { text-align: center; border-top: 1px solid var(--line); }
+.watch-plot [data-look] { display:block; margin:6px auto; min-height:44px; }

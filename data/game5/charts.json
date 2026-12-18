@@ -154,7 +154,7 @@
       "finding": "Ba hướng thật lần lượt là 105°, 141° và 200°.",
       "tool": "compass",
       "view": [-182,43,620],
-      "fields": {"true_1":"C102° thành (°)","true_2":"C139° thành (°)","true_3":"C199° thành (°)"}
+      "fields": {"true_1":"La bàn 102° → Thật (°)","true_2":"La bàn 139° → Thật (°)","true_3":"La bàn 199° → Thật (°)"}
     },
     {
       "n": 3,
@@ -193,8 +193,8 @@
         "tower_1": "Chuông / 23:34",
         "tower_2": "Tàu im / 23:47",
         "tower_3": "Yên gọi / 23:49",
-        "tower_4": "Tiếp điểm / 23:51",
-        "tower_5": "Thu cuối / 00:16:56",
+        "tower_4": "Tiếp điểm màn / 23:51",
+        "tower_5": "Tín hiệu cuối / 00:16:56",
         "gap_silent_to_shutter_s": "Từ im tới màn (giây)"
       },
       "link": [3,"Dải đỏ của Yên"]

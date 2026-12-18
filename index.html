@@ -9,36 +9,33 @@
   <meta property="og:description" content="Năm trò chơi phá án và thoát hiểm trên Lam Đảo, đêm bão 14/11/1999.">
   <meta property="og:image" content="./img/shared-og-share.webp">
   <meta property="og:locale" content="vi_VN">
-  <title>Mật Thất Lam · Năm trò chơi phá án và thoát hiểm</title>
-  <link rel="stylesheet" href="/src/hub/hub.css">
+  <title>Mật Thất Lam: Năm trò chơi phá án và thoát hiểm</title>
+  <link rel="stylesheet" href="/src/home/home.css">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
 </head>
 <body>
-  <main class="hub" data-screen="S01">
-    <section class="hero">
-      <img class="hero-img" src="./img/shared-hub-bg.webp" alt="" fetchpriority="high">
-      <div class="hero-shade"></div>
-      <div class="hero-copy">
-        <h1>Mật Thất Lam</h1>
-        <p class="lead">Lam Đảo, 14/11/1999. Đèn tắt lúc 23:47.<br>Người gác đèn không còn trên tháp.</p>
-        <nav aria-label="Điều tra">
-          <a class="cta" href="#games">Bắt đầu điều tra</a>
-          <a class="dossier" href="./meta.html"><img src="./img/shared-logo-emblem.webp" alt="">Hồ sơ chung</a>
-        </nav>
+  <header class="mast">
+    <h1><img src="./img/shared-logo-emblem.webp" width="44" height="44" alt="">Mật Thất Lam</h1>
+    <a href="./meta.html">Hồ sơ chung</a>
+  </header>
+  <main data-screen="S01" id="games">
+    <section class="arrival">
+      <img src="./img/shared-hub-bg.webp" alt="" fetchpriority="high">
+      <div>
+        <h2>Chơi từ đâu?</h2>
+        <p>Đèn biển vụt tắt. Bạn hãy tìm xem Minh, người gác đèn, đã đi đâu.</p>
+        <a class="cta" href="game1.html">Chơi Lam Đảo</a>
+        <span id="first-state"></span>
+        <small>60–90 phút / Dễ bắt đầu</small>
       </div>
     </section>
-    <section class="games" id="games" aria-label="Các trò chơi"></section>
-    <dialog aria-labelledby="game-title" id="guide">
-      <form method="dialog"><h2 id="game-title"></h2><button aria-label="Đóng"></button></form>
-      <p class="kind"></p><p class="description"></p>
-      <a class="cta">Vào chơi</a>
-    </dialog>
-    <footer class="foot">
-      <button class="linkbtn" id="reset">Xoá tiến độ đã lưu</button>
-      <span>Lưu tự động trên thiết bị này.</span>
-    </footer>
+    <section class="library">
+      <h2>Chọn vụ khác</h2>
+      <div id="others"></div>
+    </section>
   </main>
-  <script type="module" src="/src/hub/hub.js"></script>
+  <footer><span>Máy tự lưu khi bạn chơi.</span><button id="reset">Xoá tiến độ</button></footer>
+  <script type="module" src="/src/home/home.js"></script>
 </body>
 </html>

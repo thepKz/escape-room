@@ -72,6 +72,7 @@ function dragPapers(grid, pair) {
   };
   grid.onpointerup = grid.onpointercancel = grid.onlostpointercapture = event => {
     if (!drag || drag.pointer !== event.pointerId) return;
+    if (event.type === 'lostpointercapture' && event.target !== grid) return;
     const { tile, target, moved } = drag;
     drag = null;
     tile.style.translate = '';
@@ -85,7 +86,7 @@ function overview(ui) {
   const { game, state } = ui.store;
   const table = document.querySelector('#table');
   const root = el('div', { className: 'overview-desk' });
-  const grid = el('div', { className: 'all-docs', role: 'listbox', tabIndex: 0, 'aria-label':'14 tờ giấy. Dùng phím mũi tên rồi nhấn Enter để đọc.' });
+  const grid = el('div', { className: 'all-docs', role: 'listbox', tabIndex: 0, 'aria-label':'14 tờ giấy. Dùng mũi tên, Enter để đọc hoặc dấu cách để ghép hai tờ.' });
   for (const [id, doc] of game.documents) {
     const person = game.watch.get(id);
     const art = person ? image(person.portrait) : faceImage(id, game.positions.get(id).faces[0]);
@@ -103,6 +104,7 @@ function overview(ui) {
   }
   select();
   grid.onkeydown = event => {
+    grid.classList.add('navigating');
     const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
     const move = { ArrowLeft:-1, ArrowRight:1, ArrowDown:columns, ArrowUp:-columns }[event.key];
     if (event.key === ' ') {
@@ -138,7 +140,7 @@ function shoreGuide(ui, page, focus) {
   const name = state.view.name;
   const spec = game.dossier.overlays[name];
   const unread = spec?.points.find(id => !state.opened.includes(id));
-  return { goal:focus.title, hint:spec?.instruction ?? focus.hints[0],
+  return { goal:focus.title + '?', hint:spec?.instruction ?? focus.hints[0],
     task:page === 'thread' ? 'Chọn hai dòng và cho biết chúng có khớp nhau không.' : 'Đối chiếu các dòng đã mở trên hai tờ.',
     target:() => unread ? panel(`[data-source="${unread}"]`) :
       panel('details[open] select, details[open] input, .apparatus select, [name=from], #checkLayer, #submit, .passage') ?? panel('.body button') };

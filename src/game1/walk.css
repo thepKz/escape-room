@@ -27,7 +27,10 @@
 .all-docs :is(.drop,.held) { outline:4px dashed var(--action); outline-offset:4px; }
 .two-sheets { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 320px),1fr)); gap:14px; }
 .two-sheets > div > button { width:100%; margin-bottom:8px; }
-.all-docs:focus-visible [aria-selected=true], .all-docs [role=option]:hover { outline:3px solid var(--cyan); outline-offset: 3px; }
+.all-docs.navigating:focus-visible [aria-selected=true] { outline:3px solid var(--cyan); outline-offset:3px; }
+@media (hover:hover) {
+  .all-docs [role=option]:hover { outline:3px solid var(--cyan); outline-offset:3px; }
+}
 .overview-tools { display:flex; align-items:center; justify-content:center; gap:12px; }
 .point-to { color: var(--action); background:#071327; padding-inline:12px; border:1px solid #96784a; border-radius:8px; }
 #toast[data-result=retry] { border-left:5px solid #ffac99; }
@@ -55,33 +58,18 @@
 #app:not([data-page=desk]) .top { justify-content:flex-end; }
 #app[data-page=reader] #table[inert] { display:none; }
 #app[data-page=reader] #panel { flex:1; max-width:52rem; margin-inline:auto; }
-#app .point h4, #app .point h4 b { font-size: max(.875rem,13px); line-height:1.55; }
-
- #app[data-page=overlay] .guide-line,
 #app[data-case=bac-tay][data-page=desk] .top .stretch,
-#app[data-case=bac-tay][data-page=desk] #dock [data-page=desk],
-#app[data-page=reader] .body:has(.point details[open]) .point h4,
-#app[data-page=reader] .paper:has([data-hit]) > header { display:none; }
-#app[data-page=reader] .point:has([data-hit]) h4 b { flex-shrink:0; }
+#app[data-case=bac-tay][data-page=desk] #dock [data-page=desk] { display:none; }
 #app[data-page=overlay] .panel-head h2 { margin-inline:0; }
 #app[data-page=reader] .body:has([data-hit]) .paper > details:first-of-type:not([open]) summary { font-size:.875rem; }
 
-#app[data-page=book] #dock, #app[data-page=book] .panel-head button:last-child,
-#app[data-page=reader] .body:has(.point details[open]) > .continue-case { display:none; }
-
-#app[data-page=reader] .body:has(.point details[open]) > .tabs button { font-size:.85rem; }
-
-#app .tabs { gap:8px; }
-#app[data-page=reader] .point details summary { font-size:.94rem; }
+#app[data-page=book] #dock, #app[data-page=book] .panel-head button:last-child { display:none; }
 #app[data-page=reader] .panel-head h2 { line-height:1.55; }
 
 #app[data-page=focus]:has(.body > details[open]) .top h1 { display:none; }
 #app .paper { background-color:#f2e2c2; }
-#app .point .guide-line { color:#45290e; }
 #app .body { scroll-padding-block:12px; }
-#app .body :is(.point,.apparatus) { scroll-margin-block:10px; }
-#app .body .tabs + .paper { margin-top:4px; }
-#app[data-page=reader] .body { padding-bottom: 72px; }
+#app .body .apparatus { scroll-margin-block:10px; }
 
 @media (min-width:761px) {
   #app[data-page=reader] .body { margin-bottom:12px; }
@@ -96,6 +84,8 @@
 #app[data-page=thread] .body:has(#connect) { gap:8px; }
 #app[data-page=thread] .body > .field { flex:0 0 auto; }
 #app #connect { position:sticky; bottom:0; z-index:1; }
+#app .comparison .jump p { font-size:max(1rem,16px); font-weight:400; }
+.apparatus :is(.adjust,.event) svg path { stroke:currentColor; }
 
 #app[data-page=reader] .body { padding:0 clamp(12px, 3vw, 32px) 48px; gap:10px; scroll-padding-top:72px; }
 .reading-tools { display:flex; align-items:center; justify-content:center; gap:8px; padding-block:8px; position:sticky; top:0; z-index:2; background:var(--bg-1); }
@@ -127,7 +117,7 @@
 .passage .imprint { border:3px double currentColor; color:var(--paper-red); padding:8px; }
 .passage[data-spotlight] { outline:3px solid var(--paper-red); outline-offset:4px; background:#efb74033; }
 .read-one { display:flex; align-items:center; justify-content:space-between; padding-top:10px; gap:6px; }
-.read-one .operate { padding-inline:6px; }
+.read-one .operate { width:auto; padding-inline:6px; }
 #app[data-page=reader] #dock button:not([data-page=list]) { display:none; }
 #app[data-page=reader]:has(.ink-line[aria-pressed=true]) #dock [data-page=thread] { display:flex; }
 #app[data-page=reader] #dock button { min-width:44px; }

@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { investigate } from '../tests/game1-investigate.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const start = Date.now();
@@ -111,6 +112,16 @@ async function play(width,height,title,goal) {
     await page.waitForTimeout(100);
     screen = await page.evaluate(look);
     const { text,buttons } = screen;
+    if (memory.entered && title === 'Lam Đảo' && buttons.some(item => item.label === 'Làm gì tiếp?')) {
+      try {
+        const signed = await investigate(page, touch, trace, goal);
+        console.log(`${name}: ${signed.join(', ')} / ${trace.length} bước / 0 kẹt`);
+      } catch (error) {
+        console.error(`${name}: KẸT sau ${trace.slice(-6).join(' > ')}: ${error.stack}`, (await page.evaluate(look)).text);
+        process.exitCode = 1;
+      } finally { await page.close(); }
+      return;
+    }
     if (memory.entered) {
       const signed = text.match(/(?:Xong|Đã xong) (M\d+)|([A-Z]\d+) \/ Đã ký/i);
       if (signed) wins.add(signed[1] ?? signed[2]);
@@ -160,7 +171,7 @@ async function play(width,height,title,goal) {
 
 try {
   console.log('Chrome', browser.version());
-  await Promise.all([[390,844],[1366,768]].flatMap(size => [play(...size,'Lam Đảo',1),play(...size,'Khung Hình Cuối',3)]));
+  await Promise.all([[390,844],[1366,768]].flatMap(size => [play(...size,'Lam Đảo',3),play(...size,'Khung Hình Cuối',3)]));
 } finally {
   await browser.close();
   await server.close();

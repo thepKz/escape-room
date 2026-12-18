@@ -75,6 +75,7 @@ function chooseCase() {
       board.disconnect();
       board = null;
       history.length = 0;
+      previous = null;
       toast('');
       home.replaceChildren(...blankTable.cloneNode(true).childNodes);
       draw();
@@ -184,7 +185,7 @@ function settings() {
       store.active === 'lam-dao' && text('Bậc Tây vẫn được lưu nhưng sẽ khoá đến khi ký lại Lam Đảo.')],
       [['Giữ lại'], ['Chơi lại', () => {
         room.reset(); sawWindow = false;
-        store.clear(); history.length = 0; draw(); board.reset();
+        store.clear(); history.length = 0; previous = null; draw(); board.reset();
       }, true]]), 'control warning')];
 }
 
@@ -240,6 +241,7 @@ function go(page, fields = {}, replace = false) {
   else if (!replace && state.intro && (page !== state.view.page || (page === 'reader' && fields.doc !== state.view.doc))) {
     const query = document.querySelector('#find')?.value;
     history.push({ ...state.view, ...(query != null ? { query } : {}), scroll: panel.querySelector('.body')?.scrollTop });
+    if (page === 'reader' && state.view.page === 'desk' && previous && previous.doc !== fields.doc) history.push(previous);
     if (history.length > 30) history.shift();
   }
   if (page === 'reader') {

@@ -116,7 +116,7 @@ export function reader(ui, view) {
     button(single ? 'Cả tờ' : 'Đọc giúp tôi', () => show({ single:!single, point:single ? undefined : doc.points[index].id }), 'minor'));
   const date = doc.date ? `${doc.date.split('-').reverse().join('/')} / ` : '';
   const sheet = el('article', { className:`paper folio ${doc.clock}`, 'data-paper':doc.id, 'data-tool':tool || '' },
-    el('header', {}, person && portrait(person, true), el('strong', {}, doc.type), el('span', {}, doc.author),
+    el('header', {}, person && portrait(person, true), el('strong', {}, doc.type), el('span', { className:'byline' }, doc.author),
       el('time', {}, `${date}${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}`)));
   if (single) sheet.append(el('nav', { className:'read-one', 'aria-label':'Đọc từng dòng' },
     button('Dòng trước', () => show({ point:doc.points[index - 1].id }), 'operate', { disabled:!index }),

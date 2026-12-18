@@ -10,6 +10,8 @@ export default async function play(ui) {
   const control = (key, value) => fill(`[data-control="${key}"]`, value);
   const click = action => hit(`[data-act="${action}"]`);
   await open('#chart');
+  for (const mark of ['S', 'T']) await hit(`[data-mark="${mark}"] .beacon`);
+  assert.match(await find('#chart .result14').textContent(), /52°.*114 m/);
   assert.equal(await find('[data-open-second]').count(), 0);
   for (const level of data.levels) {
     if (level.n > 1) await hit(`#sheet [data-id="${level.id}"]`);

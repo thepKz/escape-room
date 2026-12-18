@@ -21,6 +21,7 @@ import { coastMachine } from './coast.js';
 import { steps } from './steps.js';
 import { mission } from '../game2/mission.js';
 import { listening } from '../../data/game3/listening.js';
+import { guides } from '../../data/game2/guide.js';
 
 const knob = 'img/g3-item-knob.webp';
 const morseKey = 'img/g3-item-morse-key.webp';
@@ -92,6 +93,7 @@ export class Shell {
       <dialog aria-labelledby="sheet-title"></dialog>`;
     this.main = root.querySelector('main');
     this.mission = mission(3);
+    this.mission.querySelector('[data-terms]').remove();
     this.main.before(this.mission);
     this.dialog = root.querySelector('dialog');
     this.controller = new AbortController();
@@ -227,16 +229,15 @@ export class Shell {
     hint.onclick = null;
     let detail = '';
     this.info = () => this.sheet(`Cách chơi / ${id}`, `
-      <h3>${esc(title)}</h3><p>${esc(prompt)}</p>${device.reference}
-      <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p>
-      ${type === 'tune' ? `<blockquote>${esc(this.data.intro)}</blockquote>` : ''}`);
-    if (this.game.extra(id)) this.info = () => this.sheet(`${id} / D${puzzle.difficulty}`, `<p>${esc(prompt)}</p><p>${esc(rules)}</p>`);
+      <p>${esc(prompt)}</p><details><summary>Xem quy tắc</summary>${device.reference}
+      <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p></details>
+      <details><summary>Giải nghĩa</summary>${guides[3].terms.map(term => `<p>${esc(term)}</p>`).join('')}</details>`);
     this.main.className = `station ${type}${this.game.extra(id) ? ' coast' : ''}`;
     this.main.innerHTML = `
       <div class="mission"><h1 aria-live="polite" class="lead14"></h1>
         <button data-tape>Xem băng</button><button data-mode></button>
         <button data-action="info" aria-label="Cách chơi" aria-haspopup="dialog" title="Cách chơi">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg>
+          ?
         </button></div>
       <div id="pin"></div>
       <div class="target">${esc(device.clue ?? '')}</div>
@@ -255,6 +256,7 @@ export class Shell {
     const report = (message, error = false, status = '') => {
       if (!error) detail = status;
       feedback.classList.toggle('error', error);
+      this.main.querySelector('.lead14').hidden = error;
       feedback.textContent = message;
     };
     const refresh = steps(this.main, puzzle);
@@ -325,7 +327,7 @@ export class Shell {
         ${open(id) ? `<button data-action="visit" data-id="${esc(id)}" aria-current="${id === state.current ? 'step' : 'false'}">${esc(id)} / ${esc(title)}${done(id) ? icons.check : '<small>Mở</small>'}</button>` : `
         <div>${lock} ${esc(id)} / ${esc(title)}</div><span>Cần ${missing.map(key => stationButton(index.get(key), open(key) ? 'visit' : 'need')).join(' và ')}</span>`}</li>`;
     }).join('');
-    this.sheet('Bản đồ trạm', `<a class="home" href="index.html">${icons.back}Trang chủ</a><ol class="map">${rows}</ol>
+    this.sheet('Bản đồ trạm', `<a class="home" href="index.html">${icons.back}Trang chủ</a><button data-action="log">Nhật ký</button><ol class="map">${rows}</ol>
       ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Bàn phát</button>` : ''}
       <button data-action="restart">Chơi lại từ đầu</button>`);
     if (focus) this.dialog.querySelector('.marked')?.scrollIntoView({ block: 'center' });

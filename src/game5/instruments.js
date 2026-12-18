@@ -32,7 +32,7 @@ const symbol = id => photos[id] ? `<img src="${asset(photos[id])}" alt="" decodi
   : `<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${glyphs[id]}"/></svg>`;
 
 export function toolbar(current) {
-  return `<label> Dụng cụ<select aria-label="Dụng cụ" id="picker14">${Object.entries(tools).map(([id,[label]]) =>
+  return `<label><select aria-label="Dụng cụ" id="picker14">${Object.entries(tools).map(([id,[label]]) =>
     `<option value="${id}" ${id===current?'selected':''}>${label}</option>`).join('')}</select></label>`;
 }
 
@@ -103,7 +103,7 @@ export function reading(state,data) {
   switch (tool) {
     case 'ruler': case 'dividers':
       if (pair.length!==2) return pair.length?'Chọn điểm đến.':'Chạm hai mốc.';
-      return `${geo.distance(...pair).toFixed(1)} m / ${course.toFixed(1)}° thật / ${((course+358)%360).toFixed(1)}° từ`;
+      return `${geo.distance(...pair).toFixed(1)} m / ${course.toFixed(1)}° thật`;
     case 'compass': {
       const degrees = number(settings.compass);
       if (!String(settings.compass).trim() || !(degrees>=0 && degrees<=360)) return 'Nhập hướng từ 0 đến 360°.';
@@ -131,6 +131,7 @@ export function reading(state,data) {
       if (!pin) return 'Chưa có vị trí.';
       const origin = state.marks.F47;
       const drift = tool==='fix' && origin ? ` / Trôi ${geo.distance(pin,origin).toFixed(1)} m` : '';
+      if (state.level.n === 7 && state.notes) return esc(state.notes);
       return `${format(pin)}${drift}${state.notes ? ' / '+esc(state.notes) : ''}`;
     }
     case 'route': return state.closest?`Cách ${geo.distance(...state.closest).toFixed(1)} m`:'Chọn đoạn và răng đá.';

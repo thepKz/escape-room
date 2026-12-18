@@ -41,10 +41,6 @@ const persist = () => save(draftKey,Object.fromEntries(drafts));
 const reduced = () => state.quiet || reducedMotion();
 const timers = [];
 const counts = [0,0,0,0,0,0,1,3,4,5,0,6];
-const tasks = ['Từ S đến T','Đổi hướng thật','Đỏ nhanh 4 phút','Từ T qua B1','21:44 / 2,68 m','Dò sâu 28,6 m',
-  'Từ F40 / C102°','A 098° / B 074°','Từ F54 / C139°','Từ M / C199°','Mớn 2,60 m','Đo khoảng hở'];
-const shortTitles = ['Hai mốc','La bàn','Hai đồng hồ','Chồng phao','Nước dâng','Điểm 23:40',
-  'Giờ chạm đá','Điểm 23:54','Thuyền nan','Vũng Khuất','Răng Lược','Phiếu hải đồ'];
 const lightNames = { S:'S / Bậc Tây',B1:'B1 / Phao',depot:'Đèn kho',T:'T / Tháp' };
 const manager = roomPacing('game5', {
   active: () => !root.hidden && !game.state.won,
@@ -58,7 +54,7 @@ root.innerHTML = `
     <div class="row"><a href="index.html" aria-label="Về trang chính">${icons.back}</a>${button('quiet','Yên tĩnh')}${button('audio',icons.mute,'aria-label="Bật tiếng"')}${button('home',icons.fit,'title="Vừa bản đồ" aria-label="Đặt lại tầm nhìn"')}</div></div></details>
     ${button('restart','<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg>','title="Chơi lại" aria-label="Chơi lại"')}</header>
   <section id="table" aria-label="Hải đồ CL-1">
-    <div class="map-top"><strong>CL-1</strong><button data-trace>Xem dấu</button>
+    <div class="map-top"><button data-trace>Xem dấu</button>
       ${button('zoomOut','−','aria-label="Thu nhỏ"')}${button('zoomIn','+','aria-label="Phóng to"')}</div>
     <div id="sea"><svg id="chart" role="group" aria-label="Hải đồ. Kéo để dịch, chụm để phóng. Mũi tên dịch bản đồ, giữ Shift để chọn mốc rồi nhấn Enter." tabindex="0"></svg></div>
   </section>
@@ -86,7 +82,7 @@ function onPlace(commit,mark) {
       save('game5:firstMeasure', true);
       state.teach = false;
       chartMap.draw();
-      find('#brief p').textContent = 'Ghi hướng rồi ghi số mét nhé.';
+      find('#brief p').textContent = 'Ghi số nhé.';
     } else if (state.teach) {
       find('#brief p').textContent = !end && match(start, 'S') ? 'Giờ chạm tháp T nhé.' : 'Thử lại từ S rồi đến T nhé.';
       if (!match(start, 'S') || end) state.pair = [];
@@ -200,6 +196,8 @@ function open(id) {
   find('#voyage').open=false;
   const [goal, question, prompt] = questions[level.n-1];
   task.update({ goal, nextHint:level.hints[0] });
+  find('[data-trace]').hidden = level.n !== 1;
+  find('#chart').dataset.level = level.n;
   const photo = `<img decoding="async" alt="" src="${asset(level.image)}">`;
   find('#brief').innerHTML=`${level.n === 10 ? `<span class="cove-print">${photo}</span>` : photo}
     <div><h2>${esc(question)}</h2><p>${esc(prompt)}</p></div>${button('info','i','title="Cách đo" aria-label="Cách đo"')}`;
@@ -298,10 +296,10 @@ function renderSheet() {
   const used=game.state.hints[id]??0;
   const {checks}=game.L[id];
   const step=draft().step??0;
-  form.innerHTML=`<h3>Ghi số ${step+1}/${checks.length}</h3>${fieldMarkup(checks[step])}
+  form.innerHTML=`${fieldMarkup(checks[step])}
     <div class="row">${step?button('prev',icons.back,'aria-label="Ô trước"'):''}
     ${button('hint',`${icons.bulb} ${used}/3`,`aria-label="Gợi ý ${used}/3" title="Gợi ý"`)}
-    <button type="submit" class="primary">${step+1<checks.length?'Ghi lại':'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
+    <button type="submit" class="primary">${step+1<checks.length?`Ghi ${step+1}/${checks.length}`:'Kiểm tra'}</button></div><div id="advice" aria-live="polite"></div>`;
 }
 
 function saveDraft(field) {

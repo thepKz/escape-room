@@ -45,6 +45,9 @@ export function createScene(ui) {
   };
   const center = () => requestAnimationFrame(() => {
     viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    if (target?.classList.contains('teach') && target.offsetLeft - viewport.scrollLeft > viewport.clientWidth - 48) {
+      viewport.scrollLeft = target.offsetLeft - viewport.clientWidth + 65;
+    }
     edges();
   });
   viewport.addEventListener('scroll', edges, { passive: true });
@@ -135,7 +138,7 @@ export function createScene(ui) {
   });
   let lastTap = 0;
   spots.addEventListener('click', event => {
-    if (event.target !== spots || !zoom.offsetWidth) return;
+    if (event.target !== spots || viewport.scrollWidth <= viewport.clientWidth) return;
     if (event.timeStamp - lastTap < 340 && lastTap) zoom.click();
     lastTap = event.timeStamp;
   });

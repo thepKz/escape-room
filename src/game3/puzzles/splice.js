@@ -62,7 +62,7 @@ export function splice({ input, results, track, onReverse }) {
       const instruction = selected === null ? `Nối từ ${start} đến ${end}. Hai mép chạm nhau phải cùng số.` : `Đang giữ ${order[selected]}. Chọn mẩu đổi chỗ.`;
       return `${instruction} Bản chép: ${order.flatMap(token => pieceAt(input, token).words).join(' ')}`;
     },
-    summary: ({ order, selected }) => selected === null ? 'Đổi hai mẩu' : `Giữ ${order[selected]}`,
+    summary: ({ order, selected }) => selected === null ? 'Chọn một đoạn' : `Đã chọn ${order[selected]}`,
     read: ({ order }) => ({ order }),
   };
 }

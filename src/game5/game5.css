@@ -148,7 +148,19 @@ svg text { fill: #dfedfe; stroke: none; }
 #adjust[open] { margin-bottom:16px; }
 #app:has(dialog[open]) > :not(dialog) { visibility:hidden; }
 #app:has(#adjust[open]) :is(#sheet, #brief > div, .map-top, [data-act=restart]) { display:none; }
-#adjust[open] summary::after { content:' · Gập để điền phiếu'; }
+#app #adjust summary { display:flex; align-items:center; }
+#app #adjust[open] summary { color:var(--lamp); }
+#app #adjust[open] summary::after { content:' / Gập'; }
+#app #adjust[open] summary img,#app #adjust[open] summary svg { display:none; }
+#app #picker14 { width:100%; }
+#app #desk:has(#sheet [data-field]) #brief img:not(.cove-print img) { flex-shrink:0; }
+.map-top { justify-content:flex-end; }
+.map-top [data-trace] { margin-right:auto; font-size:.9rem; }
+#app:has(#desk) > header h1 { font-size:1.12rem; }
+#app:has(#desk) header { gap:8px; }
+#app:has(#desk) #sheet .row { gap:8px; }
+#app:has(#sheet [data-act=prev]) [data-trace] { display:none; }
+#chart[data-level="7"] .grid text { display:none; }
 #app:has(#adjust[open]) header h1, #app > header .sf-btn span { display:none; }
 #instrument { margin-top:6px; }
 #reading { font:600 1.1rem/1.5 var(--font-ui); overflow-wrap:anywhere; }

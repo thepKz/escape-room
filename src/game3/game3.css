@@ -88,6 +88,15 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station .mission :is([data-tape],[data-mode]) { padding:7px 12px; border-radius:8px; font-size:.84rem; }
 .station .mission .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
 .station .out14, #app:has(.station) header [data-action=sound] { display:none; }
+#app:has(.station) > header :is(strong, [data-action=log],.sf-btn span) { display:none; }
+#app:has(.station) > header { position:absolute; top:0; right:0; gap:8px; padding:6px 10px 6px 0; background:none; border:none; z-index:6; }
+#app:has(.station) .mission14 { padding-right:156px; }
+.station .mission [data-action=info] { font-size:1.1rem; }
+@media(max-width:680px) {
+  #app:has(.station) .mission14 { padding-right:116px; }
+  #app:has(.station) .mission14 [data-next] { padding-inline:6px; }
+  #app .station { margin-block:auto; }
+}
 .station.teach14 .scope { outline:3px solid var(--lamp); outline-offset:3px; }
 .station.teach14 .combs circle { fill:var(--lamp); }
 .station .bench .row { gap:8px; }

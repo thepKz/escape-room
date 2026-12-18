@@ -12,10 +12,11 @@ export function steps(main, puzzle) {
   const primary = main.querySelector('[data-action=submit]');
   const line = main.querySelector('.lead14');
   const mode = main.querySelector('[data-mode]');
+  mode.hidden = stages.length === 1;
   const next = main.querySelector('[data-stage]');
   const back = main.querySelector('[data-back]');
   const trace = main.querySelector('[data-tape]');
-  trace.hidden = !['T1','T5','T10'].includes(id);
+  trace.hidden = !['T1','T5'].includes(id);
   trace.onclick = () => showTrace(guides[3].traces.tape);
   const first = id === 'T1' && !load('game3:peak', false);
   main.classList.toggle('teach14', first);
@@ -37,17 +38,21 @@ export function steps(main, puzzle) {
     save(storage, index);
     const guided = index >= 0;
     line.textContent = guided ? `${index + 1}/${stages.length}  ${stages[index][0]}` : lead;
+    main.querySelector('.target').hidden = !!main.classList.contains('coast') && guided;
     mode.textContent = guided ? 'Hiện hết' : 'Thử từng bước';
     mode.setAttribute('aria-pressed', String(guided));
     primary.hidden = guided && index + 1 < stages.length;
     back.hidden = index <= 0;
     next.hidden = !primary.hidden;
     filter();
-    if (document.activeElement?.hidden) mode.focus();
+    if (document.activeElement === document.body || document.activeElement?.hidden) mode.focus({ preventScroll:true });
   }
   set(current);
   mode.onclick = () => set(current < 0 ? 0 : -1);
-  next.onclick = () => set(current + 1);
+  next.onclick = () => {
+    set(current + 1);
+    if (next.hidden) primary.focus({ preventScroll:true });
+  };
   back.onclick = () => set(current - 1);
   return draft => {
     if (id === 'T1' && draft.edges.some(value => value != null)) {

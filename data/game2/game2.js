@@ -96,7 +96,7 @@ const nodes = {
     prompt: 'Vật sáng ở khấc 6 tính từ mép. Vành chặn giữ lại một khấc. Nam châm kẹp ngang không nối dài móc. Chọn móc vừa chạm đáy khe: 2, 4 hay 7 khấc?',
     fit: { parts: ['moc-7', 'nam-cham'], result: 'can-hut', instruction: 'Ghép móc với nam châm trong túi, rồi hạ cần hút xuống máng.' },
     give: ['than-but'],
-    reveal: 'Một cái tách rất khẽ. Thân bút thép dính vào cần hút. Kha giấu nó dưới dầu.',
+    reveal: 'Thân bút dính vào móc rồi. Kha giấu nó dưới dầu.',
     hints: [
       'Vật sáng vẫn ở nguyên đó. Nhìn vành chặn trên mép máng.',
       'Thử tính phần móc thực sự lọt xuống dưới vành.',
@@ -110,7 +110,7 @@ const nodes = {
     missing: 'Giá trống có chỗ kẹp một cây bút nguyên vẹn. Chỉ thử trên phôi trắng.',
     prompt: 'Hai dấu nối trên phôi ở răng 2 và 7. Đế có lỗ 1, 4, 9, 11. Trượt thẳng cả phôi để hai dấu cùng trùng lỗ, rồi hạ bút trên bản sao.',
     give: ['dai-dong'],
-    reveal: 'Bản sao: chuông 23:30, màn 23:47. Nét ở 8 liền. Giấy gốc nguyên vẹn.',
+    reveal: 'Chuông 23:30, màn 23:47. Nét ở 8 vẫn liền.',
     hints: [
       'Đầu và thân bút dùng chung một cỡ ren.',
       'Trượt tờ giấy không làm hai dấu xa nhau hơn.',
@@ -175,7 +175,7 @@ const nodes = {
     tools: ['guong'], missing: 'Tờ than in ngược. Phải có mặt phản chiếu để soi cả chữ lẫn lỗ.',
     prompt: 'Tờ than chữ ngược, góc rách trên phải, lỗ ở cột 1 và 4. Soi trái phải, mép trên vẫn ở trên. Chọn liên vừa cả hai lỗ kẹp.',
     give: ['can-phao', 'dau-nhan'],
-    reveal: '“GIỮ TIN.” Dưới kẹp là tờ can phao và dấu nhận 22:16 của Viễn. Bìa hoá đơn còn ghi số lô xích.',
+    reveal: 'Viễn nhận lúc 22:16 rồi ghi “GIỮ TIN”. Bìa còn số lô xích.',
     hints: [
       'Tìm thứ có thể soi chữ ngược trong túi.',
       'Đừng xoay tờ giấy. Mép trên phải ở nguyên phía trên.',
@@ -188,7 +188,7 @@ const nodes = {
     tools: ['dai-dong'], missing: 'Giấy đỏ chỉ thiếu một dải giờ tháp ở bên dưới. Dải nào có tiếng chuông?',
     prompt: 'Giấy đỏ: chuông 23:34, tàu im 23:47, màn 23:51. Dải dòng: chuông 23:30, màn 23:47. Hai máy đi cùng tốc độ. Chỉnh cả hai mặt về giờ tháp.',
     give: ['dau-im', 'dau-man'],
-    reveal: 'Tàu im lúc 23:43. Màn xuống lúc 23:47. Hai dấu rơi vào lòng bàn tay, kèm tấm thẻ “Kim vẫn 8”.',
+    reveal: 'Tàu im 23:43, màn khép 23:47. Kim vẫn chỉ 8.',
     hints: [
       'Hai nhãn giống nhau có thể thuộc hai đồng hồ khác nhau.',
       'Ghép dải dòng với giấy đỏ tại tiếng chuông. Thử lại ở tiếp điểm màn.',
@@ -201,7 +201,7 @@ const nodes = {
     tools: ['can-phao'], zoom: 'ban-hai-do', missing: 'Thước xoay quanh chân tháp. Thiếu giấy can có lỗ kim của phao mới.',
     prompt: 'Gốc trái dưới. Tháp (0,0), phao cũ (1,2), phao mới (3,2). Trên hàng y = 4: B là Bến Trong (2,4), C là Bãi Cạn (4,4), R là Răng Lược (6,4). Kéo dài tia từ tháp qua từng phao. Chọn nơi tia gặp hàng ấy, cũ trước, mới sau.',
     give: ['la-che', 'dau-troi'],
-    reveal: 'Cặp trắng cũ dẫn vào bến, cặp mới vào Răng Lược. Sương đánh dấu phao trôi lúc 22:03. Dưới thước có lá che hình đá.',
+    reveal: 'Phao trôi lúc 22:03. Lối mới dẫn vào đá. Có lá che dưới thước.',
     hints: [
       'Lỗ kim giữ một đầu thước ở chân tháp.',
       'Mỗi lần chỉ đi qua một phao. Đừng nối hai phao với nhau.',
@@ -216,7 +216,7 @@ const nodes = {
     missing: 'Bốn khuôn dấu quanh gáy sổ đều phải có mặt. Hãy đặt từng dấu lên bàn, chưa cần xếp thứ tự.',
     prompt: 'I là tàu im, M là màn, N là nhận, T là trôi. Đặt dấu sớm nhất sát gáy bên trái. Điền số phút giữa từng cặp dấu liền nhau.',
     give: ['tay-keo', 'chot-dau'],
-    reveal: 'Ngăn sau bật ra, lộ tay kéo và chốt đầu chu kỳ. Nét Minh: “Đừng cho họ nhìn thấy hai chấm cùng một lúc.” Cửa buồng đèn đã mở.',
+    reveal: 'Minh ghi: “Đừng cho họ thấy cả hai chấm.” Bạn lấy tay kéo và chốt rồi lên buồng đèn nhé.',
     hints: [
       'Đừng bỏ sót dấu trên tờ Viễn nhận.',
       'Đặt đủ các khuôn lên bàn. Lúc xoay vòng chữ chỉ đọc giờ tháp.',
@@ -230,7 +230,7 @@ const nodes = {
     missing: 'Màn cần tay kéo và lá che hình đá để thử đường sáng từ phía tàu.',
     prompt: 'Nhìn từ tàu, phao trắng không dời được. Tia cao ghép với phao thành cặp sai. Kho phải còn sáng, bậc phải dùng được. Nấc 0 không chắn; 1 chắn cao và kho; 2 chắn cao; 3 chắn cao và bậc. Chọn nấc.',
     give: ['lay-man'],
-    reveal: 'Khung nhìn từ tàu chỉ còn một chấm trắng. Kho còn sáng, đường ra bậc vẫn thông. Lẫy màn đã giữ đúng nấc.',
+    reveal: 'Từ tàu chỉ còn thấy một chấm. Kho vẫn sáng, lối ra bậc vẫn thông.',
     hints: [
       'Đứng về phía người trên tàu, không đứng sau bóng đèn.',
       'Không thể dời chấm ở ngoài biển. Hãy thử tay kéo với lá che.',
@@ -386,7 +386,7 @@ addSpot('kim', 'ham-may', 'Kim đồng hồ', rect(7, 68, 16, 18), [], [
   say('Mùi dầu. Một tiếng gõ đều. Kha bảo cả đảo mất điện lúc đèn tắt. Làm sao cho biển tối mà kim vẫn chỉ tám?'),
 ]);
 addSpot('lan-can', 'thang-xoan', 'Lan can thang xoắn', rect(75, 41, 19, 39), [done('H4')], [
-  say('Một nét phấn đi lên. Duỗi thẳng thang từ chân đến đỉnh: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24.'),
+  say('Có một nét phấn đi lên. Bạn đếm từ chân thang nhé, từ bậc 1 đến bậc 24.'),
 ]);
 addSpot('bat-up', 'phong-nhat-ky', 'Bát úp', rect(73, 68, 20, 22), [done('S3')], [
   say('Sáu chiếc bát. Một cái úp. Lời giao ca của Minh: “Bậc trơn. Xuống thì bám tay vịn. Nhớ nghe con gọi.”'),

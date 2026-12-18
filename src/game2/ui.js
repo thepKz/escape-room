@@ -256,7 +256,7 @@ export class GameUI {
     this.bag.lastChild.textContent = inventory.length ? `Túi đồ / ${inventory.length}` : 'Túi đồ';
     const id = this.selected || preferred || inventory.at(-1);
     this.inventory.replaceChildren();
-    if (id) {
+    if (id && this.selected) {
       const item = this.data.items[id];
       const node = button(item.name, () => this.select(id), '', 'g2-item');
       node.prepend(itemImage(id));
@@ -386,7 +386,7 @@ export class GameUI {
     if (!flags[`done:${id}`]) { openZoom(this, id, text); return; }
     const landing = ['S1', 'S2'].includes(id) && flags['done:S1'] && flags['done:S2'];
     if (id === 'H4') this.tell('Có thể lên thang hoặc rẽ vào Hầm nước ở góc trên trái.');
-    else this.tell(landing ? `${text} Lên chiếu nghỉ ở bậc 60 của tháp, còn 57 bậc.` : text);
+    else this.tell(landing ? 'Bạn đã có hai mảnh chìa. Lên chiếu nghỉ ở bậc 60 nhé.' : text);
     this.scares.afterSolve(scene, id, flags);
   }
 
@@ -444,7 +444,7 @@ export class GameUI {
     };
     const guide = element('details');
     guide.append(element('summary', '', 'Cách chơi'), element('p', '', 'Ghép hai vật trong túi hoặc chạm vật rồi chạm đích. H mở gợi ý, M bật tắt âm, Shift + H dừng khẩn cấp.'));
-    body.append(guide);
+    body.append(guide, button('Tìm theo tên', () => { dismiss(); this.find(); }));
     toggle('Yên tĩnh', this.scares.quiet, enabled => this.scares.setQuiet(enabled)).dataset.quietToggle = '';
     toggle('Không thời gian', this.clock.timeless, (enabled) => { this.clock.setTimeless(enabled); this.updateWeather(); });
     body.append(element('small', '', 'Bão không làm bạn thua. Tắt thời gian để ngừng bão dâng.'),

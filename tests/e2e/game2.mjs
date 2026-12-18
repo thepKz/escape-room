@@ -60,6 +60,12 @@ export default async function play({ page, open, hit, find, key, fill, touch, sh
   }
   await page.clock.install();
   await open('.g2-spot');
+  await hit('.mission14 [data-next]');
+  await hit('.guide14 [data-close]');
+  await hit('.g2-tools [aria-label="Chỉ chỗ chạm"]');
+  assert.equal(await find('.g2-stage.reveal').count(), 1);
+  await page.clock.fastForward(2100);
+  assert.equal(await find('.g2-stage.reveal').count(), 0);
   const doors = { S1:'len-thang-xoan', N1:'len-phong-nhat-ky', D1:'len-buong-den' };
   for (const [id, { answer }] of Object.entries(data.locks)) {
     if (id === 'S1') await cistern();

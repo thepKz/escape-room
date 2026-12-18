@@ -80,7 +80,7 @@ export function createMap(svg,chart,state,changed) {
       const rock = id.startsWith('R');
       if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
       const [dx,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
-      const label = state.level.n === 1 ? ({S:'S  Bậc Tây', T:'T  Tháp'}[id] ?? id) : id;
+      const label = state.teach ? ({S:'S  Bậc Tây', T:'T  Tháp'}[id] ?? id) : id;
       const focus = state.teach && state.tool === 'ruler' && id === (state.pair.length ? 'T' : 'S');
       const icon = rock ? '<path class="rock" d="M-5 0L0 -6L5 0L0 6Z"/>' : `<circle r="5" class="${chartMarks.includes(id)?'ship':'beacon'}"/>`;
       return `<g transform="translate(${left} ${top})" data-mark="${id}"><title>${markNames[id] ?? id}</title>${focus ? '<circle class="aim14" r="21"/>' : ''}${icon}<text x="${dx}" y="${dy}" text-anchor="${dx<0?'end':'start'}">${label}</text></g>`;

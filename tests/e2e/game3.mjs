@@ -15,8 +15,12 @@ export default async function play({ open, hit, find, choose, fill, key, touch, 
   for (const { id, answer, input } of data.puzzles) {
     if (id !== 'T1') await hit(`main [data-id="${id}"]`);
     if (id === 'T1') {
+      await hit('[data-mode]');
+      assert.equal(await find('[data-field="channel"]').isVisible(), false);
       for (const edge of answer.edges) await press(`peak:${edge}`);
+      await hit('[data-stage]');
       await adjust('dial', answer.dial - input.reference.dial);
+      await hit('[data-stage]');
       await select('channel', answer.actual);
     }
     if (id === 'T2') {

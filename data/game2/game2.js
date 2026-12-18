@@ -100,7 +100,7 @@ const nodes = {
     hints: [
       'Vật sáng vẫn ở nguyên đó. Nhìn vành chặn trên mép máng.',
       'Thử tính phần móc thực sự lọt xuống dưới vành.',
-      'Bạn chọn móc 7, ghép với nam châm rồi hạ xuống máng nhé.',
+      'Bạn chọn móc dài nhất, ghép với nam châm rồi hạ xuống máng nhé.',
     ],
   },
   H3: {

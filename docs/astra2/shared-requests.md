@@ -7,3 +7,8 @@
 ## Vòng 14, game 2, 3, 5
 
 Đã nhận `prefs.softenBlood`, công tắc chung và `src/shared/mission.js` từ `0500ca3`. `src/game2/mission.js` nối `{goal, nextHint}` vào `{goal, hint}` và không dùng khoá tạm nữa. Giữ truyện riêng có lưu từng ảnh.
+
+## Vòng 18, game 2, 3, 5
+
+- `src/shared/mission.css`: đề nghị tách màu chữ gợi ý khỏi `--action` cho `.task-hint`, `.guide-line` và `.scene h2`. Ba trò đã dùng `--lamp` riêng cho phần tương ứng, không đổi nút hành động chung.
+- `tests/game2-furniture-browser.mjs` (bài phụ ngoài gate): cập nhật khởi tạo tùy chọn với `softenBlood`, đi qua truyện bằng `[data-skip]` thay vì chỉ đặt `gameN:onboarding`. Ở 390×844 cần cuộn từng chốt vào tầm nhìn và chọn điểm chạm đồ đạc không trùng nút; tọa độ cũ không còn kiểm tra đúng cửa sổ và tủ. Chưa sửa tệp ngoài làn.

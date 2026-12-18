@@ -4,7 +4,8 @@
   --rule: #544637;
   --desk: linear-gradient(#60321130, #39200d38), url('/img/desk-board.jpg') center/cover;
   --paper-ink: #292725;
-  --paper-red: #813824;
+  --paper-red: #702c1e;
+  --paper-stock: #f2e2c2;
   --lift: 0 9px 24px #0008;
   --space: clamp(18px, 2.1vw, 32px);
   scrollbar-color: #726351 var(--bg-1);
@@ -219,10 +220,10 @@ details details { padding-left: 16px; }
 .finale { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
 .finale h3 { font-size: 1.6rem; margin: 0 0 18px; }
 #hints, .apparatus { display: grid; gap: 14px; }
-.apparatus > svg { width: 100%; max-height: 260px; background: #ede1c6 url('/img/paper-aged.jpg') center/cover; }
+.apparatus > svg { width: 100%; max-height: 260px; background: linear-gradient(#f2e2c2bb, #f2e2c2bb), url('/img/paper-aged.jpg') center/cover; }
 .apparatus svg path, .apparatus svg circle { fill: none; stroke: #4f3e2b; stroke-width: 1.5; }
 .apparatus svg circle { fill: #413224; }
-.apparatus svg text { fill: #392f27; text-anchor: middle; font: 600 14px var(--font-ui); }
+.apparatus svg text { fill: var(--paper-ink); stroke: var(--paper-stock); stroke-width: 3; paint-order: stroke; text-anchor: middle; font: 600 14px var(--font-ui); }
 .apparatus svg .ink, .apparatus svg .ink :is(path,circle) { stroke: #913120; stroke-width: 2.8; }
 .clocks { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; line-height: 1.35; }
 .clocks td, .clocks th { padding: 12px 5px; border-bottom: 1px solid var(--rule); }

@@ -79,6 +79,12 @@ find('#voyage .row').append(find('[data-act=restart]'));
 find('#table').before(task);
 find('[data-trace]').onclick = () => showTrace(guides[5].traces.chart);
 const chartMap = createMap(find('#chart'),chart,state,onPlace);
+find('#sheet').addEventListener('focusin', event => {
+  if (event.target.matches('[data-field]')) event.currentTarget.classList.add('writing');
+});
+find('#sheet').addEventListener('focusout', event => {
+  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.classList.remove('writing');
+});
 function onPlace(commit,mark) {
   state.error='';
   if (commit && state.tool === 'ruler' && state.level.n === 1) {

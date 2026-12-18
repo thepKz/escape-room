@@ -56,7 +56,7 @@ export async function onboarding(game) {
   let index = Number.isInteger(saved) && frames[saved] ? saved : 0;
   const story = document.createElement('section');
   story.className = 'story14';
-  story.innerHTML = `<img alt=""><nav><a href="./index.html">Về bến</a><button data-skip>Bỏ qua</button></nav>
+  story.innerHTML = `<img src="${asset(`img/${frames[index][0]}`)}" alt=""><nav><a href="./index.html">Về bến</a><button data-skip>Bỏ qua</button></nav>
     <article><small></small><h1>${title}</h1><p aria-live="polite"></p>
     <footer><button data-forward></button><button data-hold>Dừng</button><button data-soften aria-label="Làm dịu hình ảnh máu"></button></footer></article>`;
   document.body.append(story);
@@ -138,15 +138,17 @@ export function showTrace(trace) {
   });
 }
 
-export function mission(game) {
+export function mission(game, { help = true, delegatedHint = false } = {}) {
   const bar = document.createElement('section');
   bar.className = 'mission14';
   bar.innerHTML = `<p aria-live="polite"><span>Bạn đang tìm: </span><strong></strong></p>
     <button data-next>Làm gì tiếp?</button><button data-terms aria-label="Giải nghĩa">?</button>`;
-  bar.querySelector('[data-terms]').onclick = () => sheet('Giải nghĩa', guides[game].terms.map(term => `<p>${term}</p>`).join(''));
+  const terms = bar.querySelector('[data-terms]');
+  if (help) terms.onclick = () => sheet('Giải nghĩa', guides[game].terms.map(term => `<p>${term}</p>`).join(''));
+  else terms.remove();
   bar.update = ({ goal, nextHint }) => {
     bar.querySelector('strong').textContent = goal;
-    bar.querySelector('[data-next]').onclick = () => sheet('Thử xem nhé', `<p>${nextHint}</p>`);
+    if (!delegatedHint) bar.querySelector('[data-next]').onclick = () => sheet('Thử xem nhé', `<p>${nextHint}</p>`);
   };
   return bar;
 }

@@ -225,6 +225,7 @@ export function showEnding(ui) {
   });
   body.append(image(ending.image, ending.alt, 'ending-photo'), note('Chuyện cuối tháp', ending.text),
     element('p', 'totals', `${ui.engine.progress().done} chốt / ${Math.floor(seconds / 60)} phút ${seconds % 60} giây / ${wrong} lần sai / ${totalHints} gợi ý`),
-    report(ui), link('Tiếp đến Tín Hiệu Cuối', './game3.html'), replay, link('Về trang chính', './index.html'));
+    report(ui), link('Đến đài', './game3.html'), replay, link('Về trang chính', './index.html'));
+  body.querySelector('a').classList.add('primary');
   body.querySelector('summary').focus({ preventScroll: true });
 }

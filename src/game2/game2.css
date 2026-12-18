@@ -11,9 +11,9 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   background: var(--night);
   overflow: hidden;
-  font-size: .94rem;
+  font-size: 1rem;
   color: var(--ink);
-  line-height: 1.5;
+  line-height: 1.55;
   scrollbar-color: var(--rim) var(--night);
   caret-color: var(--cyan);
 }
@@ -125,7 +125,8 @@
 .g2.in-panel .mission14 { visibility:hidden; }
 .g2 :is(.g2-tools,.g2-top) { gap:8px; }
 .g2 .g2-inv:empty { display:none; }
-.g2 .g2-top .sf-btn span, .g2 .g2-spot.done span { display:none; }
+.g2 .g2-top .sf-btn span { display:none; }
+.g2 .g2-win a.primary { color:#061327; background:var(--lamp); font-weight:600; }
 .g2 .g2-stage:has(.g2-spot:nth-child(7)) .zoom-scene { display:none; }
 .g2 .g2-spot.target.teach span { left:50%; right:auto; transform:translateX(-50%); white-space:nowrap; }
 .g2 .g2-journal p,.g2 .g2-mbody p { font-size:1rem; line-height:1.56; max-width:62ch; }
@@ -215,7 +216,7 @@ html[data-reduce-motion="0"] .g2:not(.quiet) .g2-spot:not(.done,.locked) i { ani
   .g2-top .tide { position: static; transform: none; margin: auto; }
 }
 @media (max-width: 620px) {
-  .g2 { --gutter: 12px; font-size: .89rem; }
+  .g2 { --gutter: 12px; font-size: .9375rem; }
   .g2-top { gap: 2px; }
   .g2-top h1 { font-size: 1.12rem; }
   .g2-progress { padding-left: 6px; margin-left: 4px; }

@@ -24,8 +24,9 @@ export function steps(main, puzzle) {
   function filter() {
     const active = stages[current]?.[1].split(' ');
     for (const node of main.querySelectorAll('.bench :is(button,input,select,[data-step])')) {
-      const name = (node.dataset.key || node.dataset.field || node.dataset.step || '').split(':')[0];
-      const hide = !!active && !active.includes(name);
+      const command = node.dataset.key || node.dataset.field || node.dataset.step || '';
+      const name = command.split(':')[0];
+      const hide = !!active && !active.includes(name) && !active.includes(command);
       if (node.matches('[data-plot]')) {
         node.inert = hide;
         continue;
@@ -38,7 +39,7 @@ export function steps(main, puzzle) {
     save(storage, index);
     const guided = index >= 0;
     line.textContent = guided ? `${index + 1}/${stages.length}  ${stages[index][0]}` : lead;
-    main.querySelector('.target').hidden = !!main.classList.contains('coast') && guided;
+    main.querySelector('.target').hidden = main.classList.contains('coast') && guided;
     mode.textContent = guided ? 'Hiện hết' : 'Thử từng bước';
     mode.setAttribute('aria-pressed', String(guided));
     primary.hidden = guided && index + 1 < stages.length;

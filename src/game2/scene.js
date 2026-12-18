@@ -79,7 +79,7 @@ export function createScene(ui) {
       picture.replaceChildren(background, image(room.image, '', 'lamp'), element('div', 'weather'), element('div', 'beam'));
       stage.style.setProperty('--lx', `${lightX}%`);
       stage.style.setProperty('--ly', `${lightY}%`);
-      stage.style.setProperty('--room', `url("${asset(room.image)}")`);
+      stage.style.setProperty('--room', `url("${new URL(asset(room.image), document.baseURI)}")`);
       if (previous && !ui.reduced() && !ui.scares.quiet) {
         previous.className = 'leaving';
         previous.alt = '';

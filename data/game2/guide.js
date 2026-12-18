@@ -11,7 +11,7 @@ export const guides = {
     traces: {
       'ham-may': {
         blood: true, image: 'g2s-trace-gauze.webp', title: 'Mảnh gạc',
-        observation: 'Vệt máu nằm giữa miếng gạc đã mở.', question: 'Bạn biết chắc điều gì?',
+        observation: 'Có vết máu ở đầu miếng gạc trong ngăn kéo.', question: 'Bạn biết chắc điều gì?',
         options: ['Minh bị thương', 'Có người băng bó'], answer: 1,
         inference: 'Gạc đã dùng, nhưng bạn chưa biết ai bị thương. Tìm xem dấu còn ở đâu nhé.',
       },
@@ -19,7 +19,7 @@ export const guides = {
         blood: true, image: 'g2s-trace-stair.webp', title: 'Bậc đá',
         observation: 'Các vệt máu cách nhau đúng một bậc.', question: 'Bạn sẽ lần theo lối nào?',
         options: ['Theo cầu thang', 'Quay xuống hầm'], answer: 0,
-        inference: 'Vệt nối nhau trên thang. Có người vẫn đi được sau khi bị thương.',
+        inference: 'Dấu nối nhau trên thang. Bạn có thể lần theo chúng, nhưng chưa biết người ấy đi lên hay xuống.',
       },
       'phong-nhat-ky': {
         blood: true, image: 'g2s-trace-glass.webp', title: 'Mảnh kính',
@@ -29,7 +29,7 @@ export const guides = {
       },
       'buong-den': {
         blood: true, image: 'g2s-trace-iron.webp', title: 'Màn sắt',
-        observation: 'Dấu tay dính máu kéo ngang chỗ cuốn màn.', question: 'Bạn nên kiểm tra gì trước?',
+        observation: 'Dấu tay dính máu nằm ngay trên thanh sắt ngang.', question: 'Bạn nên kiểm tra gì trước?',
         options: ['Cầu chì', 'Tay kéo màn'], answer: 1,
         inference: 'Có người đã chạm vào màn. Thử che đèn cao mà vẫn giữ đèn kho sáng nhé.',
       },
@@ -47,7 +47,7 @@ export const guides = {
     traces: {
       tape: {
         blood: true, image: 'g3-bang-trace-tape.webp', title: 'Góc băng',
-        observation: 'Máu khô ở vỏ ngoài. Dải băng bên trong vẫn sạch.', question: 'Có nên bỏ đoạn im không?',
+        observation: 'Bạn chỉ thấy vết máu khô ở góc vỏ băng.', question: 'Có nên bỏ đoạn im không?',
         options: ['Bỏ đoạn im', 'Nghe tiếp'], answer: 1,
         inference: 'Vỏ bẩn không có nghĩa là bản ghi bị hỏng. Cứ giữ cả khoảng im khi ghép băng nhé.',
       },
@@ -65,9 +65,9 @@ export const guides = {
     traces: {
       chart: {
         blood: true, image: 'g5-moment-trace-chart.webp', title: 'Mép bản đồ',
-        observation: 'Dấu tay dính máu che một phần đầu thước.', question: 'Bạn còn cách nào đo không?',
-        options: ['Đếm ô lưới', 'Đoán đầu thước'], answer: 0,
-        inference: 'Dùng lưới để kiểm tra số đo. Trên bản đồ này, cạnh mỗi ô dài 100 m.',
+        observation: 'Dấu tay dính máu chạy từ mặt bàn sang mép giấy.', question: 'Bạn muốn kiểm tra điều gì?',
+        options: ['Giấy lệch chưa', 'Tốc độ tàu'], answer: 0,
+        inference: 'Hai nửa dấu còn khớp nhau. Tờ giấy có vẻ chưa xê dịch từ khi có dấu. Đo lại từ S nhé.',
       },
     },
   },

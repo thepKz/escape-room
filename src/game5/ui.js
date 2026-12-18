@@ -431,7 +431,8 @@ function action(name,id) {
 }
 
 root.addEventListener('click',event=>{
-  for (const menu of root.querySelectorAll('.tool-group[open],#voyage[open]')) if (!menu.contains(event.target)) menu.open=false;
+  const menu = find('#voyage');
+  if (menu.open && !menu.contains(event.target)) menu.open=false;
   const target=event.target.closest('[data-act]');
   if (target) action(target.dataset.act,target.dataset.id);
 });

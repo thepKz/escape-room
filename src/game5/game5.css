@@ -1,6 +1,6 @@
 body {
   background: var(--bg-0);
-  font-size: .94rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
   accent-color: var(--cyan);
   scrollbar-color: var(--line) var(--bg-0);
@@ -132,18 +132,6 @@ svg text { fill: #dfedfe; stroke: none; }
 #app #adjust { margin-top:12px; }
 #app #adjust > summary { position:absolute; top:12px; right:0; gap:8px; padding:4px 8px; }
 #adjust > summary img { width:32px; height:32px; object-fit:cover; }
-.tool-group > summary { width: 100%; padding: 2px 10px 2px 2px; gap: 9px; color: var(--ink-dim); }
-.tool-group > summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
-.tool-group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-.tool-group.active > summary, .tool-group[open] > summary { color:var(--cyan); border-color:var(--cyan); background: var(--bg-3); }
-.tool-group img { min-width: 0; flex: 1; height: 42px; object-fit: cover; border-radius: 6px; }
-.tool-group > summary svg { flex: 1; height: 24px; }
-.tool-group > div { position:absolute; z-index:3; left:0; top:100%; padding:10px; right:0; display:grid; gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)); background:var(--bg-1); box-shadow:0 12px 25px #0009; border:1px solid var(--line); border-radius:10px; }
-.tool-group button { padding: 4px; }
-.tool-group button img { height: 66px; }
-.tool-group button svg { flex-shrink: 0; }
-.tool-group kbd { width: 24px; font: 1rem var(--font-mono); }
-@media (pointer: coarse) { .tool-group kbd { display: none; } }
 #adjust > summary { display:list-item; padding:12px 0; }
 #adjust[open] { margin-bottom:16px; }
 #app:has(dialog[open]) > :not(dialog) { visibility:hidden; }
@@ -219,6 +207,7 @@ dialog::backdrop { background: rgba(2,8,20,.9); }
   @keyframes shutter { 0%,50% { opacity: 1; } }
 }
 @media (max-width: 900px), (orientation: portrait) {
+  body { font-size:.9375rem; }
   main { height: auto; min-height: 100dvh; grid-template: 'header' auto 'task' auto 'chart' auto 'desk' auto / minmax(0,1fr); gap: 6px;
     padding: max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
   header { gap: 5px; flex-wrap: wrap; padding-bottom: 4px; }

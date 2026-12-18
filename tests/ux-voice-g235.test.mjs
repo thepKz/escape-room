@@ -59,7 +59,7 @@ for (const [game, guide] of Object.entries(guides)) {
 test('Mỗi ảnh máu gắn với quan sát, câu hỏi và suy luận kiểm được khi làm dịu', () => {
   const traces = Object.values(guides).flatMap(guide => Object.values(guide.traces));
   assert.equal(traces.length,6);
-  assert.deepEqual(traces.map(item => item.image).sort(), readdirSync('public/img').filter(file => file.includes('-trace-')).sort());
+  assert.deepEqual(traces.map(item => item.image).sort(), readdirSync('public/img').filter(file => /^g[235].*-trace-/.test(file)).sort());
   for (const trace of traces) {
     assert.equal(trace.blood, true);
     assert.match(trace.observation,/máu/iu);

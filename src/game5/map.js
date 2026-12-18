@@ -140,7 +140,7 @@ export function createMap(svg,chart,state,changed) {
   }
 
   function place(coords,handle = -1) {
-    const key = nearestMark(state.marks, coords, scale);
+    const key = nearestMark(state.marks, coords, scale, state.teach ? 22 : 14);
     const nearest = state.marks[key];
     const target = nearest ?? coords.map(Math.round);
     if (key && ['plot','fix','route'].includes(state.tool)) {
@@ -223,8 +223,8 @@ export function createMap(svg,chart,state,changed) {
   return {draw,home,zoom,pan,place,destroy:() => observer.disconnect()};
 }
 
-export function nearestMark(marks,coords,scale) {
-  let best, limit = 14;
+export function nearestMark(marks,coords,scale,limit = 14) {
+  let best;
   for (const [id,mark] of Object.entries(marks)) {
     const delta = distance(mark,coords)*scale;
     if (delta < limit) { best=id; limit=delta; }

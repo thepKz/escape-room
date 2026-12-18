@@ -92,8 +92,8 @@ export class Shell {
       <main tabindex="-1"></main>
       <dialog aria-labelledby="sheet-title"></dialog>`;
     this.main = root.querySelector('main');
-    this.mission = mission(3);
-    this.mission.querySelector('[data-terms]').remove();
+    this.mission = mission(3, { help:false, delegatedHint:true });
+    this.mission.querySelector('[data-next]').dataset.action = 'hint';
     this.main.before(this.mission);
     this.dialog = root.querySelector('dialog');
     this.controller = new AbortController();
@@ -195,7 +195,6 @@ export class Shell {
     this.root.querySelector('[data-action="map"] span').textContent = progress;
     this.root.querySelector('[data-action="map"]').setAttribute('aria-label', `Bản đồ trạm, đã chốt ${progress}`);
     this.main.className = '';
-    this.main.classList.remove('teach14');
     this.mission.hidden = true;
     if (puzzle) {
       this.room(stations[puzzle.type].scene);
@@ -210,23 +209,20 @@ export class Shell {
   }
 
   room(file) {
-    this.root.style.setProperty('--scene', `url('${asset(file)}')`);
+    this.root.style.setProperty('--scene', `url("${new URL(asset(file), document.baseURI)}")`);
     this.radio.room(file);
   }
 
   play(puzzle, copy) {
     const { id, type, prompt, rules, title, input } = puzzle;
     const { state, results, done } = this.game;
-    const { create, label, icon } = stations[type];
+    const { create, label } = stations[type];
     state.seenIntro = true;
     const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
     const onReverse = () => { if (!copy) this.radio.cue('tape:reversed', { direction: 'reverse' }); };
     const device = create({ type, input, results: results(), track: this.track, onReverse });
     this.mission.hidden = false;
     this.mission.update({ goal:listening[id][0], nextHint:puzzle.hints[0] });
-    const hint = this.mission.querySelector('[data-next]');
-    hint.dataset.action = 'hint';
-    hint.onclick = null;
     let detail = '';
     this.info = () => this.sheet(`Cách chơi / ${id}`, `
       <p>${esc(prompt)}</p><details><summary>Xem quy tắc</summary>${device.reference}
@@ -251,7 +247,6 @@ export class Shell {
         </div>
       </div>`;
     this.updatePin();
-    this.updateHints();
     const feedback = this.main.querySelector('#feedback');
     const report = (message, error = false, status = '') => {
       if (!error) detail = status;
@@ -355,17 +350,11 @@ export class Shell {
     this.sheet('Nhật ký tín hiệu', `<blockquote>${esc(this.data.intro)}</blockquote>${entries.join('') || '<p>Chưa chốt tín hiệu nào.</p>'}`);
   }
 
-  updateHints() {
-    const button = this.main.querySelector('[data-action="hint"] span');
-    if (button) button.textContent = `Gợi ý ${this.game.state.hints[this.game.state.current] || 0}/3`;
-  }
-
   hints(advance) {
     const { state, index } = this.game;
     const { id, title, hints } = index.get(state.current);
     if (advance || !state.hints[id]) this.game.hint(id);
     this.save();
-    this.updateHints();
     const count = state.hints[id];
     this.sheet(`Gợi ý / ${id}`, `<h3>${esc(title)}</h3><ol class="hints">${hints.slice(0, count).map(text => `<li>${esc(text)}</li>`).join('')}</ol>
       ${count < hints.length ? `<button data-action="more">Gợi ý ${count + 1}</button>` : ''}

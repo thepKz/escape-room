@@ -18,6 +18,7 @@
 .tuning::after { right: 3%; left: auto; }
 .knob { width: 112px; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#a78a5b 0deg 1deg, #060f17 1deg 6deg); padding: 6px; box-shadow: 0 6px 10px #000b, inset 0 3px 2px #cebe94a6; }
 .knob i { display: block; height: 100%; border-radius: 50%; border: 3px solid #b19160; background: radial-gradient(ellipse at 35% 14%, #678296, #233c50 32%, #0a1823 68%, #041018); }
+.knob i { overflow: clip; }
 .knob i::before { content: ''; display: block; height: 100%; transform: rotate(var(--angle)); background: linear-gradient(#ffdd97, #ffc567) center 5px / 4px 22% no-repeat; }
 .vernier { width: min(100%, 338px); gap: 0; text-align: center; }
 .vernier i { min-width: 0; flex: 1; font: normal .75rem var(--font-ui); color: var(--silver); height: 28px; }

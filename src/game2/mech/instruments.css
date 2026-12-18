@@ -50,7 +50,8 @@
 .rod::after, .steel { content: ''; position: absolute; bottom: 0; left: 50%; background: var(--lamp); height: 7px; width: 30px; transform: translateX(-50%); }
 .steel { bottom: -10px; width: 52px; background: linear-gradient(#b1d0e5, #4f6472); border-radius: 3px; }
 
-.drum { text-align: left; overflow: hidden; }
+.drum { text-align: left; }
+.drum img.part { display: block; width: 80%; height: 54px; margin: 0 auto 5px; }
 .drum .part { margin: 0 0 5px 10%; width: 80%; height: 70px; }
 .teeth, .paper { display: flex; height: 54px; align-items: center; background: #0b1720; }
 .drum i { flex: 1; min-width: 0; text-align: center; font-style: normal; color: var(--ink-dim); font-size: .85rem; }

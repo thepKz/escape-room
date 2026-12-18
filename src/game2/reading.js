@@ -1,4 +1,18 @@
 const timers = new WeakMap();
+const examples = new WeakMap();
+
+export function sample(line, example) {
+  const previous = examples.get(line);
+  if (previous) clearTimeout(previous.timer);
+  const original = previous && previous.text === line.textContent ? previous.original : line.textContent;
+  const text = `Ví dụ: ${example}`;
+  line.textContent = text;
+  const timer = setTimeout(() => {
+    if (line.textContent === text) line.textContent = original;
+    examples.delete(line);
+  }, 4000);
+  examples.set(line, { original, text, timer });
+}
 
 export function illuminate(root, selector) {
   const targets = root.querySelectorAll(selector);

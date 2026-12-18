@@ -1,6 +1,6 @@
 import { load, save } from '../shared/storage.js';
 import { listening, readings } from '../../data/game3/listening.js';
-import { illuminate } from '../game2/reading.js';
+import { illuminate, sample } from '../game2/reading.js';
 import { showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
 
@@ -42,7 +42,7 @@ export function steps(main, puzzle) {
     if (id === 'T1' && current === 2) selector = '.radio-head output';
     illuminate(main, selector);
     line.hidden = false;
-    line.textContent = `Ví dụ: ${example}`;
+    sample(line, example);
   };
 
   function filter() {

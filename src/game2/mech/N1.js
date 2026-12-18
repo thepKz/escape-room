@@ -13,8 +13,7 @@ export default instrument({
       ${key('mirror', `${art('guong')}${mirror ? 'Cất gương' : 'Soi gương'}`, `data-drag ${pressed(mirror)}`)}</div>
       <output>${mirror ? 'Ảnh trong gương' : 'Tờ than'} / Lỗ ${pair.join(' và ')}</output>
       <div class="slips">${Object.entries(receipts).map(([id, marks]) =>
-        key(id, `Liên ${id}${holes(marks)}`, `${pressed(id === slip)} aria-label="Liên ${id}, lỗ ${marks.join(' và ')}" data-drag`)).join('')}</div>
-      `;
+        key(id, `Liên ${id}${holes(marks)}`, `${pressed(id === slip)} aria-label="Liên ${id}, lỗ ${marks.join(' và ')}" data-drag`)).join('')}</div>`;
   },
   encode: ({ slip }) => slip || null,
   submit: 'Kẹp liên, lấy chìa', miss: ({ slip }) => slip === '05' ? 'Bạn đang dùng lỗ trước khi soi.' : 'Lỗ 4 chưa khớp ảnh gương.',

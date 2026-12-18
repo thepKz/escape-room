@@ -2,7 +2,7 @@ import { icons } from '../shared/icons.js';
 import { mission, showTrace } from '../game2/mission.js';
 import { guides } from '../../data/game2/guide.js';
 import { questions, readings, offshoreTasks, corrections } from '../../data/game5/questions.js';
-import { illuminate } from '../game2/reading.js';
+import { illuminate, sample } from '../game2/reading.js';
 import { audio } from '../shared/audio.js';
 import { asset } from '../shared/assets.js';
 import { prefs, reducedMotion } from '../shared/prefs.js';
@@ -169,6 +169,7 @@ function dispatch(event) {
 }
 
 function header() {
+  find('header h1').textContent = state.level.n === 1 ? 'Hải Đồ Đêm Bão' : 'Hải đồ';
   find('#progress').textContent=`${game.progress().done}/12`;
   find('[data-act="quiet"]').setAttribute('aria-pressed',state.quiet);
   const sound = find('[data-act="audio"]');
@@ -414,7 +415,7 @@ function action(name,id) {
       const [zone, example] = readings[state.level.n-1];
       const pick = state.level.n === 1 && state.pair.length < 2
         ? `[data-mark="${state.pair.length ? 'T' : 'S'}"]` : zone;
-      find('#brief p').textContent = `Ví dụ: ${example}`;
+      sample(find('#brief p'), example);
       illuminate(root, find(pick) ? pick : '#reading');
       break;
     }
@@ -524,7 +525,7 @@ const bench = document.querySelector('.case-bench');
 bench.addEventListener('click', event => {
   if (!event.target.closest('[data-look]')) return;
   const task = bench.querySelector('.bench-task');
-  if (task) task.textContent = `Ví dụ: ${offshoreTasks[campaign.state.index][1]}`;
+  if (task) sample(task, offshoreTasks[campaign.state.index][1]);
   illuminate(bench, '.watch-plot svg, .watch-plot figcaption');
 });
 bench.addEventListener('submit', () => {

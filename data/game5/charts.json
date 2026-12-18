@@ -166,7 +166,7 @@
       "minutes": 5,
       "goal": "Dải đỏ nhanh 4 phút. Ghi giờ tháp theo thứ tự sự kiện, giữ cả giây của bản thu cuối.",
       "data": {
-        "red_labels": [["chuông","23:34"],["tàu im","23:47"],["Yên gọi","23:49"],["tiếp điểm màn","23:51"],["tín hiệu cuối","00:16:56"]],
+        "red_labels": [["chuông","23:34"],["tàu im","23:47"],["Yên gọi","23:49"],["kéo màn","23:51"],["tin cuối","00:16:56"]],
         "red_ahead_s": "$const.red_ahead_s"
       },
       "answer": {

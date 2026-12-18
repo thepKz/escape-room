@@ -76,19 +76,22 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
     assert.equal(await read(), before);
   }
   await record(/T đến B/, first);
-  const center = async id => {
-    const box = await page.locator(`.markers [data-mark="${id}"] :is(.rock,.beacon)`).boundingBox();
-    return [box.x + box.width/2, box.y + box.height/2];
-  };
+  const centers = await page.locator('#chart').evaluate(chart => Object.fromEntries(
+    [...chart.querySelectorAll('.markers [data-mark]')].map(mark => {
+      const box = mark.querySelector('.rock,.beacon').getBoundingClientRect();
+      return [mark.dataset.mark, [box.x + box.width/2, box.y + box.height/2]];
+    })
+  ));
   const [tower, buoy] = direction.match(/(?<!\p{L})[A-Z]\d?\b/gu);
-  const [west,north] = await center(tower);
-  const [east,south] = await center(buoy);
+  const [west,north] = centers[tower];
+  const [east,south] = centers[buoy];
   const rocks = (await sheet.locator('option').allTextContents()).filter(name => /^R\d+$/.test(name));
-  const line = await Promise.all(rocks.map(async id => {
-    const [across,down] = await center(id);
+  const line = rocks.map(id => {
+    assert.ok(centers[id], `Thiếu đá ${id} trên hải đồ`);
+    const [across,down] = centers[id];
     const gap = Math.abs((down-north)*(east-west) - (across-west)*(south-north)) / Math.hypot(east-west,south-north);
     return { id, gap };
-  }));
+  });
   const [closest,runnerUp] = line.sort((left,right) => left.gap - right.gap);
   assert.ok(closest.gap < 6 && runnerUp.gap > 6, 'Đường ngắm chưa phân biệt được hai tảng đá');
   await record(/Răng/, closest.id);

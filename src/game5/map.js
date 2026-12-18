@@ -80,7 +80,7 @@ export function createMap(svg,chart,state,changed) {
     const labels = Object.entries(state.marks).map(([id,coords]) => {
       const [left,top] = screen(coords);
       const rock = id.startsWith('R');
-      if (scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
+      if (state.level.n !== 4 && scale<.38 && (rock && id!=='R1' && id!=='R5' || id==='B0')) return '';
       const [offset,dy] = positions[id] ?? (rock ? [-12,4] : [10,-11]);
       const name = id === 'T' ? 'Tháp' : markNames[id];
       const label = landmarks[state.level.n]?.includes(id) ? `${id}: ${name}` : id;

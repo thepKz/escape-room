@@ -34,7 +34,7 @@ export const W4 = instrument({
       <span class="valve-wheel" style="--angle:${90 * value}deg">${value}</span>
       <span class="glass" style="--water:${100 * levels[index] / 9}%;--salt:${100 * valveTarget[index] / 9}%"><b></b><i></i></span>
       ${levels[index]} cần ${valveTarget[index]}`, `aria-label="Van ${index + 1}, nấc ${value}, mực ${levels[index]} trên ${valveTarget[index]}"`)).join('')}</div>
-      <small>Tăng một ở đây, hai ở cột kế bên phải. Sau 3 về 0.</small>`;
+      <small>Thêm một ở đây, hai bên phải. Cột cuối nối với cột đầu.</small>`;
   },
   encode: state => state.join(''), submit: 'Thử van', miss: state => discrepancy(valveLevels(state), valveTarget),
 });

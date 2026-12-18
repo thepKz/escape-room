@@ -13,7 +13,7 @@ export const listening = {
     ['Chạm hai đoạn để đổi chỗ. Ghép các mép cùng số.', 'piece flip'], ['Chọn đoạn đọc ngược rồi bấm Đảo.', 'piece flip listen']],
   T6: ['giờ tháp', 'Kéo hai chuông cho khớp.',
     ['Kéo cho hai dấu chuông trùng nhau rồi bấm Chép giờ tháp.', 'offset stamp'], ['Từ lúc tàu im đến khi kéo màn là mấy phút?', 'gap']],
-  T7: ['nhịp đèn', 'Xoay đĩa khớp lỗ sáng.',
+  T7: ['nhịp đèn', 'Xoay đĩa cho khớp lỗ.',
     ['Chọn từng đĩa rồi xoay cho hai lỗ trùng nhau ở ô cần sáng.', 'layer turn'], ['Tách hai đĩa ra xem lỗ nào trùng nhau nhé.', 'split']],
   T8: ['bốn mẩu tin', 'Chọn giờ rồi chạm ảnh có lỗ khớp ảnh trước.',
     ['Cộng số phút chênh vào giờ tháp để tìm giờ đỏ của ảnh đầu.', 'time'], ['Chạm ảnh rồi cộng thêm số giây để tìm ảnh tiếp.', 'time frame slot']],
@@ -35,7 +35,7 @@ export const listening = {
 
 export const tunerNote = 'Hai số cách 12, kênh bằng số giữa trừ 4.';
 export const tunerLabels = {
-  group: 'Chọn cụm răng cưa',
+  group: 'Chọn cụm sóng',
   channel: 'Chọn kênh, tức số máy thu',
   middle: 'Số giữa: cộng hai số rồi chia đôi.',
 };

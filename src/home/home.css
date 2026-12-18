@@ -2,6 +2,7 @@
 body { background: var(--bg-1); height:auto; min-height:100dvh; line-height:1.6; }
 a { color:inherit; text-decoration:none; }
 .mast, footer { display:flex; align-items:center; gap:16px; padding:12px 5%; }
+.mast { border-bottom:var(--hairlines); padding-bottom:10px; }
 .mast h1 { display:flex; align-items:center; gap:12px; margin:0 auto 0 0; font:700 1.4rem/1.3 var(--font-serif); }
 .mast a, footer button { display:grid; place-items:center; font-weight:600; }
 .arrival { display:grid; grid-template-columns: 47% 53%; min-height: max(490px,71dvh); background:#1e160f; position:relative; isolation:isolate; }
@@ -18,7 +19,8 @@ main span { color:var(--brass); font-weight:600; margin-left:12px; }
 .library,footer { max-width: 70rem; margin:auto; padding:44px 5%; }
 .library h2 { font-size:clamp(1.65rem,3vw,2.5rem); padding-bottom:24px; }
 .game { border-top:1px solid #5c5043; display:grid; grid-template-columns:32% 1fr; align-items:center; gap:5%; padding:28px 0; }
-.game img { width:100%; aspect-ratio:1.6; object-fit:cover; }
+.game:first-child { border-top:var(--hairlines); }
+.game img { width:100%; aspect-ratio:1.6; object-fit:cover; outline:1px solid #efdeb898; outline-offset:-5px; }
 .game h3 { font-size:1.55rem; }
 .game p { margin:.5em 0; max-width:56ch; }
 .game small { display:inline-block; }

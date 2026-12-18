@@ -24,7 +24,7 @@ h1 { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.5rem, 
 .info, #guide button { display: grid; place-items: center; background: #21170fd9; border: 1px solid var(--line); border-radius: 50%; }
 .info { position: absolute; top: 14px; right: 14px; }
 .info:hover, #guide button:hover { color: var(--cyan); }
-#guide { width: min(90vw, 440px); padding: 24px; background: var(--bg-1); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; line-height: 1.6; }
+#guide { width: min(90vw, 440px); padding: 22px; background: var(--bg-1); color: var(--ink); border: var(--hairlines); border-radius: var(--paper-radius); line-height: 1.6; }
 #guide::backdrop { background: #100b07d9; }
 #guide form { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 #guide h2 { font-family: var(--font-serif); margin: 0; }

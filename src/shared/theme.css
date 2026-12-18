@@ -6,6 +6,11 @@
   --bg-3: #413021;
   --line: #59452f;
   --brass: #e3c894;
+  --wine: #8a2f3a;
+  --wine-dark: #6b222d;
+  --hairlines: 3px double #846a47;
+  --paper-radius: 4px;
+  --paper-frame: inset 0 0 0 1px #7249288c, inset 0 0 0 3px #f6e3bc80, inset 0 0 0 4px #72492866;
   --blue: #d1a95a;
   --blue-soft: var(--brass);
   --cyan: #dbba77;
@@ -39,7 +44,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 600;
 }
 .btn:hover { border-color: var(--blue-soft); }
-.btn.primary { background: linear-gradient(180deg, #8a2f3a, #6b222d); border-color: #d6b36a; color: #fff6e0; }
+.btn.primary { background: linear-gradient(180deg, var(--wine), var(--wine-dark)); border-color: #d6b36a; color: #fff6e0; }
 .btn.ghost { background: transparent; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 [hidden] { display: none !important; }

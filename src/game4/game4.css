@@ -40,7 +40,7 @@ body { background: #16100b; color: #f9f4ee; }
 .g4-lvs { position: relative; }
 .g4-app :is(button,a) { min-width: 44px; }
 .g4-app { align-content: start; scrollbar-color: var(--line) var(--bg-0); }
-.g4-top { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.g4-top { border-bottom: var(--hairlines); padding-bottom: 4px; }
 .g4-brand h1 { font-size: 1.45rem; color: var(--lamp); }
 .g4-app .btn.primary { color: var(--bg-0); background: var(--cyan); border-color: transparent; }
 .g4-opt:hover, .g4-tool:hover, .g4-lv:hover { border-color: var(--blue-soft); }
@@ -224,12 +224,12 @@ body { background: #16100b; color: #f9f4ee; }
 /* màn kết */
 .g4-end { color: var(--ink); padding: 0; border: 0; width: min(560px,94vw); background: var(--bg-1); max-height: 94dvh; overflow-y: auto; }
 .g4-end::backdrop { background: rgba(12, 8, 5, .92); }
-.g4-endbox { width: min(560px, 100%); display: grid; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.g4-endbox { width: min(560px, 100%); display: grid; gap: 12px; padding: 16px; border: var(--hairlines); border-radius: var(--paper-radius); background: var(--bg-1); }
 .g4-endbox h2 { margin: 0; font: 600 1.3rem var(--font-serif); color: var(--g4-acc); }
 .g4-endbox p { margin: 0; color: var(--ink-dim); }
 .g4-endopts { display: flex; flex-wrap: wrap; gap: 8px; }
 .g4-scene { display: grid; gap: 8px; }
-.g4-scene .g4-ph { aspect-ratio: 3 / 2; height: auto; max-height: 32dvh; border-radius: 8px; }
+.g4-scene .g4-ph { aspect-ratio: 3 / 2; height: auto; max-height: 32dvh; border-radius: var(--paper-radius); outline: 1px solid #efdeb898; outline-offset: -5px; }
 .g4-line { font: italic 1.05rem var(--font-serif) !important; color: var(--ink) !important; }
 
 /* chế độ yên tĩnh: bỏ chuyển động */

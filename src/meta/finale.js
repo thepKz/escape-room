@@ -31,6 +31,8 @@ async function card(lines) {
   pen.strokeStyle = color('--blue');
   pen.lineWidth = 2;
   pen.strokeRect(38, 38, 1124, 644);
+  pen.lineWidth = 1;
+  pen.strokeRect(45, 45, 1110, 630);
   pen.textAlign = 'center';
   const baselines = [140, 268, 354, 422, 478, 610];
   lines.forEach((text, index) => {

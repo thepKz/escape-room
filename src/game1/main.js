@@ -3,7 +3,10 @@ import { audio } from '../shared/audio.js';
 import { prefs } from '../shared/prefs.js';
 import { cases } from './game.js';
 import { mountSafety, dockSafety } from '../shared/safety.js';
-import { onboarding, tipAfterSkip } from '../shared/onboarding.js';
+import { story, mission, feedback } from '../shared/mission.js';
+import stories from '../../data/shared/stories.json' with { type:'json' };
+import { direct } from './next.js';
+import './walk.css';
 import { registerPwa } from '../shared/pwa.js';
 import { createBoard, image } from './board.js';
 import { button, el, ico, row, text, title } from './dom.js';
@@ -14,11 +17,25 @@ import { layerButton, layerNames, layers, overlay } from './ui-overlay.js';
 import { reader } from './ui-reader.js';
 import { roomPacing } from '../game4/room-pacing.js';
 
+import { playScareFx } from '../shared/scare-fx.js';
+import scares from '../../data/shared/scares.json' with {type:'json'};
+const bloodMoments = scares.moments.filter(moment => moment.game === 1 && moment.blood);
 registerPwa();
 await mountSafety();
-await onboarding(1);
+
 dockSafety(document.querySelector('.top'));
 const store = createStore();
+if (store.active === 'lam-dao' && !store.state.intro) {
+  await story('lam', stories.lam);
+  store.send('start');
+}
+const strip = mission();
+document.querySelector('.top').after(strip.strip);
+const labels = ['Xem hết', 'Đọc', 'Đã thấy', 'So tờ', 'Nối ý'];
+document.querySelectorAll('#dock button').forEach((tab, index) => {
+  tab.replaceChildren(tab.querySelector('i'), labels[index]);
+  tab.setAttribute('aria-label', labels[index]);
+});
 const panel = document.querySelector('#panel');
 const app = document.querySelector('#app');
 const modal = document.querySelector('#message');
@@ -44,7 +61,7 @@ panel.addEventListener('toggle', event => {
 
 function chooseCase() {
   const cards = store.list().map(({ id, title, done, total, unlocked }) => {
-    const caption = !unlocked ? 'Ký đủ 5 phiếu Lam Đảo để mở' : done === total ? 'Đã ký' : done ? 'Tiếp tục' : 'Mở hồ sơ';
+    const caption = !unlocked ? 'Xong Lam Đảo trước' : done === total ? 'Đã ký' : done ? 'Tiếp tục' : 'Mở hồ sơ';
     const photo = id === 'lam-dao' ? 'g1-anh-thap' : 'g1-photo-boat-bow';
     return button([el('img', { src:image(photo), alt:'' }),
       el('strong', {}, title), el('span', {}, caption),
@@ -70,6 +87,9 @@ switcher.onclick = chooseCase;
 function toast(copy) {
   const output = document.querySelector('#toast');
   output.textContent = copy;
+  const failed = /^(Chưa|Sai|Bạn cần|Chọn|Cần|Thiếu|Hãy)/.test(copy);
+  output.dataset.result = failed ? 'retry' : 'saved';
+  feedback(copy, !failed);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { output.textContent = ''; }, 3400);
 }
@@ -126,6 +146,10 @@ function chill(id) {
   const { dossier } = store.game;
   const moment = dossier.chills.find(item => item.id === id);
   const effects = room.emit(id);
+  if (effects && store.active === 'lam-dao') {
+    const index = dossier.chills.indexOf(moment);
+    playScareFx(bloodMoments[index]);
+  }
   if (effects && audio.on) audio.tone(74, 1.8, 'sine', .075);
   message(moment.title, [text(moment.text)], [['Tiếp tục', null, true], ['Yên tĩnh', () => quiet(true)]], effects ? 'chill' : '');
 }
@@ -147,14 +171,14 @@ function settings() {
   const { dossier } = store.game;
   return [text(store.saved ? 'Đã lưu trên thiết bị này.' : 'Không lưu được trên thiết bị. Đừng đóng thẻ nếu muốn tiếp tục.', store.saved ? 'ok' : 'warning'),
     button([ico(audio.on ? 'sound' : 'mute'), audio.on ? 'Tắt âm thanh' : 'Bật âm thanh'], toggleSound),
-    button(`Chế độ yên tĩnh: ${state.quiet ? 'bật' : 'tắt'}`, () => quiet(!state.quiet), 'control', { 'aria-pressed': state.quiet }),
+    button(`Yên tĩnh: ${state.quiet ? 'bật' : 'tắt'}`, () => quiet(!state.quiet), 'control', { 'aria-pressed': state.quiet }),
     button('Chọn hồ sơ', chooseCase),
-    button('Cách điều tra', () => message('Cách điều tra', [text('Mở Hồ sơ để chọn tờ. Chạm từng dòng để đọc, soi hoặc lật. Đặt chồng để so nguồn. Nối một dây cho mỗi mục, rồi nộp ở Trọng điểm.')], [['Trở lại']])),
+    button('Cách chơi', () => message('Cách chơi', [text('Chọn tờ sáng rồi đọc từng dòng. So hai tờ và nối các ý có liên quan. Nhấn Trả lời khi bạn đã chắc.')], [['Trở lại']])),
     button('Tính điểm', () => message('Tính điểm', [text(dossier.scoring.rule)], [['Trở lại']])),
     button('Xếp lại bàn', () => { go('desk'); board.reset(); }),
     button('Xoá tiến độ', () => message('Xoá tiến độ?', [text(`Xoá riêng ${dossier.title}. Không thể hoàn tác.`),
       store.active === 'lam-dao' && text('Bậc Tây vẫn được lưu nhưng sẽ khoá đến khi ký lại Lam Đảo.')],
-      [['Giữ lại'], ['Xoá và chơi lại', () => {
+      [['Giữ lại'], ['Chơi lại', () => {
         room.reset(); sawWindow = false;
         store.clear(); history.length = 0; draw(); board.reset();
       }, true]]), 'control warning')];
@@ -178,8 +202,9 @@ function signed(focus) {
   draw();
   if (store.game.ended(store.state)) return;
   const heading = `${focus.id} · Đã ký${store.saved ? ' và lưu' : ''}`;
+  feedback(heading);
   message(heading, [el('details', {}, el('summary', {}, 'Giải thích'), text(focus.explanation))], [
-    ['Mở nhật ký', () => go('book')], ['Phiếu tiếp theo', null, true],
+    ['Mở nhật ký', () => go('book')], ['Câu tiếp theo', null, true],
   ]);
 }
 
@@ -215,8 +240,8 @@ function pageTitle(view) {
   const focus = current(store.state);
   return {
     list: `Hồ sơ · ${documents.size} tài liệu`, reader: `${view.doc} · ${documents.get(view.doc)?.title}`,
-    book: 'Sổ bằng chứng', layers: 'Đặt chồng', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
-    focus: `${focus?.id} · ${focus?.title}`, thread: 'Nối chỉ', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
+    book: 'Đã tìm thấy', layers: 'So hai tờ', overlay: dossier.overlays[view.name]?.title ?? layerNames[view.name],
+    focus: `${focus?.id} · ${focus?.title}`, thread: 'Nối ý', report: 'Báo cáo cuối ván', settings: 'Cài đặt và trợ giúp',
   }[view.page];
 }
 
@@ -244,13 +269,14 @@ function draw(keep) {
   document.querySelectorAll('button[data-page]').forEach(node => node.setAttribute('aria-pressed', node.dataset.page === active));
   document.querySelector('#goalCount').textContent = `${state.done}/${dossier.focuses.length}`;
   goals.classList.toggle('on', page === 'focus' || page === 'report');
-  goals.querySelector('.goal-label').textContent = ended(state) ? 'Báo cáo' : 'Trọng điểm';
+  goals.querySelector('.goal-label').textContent = ended(state) ? 'Báo cáo' : 'Trả lời';
   goals.setAttribute('aria-pressed', goals.classList.contains('on'));
   panel.hidden = page === 'desk';
   panel.replaceChildren();
   board?.refresh();
-  if (!state.intro) { panel.append(...intro()); return; }
-  if (panel.hidden) { document.querySelector('#viewport').focus(); return; }
+  if (!state.intro && store.active === 'lam-dao') return go('desk');
+  if (!state.intro) { strip.update({}); panel.append(...intro()); return; }
+  if (panel.hidden) { document.querySelector('#viewport').focus(); direct(ui, strip, page); return; }
   if (!Object.hasOwn(pages, page) || (page === 'reader' && !positions.has(view.doc)) ||
       (page === 'overlay' && !Object.hasOwn(dossier.overlays, view.name))) return go('desk');
   const heading = el('h2', { tabIndex: -1 }, pageTitle(view));
@@ -263,6 +289,7 @@ function draw(keep) {
     app.style.setProperty('--scene', `url("${image(`g1-photo-${scene}`)}")`);
   }
   updateTimers(store);
+  direct(ui, strip, page);
   body.scrollTop = keep?.scroll ?? view.scroll ?? 0;
   const point = keep ? keep.point : view.point;
   const region = [...panel.querySelectorAll('[data-point]')].find(node => node.dataset.point === point);
@@ -284,8 +311,6 @@ document.addEventListener('keydown', resumeAudio);
 syncSound();
 draw();
 board = createBoard({ store, openDoc, pair, toast });
-tipAfterSkip(1, '#dock [data-page="layers"]', 'Chọn hai tài liệu để đặt chồng, không cần kéo.', toast);
-tipAfterSkip(1, '#dock [data-page="thread"]', 'Chọn hai dòng đã đọc rồi chọn quan hệ giữa chúng.', toast);
 if (!store.saved) toast('Không lưu được. Tiến độ chỉ giữ trong thẻ này.');
 function resize() { refresh(); if (!store.state.intro) board.opening(); }
 if (small.addEventListener) small.addEventListener('change', resize);

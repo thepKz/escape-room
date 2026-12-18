@@ -47,13 +47,13 @@ export function thread(ui, view) {
     store.active === 'bac-tay' ? button('Mục cần nối', () => ui.message(focus.title,
       [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Chỉ “xác nhận” được đảo đầu.')], [['Trở lại']])) :
     fold('Mục cần nối', text(focus.question), el('ul', {}, focus.slots.map(slot => el('li', {}, slot))),
-      text('Đọc từ đầu thứ nhất sang đầu thứ hai. Chỉ “xác nhận” được đảo hai đầu. Lời khai và bản chép cùng lời đó chỉ tính một nguồn.'),
+      text('Chọn hai dòng rồi cho biết dòng đầu có khớp với dòng sau không. Chỉ khi chúng khớp nhau mới được đổi chỗ.'),
       text('Nối một dây cho mỗi mục, không cần đúng thứ tự. Chỉ kiểm khi nộp.')),
     count > 0 && fold(`Đã nối ${count}/${dossier.scoring.threadsPerFocus}`, threadList(ui)),
-    options.length < 2 ? [text('Mở ít nhất hai vị trí để kéo chỉ giữa các dòng.'), button('Mở hồ sơ', () => ui.go('list'))] :
+    options.length < 2 ? [text('Bạn cần đọc ít nhất hai dòng rồi mới nối được.'), button('Mở hồ sơ', () => ui.go('list'))] :
       sheet(state).threads.length < dossier.scoring.threadsPerFocus && [
         label('Từ', from), label('Quan hệ', relation), label('Đến', to), fold('Đọc hai dòng', preview),
-        button([ico('thread'), 'Nối hai điểm'], connect, 'primary', { id: 'connect' })],
+        button([ico('thread'), 'Nối hai dòng'], connect, 'primary', { id: 'connect' })],
     button('Về phiếu', () => ui.go('focus'))];
 }
 
@@ -81,7 +81,7 @@ function hints(ui, focus) {
       button(`Đọc bậc ${index + 1}`, () => ui.message(focus.title, [text(hint)], [['Trở lại']])) : text(`${index + 1}. ${hint}`)));
   if (level === focus.hints.length) {
     area.append(store.active === 'bac-tay' ? button('Xem cách nối', () => ui.message(focus.title,
-      focus.evidence.map(group => text(edgeText(group[0]))), [['Trở lại']])) : fold('Xem cách dựng từng dây', focus.evidence.map((group, index) =>
+      focus.evidence.map(group => text(edgeText(group[0]))), [['Trở lại']])) : fold('Xem cách nối', focus.evidence.map((group, index) =>
       text(`${focus.slots[index]}: ${edgeText(group[0])}.`)),
     text('Lần lượt mở các vị trí này, đối chiếu hai lớp rồi tự điền kết luận.')));
   } else {
@@ -108,15 +108,15 @@ export function updateTimers({ state, game }) {
   const { wait, hints: level } = sheet(state);
   if (submit) {
     submit.disabled = wait > 0;
-    submit.textContent = wait ? `Thử lại sau ${wait} giây` : 'Nộp bản sửa';
+    submit.textContent = wait ? `Chờ ${wait} giây` : 'Kiểm tra';
   }
   const hint = document.querySelector('#hint');
   if (hint) {
     const left = hintWait(state);
     const early = state.early !== null;
     hint.disabled = early && left > 0;
-    hint.textContent = left ? (early ? `Chờ ${left} giây` : 'Xin sớm · chờ 20 giây') :
-      `Mở bậc ${level + 1} · trừ ${dossier.scoring.hintCosts[level]} điểm`;
+    hint.textContent = left ? (early ? `Chờ ${left} giây` : 'Chờ 20 giây') :
+      `Gợi ý ${level + 1} (-${dossier.scoring.hintCosts[level]})`;
   }
 }
 
@@ -134,13 +134,13 @@ export function focusPanel(ui) {
     }
     ui.signed(focus);
   }
-  const short = ['Ai nhận phiếu báo trôi 06 đầu tiên?', 'Sáo Nâu im trước hay sau khi màn kín?',
+  const short = ['Ai nhận phiếu báo trôi 06 đầu tiên?', 'Tàu im trước hay sau khi đèn tắt?',
     'Vì sao ngọn cao biến mất?', 'Ai gọi, từ đâu và lúc nào?', 'Vì sao người trực khép màn?'];
   const wires = fold(`Chứng cứ · ${form.threads.length}/${dossier.scoring.threadsPerFocus}`,
     row(focus.overlays.map(name => ui.layerButton(name))),
-    button([ico('thread'), 'Nối chỉ'], () => ui.go('thread')),
+    button([ico('thread'), 'Nối ý'], () => ui.go('thread')),
     store.active === 'bac-tay' ? button('Xem yêu cầu', () => ui.message(focus.title,
-      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Gỡ dây trong Nối chỉ.')], [['Trở lại']])) :
+      [el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), text('Mỗi mục một dây. Gỡ dây trong Nối ý.')], [['Trở lại']])) :
     fold('Xem yêu cầu', text(focus.question), text('Mỗi mục cần một dây riêng, không cần theo thứ tự.', 'dim'),
       el('ul', {}, focus.slots.map(slot => el('li', {}, slot))), threadList(ui),
       dossier.focuses.slice(0, state.done).map(item => fold(`${item.id} · Đã ký`, text(item.explanation)))));
@@ -149,7 +149,7 @@ export function focusPanel(ui) {
   return [
     text(focus.scene ? focus.question : short[state.done], 'question'), wires, conclusion,
     fold(`Gợi ý · ${form.hints}/3`, hints(ui, focus)),
-    button('Nộp bản sửa', submit, 'primary', { id: 'submit' }),
+    button('Kiểm tra', submit, 'primary', { id: 'submit' }),
   ];
 }
 

@@ -25,7 +25,7 @@ export async function offline(hub, base, width) {
     const cached = await has('index.html');
     await context.setOffline(true);
     const home = await visit('index.html', '#games [href="game1.html"]');
-    const game = await visit('game1.html', '#app[data-page=intro]');
+    const game = await visit('game1.html', '#app');
     let retry = false;
     if (!cached || !home) {
       await context.setOffline(false);

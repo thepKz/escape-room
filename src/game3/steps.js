@@ -17,7 +17,7 @@ export function steps(main, puzzle) {
   const next = main.querySelector('[data-stage]');
   const back = main.querySelector('[data-back]');
   const trace = main.querySelector('[data-tape]');
-  trace.hidden = !['T1','T5'].includes(id);
+  trace.hidden = id !== 'T1';
   trace.onclick = () => showTrace(guides[3].traces.tape);
   const first = id === 'T1' && !load('game3:peak', false);
   main.classList.toggle('teach14', first);
@@ -63,7 +63,7 @@ export function steps(main, puzzle) {
     const guided = index >= 0;
     guidance();
     main.querySelector('.target').hidden = main.classList.contains('coast') && guided;
-    mode.textContent = guided ? 'Hiện hết' : 'Thử từng bước';
+    mode.textContent = guided ? 'Hiện hết' : 'Từng bước';
     mode.setAttribute('aria-pressed', String(guided));
     primary.hidden = guided && index + 1 < stages.length;
     back.hidden = index <= 0;

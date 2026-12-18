@@ -57,12 +57,12 @@ export function tuner({ input, track }) {
       const scale = times(13, index => `<i class="${index === 6 ? 'center' : ''}">${valid(dial + index - 6, low, high) && index % 3 === 0 ? dial + index - 6 : ''}</i>`);
       const knobs = slider('dial', 'Kim tần số', dial, low, high, `<div class="knob" style="--angle:${position(dial) * 300 - 150}deg"><i></i></div>`);
       return `<div class="receiver">
-        <div class="radio-head"><i class="screw"></i><span>Sáo Nâu</span><output>${dial} <small>${esc(unit)}</small></output><span>${esc(low)} – ${esc(high)}</span><i class="screw missing"></i></div>
+        <div class="radio-head"><i class="screw"></i><output>${dial} <small>${esc(unit)}</small></output><i class="screw missing"></i></div>
         ${scope(dial, edges, side)}
         <div class="flags">${['Trái', 'Phải'].map((name, index) => key(`side:${index}`, edges[index] ? `${name} ${edges[index]}` : name, side === index, '', { 'data-drag': index })).join('')}
           <select data-field="peak" aria-label="Chọn cụm"><option value="">Chọn cụm</option>${options(peaks.map(([value, count]) => [value, `${value}: ${count} đỉnh`]))}</select></div>
         <div class="tuning">${stepper('dial', 'tần số', knobs)}<div class="vernier" aria-hidden="true">${scale}</div></div>
-        <label class="directory">Danh bạ<select data-field="channel" aria-label="Danh bạ tần số"><option value="">Chọn kênh</option>${options(channels.map(value => [value, `${value} ${unit}`]), actual)}</select></label>
+        <label class="directory"><select data-field="channel" aria-label="Danh bạ tần số"><option value="">Chọn kênh</option>${options(channels.map(value => [value, `${value} ${unit}`]), actual)}</select></label>
       </div>`;
     },
     drag: ({ source, down }) => source === 'dial' ? ['dial', Math.round(-down / 4)] : null,

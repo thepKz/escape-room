@@ -33,7 +33,7 @@ export function discs({ input, results }) {
         <div class="sectors">${holes.pulse.map((count, index) => `<div>${times(sectorSize, step => {
           const position = index * sectorSize + step;
           return `<span class="${holes.lit.includes(position) ? 'lit' : ''}">${position}</span>`;
-        })}<b>${count} chớp</b></div>`).join('')}</div>
+        })}<b aria-label="${count} chớp">${count}</b></div>`).join('')}</div>
         <output class="reading">${split ? `Đồng ${holes.metal.join(' ')}<br>Mica ${holes.film.join(' ')}` : `Ô sáng: ${holes.lit.join(', ')}`}</output>
       </div>`;
     },

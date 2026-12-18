@@ -97,7 +97,7 @@ const panels = {
   counters: [counters, 'Mỗi xung quay một nấc. Ba kim cùng về đích.'],
   shuttle: [shuttle, 'Đọc lùi xen hai hàng: VV, ba chữ, một số, K.'],
   bearings: [bearings, 'Xoay cả ba, đảo một tia. Đặt vòng ở giao điểm.'],
-  echo: [echo, 'Trên: phim. Dưới: đèn + bóng trễ.'],
+  echo: [echo, 'Phim / Đèn + bóng trễ'],
 };
 
 export function coastMachine({ type, input, results }) {

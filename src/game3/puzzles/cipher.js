@@ -24,7 +24,7 @@ export function wheels({ input, results }) {
     valid: state => typeof state.slip === 'string' && Object.hasOwn(slips, state.slip) && valid(state.cursor, 0, source(state).length - 1) &&
       valid(state.side, 0, 1) && Array.isArray(state.steps) && state.steps.length === 2 && state.steps.every(step => valid(step, 0, size - 1)) &&
       typeof state.text === 'string' && /^[A-Z_]{0,32}$/.test(state.text),
-    clue: `Thẻ xung / ${results.T2.groups.join(' / ')}`,
+    clue: results.T2.groups.join(' / '),
     reference: `<div class="paper"><b>Thẻ xung / ${esc(results.T2.groups.join(' / '))}</b><p>P rồi số liên. Nấc lẻ trước, chẵn sau. Ghi tiến, đọc lùi. Bỏ qua khe giấy.</p></div>`,
     render(state) {
       const { side, slip, cursor, steps } = state;
@@ -64,7 +64,7 @@ export function wheels({ input, results }) {
       }
     },
     status: state => `Chữ ${state.cursor + 1}/${source(state).length} / bánh ${labels[state.cursor % 2]}. In từng chữ hoặc gõ lời gốc.`,
-    summary: state => `Chữ ${state.cursor + 1}/${source(state).length} / ${labels[state.cursor % 2]}`,
+    summary: state => `${state.cursor + 1}/${source(state).length}`,
     read: state => ({ slip: state.slip, steps: state.steps, plain: state.text.length === source(state).length ? plain(state) : '' }),
   };
 }

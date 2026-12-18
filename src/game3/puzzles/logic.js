@@ -23,11 +23,11 @@ export function encodeMorse(text) {
     .join(' / ');
 }
 
-// Chấp nhận ·, •, −, –, —, _ ; gộp khoảng trắng; chuẩn hóa dấu '/'.
+// Chấp nhận •, •, −, –, –, _ ; gộp khoảng trắng; chuẩn hóa dấu '/'.
 export function normalizeMorse(s) {
   return String(s ?? '')
-    .replace(/[·•∙]/g, '.')
-    .replace(/[−–—_]/g, '-')
+    .replace(/[••∙]/g, '.')
+    .replace(/[−––_]/g, '-')
     .replace(/[^.\-/\s]/g, '')
     .split('/')
     .map((w) => w.trim().split(/\s+/).filter(Boolean).join(' '))

@@ -20,8 +20,8 @@ export function discs({ input, results }) {
   return {
     initial: { brass: 0, mica: 0, layer: 'brass', split: false },
     valid: state => Object.hasOwn(names, state.layer) && typeof state.split === 'boolean' && Object.keys(names).every(layer => valid(state[layer], 0, size - 1)),
-    clue: `Sáng ${required.join(', ')} · Tối ${dark.join(', ')}`,
-    reference: `<div class="paper"><b>Ổ ${esc(litPort)} = ${esc(required[0])} · Liên ${esc(results.T4.slip)}</b><p>Sáng: ${esc(required.join(' và '))}. Tối: ${esc(dark.join(' và '))}. Ba cung phải có 1, 2, 3 chớp, mỗi số một lần.</p></div>`,
+    clue: `Sáng ${required.join(', ')} / Tối ${dark.join(', ')}`,
+    reference: `<div class="paper"><b>Ổ ${esc(litPort)} = ${esc(required[0])} / Liên ${esc(results.T4.slip)}</b><p>Sáng: ${esc(required.join(' và '))}. Tối: ${esc(dark.join(' và '))}. Ba cung phải có 1, 2, 3 chớp, mỗi số một lần.</p></div>`,
     render(state) {
       const { brass, mica, layer, split } = state;
       const holes = overlap(input, brass, mica);
@@ -44,7 +44,7 @@ export function discs({ input, results }) {
       if (action === 'split') state.split = !state.split;
     },
     status: () => 'Chọn đĩa rồi xoay. Đồng ở ngoài, mica ở trong. Lỗ trùng nhau mới sáng. Đếm từ ô 0 theo chiều kim.',
-    summary: ({ split }) => split ? '' : '1 · 2 · 3 chớp',
+    summary: ({ split }) => split ? '' : '1 / 2 / 3 chớp',
     read: ({ brass, mica }) => ({ brass, mica }),
   };
 }

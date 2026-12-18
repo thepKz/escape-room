@@ -57,7 +57,7 @@
         "codes": [{"D":"-..","G":"--.","K":"-.-","O":"---","R":".-.","S":"...","U":"..-","W":".--"},{"E":".","T":"-"},{"A":".-","I":"..","M":"--","N":"-."}]
       },
       "answer": { "start": 8, "delay": 5, "letters": "DEN" },
-      "hints": ["Số 2 là chớp chồng lên bóng. Đếm cả hai.", "16 ô một, 2 ô đôi: bản gốc sáng 10 ô. Chỉ hai gạch.", "Từ ô 8, trễ 5. Đọc −·· / · / −· thành DEN."],
+      "hints": ["Số 2 là chớp chồng lên bóng. Đếm cả hai.", "16 ô một, 2 ô đôi: bản gốc sáng 10 ô. Chỉ hai gạch.", "Từ ô 8, trễ 5. Đọc −•• / / / −• thành DEN."],
       "reveal": "23:54. “Sáo Nâu bẻ lái rồi.” Người quay phim trên tàu Mực vẫn đếm khe khẽ, cả khi trong ống kính chỉ còn mưa."
     }
   ]

@@ -18,6 +18,9 @@ import { discs } from './puzzles/discs.js';
 import { frames } from './puzzles/frames.js';
 import { mixer } from './puzzles/mix.js';
 import { coastMachine } from './coast.js';
+import { steps } from './steps.js';
+import { mission } from '../game2/mission.js';
+import { listening } from '../../data/game3/listening.js';
 
 const knob = 'img/g3-item-knob.webp';
 const morseKey = 'img/g3-item-morse-key.webp';
@@ -25,10 +28,10 @@ const tube = 'img/g3-item-tube.webp';
 const headset = 'img/g3-item-headset.webp';
 export const stations = {
   tune:   { create: tuner, name: 'Thu sóng', scene: 'img/g3-may-thu.jpg', icon: knob, label: 'Bắt sóng' },
-  morse:  { create: morseStrip, name: 'Xung', scene: 'img/g3-desk-v1.webp', icon: morseKey, label: 'Chốt thẻ' },
+  morse:  { create: morseStrip, name: 'Xung', scene: 'img/g3-desk-v1.webp', icon: morseKey, label: 'Kiểm tra' },
   patch:  { create: circuit, name: 'Dây', scene: 'img/g3-desk-v3.webp', icon: tube, label: 'Thử mạch' },
-  wheel:  { create: wheels, name: 'Bánh mã', scene: 'img/g3-so-tay-ma.jpg', icon: knob, label: 'Dập liên' },
-  tape:   { create: splice, name: 'Băng chính', scene: 'img/g3-may-ghi-am.jpg', icon: headset, label: 'Dán băng' },
+  wheel:  { create: wheels, name: 'Bánh mã', scene: 'img/g3-so-tay-ma.jpg', icon: knob, label: 'In bản tin' },
+  tape:   { create: splice, name: 'Băng chính', scene: 'img/g3-may-ghi-am.jpg', icon: headset, label: 'Ghép băng' },
   clocks: { create: clocks, name: 'So giờ', scene: 'img/g3-desk-v4.webp', icon: knob, label: 'Đóng dấu' },
   discs:  { create: discs, name: 'Đĩa', scene: 'img/g3-cua-so-bao.jpg', icon: knob, label: 'Ghi nhịp' },
   frames: { create: frames, name: 'Băng phụ', scene: 'img/g3-desk-v2.webp', icon: headset, label: 'Ghép khung' },
@@ -43,28 +46,28 @@ export const stations = {
 
 function stationButton({ id, type }, action, primary = false) {
   const { name, icon } = stations[type];
-  const description = `${esc(id)} · ${name}`;
+  const description = `${esc(id)} / ${name}`;
   return `<button class="station-link${primary ? ' primary' : ''}" data-action="${action}" data-id="${esc(id)}" aria-label="${description}" title="${description}">
     <img src="${asset(icon)}" alt="">${esc(id)}</button>`;
 }
 
 function stamp({ type, answer }) {
   switch (type) {
-    case 'tune': return `Bờ ${answer.edges.join(' và ')} · Kim ${answer.dial} · ${answer.actual} kHz`;
-    case 'morse': return `Cực ${answer.polarity} · ${answer.groups.join(' / ')}`;
-    case 'patch': return Object.entries(answer).map(([from, to]) => from + to).join(' · ');
-    case 'wheel': return `Liên ${answer.slip} · ${answer.steps.join(' / ')} · ${answer.plain}`;
-    case 'tape': return `${answer.order.join(' ')} · ${answer.text}`;
-    case 'clocks': return `Đỏ ${signed(answer.offset)} phút · ${answer.silence} / ${answer.call} / ${answer.curtain} · Cách ${answer.gap} phút`;
-    case 'discs': return `Đồng ${answer.brass}, mica ${answer.mica} · Sáng ${answer.lit.join(', ')} · Nhịp ${answer.pulse.join(' / ')}`;
-    case 'frames': return `${answer.frames.join(' ')} · Nền ${answer.noise.map(signed).join(' / ')}`;
-    case 'mix': return `A ${signed(answer.A)} · B ${signed(answer.B)} · C ${signed(answer.C)}`;
+    case 'tune': return `Bờ ${answer.edges.join(' và ')} / Kim ${answer.dial} / ${answer.actual} kHz`;
+    case 'morse': return `Cực ${answer.polarity} / ${answer.groups.join(' / ')}`;
+    case 'patch': return Object.entries(answer).map(([from, to]) => from + to).join(' / ');
+    case 'wheel': return `Liên ${answer.slip} / ${answer.steps.join(' / ')} / ${answer.plain}`;
+    case 'tape': return `${answer.order.join(' ')} / ${answer.text}`;
+    case 'clocks': return `Đỏ ${signed(answer.offset)} phút / ${answer.silence} / ${answer.call} / ${answer.curtain} / Cách ${answer.gap} phút`;
+    case 'discs': return `Đồng ${answer.brass}, mica ${answer.mica} / Sáng ${answer.lit.join(', ')} / Nhịp ${answer.pulse.join(' / ')}`;
+    case 'frames': return `${answer.frames.join(' ')} / Nền ${answer.noise.map(signed).join(' / ')}`;
+    case 'mix': return `A ${signed(answer.A)} / B ${signed(answer.B)} / C ${signed(answer.C)}`;
     case 'spectrum': return `Hàng ${answer.path.join(' ')}`;
     case 'filters': return `Cuộn A–F: ${answer.levels.join(' ')}`;
     case 'counters': return `${answer.count} xung`;
-    case 'shuttle': return `Ô ${answer.start} · ${answer.head ? 'dưới' : 'trên'} · lùi ${answer.stride}`;
-    case 'bearings': return `${signed(answer.offset)} · đảo ${'ABC'[answer.reverse]} · (${answer.col}, ${answer.row})`;
-    case 'echo': return `Ô ${answer.start} · trễ ${answer.delay} · ${answer.letters}`;
+    case 'shuttle': return `Ô ${answer.start} / ${answer.head ? 'dưới' : 'trên'} / lùi ${answer.stride}`;
+    case 'bearings': return `${signed(answer.offset)} / đảo ${'ABC'[answer.reverse]} / (${answer.col}, ${answer.row})`;
+    case 'echo': return `Ô ${answer.start} / trễ ${answer.delay} / ${answer.letters}`;
   }
 }
 
@@ -88,6 +91,8 @@ export class Shell {
       <main tabindex="-1"></main>
       <dialog aria-labelledby="sheet-title"></dialog>`;
     this.main = root.querySelector('main');
+    this.mission = mission(3);
+    this.main.before(this.mission);
     this.dialog = root.querySelector('dialog');
     this.controller = new AbortController();
     const options = { signal: this.controller.signal };
@@ -188,6 +193,8 @@ export class Shell {
     this.root.querySelector('[data-action="map"] span').textContent = progress;
     this.root.querySelector('[data-action="map"]').setAttribute('aria-label', `Bản đồ trạm, đã chốt ${progress}`);
     this.main.className = '';
+    this.main.classList.remove('teach14');
+    this.mission.hidden = true;
     if (puzzle) {
       this.room(stations[puzzle.type].scene);
       if (done(current) && !copy) this.receipt(puzzle);
@@ -213,16 +220,22 @@ export class Shell {
     const clue = done('T4') && done('T5') && type === 'clocks' ? '<p>Hai chấm trắng trên băng chính trùng đường qua đá trên can luồng.</p>' : '';
     const onReverse = () => { if (!copy) this.radio.cue('tape:reversed', { direction: 'reverse' }); };
     const device = create({ type, input, results: results(), track: this.track, onReverse });
+    this.mission.hidden = false;
+    this.mission.update({ goal:listening[id][0], nextHint:puzzle.hints[0] });
+    const hint = this.mission.querySelector('[data-next]');
+    hint.dataset.action = 'hint';
+    hint.onclick = null;
     let detail = '';
-    this.info = () => this.sheet(`Quy ước trạm · ${id}`, `
+    this.info = () => this.sheet(`Cách chơi / ${id}`, `
       <h3>${esc(title)}</h3><p>${esc(prompt)}</p>${device.reference}
       <p>${esc(rules)}</p>${clue}<p>${esc(detail)}</p>
       ${type === 'tune' ? `<blockquote>${esc(this.data.intro)}</blockquote>` : ''}`);
-    if (this.game.extra(id)) this.info = () => this.sheet(`${id} · D${puzzle.difficulty}`, `<p>${esc(prompt)}</p><p>${esc(rules)}</p>`);
+    if (this.game.extra(id)) this.info = () => this.sheet(`${id} / D${puzzle.difficulty}`, `<p>${esc(prompt)}</p><p>${esc(rules)}</p>`);
     this.main.className = `station ${type}${this.game.extra(id) ? ' coast' : ''}`;
     this.main.innerHTML = `
-      <div class="mission"><img src="${asset(icon)}" alt=""><h1><small>${esc(id)}</small>${esc(title)}</h1>
-        <button data-action="info" aria-label="Quy ước trạm" aria-haspopup="dialog" title="Quy ước trạm">
+      <div class="mission"><h1 aria-live="polite" class="lead14"></h1>
+        <button data-tape>Xem băng</button><button data-mode></button>
+        <button data-action="info" aria-label="Cách chơi" aria-haspopup="dialog" title="Cách chơi">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v2"/></svg>
         </button></div>
       <div id="pin"></div>
@@ -231,7 +244,8 @@ export class Shell {
       <div class="submit">
         <div role="status" id="feedback"></div>
         <div class="actions">
-          ${copy ? `<button data-action="visit" data-id="${esc(id)}">Về bản gốc</button>` : `<button data-action="hint">${icons.bulb}<span></span></button>`}
+          ${copy ? `<button data-action="visit" data-id="${esc(id)}">Về bản gốc</button>` : ''}
+          <button data-back>Bước trước</button><button class="primary" data-stage>Bước tiếp</button>
           <button class="primary" data-action="submit">${esc(label)}</button>
         </div>
       </div>`;
@@ -243,9 +257,11 @@ export class Shell {
       feedback.classList.toggle('error', error);
       feedback.textContent = message;
     };
+    const refresh = steps(this.main, puzzle);
     const active = mount(this.main.querySelector('.bench'), device, {
       report, track: this.track, draft: state.drafts[id],
       change: draft => {
+        refresh(draft);
         if (!copy && this.instrument === active) {
           state.drafts[id] = draft;
           this.save();
@@ -253,6 +269,7 @@ export class Shell {
       },
     });
     this.instrument = active;
+    refresh(state.drafts[id] || device.initial);
     this.submit = () => {
       if (this.instrument !== active || state.current !== id) return;
       const candidate = active.read();
@@ -278,7 +295,7 @@ export class Shell {
     this.main.innerHTML = `
       <article>
         <h1>${esc(puzzle.title)}</h1>
-        <p class="paper">${esc(puzzle.id)} · ${esc(stamp(puzzle))}</p>
+        <p class="paper">${esc(puzzle.id)} / ${esc(stamp(puzzle))}</p>
         ${extra ? `<blockquote>${esc(puzzle.reveal)}</blockquote>` : `<details><summary>Lời trên băng</summary><blockquote>${esc(puzzle.reveal)}</blockquote></details>`}
         <div class="actions">
           ${ready() && !next.length ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Về bàn phát</button>` : next.map((station, index) => stationButton(station, 'visit', !index)).join('')}
@@ -305,8 +322,8 @@ export class Shell {
     const rows = this.data.puzzles.map(({ id, title, requires }) => {
       const missing = requires.filter(key => !done(key));
       return `<li class="${id === (focus || state.current) ? 'marked' : ''}">
-        ${open(id) ? `<button data-action="visit" data-id="${esc(id)}" aria-current="${id === state.current ? 'step' : 'false'}">${esc(id)} · ${esc(title)}${done(id) ? icons.check : '<small>Mở</small>'}</button>` : `
-        <div>${lock} ${esc(id)} · ${esc(title)}</div><span>Cần ${missing.map(key => stationButton(index.get(key), open(key) ? 'visit' : 'need')).join(' và ')}</span>`}</li>`;
+        ${open(id) ? `<button data-action="visit" data-id="${esc(id)}" aria-current="${id === state.current ? 'step' : 'false'}">${esc(id)} / ${esc(title)}${done(id) ? icons.check : '<small>Mở</small>'}</button>` : `
+        <div>${lock} ${esc(id)} / ${esc(title)}</div><span>Cần ${missing.map(key => stationButton(index.get(key), open(key) ? 'visit' : 'need')).join(' và ')}</span>`}</li>`;
     }).join('');
     this.sheet('Bản đồ trạm', `<a class="home" href="index.html">${icons.back}Trang chủ</a><ol class="map">${rows}</ol>
       ${ready() ? `<button class="primary" data-action="visit" data-id="${state.ending ? 'ending' : 'decision'}">Bàn phát</button>` : ''}
@@ -318,7 +335,7 @@ export class Shell {
     const pinned = this.game.index.get(this.game.state.pinned);
     const slot = this.main.querySelector('#pin');
     if (slot && this.main.classList.contains('coast')) return;
-    if (slot) slot.textContent = pinned ? `${pinned.id} · ${stamp(pinned)}` : '';
+    if (slot) slot.textContent = pinned ? `${pinned.id} / ${stamp(pinned)}` : '';
   }
 
   log() {
@@ -329,7 +346,7 @@ export class Shell {
     }
     const entries = state.solved.filter(id => !this.game.extra?.(id)).map(id => {
       const puzzle = index.get(id);
-      return `<section class="entry"><h3>${esc(id)} · ${esc(puzzle.title)}</h3><strong>${esc(stamp(puzzle))}</strong><p>${esc(puzzle.reveal)}</p>
+      return `<section class="entry"><h3>${esc(id)} / ${esc(puzzle.title)}</h3><strong>${esc(stamp(puzzle))}</strong><p>${esc(puzzle.reveal)}</p>
         <button data-action="visit" data-id="${esc(id)}">Xem trạm</button>
         ${this.instrument ? `<button data-action="pin" data-id="${esc(id)}">${state.pinned === id ? 'Bỏ ghim' : 'Ghim lên máy'}</button>` : ''}</section>`;
     });
@@ -348,8 +365,8 @@ export class Shell {
     this.save();
     this.updateHints();
     const count = state.hints[id];
-    this.sheet(`Gợi ý · ${id}`, `<h3>${esc(title)}</h3><ol class="hints">${hints.slice(0, count).map(text => `<li>${esc(text)}</li>`).join('')}</ol>
-      ${count < hints.length ? `<button data-action="more">Mở gợi ý ${count + 1}</button>` : ''}
+    this.sheet(`Gợi ý / ${id}`, `<h3>${esc(title)}</h3><ol class="hints">${hints.slice(0, count).map(text => `<li>${esc(text)}</li>`).join('')}</ol>
+      ${count < hints.length ? `<button data-action="more">Gợi ý ${count + 1}</button>` : ''}
       <button class="primary" data-action="close">Về máy</button>`);
   }
 
@@ -379,7 +396,7 @@ export class Shell {
       case 'hint': return this.hints(false);
       case 'more': return this.hints(true);
       case 'submit': return this.submit();
-      case 'restart': return this.sheet('Chơi lại từ đầu?', '<p>Xóa nháp, tín hiệu và các kết đã xem của Tín Hiệu Cuối trên máy này?</p><button data-action="close">Giữ lại</button> <button data-action="erase">Xóa và chơi lại</button>');
+      case 'restart': return this.sheet('Chơi lại từ đầu?', '<p>Xóa nháp, tín hiệu và các kết đã xem của Tín Hiệu Cuối trên máy này?</p><button data-action="close">Giữ lại</button> <button data-action="erase">Chơi lại</button>');
       case 'erase':
         this.radio.reset();
         this.game = restore(this.data, null);

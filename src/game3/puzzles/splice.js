@@ -17,8 +17,8 @@ export function splice({ input, results, track, onReverse }) {
     valid: ({ order, selected, slow }) => (selected === null || range(selected)) && typeof slow === 'boolean' &&
       Array.isArray(order) && order.length === pieces.length && order.every(token => typeof token === 'string' && pieceAt(input, token)) &&
       new Set(order.map(token => token[0])).size === pieces.length && order.includes(forward + '+'),
-    clue: `Đầu ${start} · Cuối ${end}`,
-    reference: `<div class="paper"><b>Gá ${esc(startPort)} = ${esc(start)} · Gá ${esc(endPort)} = ${esc(end)}</b><p>Chạm hai mẩu để đổi chỗ. Soi gương: đảo cả mép và tiếng. Mũi tên ${esc(forward)} chỉ chạy xuôi.</p></div>
+    clue: `Đầu ${start} / Cuối ${end}`,
+    reference: `<div class="paper"><b>Gá ${esc(startPort)} = ${esc(start)} / Gá ${esc(endPort)} = ${esc(end)}</b><p>Chạm hai mẩu để đổi chỗ. Soi gương: đảo cả mép và tiếng. Mũi tên ${esc(forward)} chỉ chạy xuôi.</p></div>
       <p>Chọn mẩu rồi chọn Đảo. Chọn Nghe để phát một mẩu, đoạn nối tiếp hoặc cả dải.</p>`,
     render({ order, selected, slow }) {
       const rows = order.map((token, index) => {
@@ -32,7 +32,7 @@ export function splice({ input, results, track, onReverse }) {
       return `<div class="recorder"><div class="reels" aria-hidden="true"><i></i><i></i></div>
         ${rows}<div class="row">
           <button data-key="flip" ${canFlip ? '' : 'disabled'}>Đảo ${selected === null ? '' : esc(order[selected][0])}</button>
-          <select data-field="listen" aria-label="Nghe băng"><option value="">Nghe · ${slow ? '0,5' : '1'}×</option>
+          <select data-field="listen" aria-label="Nghe băng"><option value="">Nghe / ${slow ? '0,5' : '1'}×</option>
             <option value="slow">${slow ? 'Tốc độ thường' : 'Nửa tốc độ'}</option><option value="all">Cả dải</option>${options(ranges)}</select>
         </div></div>`;
     },

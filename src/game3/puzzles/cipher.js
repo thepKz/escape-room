@@ -24,8 +24,8 @@ export function wheels({ input, results }) {
     valid: state => typeof state.slip === 'string' && Object.hasOwn(slips, state.slip) && valid(state.cursor, 0, source(state).length - 1) &&
       valid(state.side, 0, 1) && Array.isArray(state.steps) && state.steps.length === 2 && state.steps.every(step => valid(step, 0, size - 1)) &&
       typeof state.text === 'string' && /^[A-Z_]{0,32}$/.test(state.text),
-    clue: `Thẻ xung · ${results.T2.groups.join(' / ')}`,
-    reference: `<div class="paper"><b>Thẻ xung · ${esc(results.T2.groups.join(' / '))}</b><p>P rồi số liên. Nấc lẻ trước, chẵn sau. Ghi tiến, đọc lùi. Bỏ qua khe giấy.</p></div>`,
+    clue: `Thẻ xung / ${results.T2.groups.join(' / ')}`,
+    reference: `<div class="paper"><b>Thẻ xung / ${esc(results.T2.groups.join(' / '))}</b><p>P rồi số liên. Nấc lẻ trước, chẵn sau. Ghi tiến, đọc lùi. Bỏ qua khe giấy.</p></div>`,
     render(state) {
       const { side, slip, cursor, steps } = state;
       const from = source(state)[cursor];
@@ -33,7 +33,7 @@ export function wheels({ input, results }) {
       const center = slider('turn', `Bánh ${labels[side]}`, steps[side], 0, size - 1, plate(state, from, to), 'wheel-plate');
       return `<div class="decoder">
         <div class="row"><select aria-label="Liên giấy" data-field="slip">${options(Object.keys(slips).map(id => [id, `Liên ${id}`]), slip)}</select>
-          ${key('side', `Bánh ${labels[side]} · ${steps[side]}`, side === 1, `Đổi bánh, đang ở bánh ${labels[side]} nấc ${steps[side]}`)}</div>
+          ${key('side', `Bánh ${labels[side]} / ${steps[side]}`, side === 1, `Đổi bánh, đang ở bánh ${labels[side]} nấc ${steps[side]}`)}</div>
         <div class="reading">${esc(slips[slip])}</div>
         ${stepper('turn', 'nấc', center)}
         <div class="print-row"><input type="range" aria-label="Vị trí chữ" data-field="move" min="0" max="${source(state).length - 1}" value="${cursor}">${key('print', `In chữ ${to}`)}</div>
@@ -63,8 +63,8 @@ export function wheels({ input, results }) {
         state.cursor = wrap(state.cursor + 1, count);
       }
     },
-    status: state => `Chữ ${state.cursor + 1}/${source(state).length} · bánh ${labels[state.cursor % 2]}. In từng chữ hoặc gõ lời gốc.`,
-    summary: state => `Chữ ${state.cursor + 1}/${source(state).length} · ${labels[state.cursor % 2]}`,
+    status: state => `Chữ ${state.cursor + 1}/${source(state).length} / bánh ${labels[state.cursor % 2]}. In từng chữ hoặc gõ lời gốc.`,
+    summary: state => `Chữ ${state.cursor + 1}/${source(state).length} / ${labels[state.cursor % 2]}`,
     read: state => ({ slip: state.slip, steps: state.steps, plain: state.text.length === source(state).length ? plain(state) : '' }),
   };
 }

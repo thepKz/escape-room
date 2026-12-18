@@ -11,7 +11,7 @@ export function morseStrip({ input, track }) {
   function waveform(state, runs) {
     const { cursor, cuts, loop } = state;
     const run = runs[cursor];
-    const position = `${cursor + 1}/${count} · ${run.side} ${run.cells} ô · ${run.beats} nhịp`;
+    const position = `${cursor + 1}/${count} / ${run.side} ${run.cells} ô / ${run.beats} nhịp`;
     return `<div class="pulses" data-pick="run" data-drag="wave" aria-hidden="true">${runs.map(({ cells, side }, index) => `<i data-run="${index}" class="${side === 'im' ? 'quiet' : ''} ${cursor === index ? 'here' : ''} ${loop.includes(index) ? 'boundary' : ''}" style="flex:${Number(cells)}"></i>`).join('')}</div>
       <input type="range" data-field="cursor" aria-label="Đoạn xung" aria-valuetext="${esc(position)}" min="0" max="${count - 1}" value="${cursor}">
       <div class="row"><output>${esc(position)}</output>
@@ -38,8 +38,8 @@ export function morseStrip({ input, track }) {
       Array.isArray(state.cuts) && state.cuts.length === count && state.cuts.every(cut => gaps.includes(cut)) &&
       Array.isArray(state.loop) && [0, 2].includes(state.loop.length) && state.loop.every(index => valid(index, 0, count - 1)) &&
       Array.isArray(state.groups) && state.groups.length === 2 && state.groups.every(text => typeof text === 'string' && /^[A-Z0-9]{0,2}$/.test(text)),
-    clue: `${input.unit} ô/nhịp · 1 chấm · 3 gạch`,
-    reference: `<div class="paper"><b>Phiếu thử · ${esc(input.unit)} ô mỗi nhịp</b><p>Vết bút ở phần im. Tin: 1 chấm, 3 gạch. Nghỉ: 1 nối nét, 3 ngắt chữ, 7 ngắt cụm.</p></div>
+    clue: `${input.unit} ô/nhịp / 1 chấm / 3 gạch`,
+    reference: `<div class="paper"><b>Phiếu thử / ${esc(input.unit)} ô mỗi nhịp</b><p>Vết bút ở phần im. Tin: 1 chấm, 3 gạch. Nghỉ: 1 nối nét, 3 ngắt chữ, 7 ngắt cụm.</p></div>
       <p>Kéo trên xung để lặp một đoạn. Chọn Liền nét để gỡ dấu. Bảng mã cho phép chép hoặc xóa từng ký tự.</p>`,
     stop(box) {
       playing = false;

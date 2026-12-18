@@ -38,9 +38,9 @@ function counters({ wheels, range }, { count }) {
         ${times(period, index => `<path transform="rotate(${index * 360 / period})" d="M0 -34v-8"/>`)}
         <path transform="rotate(${target * 360 / period})" class="active" d="M-5 -48h10l-5 9z"/>
         <path transform="rotate(${value * 360 / period})" d="M0 7V-35" class="needle"/></svg>
-      ${zero} · <strong>${value}</strong> · ${target}</div>`;
+      ${zero} / <strong>${value}</strong> / ${target}</div>`;
   }).join('');
-  return strip('counters', wheelsView) + strip('readout', 'Đầu · Kim · Đích') +
+  return strip('counters', wheelsView) + strip('readout', 'Đầu / Kim / Đích') +
     dialRow(...['Trăm','Chục','Đơn vị'].map((title, index) => select(`digit:${index}`, title,
       index ? digits : digits.slice(Math.floor(range[0] / 100), Math.floor(range[1] / 100) + 1), +String(count)[index])));
 }
@@ -88,7 +88,7 @@ function echo(input, state, fields) {
   return strip('film', times(input.film.length, frame)) + dialRow(
     select('start', 'Ô đầu', fields.start, state.start), select('delay', 'Trễ', fields.delay, state.delay)) + dialRow(
     ...fields.letters.map((letters, index) => select(`letters:${index}`, `Nhóm ${index + 1}`, letters, state.letters[index],
-      letter => `${letter} ${input.codes[index][letter].replaceAll('.', '·').replaceAll('-', '−')}`)));
+      letter => `${letter} ${input.codes[index][letter].replaceAll('.', '•').replaceAll('-', '−')}`)));
 }
 
 const panels = {

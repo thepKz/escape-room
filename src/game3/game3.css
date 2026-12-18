@@ -84,6 +84,23 @@ main { width: min(92%, 1360px); margin: auto; padding: 20px 0; }
 .station { position: relative; isolation: isolate; }
 .station::before { content: ''; position: absolute; z-index: -1; inset: 0 -5vw; background: linear-gradient(90deg, transparent, #031020c9 7% 93%, transparent); }
 .mission button { padding: 0; border-radius: 50%; color: var(--ice); }
+.station .mission { flex-wrap:wrap; margin-bottom:10px; }
+.station .mission :is([data-tape],[data-mode]) { padding:7px 12px; border-radius:8px; font-size:.84rem; }
+.station .mission .lead14 { font:600 1rem/1.55 var(--font-ui); max-width:49ch; flex:1 1 22rem; }
+.station .out14, #app:has(.station) header [data-action=sound] { display:none; }
+.station.teach14 .scope { outline:3px solid var(--lamp); outline-offset:3px; }
+.station.teach14 .combs circle { fill:var(--lamp); }
+.station .bench .row { gap:8px; }
+.station #feedback,.station .target,dialog p { font-size:1rem; line-height:1.55; max-width:62ch; }
+.station .actions { gap:8px; }
+@media(max-width:680px) {
+  .station .mission .lead14,.station #feedback,.station .target,dialog p { font-size:.9375rem; }
+  #app .station { margin:auto auto 0; padding:10px 0 max(20px,env(safe-area-inset-bottom)); }
+  #app .station .mission { justify-content:flex-start; }
+  .station .mission [data-action=info] { margin-left:auto; }
+  #app .station.tune .bench { padding:16px 12px; }
+  .station .mission .lead14 { flex-basis:100%; }
+}
 .target, #pin { color: var(--lamp); font-weight: 600; padding-bottom: 10px; }
 .target:empty { display: none; }
 .tune .bench { padding-block: 14px; }

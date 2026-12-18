@@ -8,7 +8,7 @@ export function clocks({ input }) {
   const width = 24;
   const start = seconds(tower.bell) / 60 - 3;
   const minutes = value => seconds(value) / 60 - start;
-  const items = row => Object.entries(row).map(([event, value]) => `${labels[event]} ${value}`).join(' · ');
+  const items = row => Object.entries(row).map(([event, value]) => `${labels[event]} ${value}`).join(' / ');
   const marks = (row, offset) => Object.entries(row).map(([event, value]) => {
     const minute = minutes(value) - offset;
     const marker = row === tower || event === 'bell' ? `${labels[event]} ${value}` : labels[event];

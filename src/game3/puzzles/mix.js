@@ -16,8 +16,8 @@ export function mixer({ input, results }) {
   return {
     initial: { name: names[0], levels: { ...levels } },
     valid: state => names.includes(state.name) && state.levels && names.every(name => valid(state.levels[name], low, high)),
-    clue: `Nền · ${row(noise)}`,
-    reference: `<div class="paper"><b>Nền · ${esc(row(noise))}</b><p>Mỗi nấc cộng một hàng. Nấc âm trừ hàng ấy.</p>${names.map(name => `${esc(name)} : ${esc(row(tracks[name]))}`).join('<br>')}</div>`,
+    clue: `Nền / ${row(noise)}`,
+    reference: `<div class="paper"><b>Nền / ${esc(row(noise))}</b><p>Mỗi nấc cộng một hàng. Nấc âm trừ hàng ấy.</p>${names.map(name => `${esc(name)} : ${esc(row(tracks[name]))}`).join('<br>')}</div>`,
     render(state) {
       const sums = totals(tracks, state.levels, noise);
       return `<div class="mixing"><div class="meters ${sums.every((value, index) => value === target[index]) ? 'zero' : ''}">

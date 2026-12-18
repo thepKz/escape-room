@@ -9,7 +9,7 @@
       "title": "Giữa hai bờ nhiễu",
       "requires": [],
       "minutes": 5,
-      "prompt": "Ghim hai bờ của Sáo Nâu, đặt kim vào giữa và ghi tần số thật.",
+      "prompt": "Bạn chạm hai đỉnh sóng rồi xoay núm cho vạch vàng nằm giữa. Số nào mới đúng là sóng của tàu?",
       "rules": "Mặt số lệch đều. Hai bờ cách nhau đúng độ rộng thẻ, mang số răng trái rồi phải như hình. Chỉ tần số thật mới được tra danh bạ.",
       "input": {
         "dialRange": [600, 660],
@@ -22,7 +22,7 @@
       },
       "answer": {"edges": [616,628], "dial": 622, "actual": 618},
       "hints": [
-        "Đừng săn đỉnh to nhất. Thẻ tàu vẽ hai bờ, ở giữa mới là chỗ nghe.",
+        "Nhìn số đỉnh nhọn trong mỗi cụm nhé. Bên trái cần hai đỉnh, bên phải cần ba.",
         "Hai cặp đúng răng là 616–628 và 634–646. Mặt số chỉ cao hơn số thật 4.",
         "Ghim 616 và 628, vặn đến 622. Ghi 618 kHz vào sổ. Cặp kia cho 636, không có trong danh bạ."
       ],
@@ -34,7 +34,7 @@
       "title": "Chữ nằm ở chỗ im",
       "requires": ["T1"],
       "minutes": 6,
-      "prompt": "Chọn cực mang tin, chia bốn ký tự Morse và chép hai cụm vào thẻ.",
+      "prompt": "Bạn thử đổi bên để đọc tiếng ngắn và dài. Tách bốn chữ rồi ghi thành hai cụm nhé.",
       "rules": "Bút thử để vết ở phần im. Dải cắt sát hai đầu tin, xen kẽ im và rè, bắt đầu im. Độ dài tính bằng ô. Chia cho số ô mỗi nhịp trước khi tra bảng.",
       "input": {
         "first": "im",
@@ -58,7 +58,7 @@
       "title": "Vết dây trên nỉ",
       "requires": ["T1"],
       "minutes": 7,
-      "prompt": "Khôi phục năm dây đầu đọc. Đừng bỏ qua những vết dây đè nhau.",
+      "prompt": "Bạn nối lại năm dây nhé. Nhìn xem dây nào từng nằm đè lên nhau.",
       "rules": "Hai dãy đều đọc từ trên xuống. Mỗi đầu dùng một lần. C thấp hơn A hai ổ. B và D kề nhau. E nằm trên D. Mỗi cặp dây đổi thứ tự giữa hai dãy tính một giao, kể cả khi nhiều dây cắt cùng chỗ.",
       "input": {
         "inputs": ["A","B","C","D","E"],
@@ -82,7 +82,7 @@
       "title": "Liên giấy không được đi",
       "requires": ["T2"],
       "minutes": 6,
-      "prompt": "Chọn đúng liên, đặt hai bánh rồi chép lời gốc của trạm.",
+      "prompt": "Bản giấy nào khớp với tin vừa nghe? Chọn nó rồi xoay hai bánh để đọc tin nhé.",
       "rules": "Cụm đầu trên thẻ là P và số liên. Hai chữ số cụm sau đặt lên bánh lẻ và chẵn. Máy ghi tiến; khi đọc phải lùi. Chỉ chữ cái chạy bánh, không đặt lại ở khoảng trắng hay dấu gạch. Bảng chữ quay vòng.",
       "input": {
         "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -102,7 +102,7 @@
       "title": "Dán từ mặt lưng",
       "requires": ["T3"],
       "minutes": 7,
-      "prompt": "Lắp đủ năm mẩu băng chính từ C đến D. Đặt chiều chạy của từng mẩu trước khi nghe.",
+      "prompt": "Bạn ghép năm đoạn băng từ C đến D nhé. Đoạn nào nghe ngược thì đảo lại.",
       "rules": "Lấy số ổ của C và D trên bảng dây làm mép đầu và cuối. Hai mép chạm nhau phải cùng số. Dấu + giữ chiều đang thấy, dấu − đảo cả mép và thứ tự tiếng. Mẩu còn mũi tên phải chạy xuôi.",
       "input": {
         "startPort":"C", "endPort":"D", "forward":"B",
@@ -128,7 +128,7 @@
       "title": "Hai lần 23:47",
       "requires": ["T4","T5"],
       "minutes": 6,
-      "prompt": "Trượt giấy đỏ trên trống giờ tháp. Chép giờ thật của ba sự kiện và khoảng từ im đến màn.",
+      "prompt": "Bạn kéo tờ giấy đỏ cho khớp giờ tháp. Từ lúc tàu im đến khi che đèn là mấy phút?",
       "rules": "Hai dải chạy cùng tốc độ. Dấu chuông và dấu kéo màn phải đồng thời khớp. Độ lệch là giờ đỏ trừ giờ tháp, tính bằng phút. Khoảng từ im đến màn tính theo chiều thời gian đi tới.",
       "input": {
         "offsetRange": [-10,10],
@@ -172,7 +172,7 @@
       "title": "Sáu giây bên kia phút",
       "requires": ["T6","T7"],
       "minutes": 6,
-      "prompt": "Ghim bốn khung thuộc cùng một bản gửi trên cuộn phụ, theo thứ tự đến.",
+      "prompt": "Bạn chọn bốn ảnh của cùng một lời nhắn. Ảnh nào đến trước thì đặt trước nhé.",
       "rules": "Dấu khởi phát trên phiếu máy tàu dùng giờ tháp. Các khung dùng giờ đỏ. Sau dấu đầu, cộng lần lượt ba khoảng giây từ trống chớp. Mỗi khung mang cặp lỗ vào, ra; lỗ ra khớp lỗ vào tiếp theo. Ghép cả hai đầu biên in trên hộp.",
       "input": {
         "startTower": "00:12:56", "firstHole": 1, "lastHole": 5,
@@ -203,7 +203,7 @@
       "title": "Phần trắng",
       "requires": ["T8"],
       "minutes": 7,
-      "prompt": "Đưa cả bốn vạch nền về đúng 0 để nghe người thứ tư.",
+      "prompt": "Bạn kéo cả bốn vạch về 0 nhé. Có tiếng người thứ tư không?",
       "rules": "Từng cần nhận số nguyên từ −2 đến +2. Một nấc cộng cả hàng in cạnh cần vào bốn mẫu nền đã ghim; nấc âm trừ hàng ấy. Không được cắt mất mẫu nào.",
       "input": {
         "range": [-2,2],

@@ -38,7 +38,7 @@ export function finale(shell, ended) {
         <button data-action="visit" data-id="decision" class="${complete ? '' : 'primary'}">Về bản sao</button>
         ${complete ? '<button id="epilogue" class="primary">Hậu truyện</button>' : ''}
       </div>
-      <p>Kết đầu: ${esc(label(firstEnding))} · Đã xem ${seenEndings.length}/${endings.length}</p>
+      <p>Kết đầu: ${esc(label(firstEnding))} / Đã xem ${seenEndings.length}/${endings.length}</p>
       <button data-action="coast">Băng thứ hai</button>
       <button data-action="restart">Chơi lại</button>
     </article>`;

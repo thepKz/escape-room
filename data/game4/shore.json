@@ -6,44 +6,50 @@
     {
       "id":"C1", "difficulty":3, "title":"Hai mặt số", "image":"I03",
       "kind":"sync", "frames":["F10","F11"], "shore":["23:26","23:43"],
-      "task":"Hai máy chạy đều. Quy về giờ tháp.",
-      "fields":[["shift","Bờ cộng mấy phút?",[-8,-4,0,4,8]],["gap","Mộc trừ bờ (phút)"],["time","Màn kín",["23:39","23:43","23:47","23:51","23:55"]]],
+      "task":"So ba đồng hồ khi chuông reo. Lúc kéo màn, đồng hồ tháp chỉ mấy giờ?",
+      "example":"Máy chậm hai phút thì cộng hai phút vào giờ trên ảnh.",
+      "fields":[["shift","Giờ bờ cộng mấy phút?",[-8,-4,0,4,8]],["gap","Máy Mộc hơn bờ mấy phút?"],["time","Giờ tháp khi kéo màn",["23:39","23:43","23:47","23:51","23:55"]]],
       "hints":["Chuông thử chỉ kêu một lần. So ba đồng hồ ở cùng hàng.","Hiệu hai máy ở hàng chuông phải giữ nguyên ở hàng màn.","Máy bờ chậm bốn phút. Cộng bốn vào 23:43, đừng trừ như với phim của Mộc."],
       "trap":"Hai máy lệch ngược chiều.",
       "finding":"Máy bờ chậm 4 phút, máy Mộc nhanh 4. Hai dấu cách nhau 8 phút lại chỉ cùng một lần kéo màn."
     },
     {
-      "id":"C2", "difficulty":3, "title":"Số cạnh bị cắt", "image":"I25",
+      "id":"C2", "difficulty":3, "title":"Số ảnh bị cắt", "image":"I25",
       "kind":"teeth", "start":12, "stamp":"23:41", "step":8, "holes":[16,56], "cadence":1,
-      "task":"Tính số cạnh từ lỗ đầu mỗi khung.",
-      "fields":[["dark","Cạnh màn kín"],["launch","Cạnh rời bậc"],["minute","Rời lúc 23:… (tháp)"]],
-      "hints":["Số lỗ đo từ cùng một vạch, không đo từ ảnh ngay trước.","Chia độ dời cho tám rồi cộng số cạnh gốc. Một khung cách một phút.","B12 cộng bảy khung là B19. Máy in 23:48 khi đèn rời bậc; đổi sang giờ tháp."],
+      "task":"Đếm lỗ từ B12 để tìm số ảnh. Đổi giờ đèn rời bậc sang giờ tháp.",
+      "example":"Sau 24 lỗ là ba ảnh, tức ba phút sau.",
+      "fields":[["dark","Số ảnh khi kéo màn"],["launch","Số ảnh khi đèn rời bậc"],["minute","Đèn rời bậc lúc 23 giờ mấy phút?"]],
+      "hints":["Tính cả hai khoảng từ B12. Nhớ bù số phút máy bờ chạy chậm.","Cứ tám lỗ thì thêm một ảnh và một phút.","B12 thêm bảy ảnh là B19. Máy in 23:48 khi đèn rời bậc. Đổi sang giờ tháp nhé."],
       "trap":"Đừng đếm cả lỗ gốc.",
-      "finding":"Màn kín ở cạnh 14. Bảy bước phim sau cạnh 12, đốm nhỏ rời bậc lúc 23:52."
+      "finding":"Màn khép ở ảnh 14. Đến ảnh 19, đốm nhỏ rời bậc lúc 23:52."
     },
     {
       "id":"C3", "difficulty":3, "title":"Vết xé ngược", "image":"I26",
       "kind":"seam", "pieces":{"A":[5,2],"B":[1,7],"C":[5,1],"D":[8,2]}, "ends":[8,7],
-      "task":"Ghép mép trùng số từ 8 tới 7. Lật đúng một mảnh.",
-      "fields":[["order","Thứ tự (ABCD)","letters"],["reverse","Lật mảnh",["A","B","C","D"]],["join","Số ở mối giữa"]],
-      "hints":["Hai mép ngoài không được nối với mảnh nào khác.","Mảnh đầu kết thúc ở 2. Tìm mảnh cũng kết thúc ở 2.","Lật A thành 2–5. Từ mép 5 tìm tiếp tới 1, rồi 7."],
+      "task":"Ghép các đầu trùng số từ 8 đến 7. Lật đúng một đoạn phim.",
+      "example":"Đoạn kết thúc bằng 6 nối với đoạn bắt đầu bằng 6.",
+      "fields":[["order","Thứ tự bốn chữ cái","letters"],["reverse","Lật đoạn nào?",["A","B","C","D"]],["join","Số giữa đoạn hai và ba"]],
+      "hints":["Để 8 ngoài cùng bên trái và 7 ngoài cùng bên phải.","Đoạn đầu kết thúc ở 2. Tìm đoạn cũng kết thúc ở 2.","Lật A để 2 đứng trước 5. Từ 5 tìm tiếp tới 1, rồi 7."],
       "trap":"Lật đổi cả hai mép.",
       "finding":"D, A lật, C, B nối liền. Hai nửa dấu rửa khớp tại mép 5, dù mặt nhũ của A nằm dưới."
     },
     {
-      "id":"C4", "difficulty":4, "title":"Hạt bạc chồng", "image":"I04",
+      "id":"C4", "difficulty":4, "title":"Vòng tròn thừa", "image":"I04",
       "kind":"register", "base":[[2,3],[6,2],[10,5],[5,6]], "over":[[4,2],[8,1],[12,4],[9,6]],
-      "task":"Dịch vòng tròn trùng 3 tâm. Phải, xuống là dương.",
-      "fields":[["dx","Ngang",[-3,-2,-1,0,1,2,3]],["dy","Dọc",[-3,-2,-1,0,1,2,3]],["east","Vòng dư: cột"],["south","Hàng"]],
+      "task":"Dịch các vòng tròn cho ba chấm lọt đúng vào giữa ba vòng.",
+      "example":"Chọn ngang 3 để dịch sang phải ba ô.",
+      "reading":{"task":"Tìm vòng không có chấm. Nhìn số phía trên để đọc cột, bên trái để đọc hàng.","example":"Vòng dưới số 8 và ngang số 4 nằm ở cột 8, hàng 4."},
+      "fields":[["dx","Dịch ngang",[-3,-2,-1,0,1,2,3]],["dy","Dịch dọc",[-3,-2,-1,0,1,2,3]],["east","Cột của vòng trống"],["south","Hàng của vòng trống"]],
       "hints":["Lưới bắt đầu ở góc trên trái. Mỗi khoảng là một đơn vị.","Giữ nguyên tam giác rộng nhất. Dịch cả tấm, không xoay.","Dịch trái hai, xuống một. Đọc cột rồi hàng của vòng tròn không ôm tâm nào."],
       "trap":"Đọc vòng dư sau khi dịch.",
       "finding":"Ba hạt bạc trùng. Vòng ở cột 7 hàng 7 chỉ có trên bản in, không được tính thành đèn thứ ba."
     },
     {
-      "id":"C5", "difficulty":4, "title":"Hai lớp nhũ", "image":"I13",
+      "id":"C5", "difficulty":4, "title":"Độ sáng khi in", "image":"I13",
       "kind":"expose", "patches":[[6,3,11],[9,6,15],[12,8,20],[15,10,25],[18,13,31]], "fog":2, "min":6, "max":19,
-      "task":"Trừ nền ở cả hai ô. Giữ chi tiết kho và tháp.",
-      "fields":[["seconds","Phơi (giây)",[6,9,12,15,18]],["low","Kho đã trừ"],["high","Tháp đã trừ"]],
+      "task":"Thử từng số giây. Trừ độ sáng nền ở cả kho và tháp rồi so với giới hạn.",
+      "example":"Nếu kho đo được 13, nền là 2 thì ghi 11.",
+      "fields":[["seconds","In mấy giây?",[6,9,12,15,18]],["low","Kho sau khi trừ"],["high","Tháp sau khi trừ"]],
       "hints":["Đổi thời gian phơi để đọc từng cặp số thô.","Cả hai giới hạn áp dụng sau khi trừ nền bạc. Dấu bằng vẫn đạt.","Chín giây mất kho, mười lăm giây cháy tháp. Trừ hai trên cả hai ô ở nấc giữa."],
       "trap":"Giới hạn tính sau trừ nền.",
       "finding":"Phơi 12 giây giữ được cả hai ô. Viền đỉnh tháp không bị mất vì in quá tay."
@@ -51,8 +57,9 @@
     {
       "id":"C6", "difficulty":4, "title":"Quãng đen dài", "image":"I14",
       "kind":"pulse", "gaps":[1,6,1,1,3,3], "split":3,
-      "task":"Đọc vòng. Mở nhóm sau tối dài nhất.",
-      "fields":[["first","Chớp đầu số"],["pattern","Số chớp mỗi nhóm",["123","132","213","231","312","321"]],["span","Tổng tối nội vòng (mm)"]],
+      "task":"Bắt đầu sau khoảng tối dài nhất. Đếm chớp theo nhóm rồi cộng các khoảng tối còn lại.",
+      "example":"Hai chớp, nghỉ, hai chớp, nghỉ, một chớp thì ghi 221.",
+      "fields":[["first","Bắt đầu ở chớp số mấy?"],["pattern","Số chớp từng nhóm",["123","132","213","231","312","321"]],["span","Tổng số milimét còn lại"]],
       "hints":["Đo trên giấy, không suy ra số giây. Số đo sau chớp cuối nối vòng về đầu.","Bắt đầu ở chớp thứ ba. Quãng ba milimét ngăn nhóm vẫn tính vào tổng.","Đếm 3, 1, 2. Cộng mọi quãng trừ sáu milimét ngăn hai chu kỳ."],
       "trap":"Dải bị cắt giữa chu kỳ.",
       "finding":"Sau quãng tối dài là 3–1–2, không phải 2–3–1. Đó là nhịp đèn thấp ở Bậc Tây."
@@ -60,8 +67,10 @@
     {
       "id":"C7", "difficulty":4, "title":"Đèn rời cọc", "image":"I02",
       "kind":"track", "base":[[3,1],[11,2],[5,4],[6,6]], "over":[[2,3],[10,4],[4,6],[9,7]], "edges":[18,21],
-      "task":"Khớp hai cọc trên và đèn đứng.",
-      "fields":[["dx","Ngang",[-3,-2,-1,0,1,2,3]],["dy","Dọc",[-3,-2,-1,0,1,2,3]],["travel","Đèn đi phải (ô)"],["minute","B21 23:… tháp"]],
+      "task":"Dịch các vòng cho khớp với hai cọc phía trên và đèn đứng yên.",
+      "example":"Chọn dọc 3 để dịch xuống ba ô.",
+      "reading":{"task":"Đếm số ô từ chấm lẻ sang vòng trống. Tính giờ tháp khi chụp B21.","example":"Từ cột 2 sang cột 8 là đi sáu ô sang phải."},
+      "fields":[["dx","Dịch ngang",[-3,-2,-1,0,1,2,3]],["dy","Dịch dọc",[-3,-2,-1,0,1,2,3]],["travel","Đèn sang phải mấy ô?"],["minute","B21 lúc 23 giờ mấy phút?"]],
       "hints":["Vòng là ảnh sau. Như bàn hạt bạc, phải và xuống là dương.","Căn hai cọc trước, kiểm tra đèn cố định rồi mới so hai dấu còn dư.","Dịch phải một, lên hai. So cột 6 với 10. B19 là 23:52; B21 muộn hơn hai phút."],
       "trap":"Trừ cả độ rung máy.",
       "finding":"Đốm thứ hai đã đi sang phải bốn ô khi tàu đổi hướng. Đốm ở bậc vẫn đứng yên."
@@ -69,17 +78,19 @@
     {
       "id":"C8", "difficulty":5, "title":"Bản in vay giờ", "image":"I27",
       "kind":"receipt", "rows":{"A":[13,"23:50",3],"B":[16,"23:45",1],"C":[19,"23:56",5],"D":[21,"23:58",9]}, "mod":10,
-      "task":"Dấu: số cuối của cạnh cộng phút Mộc.",
-      "fields":[["fake","Phiếu tráo",["A","B","C","D"]],["correct","Mộc 23:…"],["seal","Dấu sửa"]],
-      "hints":["B14 trùng F11, tức 23:51 theo máy Mộc. Mỗi cạnh cách một phút.","Kiểm tra giờ trước, không dựa vào dấu. Phiếu giả đã mượn giờ máy bờ.","B16 đi sau B14 hai phút. Cộng 16 vào phút 53 rồi chỉ lấy hàng đơn vị."],
+      "task":"Tìm phiếu sai giờ. Dấu là chữ số cuối khi cộng số ảnh với phút máy Mộc.",
+      "example":"Ảnh 30 chụp lúc 23 giờ 12. Tổng là 42 nên dấu là 2.",
+      "fields":[["fake","Phiếu nào sai?",["A","B","C","D"]],["correct","Máy Mộc chỉ 23 giờ mấy phút?"],["seal","Số đúng trên dấu"]],
+      "hints":["B14 trùng F11, tức 23:51 theo máy Mộc. Mỗi ảnh cách một phút.","Kiểm tra giờ trước, không dựa vào dấu. Phiếu giả đã mượn giờ máy bờ.","B16 đi sau B14 hai phút. Cộng 16 vào phút 53 rồi chỉ lấy hàng đơn vị."],
       "trap":"Dấu phải tính lại theo giờ Mộc.",
       "finding":"B mượn giờ bờ 23:45. Sửa thành 23:53, dấu 9. Chưa biết ai tráo."
     },
     {
       "id":"C9", "difficulty":5, "title":"Một đêm, hai ngày", "image":"I05",
       "kind":"midnight", "date":14, "stamp":"23:58", "frame":"F17", "rinse":7,
-      "task":"Giờ tháp. Giả sử ngâm từ lúc chụp ảnh bờ.",
-      "fields":[["date","Ngày ảnh bờ",[14,15]],["minute","Phút qua nửa đêm"],["wait","Đợi sau ngâm (phút)"]],
+      "task":"Đổi cả hai giờ sang giờ tháp. Ngâm phim ngay khi chụp ảnh bờ thì đợi bao lâu?",
+      "example":"Hai ảnh cách nhau 20 phút, ngâm hết 7 phút thì đợi thêm 13 phút.",
+      "fields":[["date","Ngày chụp ở bờ",[14,15]],["minute","Mấy phút sau nửa đêm?"],["wait","Đợi thêm mấy phút tới F17?"]],
       "hints":["Ngày in là ngày của máy, không phải ngày thật. Cộng bù trước khi tách ngày.","F17 là ảnh của Mộc. Trừ bốn phút ở cuộn đó, không phải ở cuộn bờ.","Ảnh bờ lúc 00:02, F17 lúc 00:36. Bớt bảy phút ngâm khỏi khoảng cách."],
       "trap":"Hai cuộn qua ngày khác lúc.",
       "finding":"Dấu 14/11 cuối cuộn bờ thật ra đã qua nửa đêm. Không có thêm một ngày chờ rửa."
@@ -87,8 +98,9 @@
     {
       "id":"C10", "difficulty":5, "title":"Ký lại phiếu", "image":"I25",
       "kind":"audit", "red":"23:47", "edge":19, "falseEdge":16,
-      "task":"Quy về tháp. Đếm từ im tiếng tới đèn rời bậc.",
-      "fields":[["silent","Im 23:…"],["black","Màn sau im (phút)"],["launch","Rời sau im (phút)"],["seal","Dấu sửa B16"]],
+      "task":"Theo giờ tháp, sau khi mất tiếng bao lâu thì màn khép, bao lâu thì đèn rời bậc?",
+      "example":"Mất tiếng lúc 22 giờ, màn khép lúc 22 giờ 06 thì ghi 6 phút.",
+      "fields":[["silent","Mất tiếng lúc 23 giờ mấy phút?"],["black","Mấy phút sau thì màn khép?"],["launch","Mấy phút sau thì đèn rời bậc?"],["seal","Số đúng trên dấu B16"]],
       "hints":["Đỏ cùng giờ với Mộc, không cùng máy bờ. Hai nhãn 23:47 chỉ hai biến cố.","Lùi đỏ bốn phút. B14 là màn kín. B19 muộn hơn năm phút.","Lấy 23:43 làm gốc, so với 23:47 và 23:52. Dấu B16 là số cuối của 16 cộng 53."],
       "trap":"Không lấy giờ đỏ làm giờ tháp.",
       "finding":"Kênh chính im trước khi kéo màn bốn phút, trước khi đèn rời bậc chín phút."

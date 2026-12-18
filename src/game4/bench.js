@@ -28,11 +28,18 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   const help = mission();
   top.after(help.strip);
   const heading = () => `<h2 tabindex="-1">${campaign.level.title}</h2>`;
+  const updateHelp = () => {
+    const level = campaign.level;
+    const { dx, dy } = campaign.values;
+    const step = level.reading && dx && dy ? level.reading : level;
+    const task = content.querySelector('.bench-task');
+    if (task) task.textContent = step.task;
+    help.update({ goal: content.querySelector('form') ? level.title.toLocaleLowerCase('vi') : '', hint: level?.hints?.[0],
+      task:diagnose && step.task, example:step.example, target:diagnose && (() => content.querySelector('.bench-evidence')) });
+  };
   const mount = html => {
     content.innerHTML = html;
-    const level = campaign.level;
-    help.update({ goal: content.querySelector('form') ? level.title.toLocaleLowerCase('vi') : '', hint: level?.hints?.[0],
-      task:diagnose && 'Bạn đọc bảng bên cạnh rồi điền các ô theo thứ tự nhé.', target:diagnose && (() => content.querySelector('.bench-evidence')) });
+    updateHelp();
     desk.scrollTop = 0;
     const target = content.querySelector('form') ? content.querySelector('[data-entry]') : content.querySelector('h2');
     target?.focus({ preventScroll:true });
@@ -51,14 +58,14 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   function render() {
     const { level, state, values } = campaign;
     const used = state.hints[level.id] || 0;
-    const previous = state.index ? button('prev', icons.back + '<span>Trước</span>') : '';
+    const previous = state.index ? button('prev', diagnose ? 'Quay lại' : icons.back + '<span>Trước</span>') : '';
     const notes = level.sheet ? button('sheet', icons.note + 'Sổ') : '';
     const last = state.index === book.levels.length - 1;
     const sheet = campaign.reviewing ? `<p class="bench-finding">${level.finding}</p>
-      <div class="bench-row">${previous}${button(last ? 'finish' : 'next', last ? 'Tổng kết' : 'Tiếp' + icons.arrow, true)}</div>` :
+      <div class="bench-row">${previous}${button(last ? 'finish' : 'next', last ? 'Tổng kết' : diagnose ? 'Màn sau' : 'Tiếp' + icons.arrow, true)}</div>` :
       `<form><p class="bench-task" aria-live="polite">${level.task}</p>
        <div class="bench-fields">${level.fields.map(field => control(field, values[field[0]])).join('')}</div>
-       <div class="bench-row">${previous}${button('hints', `${icons.bulb}Gợi ý ${used}/3`)}<button class="btn primary" type="submit">Kiểm tra</button></div></form>`;
+       <div class="bench-row">${previous}${button('hints', diagnose ? 'Gợi ý' : `${icons.bulb}Gợi ý ${used}/3`)}<button class="btn primary" type="submit">Kiểm tra</button></div></form>`;
     mount(`<div class="bench-layout"><div class="bench-evidence">${evidence(level, values)}</div>
       <div class="bench-sheet">${progress()}<div class="bench-rank">${state.index + 1}/${book.levels.length} / D${level.difficulty}${notes}</div>${heading()}${sheet}</div></div>`);
   }
@@ -116,7 +123,7 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
     if (!campaign.edit(dataset.entry, value)) return;
     const task = content.querySelector('.bench-task');
     task.classList.remove('wrong');
-    task.textContent = campaign.level.task;
+    updateHelp();
     const scene = content.querySelector('.bench-evidence');
     const updated = evidence(campaign.level, campaign.values);
     if (scene.innerHTML !== updated) scene.innerHTML = updated;

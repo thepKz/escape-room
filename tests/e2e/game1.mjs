@@ -9,7 +9,8 @@ export default async function play(ui) {
   const state = () => saved('game1:state');
   const nav = name => hit(`button[data-page="${name}"]`);
   const field = (name, value) => name === 'time' ? fill('input[name=time]', value) : choose(`select[name=${name}]`, value);
-  await open('#app[data-page=intro]');
+  await open('#app[data-page=desk]');
+  assert.equal(await find('.all-docs [role=option]').count(), 14);
   await firstLoad?.();
   await hit('#case-switch');
   assert.ok(await find('button[data-case="bac-tay"]').isDisabled());

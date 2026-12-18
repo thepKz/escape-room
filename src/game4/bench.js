@@ -1,3 +1,4 @@
+import { mission, feedback } from '../shared/mission.js';
 import { dockSafety } from '../shared/safety.js';
 import { icons } from '../shared/icons.js';
 import { esc } from './ui-tools.js';
@@ -24,11 +25,16 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   app.after(desk);
   const content = desk.querySelector('.bench-body');
   const top = desk.querySelector('.bench-bar');
+  const help = mission();
+  top.after(help.strip);
   const heading = () => `<h2 tabindex="-1">${campaign.level.title}</h2>`;
   const mount = html => {
     content.innerHTML = html;
+    const level = campaign.level;
+    help.update({ goal: content.querySelector('form') ? level.title.toLocaleLowerCase('vi') : '', hint: level?.hints?.[0] });
     desk.scrollTop = 0;
-    content.querySelector('h2').focus({ preventScroll:true });
+    const target = content.querySelector('form') ? content.querySelector('[data-entry]') : content.querySelector('h2');
+    target?.focus({ preventScroll:true });
   };
   function page(title, message, actions) {
     mount(`<div class="bench-page"><h2 tabindex="-1">${title}</h2><p>${message}</p><div class="bench-row">${actions}</div></div>`);
@@ -36,7 +42,7 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   function finish() {
     const { done, total } = campaign.progress();
     const { hints, mistakes } = campaign.state;
-    page(`${done}/${total} màn`, `${book.ending}</p><p>${sum(hints)} gợi ý · ${sum(mistakes)} lần sai`,
+    page(`${done}/${total} màn`, `${book.ending}</p><p>${sum(hints)} gợi ý / ${sum(mistakes)} lần sai`,
       button('review', 'Xem lại') + '<a class="btn primary" href="index.html">Về trang chính</a>');
   }
   const progress = () => `<div class="bench-progress">${book.levels.map((level, index) =>
@@ -53,7 +59,7 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
        <div class="bench-fields">${level.fields.map(field => control(field, values[field[0]])).join('')}</div>
        <div class="bench-row">${previous}${button('hints', `${icons.bulb}Gợi ý ${used}/3`)}<button class="btn primary" type="submit">Kiểm tra</button></div></form>`;
     mount(`<div class="bench-layout"><div class="bench-evidence">${evidence(level, values)}</div>
-      <div class="bench-sheet">${progress()}<div class="bench-rank">${state.index + 1}/${book.levels.length} · D${level.difficulty}${notes}</div>${heading()}${sheet}</div></div>`);
+      <div class="bench-sheet">${progress()}<div class="bench-rank">${state.index + 1}/${book.levels.length} / D${level.difficulty}${notes}</div>${heading()}${sheet}</div></div>`);
   }
 
   function showHint(number) {
@@ -116,10 +122,11 @@ export function mountBench(campaign, { firstTitle, firstHeader, evidence, report
   });
   desk.addEventListener('submit', event => {
     event.preventDefault();
-    if (campaign.submit()) render();
+    if (campaign.submit()) { feedback('Đúng rồi'); render(); }
     else {
       const task = content.querySelector('.bench-task');
       task.textContent = campaign.level.trap;
+      feedback(task.textContent, false);
       task.classList.add('wrong');
       content.querySelector('[data-entry]').focus();
     }

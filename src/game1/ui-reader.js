@@ -1,13 +1,36 @@
 import { button, el, fold, ico, row, text } from './dom.js';
 import { faceImage, image, portrait } from './board.js';
 
+import { nextStep } from './next.js';
+import trailPhotos from '../../data/game1/traces.json' with { type:'json' };
+
+function followTrail(ui) {
+  ui.message('Dấu vết dừng ở đâu?', [text('Nhìn lại ba cặp ảnh: xích và tay vịn, hai bậc có dấu giày, xích bến và mảnh vải.')], [
+    ['Xem lại', () => trail(ui)],
+    ['Trên tàu', () => ui.message('Chưa chắc đâu', [text('Ảnh chỉ cho thấy chiếc thuyền ở bến. Bạn chưa thấy ai bước lên cả.')], [['Thử lại', () => followTrail(ui), true]])],
+    ['Ở Bậc Tây', () => ui.message('Đúng rồi', [text('Bạn lần được đường ra bến. So hai dấu gót để biết đôi giày ấy có phải của Minh không.')], [['So đế giày', () => ui.openDoc('D01', 'D01.d'), true]])],
+  ]);
+}
+
+function trail(ui, index = 0) {
+  const item = trailPhotos[index];
+  const actions = [['Đóng ảnh']];
+  if (index) actions.push(['Ảnh trước', () => trail(ui, index - 1)]);
+  actions.push(index < trailPhotos.length - 1 ? ['Ảnh tiếp', () => trail(ui, index + 1), true] :
+    ['Lần theo dấu', () => followTrail(ui), true]);
+  ui.message(item.title + ' (' + (index + 1) + '/6)', [
+    el('img', { className:'trace', 'data-blood':item.blood, src:image(item.photo), alt:item.title }),
+    text(item.caption),
+  ], actions, 'trail');
+}
+
 const toolIcons = { uv: 'uv', lens: 'lens', read: 'book', overlay: 'layers' };
 const traces = {
-  tear: 'Góc giấy đã tách khỏi bìa.', uv: 'Lớp than hiện ngược dưới đèn. Mũi tên chỉ sang mặt bên kia.',
-  unfold: 'Đã mở nếp. Còn một lớp bên dưới.', flip: 'Mặt sau có vệt rất mảnh.',
+  tear: 'Đã tách góc.', uv: 'Lật lại để đọc chữ ngược.',
+  unfold: 'Mở tiếp lớp dưới.', flip: 'Soi vết.',
 };
 const faceNames = { front: 'Trước', back: 'Sau', fold: 'Nếp', page: 'Kẹp' };
-const verbs = { lens:'Soi kính', read:'Đọc', uv:'Soi UV', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };
+const verbs = { lens:'Soi kính', read:'Đọc', uv:'Soi đèn tím', flip:'Lật', unfold:'Mở nếp', tear:'Tách góc' };
 
 export function note(ui, id) {
   return el('textarea', { rows: 3, maxLength: 3000, 'aria-label': `Ghi chú ${id}`,
@@ -19,10 +42,10 @@ export function pinButton(ui, id) {
   const { pin } = ui.store.state;
   if (ui.store.game.ended(ui.store.state)) return null;
   if (pin && pin !== id) return button([ico('thread'), `Nối với ${pin}`], () => ui.go('thread', { to: id }), 'minor');
-  return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim nối'], () => {
+  return button([ico('pin'), pin ? 'Bỏ ghim' : 'Ghim'], () => {
     ui.store.send('pin', { id: pin ? '' : id });
     ui.refresh();
-    ui.toast(pin ? 'Đã bỏ ghim.' : `Đã ghim ${id}. Chọn đầu kia trong sổ hoặc Nối chỉ.`);
+    ui.toast(pin ? 'Đã bỏ ghim.' : `Đã ghim ${id}. Chọn đầu kia trong sổ hoặc Nối ý.`);
   }, 'minor', { 'aria-pressed': pin === id });
 }
 
@@ -50,13 +73,23 @@ function region(ui, id) {
       store.send('act', { id, action });
       ui.refresh(id);
       if (store.state.chills.length > state.chills.length) ui.chill(store.state.chills.at(-1));
-      else if (!nextAction(store.state, id)) ui.toast(`${id} đã vào sổ.`);
+      else if (!nextAction(store.state, id)) {
+        if (state.view.point === id && store.active === 'lam-dao') {
+          const next = nextStep(ui);
+          const lines = point.text.match(/[^.!?]+[.!?]*\s*/gu) ?? [point.text];
+          const full = point.text.length <= 130;
+          const excerpt = full ? point.text : lines[0];
+          const rest = point.text.slice(excerpt.length).trim();
+          ui.message('Đã lưu ' + id, [text(excerpt), ...(rest ? [fold('Đọc thêm', text(rest))] : [])],
+            [['Xem lại'], [next.label, next.act, true]]);
+        } else ui.toast('Đã lưu ' + id);
+      }
     }, 'operate', { 'data-act': action, 'data-hit': id, title:dossier.actions[action] }));
     return region;
   }
   const writing = actions.includes('hands') || id.startsWith('D01') ? 'hand' : 'typed';
   const reading = fold(marked ? 'Đã gạch' : 'Đọc', text(point.text, `${writing}${marked ? ' marked' : ''}`));
-  if (!ended(state)) reading.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch dòng', () => {
+  if (!ended(state)) reading.append(row(pinButton(ui, id), button(marked ? 'Bỏ gạch' : 'Gạch', () => {
     store.send('mark', { id });
     ui.refresh(id);
   }, 'minor', { 'aria-pressed': marked })));
@@ -76,14 +109,15 @@ export function reader(ui, view) {
   const person = face.id === 'front' && watch.get(doc.id);
   const sheet = el('article', { className: `paper ${face.id} ${doc.clock}`, 'data-paper': doc.id },
     person && el('header', {}, portrait(person, true)),
-    fold('Xuất xứ', el('strong', {}, face.label), text(doc.date ? `${doc.author} · ${doc.date.split('-').reverse().join('/')} · ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} · ${doc.time}`, 'byline'),
+    fold('Đọc thêm', el('strong', {}, face.label), text(doc.date ? `${doc.author} / ${doc.date.split('-').reverse().join('/')} / ${doc.time} ${doc.clock === 'red' ? 'đỏ' : 'tháp'}` : `${doc.author} / ${doc.time}`, 'byline'),
       el('small', {}, doc.type), face.id === 'front' && text(doc.summary, 'hand')),
     (photo || (doc.id === 'D13' && face.id === 'front')) && el('div', { className:'print-frame' },
-      el('img', { src: art, alt: `${doc.title} · ${face.label}`, loading: 'lazy', decoding: 'async' })),
+      el('img', { src: art, alt: `${doc.title} / ${face.label}`, loading: 'lazy', decoding: 'async' })),
     face.prints && el('div', { className: 'prints' }, face.prints.map(({ imageId, alt }) =>
       el('img', { src: image(imageId), alt, decoding: 'async' }))),
+    doc.id === 'D14' && button('Theo vết máu', () => trail(ui), 'operate', { 'data-trail':true }),
     face.pointIds.map(id => region(ui, id)),
-    !face.pointIds.length && button('Xem mặt ghi hướng', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));
+    !face.pointIds.length && button('Xem hướng đi', () => ui.openDoc(doc.id, 'D14.a'), 'operate'));
   if (!photo && doc.id !== 'D13') sheet.style.setProperty('--image', `url("${art}")`);
   const { state } = ui.store;
   return [

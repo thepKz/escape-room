@@ -21,7 +21,7 @@
       "reading": "Có người chép thêm sau ca. So chỗ ngắt nét với lời khai thứ ba."
     },
     {
-      "id": "M02", "game": 1, "level": "L1", "minPlayMin": 27, "ambiguous": false,
+      "id": "M02", "blood": true, "game": 1, "level": "L1", "minPlayMin": 27, "ambiguous": false,
       "trigger": { "event": "photo:magnified", "imageId": "g1-photo-boat-deck", "minZoom": 3 },
       "visual": "Ảnh chuyến thay ca cũ ghi bốn người. Sau cột buồm còn một bóng thứ năm quay lưng. Không khoanh bóng; con trỏ lướt qua chậm đi 20%.",
       "audio": "Không thêm âm thanh.",
@@ -29,7 +29,7 @@
       "reading": "Hoá đơn nhiên liệu có phần người đi thế ca. Đây không phải chuyến ba người của Sáo Nâu đêm bão."
     },
     {
-      "id": "M03", "game": 1, "level": "L2", "minPlayMin": 41, "ambiguous": true,
+      "id": "M03", "blood": true, "game": 1, "level": "L2", "minPlayMin": 41, "ambiguous": true,
       "trigger": { "event": "uv:on", "docId": "D09", "region": "bottomMargin" },
       "visual": "Mép điện báo nổi chín lần ‘đừng thưa’ dưới đèn tím. Mỗi lần chữ nhỏ đi 8%. Tắt UV thì mất.",
       "audio": "Một tiếng hú trầm, dài 1,2 giây [gió hú khe cửa].",
@@ -45,7 +45,7 @@
       "reading": "Giờ thu khớp lúc có người gõ cửa phòng lấy lời khai. Nhịp lại giống dòng ghi muộn trong sổ."
     },
     {
-      "id": "M05", "game": 1, "level": "L2", "minPlayMin": 76, "ambiguous": false,
+      "id": "M05", "blood": true, "game": 1, "level": "L2", "minPlayMin": 76, "ambiguous": false,
       "trigger": { "event": "timeline:pinned", "time": "23:47", "first": true },
       "visual": "Kim giây đồng hồ góc bàn đứng 8 giây rồi chạy tiếp từ chỗ cũ. Đèn bàn hạ 6% trong 2 giây.",
       "audio": "[Tiếng tích tắc ngừng] đúng 8 giây rồi trở lại.",

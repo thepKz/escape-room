@@ -31,7 +31,7 @@
       "faces": [
         { "id": "front", "label": "Tờ điểm danh", "imageId": "g1-tex-form-report", "pointIds": ["D02.a", "D02.c"],
           "prints": [{ "imageId": "g1-photo-mess-table", "alt": "Bàn ăn ở trạm lúc điểm danh" }, { "imageId": "g1-obj-cassette", "alt": "Băng chờ khô, chưa nghe" }] },
-        { "id": "fold", "label": "Bản báo chèn · Sáo Nâu", "imageId": "g1-mau-in", "pointIds": ["D02.b"],
+        { "id": "fold", "label": "Bản báo chèn / Sáo Nâu", "imageId": "g1-mau-in", "pointIds": ["D02.b"],
           "prints": [{ "imageId": "g1-anh-tau-ca", "alt": "Tàu cá ở bến" }, { "imageId": "g1-portrait-hai", "alt": "Ngư dân trên Sáo Nâu, không thuộc ca trực" }] }
       ]
     },
@@ -86,7 +86,7 @@
       "id": "D09", "short": "Phao", "group": "Bàn kẻ luồng",
       "x": 500, "y": 1348, "w": 455, "h": 285, "rotation": -3.6, "z": 3,
       "faces": [
-        { "id": "front", "label": "Liên chòi nhìn", "imageId": "g1-tex-form-telegram", "pointIds": ["D09.a"] },
+        { "id": "front", "label": "Phiếu chòi canh", "imageId": "g1-tex-form-telegram", "pointIds": ["D09.a"] },
         { "id": "fold", "label": "Tai sổ nhận", "imageId": "g1-tex-ledger", "pointIds": ["D09.b", "D09.c"] }
       ]
     },
@@ -118,10 +118,10 @@
       ]
     },
     {
-      "id": "D06", "short": "Liên giấy", "group": "Lời khai",
+      "id": "D06", "short": "Mộc", "group": "Lời khai",
       "x": 1246, "y": 98, "w": 360, "h": 510, "rotation": 2, "z": 9,
       "faces": [
-        { "id": "front", "label": "Ô đếm liên", "imageId": "g1-tex-notebook", "pointIds": ["D06.a"],
+        { "id": "front", "label": "Số phiếu", "imageId": "g1-tex-notebook", "pointIds": ["D06.a"],
           "prints": [{ "imageId": "g1-photo-fuel-store", "alt": "Kho dầu của trạm" }] },
         { "id": "fold", "label": "Nếp thứ hai", "imageId": "g1-tex-notebook", "pointIds": ["D06.b"] },
         { "id": "back", "label": "Lề lưng", "imageId": "paper-aged", "pointIds": ["D06.c"] }

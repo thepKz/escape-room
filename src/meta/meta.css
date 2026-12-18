@@ -234,3 +234,12 @@ body #safety-root .sf-dlg { margin: auto; }
   #safety-root { text-align: right; }
   body #safety-root .sf-btn { font-size: .8rem; border: 0; padding-inline: 7px; }
 }
+
+body > .mission { position:sticky; top:0; z-index:5; margin-inline:auto; padding-inline:5%; }
+#desk p { max-width:60ch; line-height:1.6; font-size:1rem; }
+#desk .action, #desk .ready:first-of-type:not(:has(svg + svg)) { background:var(--action); color:var(--on-action); }
+.top .sf-btn span { display:none; }
+#desk .serial { display:none; }
+
+body .top, #desk .games { gap:8px; }
+.drawers .drawer ~ .drawer { margin-top:8px; }

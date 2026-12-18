@@ -5,7 +5,7 @@ export const TOOL_META = {
   zoom: { label: 'Hạt bạc', key: '+ / -', icon: 'lens' },
   negative: { label: 'Âm bản', key: 'N', icon: 'uv' },
   redlight: { label: 'Đèn đỏ', key: 'R', icon: 'bulb' },
-  overlay: { label: 'Chồng khung', key: 'O', icon: 'thread' },
+  overlay: { label: 'So hai ảnh', key: 'O', icon: 'thread' },
   shadowRuler: { label: 'Thước bóng', key: 'M', icon: 'fit' },
   angleRuler: { label: 'Thước góc', key: 'G', icon: 'fit' },
   counter: { label: 'Bộ đếm', key: 'C', icon: 'list' },
@@ -17,12 +17,12 @@ export const MARK_MAX = { shadowRuler: 2, angleRuler: 3, counter: 99 };
 export const levelTools = level => level.tools.filter(tool => TOOL_META[tool]);
 
 export const prompts = {
-  M1:'Xếp theo thứ tự chụp.', M2:'Đổi giờ trên dấu in sang giờ tháp.',
-  M3:'Cửa sổ kho sáng ở khung nào?', M4:'Giữ tối ≥ 70%, cháy sáng ≤ 15%.',
-  M5:'Căn ba mốc rồi tìm vệt lệch.', M6:'So vòm chân và mép gót giày.',
+  M1:'Chạm ảnh chụp trước tiên.', M2:'Đổi giờ trên dấu in sang giờ tháp.',
+  M3:'Cửa sổ kho sáng ở khung nào?', M4:'Giữ 70% vùng tối, để trắng tối đa 15%.',
+  M5:'So ba mốc, xem chỗ nào lệch.', M6:'So vòm chân và mép gót giày.',
   M7:'Yên muốn rửa chung hai ảnh nào?', M8:'Gót nào in sau?',
   M9:'Đo góc giữa hai vạch kề.', M10:'So bóng hai vật ở hai khung.',
-  M11:'Soi F12 đến F16 dưới đèn đỏ.', M12:'Ghim bốn chứng cứ rồi ký.',
+  M11:'Soi F12 đến F16 dưới đèn đỏ.', M12:'Chọn bốn ảnh rồi kiểm tra.',
 };
 
 export function gameLinks(links = []) {
@@ -38,7 +38,7 @@ export function measure(mode, m) {
   if (mode === 'shadowRuler') {
     if (m.length < 2) return 'Chạm hai điểm: chân vật và đầu bóng.';
     const v = vec(m[0], m[1]);
-    return `Dài ${(Math.hypot(v[0], v[1]) * 100).toFixed(1)} đơn vị · góc ${deg(v).toFixed(1)} độ`;
+    return `Dài ${(Math.hypot(v[0], v[1]) * 100).toFixed(1)} đơn vị / góc ${deg(v).toFixed(1)} độ`;
   }
   if (mode === 'angleRuler') {
     if (m.length < 3) return 'Chạm 3 điểm: tâm, rồi hai vạch kề.';
@@ -52,7 +52,7 @@ export function measure(mode, m) {
 // Khớp tịnh tiến M5: khung chồng phải dời ngược lại độ lệch tay của nó.
 export function alignInfo(lv, off, frames) {
   const t = frames.get(lv.frames?.[1])?.transform;
-  const txt = `dx ${off[0].toFixed(3)} · dy ${off[1].toFixed(3)}`;
+  const txt = `dx ${off[0].toFixed(3)} / dy ${off[1].toFixed(3)}`;
   if (!t) return { ok: true, txt };
   const tol = (lv.alignTolerance ?? 0.004) + 1e-9;
   const ok = Math.abs(-t.dx - off[0]) <= tol && Math.abs(-t.dy - off[1]) <= tol;

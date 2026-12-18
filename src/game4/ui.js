@@ -7,6 +7,7 @@ import { roomPacing } from './room-pacing.js';
 import { towerTime } from './logic.js';
 import { filmBase, trace, inspection, probePoints, shadowReading } from './negative.js';
 import { prefs, reducedMotion as reducedMq } from '../shared/prefs.js';
+import { mission, feedback, guide } from '../shared/mission.js';
 import { esc, TOOL_META, MARK_MAX, levelTools, measure, alignInfo, prompts, gameLinks } from './ui-tools.js';
 import { load, save, reset } from '../shared/storage.js';
 
@@ -69,7 +70,7 @@ export function createUI(root, engine, data, campaign) {
 
   // ---------- phần tử dùng chung ----------
   const phImg = (img, label, cls = '') =>
-    `<span class="g4-ph ${cls}"><img loading="lazy" decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
+    `<span class="g4-ph ${cls}"><img decoding="async" src="${asset(`img/g4-${img}.webp`)}" alt="" draggable="false"><em>${esc(label)}</em></span>`;
   const ph = (frame, label) => phImg(frame.print ?? filmBase(frame), label);
   const say = (t) => { S.log = [...S.log.slice(-2), t]; };
   const overlayPair = (lv) => (lv.frames?.length >= 2 ? lv.frames.slice(0, 2) : null);
@@ -120,7 +121,7 @@ export function createUI(root, engine, data, campaign) {
   restoreWork(load(uiKey, null));
   const choices = (lv) => {
     if (lv.strips) return lv.strips.map((s) => ({ v: s.sec, l: `${s.sec} giây` }));
-    if (lv.plates) return lv.plates.map(plate => ({ v: plate.id, l: `${plate.id} · ${plate.foot === 'L' ? 'trái' : 'phải'}, ${!plate.chip ? 'nguyên' : plate.chip === 'outer-rear' ? 'sứt ngoài' : 'sứt trong'}`, img: plate.img }));
+    if (lv.plates) return lv.plates.map(plate => ({ v: plate.id, l: `${plate.id} / ${plate.foot === 'L' ? 'trái' : 'phải'}, ${!plate.chip ? 'nguyên' : plate.chip === 'outer-rear' ? 'sứt ngoài' : 'sứt trong'}`, img: plate.img }));
     return lv.options.map(option => ({ v:option.id, l:option.label }));
   };
 
@@ -166,7 +167,7 @@ ${s.flags.won ? `<button class="btn ghost" ${k('showend')}>Màn kết</button>` 
       return `<div class="g4-view${S.overlay ? ' drag' : ''}" tabindex="0" role="group" data-k="view" aria-label="Khung ${f.id}, số cạnh ${f.edge}. Phím mũi tên chỉnh điểm hoặc khung chồng, cộng trừ để phóng.">
 <div class="g4-zoom"><div class="g4-layer" data-effect="${S.effect}">${trace(f,lv,S,dr(lv))}${ovf ? `<div class="g4-ov">${trace(ovf,lv,S,dr(lv))}</div>` : ''}</div>
 ${pin ? `<i class="g4-pin" style="left:${pin[0] * 100}%;top:${pin[1] * 100}%"></i>` : ''}${lines}${marks}</div>
-<span class="g4-badge">${f.id}${ovf ? ` + ${ovf.id}` : ` · cạnh ${esc(f.edge)}`} ${pin ? `· ${pin.map(coord => Math.round(coord * 100)).join(' / ')}` : ''}</span>
+<span class="g4-badge">${f.id}${ovf ? ` + ${ovf.id}` : ` / cạnh ${esc(f.edge)}`} ${pin ? `/ ${pin.map(coord => Math.round(coord * 100)).join(' / ')}` : ''}</span>
 ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
 </div>
 <p class="g4-readout" data-readout role="status"></p>
@@ -183,7 +184,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
         const cls = ['g4-fr', f.id === S.cur ? 'cur' : '', inLv.has(f.id) ? 'lv' : '', seen.has(f.id) ? 'seen' : ''].join(' ');
         return `<div class="${cls}" role="option" aria-selected="${f.id === S.cur}" id="reel-${f.id}" aria-setsize="${data.frames.length}" aria-posinset="${start+position+1}" ${k('frame', f.id)} aria-label="Khung ${f.id}, số cạnh ${esc(f.edge)}">${phImg(filmBase(f), f.id, 'thumbnail')}<span class="g4-edge">${esc(f.edge)}</span></div>`;
       }).join('');
-      return `<div class="g4-strip-h"><span>35 mm · ${index+1}/${data.frames.length}</span>
+      return `<div class="g4-strip-h"><span>35 mm / ${index+1}/${data.frames.length}</span>
 <span><button class="btn ghost g4-sq" ${k('prev')} aria-label="Khung trước">${icons.back}</button><button class="btn ghost g4-sq g4-flip" ${k('next')} aria-label="Khung sau">${icons.back}</button></span></div>
 <div class="g4-reelwrap" role="listbox" aria-label="Cuộn phim, mũi tên để đổi khung" aria-orientation="horizontal" aria-activedescendant="reel-${S.cur}" tabindex="0" data-k="reel" data-reel><div class="g4-reel">${items}</div></div>`;
     },
@@ -194,7 +195,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const tl = levelTools(lv);
       const tools = tl.map((t) => {
         if (t === 'zoom') {
-          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
+          return `<span class="g4-zg" role="group" aria-label="Kính hạt bạc"><button class="g4-tool g4-sqt" ${k('zout')} ${S.z <= 1 ? 'disabled' : ''} title="Thu nhỏ" aria-label="Thu nhỏ">−</button><output>${S.z}×</output><button class="g4-tool g4-sqt" ${k('zin')} title="Phóng to" aria-label="Phóng to">+</button></span>`;
         }
         const m = TOOL_META[t];
         const act = t === 'stampReader';
@@ -211,7 +212,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       if (S.mode === 'shadowRuler' && lv.shadows) extra += `<div class="g4-ctl">${lv.shadows[lv.frames[0]].map((shadow,index) => `<button class="btn" ${k('measure',index)}>Đo ${esc(shadow.label.toLowerCase())}</button>`).join('')}</div>`;
       if (lv.id === 'M3') extra += `<div class="g4-ctl"><button class="btn ghost" ${k('focus')}>Soi cửa sổ</button></div>`;
       if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi ${S.seen.size}/5</p>`;
-      return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id} · ${esc(lv.title)}</h2><p class="g4-task">${prompts[lv.id]}</p></div></div>
+      return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id} / ${esc(lv.title)}</h2><p class="g4-task">${prompts[lv.id]}</p></div></div>
 <div class="g4-tools" role="group" aria-label="Công cụ phòng tối">${tools}<button class="g4-tool g4-info" ${k('info')} aria-label="Hướng dẫn và manh mối" title="Hướng dẫn và manh mối">i</button></div>${extra}
 <div class="g4-panel">${panel(s, lv)}</div>
 <p class="g4-log" role="status" aria-live="polite">${esc(S.log.at(-1) ?? '')}</p>`;
@@ -226,10 +227,10 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       const sum = values => Object.values(values).reduce((total, count) => total + count, 0);
       return `<div class="g4-endbox">
 <h2 id="g4-et">Phiếu rửa đã ký</h2>${e ? '' : '<p>Gửi bản in F10 và F11 ở đâu?</p>'}
-<button class="btn primary" data-open-second>Cuộn thứ hai · ${campaign.state.solved.length}/${campaign.book.levels.length}</button>
+<button class="btn primary" data-open-second>Cuộn thứ hai / ${campaign.state.solved.length}/${campaign.book.levels.length}</button>
 <div class="g4-endopts">${opts}</div>${scene}
-<p>${state.done.length}/12 màn · ${state.score}/1200 điểm · ${sum(state.hints)} gợi ý · ${sum(state.wrong)} lần sai</p>
-<details><summary>Sổ đo và hồ sơ đối chiếu</summary><h3>Báo cáo phòng tối</h3><p>Lê Mộc · Người rửa: ___________</p>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
+<p>${state.done.length}/12 màn / ${state.score}/1200 điểm / ${sum(state.hints)} gợi ý / ${sum(state.wrong)} lần sai</p>
+<details><summary>Đọc thêm</summary><h3>Báo cáo phòng tối</h3><p>Lê Mộc / Người rửa: ___________</p>${data.levels.map(level => `<p><b>${esc(level.title)}.</b> ${esc(level.finding)} ${links(level)}</p>`).join('')}</details>
 <button class="btn ghost" ${k('endclose')}>Đóng</button></div>`;
     },
   };
@@ -243,7 +244,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     let h = '';
     if (done) {
       const nx = s.unlocked.find((id) => !s.done.includes(id));
-      return `<details><summary>Đã ký ${lv.id}</summary><p class="g4-okline">${icons.check} ${esc(lv.finding)}</p>${links(lv)}</details>${nx ? `<button class="btn primary" ${k('lv', nx)}>Màn kế: ${nx}</button>` : `<button class="btn primary" ${k('showend')}>Xem báo cáo</button>`}`;
+      return `<details><summary>Xong ${lv.id}</summary><p class="g4-okline">${icons.check} ${esc(lv.finding)}</p>${links(lv)}</details>${nx ? `<button class="btn primary" ${k('lv', nx)}>Màn kế: ${nx}</button>` : `<button class="btn primary" ${k('showend')}>Xem báo cáo</button>`}`;
     }
     const d = dr(lv);
     const kind = kindOf(lv);
@@ -256,35 +257,38 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       h += `<div class="g4-ctl"><button class="btn" ${k('minute',-1)} aria-label="Lùi một phút">−</button><output>${S.offset > 0 ? '+' : ''}${S.offset} phút</output><button class="btn" ${k('minute',1)} aria-label="Tiến một phút">+</button><button class="btn" ${k('clock')}>Đặt đồng hồ</button></div>`;
       h += `<details data-answer><summary>Giờ từng khung</summary><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Đọc dấu in khung ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Dấu in'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp khung ${f}"></div>`).join('')}</div></details>`;
     } else if (kind === 'pick') {
-      h += `<p class="g4-lbl">Chọn các khung đúng</p><div class="g4-opts">${lv.frames.map((f) => `<button class="g4-opt" ${k('pick', f)} aria-pressed="${d.sel.includes(f)}" aria-label="Chọn khung ${f}">${ph(FRAMES.get(f), f)}<b>${f}</b></button>`).join('')}</div>`;
+      h += `<p class="g4-lbl">Chọn ảnh</p><div class="g4-opts">${lv.frames.map((f) => `<button class="g4-opt" ${k('pick', f)} aria-pressed="${d.sel.includes(f)}" aria-label="Chọn khung ${f}">${ph(FRAMES.get(f), f)}<b>${f}</b></button>`).join('')}</div>`;
     } else if (kind === 'overlay') {
       const a = alignInfo(lv, S.off, FRAMES);
-      h += `<p class="g4-lbl">Mốc cố định</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
-<p class="g4-lbl">Vệt lệch thật</p><div class="g4-opts g4-list" role="radiogroup">${lv.diffs.map((x) => `<button class="g4-opt g4-txt" role="radio" aria-checked="${d.mark === x.id}" ${k('mark', x.id)}><b>${esc(x.label)}</b></button>`).join('')}</div>
-<p class="${a.ok ? 'g4-okline' : 'g4-warn'}">${a.ok ? 'Hai khung đã khớp.' : 'Hai khung chưa khớp: bật Chồng khung và chỉnh.'}</p>`;
+      h += `<p class="g4-lbl">Mốc</p><div class="g4-opts g4-list">${lv.anchors.map((x) => `<button class="g4-opt g4-txt" ${k('anc', x.id)} aria-pressed="${d.anchors.includes(x.id)}"><b>${esc(x.label)}</b></button>`).join('')}</div>
+<p class="g4-lbl">Chỗ lệch</p><div class="g4-opts g4-list" role="radiogroup">${lv.diffs.map((x) => `<button class="g4-opt g4-txt" role="radio" aria-checked="${d.mark === x.id}" ${k('mark', x.id)}><b>${esc(x.label)}</b></button>`).join('')}</div>
+<p class="${a.ok ? 'g4-okline' : 'g4-warn'}">${a.ok ? 'Đã khớp.' : 'Bật So hai ảnh rồi chỉnh cho khớp.'}</p>`;
     } else {
       const strips = lv.strips ? new Map(lv.strips.map((x) => [x.sec, x])) : null;
       if (lv.pins) h += `<div class="g4-opts">${lv.pins.map(pin => `<button class="g4-opt" ${k('pin',pin.id)} aria-pressed="${d.pins.includes(pin.id)}">${esc(pin.label)}</button>`).join('')}</div>`;
       if (lv.people) h += `<p class="g4-lbl">Đếm người</p><div class="g4-opts">${lv.people.map(item => `<button class="g4-opt" ${k('people',item.id)} aria-pressed="${d.people === item.id}">${esc(item.label)}</button>`).join('')}</div>`;
       if (lv.strips) h += `<label class="g4-sl">Phơi giấy<input type="range" min="4" max="20" step="4" ${k('expose')} value="${S.strip || 4}"></label>`;
-      if (lv.shadows) h += `<details><summary>Số đo bóng</summary><div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]} · ${esc(reading)}</div>`).join('')}</div></details>`;
+      if (lv.shadows) h += `<details><summary>Số đo bóng</summary><div class="g4-table">${Object.entries(d.vals).map(([key, reading]) => `<div>${key.split(':')[0]} / ${esc(reading)}</div>`).join('')}</div></details>`;
       h += `<div class="g4-opts ${lv.plates ? 'g4-plates' : 'g4-list'}" role="radiogroup" aria-label="Lựa chọn">${choices(lv).map((o) => {
         const sel = lv.strips ? S.strip === o.v : d.pick === o.v;
         const rv = strips && S.strips[o.v];
-        return `<button class="g4-opt g4-choice" role="radio" aria-checked="${sel}" ${k(lv.strips ? 'strip' : 'cpick', o.v)}>${o.img ? phImg(o.img, o.l) : ''}<b>${esc(o.l)}</b>${rv ? `<small>Chi tiết ${Math.round(rv.shadow*100)}% · Cháy ${Math.round(rv.clip*100)}%</small>` : ''}</button>`;
+        return `<button class="g4-opt g4-choice" role="radio" aria-checked="${sel}" ${k(lv.strips ? 'strip' : 'cpick', o.v)}>${o.img ? phImg(o.img, o.l) : ''}<b>${esc(o.l)}</b>${rv ? `<small>Chi tiết ${Math.round(rv.shadow*100)}% / Cháy ${Math.round(rv.clip*100)}%</small>` : ''}</button>`;
       }).join('')}</div>`;
     }
     if (kind !== 'times' && kind !== 'order') {
-      const label = lv.pins ? 'Ghim và ký' : lv.anchors ? 'Mốc và vệt' : lv.strips ? 'Phơi giấy' : kind === 'pick' ? `Chọn khung · ${d.sel.length}` : 'Chọn đáp án';
+      const label = lv.pins ? 'Ghim và ký' : lv.anchors ? 'Mốc và vệt' : lv.strips ? 'Phơi giấy' : kind === 'pick' ? `Chọn khung / ${d.sel.length}` : 'Chọn đáp án';
       h = `<details data-answer><summary>${label}</summary>${h}</details>`;
     }
     const hs = lv.hints.slice(0,s.hints[lv.id] || 0);
     h += `<ol class="g4-hints">${S.showHints ? hs.map((t) => `<li>${esc(t)}</li>`).join('') : ''}</ol>
-<div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý ${hs.length}/3</span></button><button class="btn primary" ${k('submit')}>${icons.check}<span>Nộp đáp án</span></button></div>`;
+<div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý ${hs.length}/3</span></button><button class="btn primary" ${k('submit')}>${icons.check}<span>Kiểm tra</span></button></div>`;
     return h;
   }
 
   // ---------- vẽ ----------
+  const help = mission();
+  root.querySelector('.g4-top').after(help.strip);
+  const tasks = ['thứ tự chụp','giờ trên tháp','cửa kho sáng','độ sáng vừa đủ','vết lệch','dấu gót','hai ảnh của Yên','dấu in sau','góc đèn','độ dài bóng','dấu trên phim','bốn bằng chứng'];
   let rendered;
   function paint(names) {
     const ak = document.activeElement?.dataset?.k;
@@ -295,7 +299,15 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     root.querySelector('.g4-view')?.classList.toggle('drag', !!(S.overlay || S.mode || levelTools(L()).includes('zoom')));
     app.classList.toggle('quiet', S.quiet);
     if (names.includes('side')) {
-      rendered = L().id;
+      const level = L();
+      const done = st().done.includes(level.id);
+      help.update({ goal: done ? '' : tasks[data.levels.indexOf(level)], hint: level.hints[0],
+        label: 'Đọc thêm', act: () => root.querySelector('.g4-info').click() });
+      if (!done && rendered !== level.id) {
+        const first = level.id === 'M1' ? root.querySelector('[data-k="piece:' + level.answer.value?.[0] + '"]') : null;
+        guide(first || root.querySelector('.g4-side :is(.g4-tool:not(.g4-info),.g4-opt,.g4-ctl button)'));
+      }
+      rendered = level.id;
       if (expanded) root.querySelector('[data-answer]')?.setAttribute('open','');
       for (const group of root.querySelectorAll('[role=radiogroup]')) {
         const active = group.querySelector('[aria-checked=true]') ?? group.firstElementChild;
@@ -321,6 +333,8 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
   }
 
   function applyView() {
+    const shrink = root.querySelector('[data-act="zout"]');
+    if (shrink) shrink.disabled = S.z <= 1;
     const zm = root.querySelector('.g4-zoom');
     if (!zm) return;
     zm.style.setProperty('--z', S.z);
@@ -340,20 +354,21 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
     const parts = [];
     if (S.overlay) {
       const a = alignInfo(lv, S.off, FRAMES);
-      parts.push(`${a.txt} · ${a.ok ? 'Đã khớp' : 'Chưa khớp'}`);
+      parts.push(`${a.txt} / ${a.ok ? 'Đã khớp' : 'Chưa khớp'}`);
     }
     if (S.mode) parts.push(measure(S.mode, S.marks));
     if (S.z > 1) parts.push(`Phóng ${S.z}×`);
     const ro = root.querySelector('[data-readout]');
-    if (ro) ro.textContent = parts.join(' · ');
+    if (ro) ro.textContent = parts.join(' / ');
   }
 
   // ---------- engine ----------
   function handle(fx) {
     for (const e of fx) {
       switch (e.kind) {
-        case 'say': say(e.text); break;
+        case 'say': say(e.text); feedback(e.text, !/chưa|sai|không/i.test(e.text)); break;
         case 'reveal':
+          if (e.what !== 'level') feedback('Đã thấy');
           if (e.what === 'stamp') S.stamps[e.frame] = `${e.date} ${e.time}`;
           else if (e.what === 'strip') S.strips[e.sec] = { shadow: e.shadow, clip: e.clip };
           else if (e.what === 'pinhole') S.pins[e.frame] = e.at;
@@ -575,7 +590,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
           <div class="g4-scene">${phImg(lv.scene, lv.title)}</div>
           <p>${esc(lv.task)}</p>${lv.clueCard ? `<p class="g4-clue">${esc(lv.clueCard)}</p>` : ''}
           <p>Vuốt cuộn phim hoặc dùng mũi tên. Chọn một khung để xem chi tiết.</p>
-          ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label} · ${TOOL_META[tool].key}</p>`).join('')}
+          ${levelTools(lv).map(tool => `<p class="g4-key">${icons[TOOL_META[tool].icon]} ${TOOL_META[tool].label} / ${TOOL_META[tool].key}</p>`).join('')}
           ${lv.hints.slice(0,st().hints[lv.id] || 0).map(hint => `<p>${esc(hint)}</p>`).join('')}
           <button class="btn primary" ${k('closeinfo')}>Đóng</button></div>`;
         info.showModal(); break;

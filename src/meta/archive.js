@@ -63,7 +63,7 @@ export function importJournal(text, current = []) {
 export function shareLines(session) {
   const { seconds, hints } = restoreSession(session);
   const duration = seconds < 600 ? 'Dưới 10 phút' : `Khoảng ${Math.round(seconds / 600) * 10} phút`;
-  return ['Mật Thất Lam', 'Hồ sơ chung', 'Năm trò chơi · Ba ngăn đã mở',
-    'Huy hiệu: Người giữ hồ sơ', `${duration} · ${hints.length ? '1–3 gợi ý' : 'Không gợi ý'}`,
+  return ['Mật Thất Lam', 'Hồ sơ chung', 'Năm trò chơi / Ba ngăn đã mở',
+    'Huy hiệu: Người giữ hồ sơ', `${duration} / ${hints.length ? '1–3 gợi ý' : 'Không gợi ý'}`,
     'Đêm bão ở Lam Đảo vẫn còn điều chưa nói.'];
 }

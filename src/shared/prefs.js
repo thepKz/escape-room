@@ -12,9 +12,10 @@ const normalize = (raw) => {
   const v = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   return {
   quiet: v.quiet === true,
+  softenBlood: v.softenBlood !== false,
   textScale: SCALES.has(v.textScale) ? v.textScale : DEFAULTS.textScale,
   reduceMotion: v.reduceMotion === true,
-  seenNotice: v.seenNotice === true,
+  seenNotice: v.seenNotice === true && typeof v.softenBlood === 'boolean',
   };
 };
 let cur = normalize(stored);
@@ -42,6 +43,7 @@ function apply() {
   if (typeof document === 'undefined') return;
   const r = document.documentElement;
   r.style.setProperty('--text-scale', String(cur.textScale));
+  r.dataset.softenBlood = cur.softenBlood ? '1' : '0';
   r.dataset.quiet = cur.quiet ? '1' : '0';
   r.dataset.reduceMotion = reducedMotion() ? '1' : '0';
   r.style.fontSize = `${Math.round(cur.textScale * 100)}%`;

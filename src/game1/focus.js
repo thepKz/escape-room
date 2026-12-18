@@ -7,7 +7,7 @@ export function threadKey(scoring, [from, relation, to]) {
 
 export function scoreFocus(data, focusId, threads = [], answer = {}, context = {}) {
   const focus = data.focuses.find(item => item.id === focusId);
-  if (!focus) throw new Error(`Không có trọng điểm ${focusId}`);
+  if (!focus) throw new Error(`Không có câu hỏi ${focusId}`);
   const { scoring } = data;
   const index = indexPoints(data);
   const revealed = new Set(context.opened ?? index.keys());

@@ -210,7 +210,7 @@ test('Thẻ chia sẻ chỉ dùng danh sách cho phép, không có tên, nhánh,
   const session = { version: 1, solved: 3, seconds: 961, hints: ['A', 'A', 'B'], ending: 'send', notes: ['bí mật 23:58'] };
   const lines = shareLines(session);
   assert.deepEqual(lines, shareLines({ ...session, ending: 'keep', notes: ['Minh'] }));
-  assert.match(lines.join(' '), /20 phút · 1–3 gợi ý/);
+  assert.match(lines.join(' '), /20 phút \/ 1–3 gợi ý/);
   assert.doesNotMatch(lines.join(' '), /Yên|Minh|Mộc|Sương|Viễn|Kha|\d\d:\d\d|3-1-2|E6|bí mật|bến|đồng ký|người thứ bảy|send|keep|MO NGAN/i);
   assert.equal(restoreSession({ version: 2, solved: 3 }).solved, 0);
   assert.equal(restoreSession({ version: 1, solved: 1, ending: 'keep' }).ending, null);

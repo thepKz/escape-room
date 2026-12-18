@@ -92,7 +92,7 @@ export const audio = {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.1); g.gain.linearRampToValueAtTime(0, t + 1.1);
     o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 1.2);
   },
-  // Morse: chuỗi "·−" -> tiếng bíp; đơn vị 80 ms
+  // Morse: chuỗi "/−" -> tiếng bíp; đơn vị 80 ms
   morse(code, hz = 620, unit = 0.08) {
     if (!ensure() || !prefs.on) return 0;
     let t = 0;

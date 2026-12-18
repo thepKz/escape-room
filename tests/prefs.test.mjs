@@ -5,6 +5,9 @@ const { prefs } = await import('../src/shared/prefs.js');
 
 test('mặc định và lưu', () => {
   assert.equal(prefs.get().quiet, false);
+  assert.equal(prefs.get().softenBlood, true);
+  prefs.set({ softenBlood: false });
+  assert.equal(JSON.parse(localStorage.getItem('matthat-lam:prefs')).softenBlood, false);
   let seen = 0; prefs.onChange(() => { seen++; });
   prefs.set({ quiet: true, textScale: 1.25 });
   assert.equal(prefs.get().quiet, true);
@@ -19,4 +22,12 @@ test('state hỏng hoặc null quay về mặc định', async () => {
   assert.equal(p.textScale, 1);
   assert.equal(p.quiet, false);
   assert.equal(p.seenNotice, false);
+});
+
+test('Người đã đọc cảnh báo cũ vẫn nhận lựa chọn mới và mặc định làm dịu', async () => {
+  localStorage.setItem('matthat-lam:prefs', JSON.stringify({ seenNotice:true, quiet:true }));
+  const { prefs: legacy } = await import('../src/shared/prefs.js?legacy');
+  assert.equal(legacy.get().seenNotice, false);
+  assert.equal(legacy.get().softenBlood, true);
+  assert.equal(legacy.get().quiet, true);
 });

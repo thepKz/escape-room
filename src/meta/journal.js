@@ -74,7 +74,7 @@ export function journal(desk) {
     }
     const pages = notes.reverse().flatMap((note, index) => {
       const parts = note.text.match(/[\s\S]{1,132}(?:\s|$)|[\s\S]{1,132}/gu);
-      return parts.map((text, part) => ({ note, text, label: `${notes.length - index}. ${labels[note.game]}${parts.length > 1 ? ` · ${part + 1}/${parts.length}` : ''}` }));
+      return parts.map((text, part) => ({ note, text, label: `${notes.length - index}. ${labels[note.game]}${parts.length > 1 ? ` / ${part + 1}/${parts.length}` : ''}` }));
     });
     list.innerHTML = information('Nhật ký', pages.map(({ label }) => `<h3>${label}</h3><p></p><button>Xoá ghi chép</button>`), {
       face: `Đọc ghi chép (${notes.length})`, style: 'notes-open',

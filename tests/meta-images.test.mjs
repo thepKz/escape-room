@@ -14,7 +14,7 @@ test('Hồ sơ: bìa theo trò và biểu tượng từng ngăn giữ nguyên qu
     const html = boardView(board, stageStatus(board, session), session);
     for (const { id, title } of stages) {
       assert.ok(html.includes(drawerIcons[id]));
-      assert.ok(html.includes(`aria-label="Ngăn ${id} · ${title},`));
+      assert.ok(html.includes(`aria-label="Ngăn ${id} / ${title},`));
     }
     const images = [...html.matchAll(/<img src="\.\/img\/([^"]+)"/g)].map(match => match[1]);
     assert.deepEqual(images, ['cover-game1.jpg', 'cover-game2.jpg', 'cover-game3.jpg', 'g4-I24.webp', 'g5-cover.webp']);

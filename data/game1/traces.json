@@ -1,0 +1,38 @@
+[
+  {
+    "photo": "g1-photo-trace-gear",
+    "title": "Xích kéo màn",
+    "caption": "Vết máu nằm trên mắt xích ngay chỗ kéo màn, không phải ở cầu dao.",
+    "blood": true
+  },
+  {
+    "photo": "g1-photo-trace-door",
+    "title": "Tay vịn",
+    "caption": "Từ chỗ kéo màn ra cửa có vệt máu trên tay vịn.",
+    "blood": true
+  },
+  {
+    "photo": "g1-photo-trace-step",
+    "title": "Ngưỡng cửa",
+    "caption": "Cạnh giọt máu là dấu gót giày khuyết. So với hình đế giày trong sổ Minh.",
+    "blood": true
+  },
+  {
+    "photo": "g1-photo-trace-stone",
+    "title": "Bậc đá",
+    "caption": "Các giọt nhỏ nằm cả dưới bậc thứ hai. Dấu giày hướng xuống, không quay lên.",
+    "blood": true
+  },
+  {
+    "photo": "g1-photo-trace-post",
+    "title": "Xích ở bến",
+    "caption": "Trên xích sát mép nước cũng có vệt máu. Người ấy đã xuống đến Bậc Tây.",
+    "blood": true
+  },
+  {
+    "photo": "g1-photo-trace-cloth",
+    "title": "Mảnh vải",
+    "caption": "Vải thấm máu nằm bên mép bậc. Có thể ai đó đã băng tay, nhưng chưa biết họ có lên thuyền không.",
+    "blood": true
+  }
+]

@@ -24,6 +24,8 @@ export function playScareFx(moment, { quiet = false, handlers = {} } = {}) {
   if (handlers[moment.id]) return handlers[moment.id](moment, { quiet });
   const lv = Number(moment.level.slice(1));
   const v = ensureVeil();
+  const tint = moment.blood && !prefs.get().softenBlood ? '#650e19' : '#000';
+  v.style.background = `radial-gradient(ellipse at center,transparent 35%,${tint} 100%)`;
   v.style.transitionDuration = '.6s';
   const peak = [0.35, 0.6, 0.85][lv - 1];
   const hold = [1200, 1800, 2600][lv - 1];

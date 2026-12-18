@@ -19,7 +19,7 @@ export const pad = number => String(number).padStart(2, '0');
 
 function gameStrip(games) {
   return `<nav class="games" aria-label="Tiến độ năm trò chơi">${games.map(({ game, name, done, total, finished }, index) => `
-    <a class="game" href="./game${game}.html" aria-label="${name}, ${done}/${total} ${units[index]}${finished ? ', đã khép' : ', chưa khép'}">
+    <a class="game" href="./game${game}.html" aria-label="${name}, ${done}/${total} ${units[index]}${finished ? ', đã xong' : ', chưa xong'}">
       <img src="./img/${covers[index]}" alt="">
       <span class="serial" aria-hidden="true">${pad(game)}</span>
       <span class="game-name">${name}</span>
@@ -34,15 +34,15 @@ export function reference(end) {
   const extra = [null, [/^B/, 'Hồ Sơ Bậc Tây'], [/^W/, 'Hầm nước'], [/^T1[0-5]$/, 'Băng thứ hai'],
     [/^C/, 'Cuộn thứ hai'], [/^H/, 'Hải đồ thứ hai']][end.game];
   const title = extra[0].test(end.id) ? extra[1] : gameNames[end.game - 1];
-  return `<a href="./game${end.game}.html">${title} · ${place}</a>`;
+  return `<a href="./game${end.game}.html">${title} / ${place}</a>`;
 }
 
 function threads(links) {
   const pages = links.map(link => `<h3>${icons.thread}${link.title}</h3>
       <div class="pair">${reference(link.from)} ${arrow} ${reference(link.to)}</div>
       <p>${link.opens}</p>`);
-  if (!pages.length) pages.push('<p>Tìm cùng một dấu vết trong hai trò chơi. Khi có đủ hai đầu, hồ sơ sẽ tự nối chúng ở đây.</p>');
-  return information(links.length ? 'Đối chiếu mối nối' : 'Cách nối', pages, {
+  if (!pages.length) pages.push('<p>Khi bạn thấy cùng một dấu vết trong hai trò, cả hai sẽ hiện ở đây.</p>');
+  return information(links.length ? 'So dấu vết' : 'Cách nối', pages, {
     style: links.length ? 'connections thread' : 'connections',
     shortcuts: links.map(link => ({ title: link.title, icon: icons.thread })),
     face: `${icons.thread}<span><strong>${links.length}</strong> / ${linkCount}</span>${icons.arrow}`,
@@ -52,7 +52,7 @@ function threads(links) {
 function drawer({ id, title: name, solved, open, missing, threshold }) {
   const state = solved ? 'Đã giải' : open ? 'Sẵn sàng' : `${threshold} mối nối${id === 'C' ? ' và đủ năm trò' : ''}`;
   const label = `<span class="symbol">${drawerIcons[id]}</span>${id}`;
-  const description = `Ngăn ${id} · ${name}, ${state}`;
+  const description = `Ngăn ${id} / ${name}, ${state}`;
   if (open) return `<a class="drawer ready" href="#${id}" title="${description}" aria-label="${description}">${label}${solved ? icons.check : arrow}</a>`;
   return information(`${description}, đang khoá`, missing.map(line => `<p>${line}</p>`), {
     style: 'drawer', face: `${label}<small>${threshold} mối nối</small>${lock}`,
@@ -65,7 +65,7 @@ export function boardView({ games, links }, status, session) {
     ${gameStrip(games)}
     <div class="investigation">
       <section class="connect">
-        <h2>Mối nối</h2>
+        <h2>Dấu trùng nhau</h2>
         ${threads(links)}
       </section>
       <section class="drawers">

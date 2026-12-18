@@ -1,4 +1,4 @@
-/* Game 4 · dark-luxe xanh. Biến màu lấy từ theme.css. */
+/* Game 4 / dark-luxe xanh. Biến màu lấy từ theme.css. */
 body { background: #050d1c; color: #e8f0ff; }
 .g4-app {
   --g4-bg: #050d1c; --g4-film: #0d1830; --g4-ink: #e8f0ff; --g4-acc: #5ad1ff;
@@ -12,7 +12,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 10px; }
 .g4-brand { flex: 1 1 140px; min-width: 0; }
 .g4-brand h1 { margin: 0; font: 600 1.2rem/1.2 var(--font-serif); letter-spacing: .02em; }
-.g4-brand p { margin: 2px 0 0; color: var(--ink-dim); font-size: .8rem; }
+.g4-brand p { margin: 2px 0 0; color: var(--ink-dim); font-size:max(.813rem,13px); }
 .g4-top-r, .g4-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .g4-score { color: var(--g4-acc); font-weight: 600; font-variant-numeric: tabular-nums; }
 .g4-top .btn { min-height: 44px; padding: 0 12px; font-size: .85rem; }
@@ -106,14 +106,14 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-ph img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
 .g4-ph em {
   display: none; position: absolute; inset: 0; align-items: center; justify-content: center; padding: 4px; text-align: center;
-  font: normal .72rem/1.2 var(--font-mono); color: var(--ink-dim); letter-spacing: .04em;
+  font: normal max(.813rem,13px)/1.2 var(--font-mono); color: var(--ink-dim); letter-spacing: .04em;
   background: repeating-linear-gradient(135deg, #0a1730 0 8px, #08122a 8px 16px);
 }
 .g4-ph.miss img { display: none; }
 .g4-ph.miss em { display: flex; }
 .g4-base { position: absolute; inset: 0; }
 .g4-badge, .g4-stamp {
-  position: absolute; bottom: 8px; padding: 3px 8px; border-radius: 6px; font: .75rem var(--font-mono);
+  position: absolute; bottom: 8px; padding: 3px 8px; border-radius: 6px; font: max(.813rem,13px) var(--font-mono);
   background: rgba(5, 13, 28, .82); border: 1px solid var(--line); pointer-events: none;
 }
 .g4-badge { left: 8px; color: var(--g4-acc); }
@@ -126,12 +126,12 @@ body { background: #050d1c; color: #e8f0ff; }
   background: rgba(5, 13, 28, .5); transform: scale(calc(1 / var(--z, 1))); pointer-events: none;
   display: grid; place-items: center;
 }
-.g4-mk b { font: 700 .62rem var(--font-ui); color: var(--g4-acc); }
+.g4-mk b { font: 700 max(.813rem,13px) var(--font-ui); color: var(--g4-acc); }
 .g4-readout { min-height: 1.3em; margin: 6px 0 0; font: .8rem var(--font-mono); color: var(--g4-acc); }
 .g4-chill { min-height: 1.2em; margin: 2px 0 0; color: var(--blue-soft); font: italic .9rem var(--font-serif); }
 
 /* cuộn phim 35mm */
-.g4-strip-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size: .8rem; color: var(--ink-dim); }
+.g4-strip-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-size:max(.813rem,13px); color: var(--ink-dim); }
 .g4-reelwrap { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; cursor: grab; -webkit-overflow-scrolling: touch; }
 .g4-reel {
   position: relative; display: flex; gap: 8px; width: max-content; min-width: 100%; padding: 18px 12px;
@@ -152,7 +152,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-fr.cur { border-color: var(--g4-acc); }
 .g4-fr:not(.seen):not(.cur) .g4-ph img { filter: brightness(.7); }
 .g4-edge {
-  position: absolute; left: 3px; bottom: 2px; font: 700 .62rem var(--font-mono); color: var(--lamp);
+  position: absolute; left: 3px; bottom: 2px; font: 700 max(.813rem,13px) var(--font-mono); color: var(--lamp);
   text-shadow: 0 0 3px #000, 0 0 3px #000;
 }
 
@@ -167,14 +167,14 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-zg { display: inline-flex; align-items: center; gap: 4px; }
 .g4-zg output { min-width: 34px; text-align: center; font: .85rem var(--font-mono); color: var(--g4-acc); }
 .g4-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
-.g4-sl { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--ink-dim); }
+.g4-sl { display: flex; align-items: center; gap: 8px; font-size:max(.813rem,13px); color: var(--ink-dim); }
 .g4-sl input { width: 140px; height: 44px; accent-color: var(--g4-acc); }
 .g4-pad { display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; }
 
 .g4-panel { margin-top: 12px; display: grid; gap: 8px; }
 .g4-h { margin: 0; font: 600 1.05rem var(--font-serif); }
 .g4-clue { margin: 0; padding: 8px 0; font: 1.18rem var(--font-hand); color: var(--lamp); }
-.g4-lbl { margin: 4px 0 0; font-size: .78rem; color: var(--ink-dim); text-transform: uppercase; letter-spacing: .06em; }
+.g4-lbl { margin: 4px 0 0; font-size: max(.813rem,13px); color: var(--ink-dim); text-transform: uppercase; letter-spacing: .06em; }
 .g4-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .g4-list { grid-template-columns: 1fr; }
 .g4-pc { display: grid; gap: 4px; }
@@ -193,7 +193,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-rot.up + b::after { transform: rotate(180deg); }
 .g4-mini {
   min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;
-  border: 1px dashed var(--line); background: transparent; color: var(--lamp); font: .78rem var(--font-mono);
+  border: 1px dashed var(--line); background: transparent; color: var(--lamp); font: max(.813rem,13px) var(--font-mono);
 }
 .g4-tray { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-height: 44px; }
 .g4-chip {
@@ -296,7 +296,7 @@ body { background: #050d1c; color: #e8f0ff; }
 .g4-app .g4-nav { display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .g4-picker { width:min(100%, 530px); }
 .g4-picker summary { gap:clamp(2px,1vw,14px); padding:0; justify-content:space-between; }
-.g4-picker summary span { display:grid; place-items:center; font-size:.78rem; width:clamp(21px, 5.6vw, 29px); aspect-ratio:1; border-radius:50%; background:var(--bg-2); color:var(--ink-dim); }
+.g4-picker summary span { display:grid; place-items:center; font-size:max(.813rem,13px); width:clamp(21px, 5.6vw, 29px); aspect-ratio:1; border-radius:50%; background:var(--bg-2); color:var(--ink-dim); }
 .g4-picker summary .cur { background:var(--cyan); color:var(--bg-0); font-weight:700; }
 .g4-picker summary .done { border:1px solid var(--ok); color:var(--ok); }
 .g4-picker .g4-lvs { left:0; display:grid; grid-template-columns:repeat(6,1fr); width:min(335px,92vw); gap:4px; }
@@ -346,3 +346,34 @@ body { background: #050d1c; color: #e8f0ff; }
   .g4-panel > .g4-opts { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .g4-reel .g4-fr { aspect-ratio:1.2; }
 }
+
+.g4-app .mission,.case-bench .mission { position:sticky; top:0; z-index:5; }
+.g4-app .mission button { min-width:44px; }
+.g4-app .g4-top .sf-btn span,.g4-app .g4-brief h2 { display:none; }
+.g4-app .g4-brief p,.g4-app .g4-log,.case-bench p { font-size:1rem; line-height:1.56; max-inline-size:60ch; }
+.g4-app :is(.g4-tools,.g4-act,.g4-opts,.g4-ctl,.g4-tray,.g4-pad) { gap:8px; }
+.g4-app .btn.primary,.case-bench .btn.primary { color:var(--on-action); background:var(--action); }
+@media (min-width:900px) and (orientation:landscape) {
+  .g4-app { grid-template-rows:auto auto auto minmax(0,1fr) auto; grid-template-areas:'top top' 'task task' 'nav nav' 'view side' 'strip side'; }
+  .g4-app .mission { grid-area:task; }
+  .g4-app .g4-view { width:min(100%, max(220px,calc((100dvh - 370px) * 1.5))); }
+}
+
+.g4-app:has(.mission:not([hidden])) .g4-info,
+.g4-app:has([data-answer][open]) :is(.g4-brand, .g4-brief),
+.case-bench:has(form) :is(.bench-bar h1, .bench-sheet h2) { display:none; }
+.case-bench .bench-bar { justify-content:space-between; }
+
+.g4-app:has([data-answer][open]) .g4-log:empty,
+.g4-app:has([data-answer][open]) .g4-strip,
+.case-bench:has(form) .sf-btn span,
+.case-bench:has(form) .bench-rank,
+.case-bench:has(form) [data-bench=prev] span { display:none; }
+
+.g4-strip-h > span:last-child { display:flex; gap:8px; }
+.g4-app .g4-top, .g4-app .g4-zg { gap:8px; }
+.g4-app .g4-panel { margin-top:10px; }
+.g4-app .g4-side .g4-ctl, .g4-app .g4-picker .g4-lvs { gap:8px; }
+.g4-app:has([data-answer][open]) .g4-zg > button:disabled { display:none; }
+.g4-app .g4-brief .g4-task { line-height:1.56; }
+.g4-app :is(.g4-edge,.g4-lbl,.g4-badge,.g4-strip-h,.g4-picker summary span) { font-size:max(.813rem,13px); }

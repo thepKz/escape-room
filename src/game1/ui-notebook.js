@@ -15,12 +15,12 @@ export function listing(ui) {
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(button([
       person ? portrait(person) : el('b', {}, doc.id),
-      el('strong', {}, person ? `${doc.id} · ${person.name}` : doc.title),
+      el('strong', {}, person ? `${doc.id} / ${person.name}` : doc.title),
       el('span', { className: done ? 'dim' : 'new' }, `${done}/${doc.points.length}`),
-    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id, 'aria-description': `${doc.title} · ${doc.author} · ${doc.type}` }));
+    ], () => ui.openDoc(doc.id), 'entry', { 'data-doc': doc.id, 'aria-description': `${doc.title} / ${doc.author} / ${doc.type}` }));
   }
   return [button([ico('lens'), 'Tìm trong hồ sơ'], () => ui.go('book', { search: true })),
-    [...groups].map(([group, entries]) => fold(`${group} · ${entries.length}`, entries))];
+    [...groups].map(([group, entries]) => fold(`${group} / ${entries.length}`, entries))];
 }
 
 function crew(ui) {
@@ -28,7 +28,7 @@ function crew(ui) {
   const people = [...watch.values()].map(person => button([
     portrait(person), el('span', {}, person.name), person.archive && el('small', {}, 'Vắng mặt'),
   ], () => ui.openDoc(person.doc), 'witness', { 'data-witness': person.doc,
-    'aria-label': `${person.name} · ${person.archive ? 'Vắng mặt, mở sổ trực' : 'Mở lời khai'} ${person.doc}` }));
+    'aria-label': `${person.name} / ${person.archive ? 'Vắng mặt, mở sổ trực' : 'Mở lời khai'} ${person.doc}` }));
   return fold([ui.store.active === 'bac-tay' ? 'Sáo Nâu' : 'Ca trực', rollCall(layout)], el('div', { className: 'crew' }, people));
 }
 
@@ -54,22 +54,22 @@ export function notebook(ui, view) {
     for (const { doc, point, id, facts } of entries) {
       if (!matches(id, point.location, point.text, doc.title, doc.author, doc.summary, ...Object.values(facts))) continue;
       const marked = state.marks.includes(id);
-      found.push(button([el('strong', {className:marked ? 'underlined' : ''}, `${id} · ${point.location}`),
+      found.push(button([el('strong', {className:marked ? 'underlined' : ''}, `${id} / ${point.location}`),
         state.pin === id && ico('pin')], () => ui.openDoc(doc.id, id), 'jump', { 'data-jump': id }));
     }
     const other = [];
     if (query) {
-      if (matches(journal.value)) other.push(button('Ghi chú trong nhật ký', () => {
+      if (matches(journal.value)) other.push(button('Xem ghi chú', () => {
         savedNotes.open = true;
         journal.focus();
       }, 'jump'));
       for (const doc of dossier.documents) {
         if (matches(doc.id, doc.type, doc.title, doc.time, doc.author, doc.summary, state.notes[doc.id])) {
-          other.push(button(`${doc.id} · ${doc.title}`, () => ui.openDoc(doc.id), 'jump'));
+          other.push(button(`${doc.id} / ${doc.title}`, () => ui.openDoc(doc.id), 'jump'));
         }
         for (const point of doc.points) {
           if (state.opened.includes(point.id) || !matches(point.id, point.location, point.text)) continue;
-          other.push(button(`${point.id} · ${point.location} · Chưa mở`, () => ui.openDoc(doc.id, point.id), 'jump'));
+          other.push(button(`${point.id} / ${point.location} / Chưa mở`, () => ui.openDoc(doc.id, point.id), 'jump'));
         }
       }
     }

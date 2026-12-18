@@ -45,6 +45,8 @@ export function bindDrag(root, drop, signal, selector = '[data-drag]') {
     }
   });
   listen('pointercancel', cancel);
-  listen('lostpointercapture', cancel);
+  listen('lostpointercapture', event => {
+    if (event.target === drag?.source && event.pointerId === drag.id) cancel();
+  });
   signal.addEventListener('abort', cancel, { once: true });
 }

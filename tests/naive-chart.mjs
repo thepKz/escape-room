@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const decimal = value => Number(value.replace(',', '.').replace('−', '-'));
 const values = text => [...text.matchAll(/[−-]?\d+(?:[.,]\d+)?/g)].map(match => decimal(match[0]));
 
-export async function storm({ page, hit, look, audit, shot, touch, seconds, clock, unique }) {
+export async function storm({ page, hit, look, audit, shot, touch, seconds, clock, unique, drag }) {
   const sheet = page.locator('#sheet');
   const tool = page.locator('#station');
   const read = () => page.locator('#reading').innerText();
@@ -56,7 +56,17 @@ export async function storm({ page, hit, look, audit, shot, touch, seconds, cloc
     return values(await read());
   };
 
-  const [first] = await measure(await start(4));
+  const direction = await start(4);
+  const [first] = await measure(direction);
+  if (touch) {
+    const mark = name => page.locator(`.markers [data-mark="${name}"] .beacon`);
+    const [origin,destination] = direction.match(/\b[A-Z]\d?\b/g);
+    const before = await read();
+    await drag(mark(origin),mark(destination));
+    assert.notEqual(await read(), before);
+    await drag(mark(destination),mark(origin));
+    assert.equal(await read(), before);
+  }
   await record(/T đến B/, first);
   for (let depth = 0; depth < 3; depth++) await hit(sheet.getByRole('button', { name:`Gợi ý ${depth}/3` }));
   const clue = await sheet.locator('ol').innerText();

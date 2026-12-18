@@ -44,6 +44,8 @@ export async function checkSafety(page, hit) {
 export function inspect() {
   const root = document.querySelector('dialog[open]') || document.body;
   const problems = [];
+  const chart = root.querySelector('#chart');
+  if (chart && chart.getBoundingClientRect().height < 200) problems.push('Hải đồ bị thu mất khi mở Chỉnh');
   if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('Trang tràn ngang');
   for (const node of root.querySelectorAll('[data-drag],[data-drop],.g2-spot.target,button:not(:disabled),input,select')) {
     const { x, y, width, height } = node.getBoundingClientRect();
@@ -61,6 +63,27 @@ export function inspect() {
     if (node.matches('button') && node.scrollWidth > node.clientWidth+2 && getComputedStyle(node).overflowX === 'hidden') problems.push(`Cắt chữ ${label}`);
   }
   return problems;
+}
+
+export async function dragTouch(page, source, target) {
+  const center = async node => {
+    const box = await node.boundingBox();
+    return { x:box.x+box.width/2, y:box.y+box.height/2 };
+  };
+  await source.scrollIntoViewIfNeeded();
+  const from = await center(source);
+  const to = await center(target);
+  const session = await page.context().newCDPSession(page);
+  const send = (type,...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints });
+  try {
+    await send('touchStart',from);
+    for (const ratio of [.25,.5,.75,1]) {
+      await send('touchMove', { x:from.x+(to.x-from.x)*ratio, y:from.y+(to.y-from.y)*ratio });
+      await page.waitForTimeout(45);
+    }
+    await send('touchEnd');
+  } finally { await session.detach(); }
+  await page.waitForTimeout(350);
 }
 
 function pours(levels, sizes) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
-import { water, inspect, sense, checkSafety } from '../tests/naive-g235.mjs';
+import { water, inspect, sense, checkSafety, dragTouch } from '../tests/naive-g235.mjs';
 import { secondTape } from '../tests/naive-radio.mjs';
 import { storm } from '../tests/naive-chart.mjs';
 
@@ -41,9 +41,15 @@ async function play(width, height, title, solve) {
   const shot = async label => {
     if (process.argv.includes('--shots')) await page.screenshot({ path:`docs/astra2/r16-${label}-${width}.png` });
   };
+  let lastAction;
   const hit = async target => {
     const node = typeof target === 'string' ? text(target) : target;
+    if (lastAction != null) {
+      for (let idle = 0; idle < 20 && !await node.isVisible(); idle++) await page.clock.fastForward(1000);
+      assert.ok(await page.evaluate(() => Date.now()) - lastAction < 20000, `Quá 20 s chưa thấy ${target}`);
+    }
     await node[touch ? 'tap' : 'click']();
+    lastAction = await page.evaluate(() => Date.now());
   };
   const look = async (label = String(level++)) => {
     assert.match(await body(), /Việc của bạn/);
@@ -58,16 +64,17 @@ async function play(width, height, title, solve) {
     await page.clock.install();
     await page.goto(server.resolvedUrls.local[0]);
     await hit('Chơi yên tĩnh');
-    await hit(page.getByRole('link').filter({ hasText:title }));
+    await page.getByRole('link').filter({ hasText:title })[touch ? 'tap' : 'click']();
+    lastAction = null;
     await hit('Bỏ qua');
     await page.getByText('Bạn đang tìm:', { exact:true }).first().waitFor();
     if (touch) await checkSafety(page,hit);
-    const result = await solve({ page, hit, text, body, look, audit, shot, touch, numbers, unique, seconds, clock });
+    const drag = (from,to) => dragTouch(page,from,to);
+    const result = await solve({ page, hit, text, body, look, audit, shot, touch, numbers, unique, seconds, clock, drag });
     assert.deepEqual(await page.evaluate(() => window.senses), { tones:[], pulses:[] }, 'Yên tĩnh còn tiếng hoặc rung');
     console.log(`${name}: ${result}`);
   } catch (error) {
-    await page.clock.fastForward(20000);
-    errors.push(`${name} / kẹt sau 20 s: ${error.stack.split('\n').slice(0,7).join('\n')}\n${(await body()).slice(-1000)}`);
+    errors.push(`${name} / kẹt: ${error.stack.split('\n').slice(0,7).join('\n')}\n${(await body()).slice(-1000)}`);
   } finally { await page.close(); }
 }
 
@@ -130,7 +137,11 @@ async function tower(player) {
     } else if (/đĩa trái/.test(task)) {
       const [sum, diff] = numbers(task);
       const weights = await words('.weight');
-      for (const mass of [(sum - diff)/2, (sum + diff)/2]) await hit(unique(weights.filter(label => numbers(label)[0] === mass), 'Quả cân'));
+      for (const [index,mass] of [(sum - diff)/2, (sum + diff)/2].entries()) {
+        const label = unique(weights.filter(label => numbers(label)[0] === mass), 'Quả cân');
+        if (touch) await player.drag(text(label, dialog), dialog.locator('.balance button').nth(index));
+        else await hit(label);
+      }
     } else if (/Dấu vôi/.test(task)) {
       await hit('Dấu vôi'); await hit('Vệt dầu');
       const stairs = await dialog.locator('.stairs > span').all();

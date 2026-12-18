@@ -45,6 +45,7 @@ details:not([open]) > :not(summary) { display:none !important; }
 #levels .done { border-color: var(--ok); color: var(--ok); border-style: double; border-width: 4px; }
 #levels button[aria-current] { border-color: var(--cyan); color: var(--cyan); background: var(--bg-3); }
 #table { grid-area: chart; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
+#sea { grid-row: 2; }
 .map-top { margin-bottom: 6px; color: var(--ink-dim); font-size: .85rem; }
 .map-top strong { color: var(--ink); font-family: var(--font-serif); font-size: 1.13rem; }
 .map-top strong { margin-right: auto; }

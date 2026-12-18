@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function secondTape({ page, text, hit, look, numbers, unique, shot, touch, seconds, clock }, main) {
+export async function secondTape({ page, text, hit, look, numbers, unique, shot, touch, seconds, clock, drag }, main) {
   const sheet = page.locator('dialog[open]');
   const bench = main.locator('.bench');
   const keys = selector => bench.locator(selector);
@@ -48,7 +48,8 @@ export async function secondTape({ page, text, hit, look, numbers, unique, shot,
     const labels = await pieces.locator('b').allInnerTexts();
     const source = labels.findIndex(label => label[0] === token[0]);
     assert.ok(source >= 0);
-    if (source !== index) {
+    if (source !== index && touch) await drag(pieces.nth(source), pieces.nth(index));
+    else if (source !== index) {
       await hit(pieces.nth(source));
       await hit(pieces.nth(index));
     }

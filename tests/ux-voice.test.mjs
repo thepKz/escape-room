@@ -91,6 +91,20 @@ test('Chặn câu dài, ký hiệu, mẫu trùng lời giải và thuật ngữ 
   assert.throws(() => checkLesson('trùng',lesson,[],[26]), /trùng đáp án/);
 });
 
+test('Nhãn nút thao tác và thẻ phim không viết tắt bằng ký hiệu', () => {
+  const table = read('src/game4/ui.js');
+  for (const [,label] of table.matchAll(/<(?:button|summary)\b[^>]*>(.*?)<\/(?:button|summary)>/gs)) {
+    const caption = label.replace(/<[^>]+>/g,'').replace(/\$\{icons\.\w+\}/g,'');
+    assert.doesNotMatch(caption, shorthand, caption);
+  }
+  for (const file of ['ui-reader','ui-overlay','ui-focus']) {
+    const source = read(`src/game1/${file}.js`).split('function hints(')[0];
+    for (const [,label] of source.matchAll(/(?:button|label|fold)\(['"`]([^'"`\n]*)['"`]/g)) {
+      assert.doesNotMatch(label, shorthand, label);
+    }
+  }
+});
+
 test('Chữ trong dữ liệu, câu thoại và nhãn không dùng biệt ngữ', () => {
   const errors = [];
   let checked = 0;

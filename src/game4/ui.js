@@ -211,7 +211,7 @@ ${S.stamps[f.id] ? `<span class="g4-stamp">${esc(S.stamps[f.id])}</span>` : ''}
       }
       if (S.mode === 'shadowRuler' && lv.shadows) extra += `<div class="g4-ctl">${lv.shadows[lv.frames[0]].map((shadow,index) => `<button class="btn" ${k('measure',index)}>Đo ${esc(shadow.label.toLowerCase())}</button>`).join('')}</div>`;
       if (lv.id === 'M3') extra += `<div class="g4-ctl"><button class="btn ghost" ${k('focus')}>Soi cửa sổ</button></div>`;
-      if (lv.id === 'M11') extra += `<p class="g4-lbl">Đã soi ${S.seen.size} trong 5 ảnh</p>`;
+      if (lv.id === 'M11' && S.redlight) extra += `<p class="g4-lbl">Đã soi ${S.seen.size} ảnh</p>`;
       return `<div class="g4-brief">${phImg(lv.scene, lv.title)}<div><h2 class="g4-h">${lv.id}. ${esc(lv.title)}</h2><p class="g4-task">${esc(instruction(lv,S.negative))}</p>
 ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
 <div class="g4-tools" role="group" aria-label="Công cụ phòng tối">${tools}<button class="g4-tool g4-info" ${k('info')} aria-label="Hướng dẫn và manh mối" title="Hướng dẫn và manh mối">i</button></div>${extra}
@@ -249,19 +249,20 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
     }
     const d = dr(lv);
     const kind = kindOf(lv);
+    let settingClock = false;
     if (kind === 'order') {
       const left = lv.pieces.filter((p) => !d.order.includes(p.frame));
       const byF = new Map(lv.pieces.map((p) => [p.frame, p]));
-      h += `<div class="g4-opts" role="group" aria-label="Ảnh chưa xếp">${left.map(piece => `<button class="g4-opt" ${k('piece', piece.frame)}><span class="g4-rot${piece.upsideDown ? ' up' : ''}">${ph(FRAMES.get(piece.frame), '')}</span><b>${esc(filmLabel(piece))}</b></button>`).join('')}</div>
+      h += `<div class="g4-opts" role="group" aria-label="Ảnh chưa xếp">${left.map(piece => `<button class="g4-opt" ${k('piece', piece.frame)}><span class="g4-rot${piece.upsideDown ? ' up' : ''}">${ph(FRAMES.get(piece.frame), '')}</span><b>${esc(filmLabel(piece)).replace(', ', ',<br>')}</b></button>`).join('')}</div>
 <ol class="g4-tray" aria-label="Ảnh đã xếp">${d.order.map(frame => {
         const number = esc(filmNumber(byF.get(frame)));
         return `<li><button class="g4-chip" ${k('unpiece', frame)} aria-label="Bỏ số ${number}">${number} ${icons.close}</button></li>`;
       }).join('')}</ol>`;
     } else if (kind === 'times') {
-      const applied = lv.frames.every(id => d.vals[id] === towerTime(FRAMES.get(id).stamp.time,-S.offset));
+      settingClock = !lv.frames.every(id => d.vals[id] === towerTime(FRAMES.get(id).stamp.time,-S.offset));
       const current = towerTime(FRAMES.get(lv.bell.frame).stamp.time,-S.offset);
-      const emphasis = active => !applied && active ? 'btn primary' : 'btn';
-      h += `<div class="g4-ctl"><button class="${emphasis(current > lv.bell.time)}" ${k('minute',-1)} aria-label="Lùi một phút">Lùi</button><output>${current}, chuông ${lv.bell.time}</output><button class="${emphasis(current < lv.bell.time)}" ${k('minute',1)} aria-label="Tiến một phút">Tiến</button><button class="${emphasis(current === lv.bell.time)}" ${k('clock')}>${applied ? 'Đã đặt giờ' : 'Đặt đồng hồ'}</button></div>`;
+      const emphasis = active => settingClock && active ? 'btn primary' : 'btn';
+      h += `<div class="g4-ctl"><button class="${emphasis(current > lv.bell.time)}" ${k('minute',-1)} aria-label="Lùi một phút">Lùi</button><output>${current}, chuông ${lv.bell.time}</output><button class="${emphasis(current < lv.bell.time)}" ${k('minute',1)} aria-label="Tiến một phút">Tiến</button><button class="${emphasis(current === lv.bell.time)}" ${k('clock')}>${settingClock ? 'Đặt đồng hồ' : 'Đã đặt giờ'}</button></div>`;
       h += `<details data-answer><summary>Giờ từng ảnh</summary><div class="g4-rows">${lv.frames.map((f) => `<div class="g4-row"><b>${f}</b><button class="g4-mini" ${k('pstamp', f)} aria-label="Xem giờ ảnh ${f}">${icons.note}<span>${S.stamps[f] ? esc(S.stamps[f]) : 'Xem giờ'}</span></button><input class="g4-in" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="${esc(d.vals[f] || '')}" ${k('time', f)} aria-label="Giờ tháp ở ảnh ${f}"></div>`).join('')}</div></details>`;
     } else if (kind === 'pick') {
       const detail = frame => lv.id !== 'M3' || S.z < 3 ? '' : frame.window && frame.lamp ? (S.negative ? ', bốn ô tối' : ', bốn ô sáng') : ', vũng nước';
@@ -277,6 +278,7 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
 <p class="${a.ok ? 'g4-okline' : 'g4-warn'}">${a.ok ? 'Đã khớp.' : 'Bật So hai ảnh rồi chỉnh cho khớp.'}</p>`;
     } else {
       const strips = lv.strips ? new Map(lv.strips.map((x) => [x.sec, x])) : null;
+      if (lv.plates) h += '<p class="g4-shoe">Lòng giày lõm bên phải, gót mẻ bên trái.</p>';
       if (lv.pins) h += `<div class="g4-opts">${lv.pins.map(pin => `<button class="g4-opt" ${k('pin',pin.id)} aria-pressed="${d.pins.includes(pin.id)}">${esc(pin.label)}</button>`).join('')}</div>`;
       if (lv.people) h += `<p class="g4-lbl">Đếm người</p><div class="g4-opts">${lv.people.map(item => `<button class="g4-opt" ${k('people',item.id)} aria-pressed="${d.people === item.id}">${esc(item.label)}</button>`).join('')}</div>`;
       if (lv.strips) h += `<label class="g4-sl">Thời gian in<input type="range" min="4" max="20" step="4" ${k('expose')} value="${S.strip || 4}"></label>`;
@@ -292,7 +294,6 @@ ${lv.pieces ? `<p class="g4-example">${esc(lv.example)}</p>` : ''}</div></div>
       h = `<details data-answer><summary>${label}</summary>${h}</details>`;
     }
     const incomplete = lv.pieces && d.order.length < lv.pieces.length;
-    const settingClock = lv.bell && !lv.frames.every(id => d.vals[id] === towerTime(FRAMES.get(id).stamp.time,-S.offset));
     const hs = lv.hints.slice(0,s.hints[lv.id] || 0);
     h += `<ol class="g4-hints">${S.showHints ? hs.map((t) => `<li>${esc(t)}</li>`).join('') : ''}</ol>
 <div class="g4-act"><button class="btn" ${k('hint')} ${hs.length >= 3 ? 'disabled' : ''}>${icons.bulb}<span>Gợi ý${hs.length ? ` (${hs.length})` : ''}</span></button><button class="btn${settingClock ? '' : ' primary'}" ${k('submit')} ${incomplete ? 'disabled' : ''}>${icons.check}<span>Kiểm tra</span></button></div>`;
